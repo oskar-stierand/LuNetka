@@ -127,12 +127,9 @@ config.yaml ──► FastAPI backend ──► pollers (ping/http/tailscale/ha/
 
 ## Roadmap
 
-- [ ] History / sparklines per node (latency over time)
-- [ ] Alerting (webhook / ntfy / Telegram on state change)
-- [ ] SNMP poller for switch port status
-- [ ] Auto-discovery seed from `tailscale status`
-- [ ] Config editor in the UI
-- [ ] Prometheus `/metrics` endpoint
+See [ROADMAP.md](ROADMAP.md). Next up: a first-run setup UI to build the
+topology and monitors in the browser (no YAML editing), then packaging as a
+TrueNAS app, alerting and history.
 
 ## Contributing
 
