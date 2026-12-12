@@ -1,0 +1,272 @@
+# Changelog: LuNeta
+
+This file is the project's memory. It records **what** was built, **when** and
+**why**, in enough detail that anyone, human or AI model, can understand the
+context and history of LuNeta without reading the whole git log or the
+conversations that produced it.
+
+**Rules for writing it** (also in `CLAUDE.md`):
+- Every commit adds an entry at the top: date and time (local time, Europe/Prague),
+  short commit hash, what changed, and **why** (the reason or decision behind it).
+- Write down decisions and their alternatives ("chose X instead of Y because…"),
+  known limitations, and what was verified and what was not.
+- Fill in the commit hash only after the commit (in the next commit, or with
+  `git commit --amend` before pushing). Until then use `(this commit)`.
+- Newest at the top. The language of the entries is English (like the code);
+  Czech UI texts are quoted as they are.
+
+---
+
+## Project overview (read this first)
+
+**LuNeta** is a self-hosted live map of a home network. It draws a topology tree
+(internet → router → switch / AP → devices) for one or more locations, plus a
+**Tailscale** group, and shows live status for each device (ping, HTTP, Tailscale,
+Home Assistant entity, TrueNAS API). Target user: a homelab owner. Target
+deployment: a 24/7 **TrueNAS app** (Docker); see `ROADMAP.md`.
+
+**Goal of the product:** after installation the user opens the browser, a
+simple wizard asks a few basic questions (in English or Czech) and the map is
+ready, with no YAML editing. Everything can then be changed in Settings.
+
+**Stack:**
+- Backend: Python 3.12, FastAPI, Pydantic v2, httpx, PyYAML.
+- Frontend: Svelte 5 (runes) + Vite, no UI library, hash routing (`#/`,
+  `#/settings`, `#/login`), i18n catalogs `frontend/src/locales/{en,cs}.json`.
+- Packaging: multi-stage Dockerfile (node build → python slim), `docker-compose.yml`,
+  data in a `DATA_DIR` volume (`/data`).
+- CI (GitHub Actions): pytest, `npm test`, `npm run check:i18n`, frontend build,
+  docker build.
+
+**Map of the code:**
+
+| Path | Purpose |
+|---|---|
+| `backend/schema.py` | Config v2 model (sites, nodes with parent + link, extra links, monitors as a discriminated union), semantic validation → translatable `Issue` codes |
+| `backend/migrate.py` | v1 (groups/levels) → v2 conversion on load |
+| `backend/layout.py` | `build_view(cfg)`: derives levels of each site's tree and the edges for the frontend |
+| `backend/store.py` | `DATA_DIR` storage: `config.yaml`, `secrets.yaml` (mode 600), atomic writes + `.bak`; env fallback for secrets |
+| `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
+| `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
+| `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
+| `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
+| `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
+| `frontend/src/components/setup/*` | First-run wizard |
+| `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
+| `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `ids.js`) tested with `node --test` |
+| `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, i18n coverage |
+
+**Principles that hold throughout:**
+- The backend never sends human-readable text. It sends **codes**
+  (`reason` for statuses, `Issue.code` for validation) with params, and the
+  frontend translates them. `tests/test_i18n.py` checks that every code has a
+  translation in every language.
+- Secrets (HA token, TrueNAS key) stay on the server; the UI only sees
+  "is set / is not set".
+- The map is public and read-only; every change needs the admin password plus
+  the `X-LuNeta: 1` header (CSRF).
+- No extra dependencies when the standard library is enough (scrypt, SSDP,
+  ARP), so the image stays small and needs no root.
+- Commits and pushes happen only when the user asks for them.
+
+---
+
+## 2026-12-12 21:17: Changelog introduced (this commit)
+
+**What:** Added this `CHANGELOG.md` with the full history so far, and a
+`CLAUDE.md` with the rule to update it with every commit.
+
+**Why:** The project is developed with AI assistance across several
+conversations and sessions. The user wants any AI model (or person) that reads
+the repository to understand the context, the decisions and the whole
+development, not only the code. The git log is too brief for that.
+
+---
+
+## 2026-12-12 21:13: Phase 2: finding devices, YAML import/export (`c76384e`)
+
+**What:**
+- **LAN search** (`backend/discovery.py`), adapted from the user's earlier project
+  [local-network-scanner](https://github.com/oskar-stierand/local-network-scanner)
+  but rewritten as async and dependency-free:
+  1. ping sweep of the subnet (64 concurrent pings, reusing `pollers._icmp_ping`);
+  2. ARP cache (`/proc/net/arp` on Linux, `arp -an` on macOS), which also catches hosts that block ping;
+  3. UPnP/SSDP M-SEARCH plus the device description XML (friendly name,
+     manufacturer, model). Parsed with regex (no XML entity expansion), only
+     from the IP that answered, max 64 KiB;
+  4. per host: reverse DNS and a small set of TCP ports (`PROBE_PORTS`) used by
+     `guess_type()` to suggest a device type.
+  - Runs as a background `ScanJob` (phases ping → ssdp → details, progress
+    `done/total`). Only private subnets of /22 or smaller are allowed
+    (`SubnetError` codes `subnet_invalid|subnet_not_private|subnet_too_large`).
+    Only one scan runs at a time (`scan_running`).
+  - `suggest_subnets()` suggests a /24 around router addresses (from the
+    wizard or config) and around this machine. It sets `container_network`
+    when running in a Docker bridge network (172.16/12 + `/.dockerenv`).
+- **Tailscale import**: `TailscaleCache` now also keeps a `devices` list.
+  `tailscale_devices()` returns name, IPv4, OS, online, self and a type guess
+  from OS and hostname. iOS reports `HostName: localhost`, so the DNS short
+  name is used instead.
+- **API**: `GET /api/admin/discover/subnets?address=…`,
+  `POST /api/admin/discover/lan`, `GET /api/admin/discover/lan/{id}`,
+  `GET /api/admin/discover/tailscale`, `GET /api/admin/config/export`
+  (YAML download), `POST /api/admin/config/import` (`{yaml, apply}`: checks,
+  migrates v1, returns a summary; `apply: true` saves and keeps `.bak`).
+- **UI**: `LanScan.svelte` and `TailscaleList.svelte` (pick devices, edit name and
+  type, mark ones already on the map), used in the wizard (site step: picking
+  the router fills in the router fields; Tailscale step) and in
+  Settings → Devices → "Find devices" (`settings/Discover.svelte`, with a
+  "Connect to" picker; creates a Tailscale location when there is none).
+  Settings → General → "Backup & import".
+- Pure helpers in `frontend/src/lib/discover.js` (`knownAddresses`, `lanNodes`,
+  `tailscaleAdditions`, `linkFor`) with node tests.
+
+**Why and decisions:**
+- **No MAC-vendor web lookup** (the old scanner used api.macvendors.com).
+  It would send the user's MAC addresses to a third party and fail offline.
+  Agreed with the user; UPnP names and reverse DNS give similar information.
+- **No scapy / netifaces / root.** ARP scanning needs root and a large
+  dependency, while ping + ARP cache + SSDP find the same devices.
+- **Port 5000 alone does not mean a NAS:** macOS uses it for AirPlay. Port 62078
+  (Apple lockdown) is checked first, so a Mac or iPhone is no longer guessed as a NAS.
+- Import reuses the existing issue codes `yaml_error` and `not_a_mapping`.
+
+**Verified:** On the real network the scan found 12 devices in about 9 s; the router was
+recognised as "Archer AX10 (TP-Link)" and the TV by its UPnP name. The Tailscale
+list showed the real tailnet. Wizard → save → live map, Settings import of
+Tailscale devices, export, broken-YAML error and import + apply were all checked
+in the browser. Tests: 102 pytest, 14 node.
+
+**Known limitations:**
+- In Docker with the default bridge network, the LAN search sees nothing.
+  `network_mode: host` is needed (noted in `docker-compose.yml`; to be solved in Phase 3).
+- On macOS a server started by an app without the "Local Network" permission finds only
+  a few devices (OS privacy feature, not a LuNeta bug).
+- Most devices have no reverse DNS name on a typical home router. mDNS names and an
+  offline MAC-vendor table are listed as "later".
+
+## 2026-12-12 20:53: Frontend test script fixed for Node 22 (`4086347`)
+
+**What:** `npm test` is now `node --test tests/*.test.js` (was `node --test tests/`).
+
+**Why:** CI for `acc4eb7` failed. Node 22 in CI treats `tests/` as a file
+(`MODULE_NOT_FOUND`); it worked locally on Node 26. The shell glob works on both.
+
+## 2026-12-12 20:53: Tailscale CLI discovery and direct/relay detection (`8d4420f`)
+
+**What:**
+- `tailscale_candidates()` lists every way to run the CLI: `TAILSCALE_BIN`,
+  `tailscale` on PATH, `/usr/bin`, `/usr/local/bin`, `/opt/homebrew/bin`,
+  `/Applications/Tailscale.app/Contents/MacOS/Tailscale`.
+  `TailscaleCache.refresh()` tries them in order and uses the first whose
+  `status --json` returns valid JSON. It remembers that one (`self.exe`) for the
+  next cycles. `tailscale_cli_missing` only when nothing can be started,
+  otherwise `tailscale_error` with the last error.
+- Direct vs relay: `Relay` in the status JSON is the peer's **home DERP
+  region and is always set**; a connection is direct only when `CurAddr` is
+  set. New reason `tailscale_self` for the machine LuNeta runs on.
+  `tailscale_relay` text: "online · no direct path now (relay {relay})".
+
+**Why:** The user pointed out that Tailscale **is** installed on their Mac, yet
+LuNeta reported it as missing. The App Store Tailscale app does not put the CLI on PATH.
+A follow-up request from another session asked to always try both PATH and full
+paths and fall back when one fails. Earlier code also wrongly reported every peer as
+"relay". Idle peers have no `CurAddr`, hence the cautious wording.
+
+## 2026-12-12 20:47: Phase 1: setup wizard, admin login, settings editor (`acc4eb7`)
+
+**What:**
+- **Wizard** (`components/setup/Wizard.svelte`) runs when no config exists. Steps:
+  1. language and network name;
+  2. admin password (only if none is set yet);
+  3. locations;
+  4. one step per location: internet type, provider and speed, router (name, IP, Test
+     button), optional switch / Wi-Fi AP, important devices (quick buttons
+     NAS / Server / Home Assistant / PC);
+  5. Tailscale devices;
+  6. Home Assistant / TrueNAS credentials (with Test);
+  7. a review tree, then save → live map.
+
+  `lib/wizard.js` `buildConfig()` turns the answers into a v2 config.
+- **Auth** (`backend/auth.py`): scrypt hash in `data/auth.yaml` (mode 600),
+  HMAC-signed `luneta_session` cookie (HttpOnly, SameSite=Strict, 30 days),
+  `X-LuNeta: 1` header required on mutating requests (CSRF), `LoginThrottle`
+  (5 failures → 60 s lock). Changing the password rotates the session key, which logs
+  out other browsers. The map stays public and read-only.
+- **Admin API**: get or replace the config (validated, migrated, atomic save,
+  applied immediately via a `_wake` event), run one check (`/api/admin/check`),
+  masked secrets, integration test, password change.
+- **Settings** (`components/settings/Settings.svelte`) edits a draft with a
+  Save button. Tabs: devices (`DeviceForm.svelte` with type, parent, link, address,
+  check type and fields, details), sites, extra links, general, integrations,
+  password. Editing is blocked while the stored config is invalid, so a broken
+  file cannot be overwritten blindly.
+- `FrontendFiles` sends `no-cache` for index.html and immutable caching for hashed assets.
+
+**Why and decisions:**
+- User's request: after start the user should see a UI to set up the
+  topology and everything to monitor, with no YAML.
+- Password in the first wizard step: until it is set, whoever opens LuNeta first
+  creates it, so do the setup right after install (documented in README).
+  Forgotten password: delete `data/auth.yaml`.
+- Dragging nodes between rows (from the original roadmap) was dropped: rows
+  follow from "Connected to". A review tree replaced a live map preview in the wizard.
+- Stdlib only for auth (no passlib/JWT): fewer dependencies.
+
+**Fixed during browser testing:** a stale test result carried over to the next location's
+step; login field not focused; panel not centred on mobile; two parents both called
+"Internet" could not be told apart (now "name — site"); the browser cached an old
+index.html.
+
+## 2026-12-12 20:26: Phase 0: config v2, data dir, i18n-ready Svelte UI (`02f268f`)
+
+**What:**
+- **Config v2**: nodes declare `parent` + `link` (cable / wifi / internet /
+  tailscale + label) and `site`. The tree layout (levels) is derived instead of
+  written by hand. Extra cross-links in `links`. v1 configs (`groups` / `levels` /
+  `k` / `l`) are migrated on load (`backend/migrate.py`).
+- Validation returns translatable `Issue` codes with a path (duplicate_id,
+  parent_cycle, site_not_found, …).
+- **DATA_DIR** store: `config.yaml`, `secrets.yaml` (mode 600), atomic writes
+  plus `.bak`. Without a config the app shows the setup screen instead of an empty map.
+- Pollers return reason codes + params instead of Czech sentences.
+  `verify_tls` is set per check (it replaced a global `verify=False`). Fixed the macOS ping
+  timeout: `-W` is in milliseconds on macOS, so the NAS showed as down locally.
+- FastAPI lifespan; `/api/config` returns `{state, issues, migrated, config, view}`;
+  `/api/healthz` reports the age of the last poll.
+- New Svelte 5 / Vite frontend replaced the single `index.html`: map, legend,
+  drawer, EN/CS language switcher (precedence localStorage → config language →
+  browser → en), config error screen. The map polls quickly until every node has a status.
+- Multi-stage Dockerfile (no config baked in), compose with a `./data` volume,
+  GitHub Actions CI. 43 tests.
+
+**Why:** User's request: keep it simple and clear, the UI must be in English
+from the start, with a language switcher, and Czech as the first extra
+language. The v1 format (hand-placed groups and levels) could not be edited
+safely from a UI, so a tree model with a derived layout was the prerequisite for
+Phase 1. Translatable codes mean that adding a language does not touch the backend.
+
+## 2026-12-12 20:11: Goal and roadmap (`62eff1a`)
+
+**What:** `ROADMAP.md`: goal (a first-run setup UI to build the topology and
+monitors in the browser, running 24/7 as a TrueNAS app), key decisions and
+phases 0–6. The README's Roadmap section points to it. The GitHub repository
+was switched to private for now.
+
+**Why:** The project was taken over as an MVP. The user wanted a clear goal and
+plan before further development. Also answered: LuNeta can become a TrueNAS
+catalog app (community train, via a PR to `truenas/apps` once the repo is
+public; a Custom App until then). This is part of the roadmap.
+
+## 2026-12-12 17:06: MVP (`1aa9422`, by the user)
+
+**What:** The original prototype. A Python/FastAPI backend with pollers (ping,
+http, tailscale, home_assistant, truenas), a single-page frontend
+(`frontend/index.html`) drawing a tree from a hand-written v1 YAML
+(groups / levels), Docker deploy, `config.example.yaml` with the user's real
+network (Home "Domov" and the cottage "Chalupa Zelená", Tailscale devices). UI
+texts were in Czech.
+
+**Why:** Starting point. A config-driven, Tailscale-aware live topology map;
+existing tools (Uptime Kuma, Gatus, …) show lists, not a tree of how the network is connected.
