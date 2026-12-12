@@ -1,0 +1,31 @@
+"""Every reason / issue code the backend can emit must have a translation in every locale."""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+LOCALES = ROOT / "frontend" / "src" / "locales"
+
+
+def emitted(pattern, *files):
+    codes = set()
+    for f in files:
+        codes |= set(re.findall(pattern, (ROOT / "backend" / f).read_text()))
+    return codes
+
+
+def test_reason_and_issue_codes_are_translated():
+    reasons = emitted(r'result\("\w+", "(\w+)"', "pollers.py")
+    reasons |= emitted(r'\("(tailscale_\w+)", \{', "pollers.py")
+    issues = emitted(r'Issue\("(\w+)"', "schema.py", "store.py")
+    assert {"reachable", "tailscale_relay", "poll_error"} <= reasons
+    assert {"parent_cycle", "yaml_error"} <= issues
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())
+        assert not reasons - msgs["reason"].keys(), f"{path.name}: {reasons - msgs['reason'].keys()}"
+        assert not issues - msgs["issue"].keys(), f"{path.name}: {issues - msgs['issue'].keys()}"
+
+
+def test_languages_match_backend():
+    from backend.schema import LANGUAGES
+    assert {p.stem for p in LOCALES.glob("*.json")} == set(LANGUAGES)

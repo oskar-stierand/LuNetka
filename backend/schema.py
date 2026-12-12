@@ -1,0 +1,224 @@
+"""Configuration model (version 2).
+
+The topology is described by *sites* (one tree each) and *nodes*. Every node
+says where it is plugged in (`parent`) and how (`link`); the tree layout is
+derived from that, so nobody has to arrange rows by hand. `links` holds only
+extra connections that are not part of a tree (typically Tailscale).
+
+Validation happens in two steps:
+  1. Pydantic checks shapes and types (`Config.model_validate`).
+  2. `semantic_issues()` checks references between objects (parents, sites,
+     links, cycles) and returns translatable issue codes.
+Both are wrapped by `parse_config()`, which raises `ConfigError`.
+"""
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal, Union
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,62}$"
+Id = Annotated[str, Field(pattern=ID_PATTERN)]
+
+LANGUAGES = ("en", "cs")
+NODE_TYPES = (
+    "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
+    "pi", "desktop", "laptop", "phone", "tailscale", "other",
+)
+LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
+
+NodeType = Literal[NODE_TYPES]  # type: ignore[valid-type]
+LinkKind = Literal[LINK_KINDS]  # type: ignore[valid-type]
+Language = Literal[LANGUAGES]  # type: ignore[valid-type]
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---------------------------------------------------------------- monitors
+class PingMonitor(_Model):
+    """ICMP ping, or a TCP connect when `port` is set. Target defaults to the node's address."""
+    type: Literal["ping"]
+    target: str | None = None
+    port: int | None = Field(default=None, ge=1, le=65535)
+    timeout: float = Field(default=2, gt=0, le=30)
+
+
+class HttpMonitor(_Model):
+    type: Literal["http"]
+    url: str
+    timeout: float = Field(default=5, gt=0, le=60)
+    max_status: int = Field(default=400, ge=100, le=600)
+    verify_tls: bool = True
+
+
+class TailscaleMonitor(_Model):
+    """Looks the peer up in `tailscale status`. Target defaults to the node's address."""
+    type: Literal["tailscale"]
+    target: str | None = None
+
+
+class HomeAssistantMonitor(_Model):
+    type: Literal["home_assistant"]
+    entity: str
+    down_states: list[str] = Field(default_factory=lambda: ["unavailable", "unknown", "off", "none"])
+    verify_tls: bool = True
+
+
+class TrueNASMonitor(_Model):
+    type: Literal["truenas"]
+    verify_tls: bool = True         # set false for a self-signed certificate
+
+
+Monitor = Annotated[
+    Union[PingMonitor, HttpMonitor, TailscaleMonitor, HomeAssistantMonitor, TrueNASMonitor],
+    Field(discriminator="type"),
+]
+MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas")
+
+
+# ---------------------------------------------------------------- topology
+class Link(_Model):
+    kind: LinkKind = "cable"
+    label: str | None = None
+
+
+class ExtraLink(_Model):
+    a: Id
+    b: Id
+    kind: LinkKind = "cable"
+    label: str | None = None
+
+
+class Site(_Model):
+    id: Id
+    name: str
+    position: Literal["top", "bottom"] = "top"
+
+
+class Node(_Model):
+    id: Id
+    type: NodeType = "other"
+    name: str
+    site: Id | None = None          # required for nodes without a parent; children inherit
+    address: str | None = None      # IP or hostname; default target for ping/tailscale
+    parent: Id | None = None        # where this node is plugged in
+    link: Link | None = None        # how it is plugged in (defaults to a cable)
+    meta: str | None = None         # one-line subtitle on the card
+    hub: bool = False               # highlight as a central element
+    fields: dict[str, str] = Field(default_factory=dict)  # shown in the detail drawer
+    monitor: Monitor | None = None  # omitted = static element
+
+
+class Config(_Model):
+    version: Literal[2] = 2
+    title: str = "My network"
+    language: Language = "en"
+    refresh_seconds: int = Field(default=30, ge=5, le=3600)
+    sites: list[Site] = Field(default_factory=list)
+    nodes: list[Node] = Field(default_factory=list)
+    links: list[ExtraLink] = Field(default_factory=list)
+
+    def node_map(self) -> dict[str, Node]:
+        return {n.id: n for n in self.nodes}
+
+    def site_of(self, node_id: str) -> str | None:
+        """Site of a node: its own, or inherited from the nearest ancestor."""
+        nodes = self.node_map()
+        seen: set[str] = set()
+        cur = nodes.get(node_id)
+        while cur is not None and cur.id not in seen:
+            if cur.site:
+                return cur.site
+            seen.add(cur.id)
+            cur = nodes.get(cur.parent) if cur.parent else None
+        return None
+
+
+# ---------------------------------------------------------------- errors
+class Issue(dict):
+    """A translatable validation problem: {"code", "params", "path"}."""
+
+    def __init__(self, code: str, path: str = "", **params: Any):
+        super().__init__(code=code, path=path, params=params)
+
+
+class ConfigError(Exception):
+    def __init__(self, issues: list[Issue]):
+        self.issues = issues
+        super().__init__("; ".join(f"{i['code']} at {i['path']}" for i in issues))
+
+
+def _pydantic_issues(err: ValidationError) -> list[Issue]:
+    out = []
+    for e in err.errors():
+        path = ".".join(str(p) for p in e["loc"])
+        out.append(Issue("invalid_field", path, message=e["msg"]))
+    return out
+
+
+def semantic_issues(cfg: Config) -> list[Issue]:
+    issues: list[Issue] = []
+    site_ids: set[str] = set()
+    for i, s in enumerate(cfg.sites):
+        if s.id in site_ids:
+            issues.append(Issue("duplicate_id", f"sites.{i}.id", id=s.id))
+        site_ids.add(s.id)
+
+    nodes: dict[str, Node] = {}
+    for i, n in enumerate(cfg.nodes):
+        if n.id in nodes:
+            issues.append(Issue("duplicate_id", f"nodes.{i}.id", id=n.id))
+        nodes[n.id] = n
+
+    for i, n in enumerate(cfg.nodes):
+        p = f"nodes.{i}"
+        if n.site and n.site not in site_ids:
+            issues.append(Issue("site_not_found", f"{p}.site", node=n.id, site=n.site))
+        if n.parent:
+            if n.parent == n.id:
+                issues.append(Issue("parent_is_self", f"{p}.parent", node=n.id))
+            elif n.parent not in nodes:
+                issues.append(Issue("parent_not_found", f"{p}.parent", node=n.id, parent=n.parent))
+        elif not n.site:
+            issues.append(Issue("node_without_site", f"{p}.site", node=n.id))
+        m = n.monitor
+        if m is not None and m.type in ("ping", "tailscale") and not (m.target or n.address):
+            issues.append(Issue("monitor_needs_target", f"{p}.monitor", node=n.id, monitor=m.type))
+
+    # cycles in parent chains
+    reported: set[str] = set()
+    for n in cfg.nodes:
+        chain: list[str] = []
+        cur: Node | None = n
+        while cur is not None and cur.parent and cur.parent in nodes:
+            if cur.id in chain:
+                cyc = chain[chain.index(cur.id):]
+                if not reported.intersection(cyc):
+                    issues.append(Issue("parent_cycle", "nodes", nodes=" → ".join(cyc + [cur.id])))
+                    reported.update(cyc)
+                break
+            chain.append(cur.id)
+            cur = nodes[cur.parent]
+
+    for i, ln in enumerate(cfg.links):
+        for end in ("a", "b"):
+            nid = getattr(ln, end)
+            if nid not in nodes:
+                issues.append(Issue("link_node_not_found", f"links.{i}.{end}", node=nid))
+    return issues
+
+
+def parse_config(data: Any) -> Config:
+    """Validate raw (already migrated) data; raise ConfigError with all issues."""
+    if not isinstance(data, dict):
+        raise ConfigError([Issue("not_a_mapping")])
+    try:
+        cfg = Config.model_validate(data)
+    except ValidationError as e:
+        raise ConfigError(_pydantic_issues(e)) from None
+    issues = semantic_issues(cfg)
+    if issues:
+        raise ConfigError(issues)
+    return cfg

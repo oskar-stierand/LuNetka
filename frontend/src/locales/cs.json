@@ -1,0 +1,102 @@
+{
+  "app": {
+    "tagline": "živá mapa sítě",
+    "loading": "Načítám…",
+    "connecting": "připojuji…",
+    "live": "živě",
+    "offline": "offline — server nedostupný",
+    "footer": "Stavy se obnovují každých {seconds} s. Najetím myší na zařízení zvýrazníte jeho spojení, kliknutím otevřete detail.",
+    "api_error": "Nedaří se spojit se serverem LuNeta.",
+    "retry": "Zkusit znovu"
+  },
+  "language": {
+    "label": "Jazyk"
+  },
+  "legend": {
+    "links": "Spoje",
+    "status": "Stav"
+  },
+  "link": {
+    "cable": "kabel (RJ45)",
+    "wifi": "Wi-Fi",
+    "internet": "internet / 5G",
+    "tailscale": "Tailscale"
+  },
+  "state": {
+    "online": "online",
+    "down": "nedostupné",
+    "unknown": "neznámé",
+    "static": "síťový prvek"
+  },
+  "drawer": {
+    "status": "Stav",
+    "address": "Adresa",
+    "monitor": "Kontrola",
+    "close": "Zavřít"
+  },
+  "monitor": {
+    "none": "nesleduje se",
+    "ping": "Ping",
+    "http": "HTTP kontrola",
+    "tailscale": "Tailscale",
+    "home_assistant": "Home Assistant",
+    "truenas": "TrueNAS"
+  },
+  "integration": {
+    "home_assistant": "Home Assistant",
+    "truenas": "TrueNAS"
+  },
+  "reason": {
+    "pending": "čekám na první kontrolu…",
+    "static": "síťový prvek",
+    "reachable": "dosažitelné",
+    "unreachable": "nedosažitelné",
+    "http_status": "HTTP {status}",
+    "integration_not_configured": "{integration} zatím není připojený",
+    "integration_unreachable": "{integration} je nedostupný",
+    "entity_state": "{entity} = {value}",
+    "truenas_up": "běží · {version}",
+    "tailscale_cli_missing": "Tailscale není pro LuNetu dostupný",
+    "tailscale_error": "chyba Tailscale: {error}",
+    "peer_not_found": "v tailnetu nenalezeno",
+    "tailscale_direct": "přímé spojení",
+    "tailscale_relay": "přes relay {relay}",
+    "offline": "offline",
+    "unknown_monitor": "neznámý typ kontroly „{type}“",
+    "poll_error": "kontrola selhala: {error}"
+  },
+  "setup": {
+    "title": "Vítejte v LuNetě",
+    "intro": "LuNeta kreslí živou mapu vaší sítě a ukazuje, která zařízení jsou online. Zatím není nastavená.",
+    "wizard_title": "Na co se vás nastavení zeptá",
+    "steps": {
+      "welcome": "Jazyk a název vaší sítě",
+      "password": "Heslo správce, aby nastavení mohl měnit jen vy",
+      "sites": "Vaše lokality — třeba Domov nebo Chalupa",
+      "devices": "Pro každou lokalitu: připojení k internetu, router a důležitá zařízení",
+      "tailscale": "Jestli používáte Tailscale — zařízení přidáte jedním kliknutím",
+      "integrations": "Nepovinně: Home Assistant a TrueNAS",
+      "done": "Hotovo — zobrazí se živá mapa"
+    },
+    "coming": "Průvodce nastavením přijde v příští verzi. Do té doby vložte config.yaml do datového adresáře (viz config.example.yaml) a LuNetu restartujte."
+  },
+  "errors": {
+    "title": "Konfiguraci se nepodařilo načíst",
+    "intro": "LuNeta našla konfigurační soubor, ale jsou v něm chyby. Opravte je a LuNetu restartujte.",
+    "where": "Kde"
+  },
+  "issue": {
+    "not_a_mapping": "Soubor neobsahuje konfiguraci.",
+    "yaml_error": "Soubor není platný YAML: {message}",
+    "migration_failed": "Starší formát konfigurace se nepodařilo převést: {message}",
+    "invalid_field": "Neplatná hodnota: {message}",
+    "duplicate_id": "ID „{id}“ je použité víckrát.",
+    "site_not_found": "Zařízení „{node}“ odkazuje na lokalitu „{site}“, která neexistuje.",
+    "parent_is_self": "Zařízení „{node}“ nemůže být připojené samo k sobě.",
+    "parent_not_found": "Zařízení „{node}“ je připojené k „{parent}“, které neexistuje.",
+    "node_without_site": "Zařízení „{node}“ nemá lokalitu ani nadřazené zařízení.",
+    "monitor_needs_target": "Zařízení „{node}“ se kontroluje přes {monitor}, ale nemá adresu.",
+    "parent_cycle": "Tato zařízení jsou propojená do kruhu: {nodes}.",
+    "link_node_not_found": "Spoj odkazuje na zařízení „{node}“, které neexistuje."
+  }
+}

@@ -23,17 +23,25 @@ Repo je zatím soukromé.
 
 ---
 
-## Fáze 0: Základy pro editaci
+## Fáze 0: Základy pro editaci ✅
 
-- [ ] Jeden společný popis konfigurace (Pydantic) pro backend i UI, kontrola
-      při načtení i uložení se srozumitelnými chybami (odkaz nebo strom
-      mířící na neexistující uzel, duplicitní id, …)
-- [ ] Zapisovatelný datový adresář `/data` (konfigurace, přístupové údaje,
-      později historie). Dnes je `config.yaml` připojený jen pro čtení.
-- [ ] Testy (pytest) pro pollery a načítání a ukládání konfigurace
-- [ ] GitHub Actions: testy a build Docker image
-- [ ] Drobné opravy: `@app.on_event` nahradit `lifespan`; vypínání kontroly
-      HTTPS certifikátu (`verify=False`) jen u konkrétního uzlu, ne globálně
+- [x] Jeden společný popis konfigurace (Pydantic, formát v2) pro backend i UI,
+      kontrola při načtení i uložení s přeložitelnými kódy chyb (odkaz na
+      neexistující uzel, duplicitní id, smyčka, chybějící adresa, …)
+- [x] Strom se skládá sám z `parent` + `link`; starý formát (v1 s `levels`)
+      se při načtení automaticky převede
+- [x] Zapisovatelný datový adresář `/data` (`config.yaml`, `secrets.yaml`
+      s právy 600, atomický zápis se zálohou). Bez konfigurace se ukáže
+      úvodní obrazovka místo prázdné mapy.
+- [x] Pollery vracejí kódy (`unreachable`, `tailscale_relay`, …), texty
+      překládá frontend
+- [x] Frontend ve Svelte (Vite, build v Dockerfile), přepínač jazyka
+      angličtina / čeština; výchozí jazyk z konfigurace, jinak z prohlížeče
+- [x] Testy (pytest) pro model, převod, úložiště, pollery, API a pokrytí
+      překladů; GitHub Actions: testy, kontrola překladů, build frontendu a image
+- [x] Drobné opravy: `lifespan` místo `@app.on_event`; `verify_tls` u
+      jednotlivých kontrol místo globálního `verify=False`; ping na macOS
+      (jednotky `-W`)
 
 ## Fáze 1: Nastavovací UI (MVP)
 

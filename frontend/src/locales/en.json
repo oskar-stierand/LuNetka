@@ -1,0 +1,102 @@
+{
+  "app": {
+    "tagline": "live network topology",
+    "loading": "Loading…",
+    "connecting": "connecting…",
+    "live": "live",
+    "offline": "offline — API unreachable",
+    "footer": "Statuses refresh every {seconds} s. Hover a device to highlight its connections, click it for details.",
+    "api_error": "Cannot reach the LuNeta server.",
+    "retry": "Try again"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "legend": {
+    "links": "Links",
+    "status": "Status"
+  },
+  "link": {
+    "cable": "cable (RJ45)",
+    "wifi": "Wi-Fi",
+    "internet": "internet / 5G",
+    "tailscale": "Tailscale"
+  },
+  "state": {
+    "online": "online",
+    "down": "down",
+    "unknown": "unknown",
+    "static": "network element"
+  },
+  "drawer": {
+    "status": "Status",
+    "address": "Address",
+    "monitor": "Checked by",
+    "close": "Close"
+  },
+  "monitor": {
+    "none": "not monitored",
+    "ping": "Ping",
+    "http": "HTTP check",
+    "tailscale": "Tailscale",
+    "home_assistant": "Home Assistant",
+    "truenas": "TrueNAS"
+  },
+  "integration": {
+    "home_assistant": "Home Assistant",
+    "truenas": "TrueNAS"
+  },
+  "reason": {
+    "pending": "waiting for the first check…",
+    "static": "network element",
+    "reachable": "reachable",
+    "unreachable": "unreachable",
+    "http_status": "HTTP {status}",
+    "integration_not_configured": "{integration} is not connected yet",
+    "integration_unreachable": "{integration} is unreachable",
+    "entity_state": "{entity} = {value}",
+    "truenas_up": "up · {version}",
+    "tailscale_cli_missing": "Tailscale is not available to LuNeta",
+    "tailscale_error": "Tailscale error: {error}",
+    "peer_not_found": "not found in the tailnet",
+    "tailscale_direct": "direct connection",
+    "tailscale_relay": "via relay {relay}",
+    "offline": "offline",
+    "unknown_monitor": "unknown check type “{type}”",
+    "poll_error": "check failed: {error}"
+  },
+  "setup": {
+    "title": "Welcome to LuNeta",
+    "intro": "LuNeta draws a live map of your network and shows which devices are online. It is not set up yet.",
+    "wizard_title": "What the setup will ask you",
+    "steps": {
+      "welcome": "Language and a name for your network",
+      "password": "An admin password, so only you can change the setup",
+      "sites": "Your locations — for example Home or Cottage",
+      "devices": "For each location: the internet connection, the router and your important devices",
+      "tailscale": "Whether you use Tailscale — devices can be added with one click",
+      "integrations": "Optional: Home Assistant and TrueNAS",
+      "done": "Done — your live map appears"
+    },
+    "coming": "The setup wizard arrives in the next version. Until then, put a config.yaml into the data directory (see config.example.yaml) and restart LuNeta."
+  },
+  "errors": {
+    "title": "The configuration could not be loaded",
+    "intro": "LuNeta found a configuration file, but it has problems. Fix them and restart LuNeta.",
+    "where": "Where"
+  },
+  "issue": {
+    "not_a_mapping": "The file does not contain a configuration.",
+    "yaml_error": "The file is not valid YAML: {message}",
+    "migration_failed": "An older configuration format could not be converted: {message}",
+    "invalid_field": "Invalid value: {message}",
+    "duplicate_id": "The ID “{id}” is used more than once.",
+    "site_not_found": "Device “{node}” refers to location “{site}”, which does not exist.",
+    "parent_is_self": "Device “{node}” cannot be connected to itself.",
+    "parent_not_found": "Device “{node}” is connected to “{parent}”, which does not exist.",
+    "node_without_site": "Device “{node}” has neither a location nor a parent device.",
+    "monitor_needs_target": "Device “{node}” is checked by {monitor} but has no address.",
+    "parent_cycle": "These devices are connected in a loop: {nodes}.",
+    "link_node_not_found": "A link refers to device “{node}”, which does not exist."
+  }
+}

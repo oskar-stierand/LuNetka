@@ -1,6 +1,7 @@
 # Local, personal, or secret — never commit
 .env
 config.yaml
+data/
 
 # Python
 __pycache__/
@@ -8,8 +9,14 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
 # OS / editor
 .DS_Store
 .idea/
 .vscode/
+.claude/

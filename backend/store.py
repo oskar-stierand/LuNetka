@@ -1,0 +1,136 @@
+"""Persistent storage in the data directory.
+
+    <DATA_DIR>/config.yaml    topology + monitors (shareable, no credentials)
+    <DATA_DIR>/secrets.yaml   integration credentials (mode 600, never sent to the browser)
+
+Writes are atomic (temp file + rename) and keep one backup (`config.yaml.bak`).
+For backwards compatibility a read-only config at `legacy_config` (the old
+CONFIG_PATH / /app/config.yaml mount) is used when the data directory has none;
+it is migrated in memory and written to the data directory on the next save.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
+
+import yaml
+
+from .migrate import migrate
+from .schema import Config, ConfigError, Issue, parse_config
+
+State = Literal["ready", "setup", "error"]
+
+
+@dataclass
+class LoadResult:
+    state: State
+    config: Config | None = None
+    issues: list[Issue] = field(default_factory=list)
+    source: Path | None = None
+    migrated: bool = False
+
+
+@dataclass
+class Secrets:
+    ha_url: str | None = None
+    ha_token: str | None = None
+    truenas_url: str | None = None
+    truenas_key: str | None = None
+
+
+def _atomic_write(path: Path, text: str, mode: int | None = None) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        if mode is not None:
+            os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except FileNotFoundError:
+            pass
+        raise
+
+
+def dump_config(cfg: Config) -> str:
+    data = cfg.model_dump(mode="json", exclude_none=True, exclude_defaults=True)
+    data = {"version": cfg.version, **data}
+    return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)
+
+
+class Store:
+    def __init__(self, data_dir: Path, legacy_config: Path | None = None):
+        self.data_dir = Path(data_dir)
+        self.legacy_config = Path(legacy_config) if legacy_config else None
+
+    @property
+    def config_path(self) -> Path:
+        return self.data_dir / "config.yaml"
+
+    @property
+    def secrets_path(self) -> Path:
+        return self.data_dir / "secrets.yaml"
+
+    # ------------------------------------------------------------ config
+    def load(self) -> LoadResult:
+        source = None
+        if self.config_path.exists():
+            source = self.config_path
+        elif self.legacy_config and self.legacy_config.is_file():
+            source = self.legacy_config
+        if source is None:
+            return LoadResult("setup")
+        try:
+            raw = yaml.safe_load(source.read_text(encoding="utf-8"))
+        except yaml.YAMLError as e:
+            return LoadResult("error", issues=[Issue("yaml_error", message=str(e)[:300])], source=source)
+        if raw is None:
+            return LoadResult("setup", source=source)
+        try:
+            data, migrated = migrate(raw)
+            cfg = parse_config(data)
+        except ConfigError as e:
+            return LoadResult("error", issues=e.issues, source=source)
+        except (KeyError, TypeError, ValueError) as e:
+            return LoadResult("error", issues=[Issue("migration_failed", message=str(e)[:300])], source=source)
+        return LoadResult("ready", cfg, source=source, migrated=migrated)
+
+    def save(self, cfg: Config) -> None:
+        cfg = parse_config(cfg.model_dump(mode="json"))  # never write an invalid file
+        if self.config_path.exists():
+            shutil.copy2(self.config_path, self.config_path.with_suffix(".yaml.bak"))
+        _atomic_write(self.config_path, dump_config(cfg))
+
+    # ------------------------------------------------------------ secrets
+    def load_secrets(self) -> Secrets:
+        """File values win; environment variables (HA_URL, …) fill the gaps."""
+        data: dict = {}
+        if self.secrets_path.exists():
+            data = yaml.safe_load(self.secrets_path.read_text(encoding="utf-8")) or {}
+        ha = data.get("home_assistant") or {}
+        tn = data.get("truenas") or {}
+        env = os.environ.get
+        return Secrets(
+            ha_url=ha.get("url") or env("HA_URL") or None,
+            ha_token=ha.get("token") or env("HA_TOKEN") or None,
+            truenas_url=tn.get("url") or env("TRUENAS_URL") or None,
+            truenas_key=tn.get("api_key") or env("TRUENAS_KEY") or None,
+        )
+
+    def save_secrets(self, s: Secrets) -> None:
+        data = {
+            "home_assistant": {"url": s.ha_url, "token": s.ha_token},
+            "truenas": {"url": s.truenas_url, "api_key": s.truenas_key},
+        }
+        data = {k: {kk: vv for kk, vv in v.items() if vv} for k, v in data.items()}
+        data = {k: v for k, v in data.items() if v}
+        _atomic_write(self.secrets_path, yaml.safe_dump(data, sort_keys=False), mode=0o600)

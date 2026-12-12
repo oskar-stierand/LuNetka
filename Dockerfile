@@ -1,6 +1,15 @@
+# ---- frontend build ----
+FROM node:22-alpine AS frontend
+WORKDIR /src
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# ---- runtime ----
 FROM python:3.12-slim
 
-# iputils-ping for ICMP pollers; curl for healthcheck
+# iputils-ping for ICMP checks; curl for the healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
     iputils-ping curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -10,11 +19,13 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend ./backend
-COPY frontend ./frontend
-# Baked-in default config; override by mounting your own at /app/config.yaml
-COPY config.example.yaml ./config.yaml
+COPY --from=frontend /src/dist ./frontend/dist
+COPY config.example.yaml ./
 
-ENV CONFIG_PATH=/app/config.yaml
+# No config is baked in: on first start LuNeta shows the setup screen.
+# config.yaml and secrets.yaml live in the /data volume.
+ENV DATA_DIR=/data
+VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s \
   CMD curl -fsS http://localhost:8080/api/healthz || exit 1
