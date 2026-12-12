@@ -16,6 +16,17 @@ overlay** sitting on top of the physical network.
 > config-driven topology tree that is Tailscale-aware and still shows live
 > status. That's the gap LuNeta fills.
 
+## What it looks like
+
+![LuNeta map: two sites (a home and a cottage) drawn as trees with link types and speeds, and a Tailscale overlay at the bottom connecting devices across both](docs/map-preview.webp)
+
+Each site is its own tree, laid out from the `parent` / `link` of every device.
+Lines show the link type (cable, Wi-Fi, internet / 5G, Tailscale) with its
+label, and the dot on each card is the live status. The full-width group at
+the bottom is the Tailscale overlay, with links reaching into both sites.
+Hover a device to highlight its connections; click it for details. The
+map is drawn from `config.example.yaml`, plus two extra Tailscale devices.
+
 ---
 
 ## Features

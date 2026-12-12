@@ -16,6 +16,10 @@
   let lines = $state([]);
   let hovered = $state(null);
 
+  // Below this width the trees stack and each row of children wraps (see the
+  // matching @media block in <style>); keep the two numbers in step.
+  const COMPACT = '(max-width: 760px)';
+
   const topSites = $derived(view.sites.filter((s) => s.position !== 'bottom'));
   const bottomSites = $derived(view.sites.filter((s) => s.position === 'bottom'));
 
@@ -32,28 +36,80 @@
   function measure() {
     if (!mapEl) return;
     const mr = mapEl.getBoundingClientRect();
-    size = { w: mapEl.scrollWidth, h: mapEl.scrollHeight };
-    const centre = (el) => {
+    const compact = window.matchMedia(COMPACT).matches;
+    // offset*, not scroll*: the svg itself would keep scrollHeight from shrinking
+    size = { w: mapEl.offsetWidth, h: mapEl.offsetHeight };
+    const box = (el) => {
       const r = el.getBoundingClientRect();
-      return { x: r.left - mr.left + r.width / 2, y: r.top - mr.top + r.height / 2 };
+      const x = r.left - mr.left;
+      const y = r.top - mr.top;
+      return { cx: x + r.width / 2, cy: y + r.height / 2, top: y, bottom: y + r.height };
     };
     lines = view.edges
       .filter((e) => cardEls[e.a] && cardEls[e.b])
       .map((e) => {
-        const p = centre(cardEls[e.a]);
-        const q = centre(cardEls[e.b]);
-        return { ...e, x1: p.x, y1: p.y, x2: q.x, y2: q.y };
+        const p = box(cardEls[e.a]);
+        const q = box(cardEls[e.b]);
+        let lx = (p.cx + q.cx) / 2;
+        let ly = (p.cy + q.cy) / 2;
+        // When a row of children wraps, the midpoint of a line to the second
+        // row lands behind a card of the first row. Put the label in the gap
+        // just above the child instead, on the line itself.
+        const sameTree = cardEls[e.a].closest('.tree') === cardEls[e.b].closest('.tree');
+        if (compact && sameTree) {
+          const [hi, lo] = p.cy <= q.cy ? [p, q] : [q, p];
+          const y = lo.top - 18;
+          if (y > hi.bottom && lo.cy !== hi.cy) {
+            ly = y;
+            lx = hi.cx + ((lo.cx - hi.cx) * (y - hi.cy)) / (lo.cy - hi.cy);
+          }
+        }
+        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly };
       });
+    if (compact) tick().then(spreadLabels);
   }
+
+  // Sibling labels in the same narrow gap can touch; push overlapping pairs
+  // apart sideways (compact layout only; desktop labels keep the midpoint).
+  function spreadLabels() {
+    if (!mapEl) return;
+    const els = mapEl.querySelectorAll('.elabel');
+    const labelled = lines.filter((e) => e.label);
+    if (els.length !== labelled.length) return;
+    const items = labelled.map((e, i) => ({ e, w: els[i].offsetWidth, h: els[i].offsetHeight }));
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const [a, b] = items[i].e.lx <= items[j].e.lx ? [items[i], items[j]] : [items[j], items[i]];
+        if (Math.abs(a.e.ly - b.e.ly) >= (a.h + b.h) / 2) continue;
+        const overlap = (a.w + b.w) / 2 + 4 - (b.e.lx - a.e.lx);
+        if (overlap > 0) {
+          a.e.lx -= overlap / 2;
+          b.e.lx += overlap / 2;
+        }
+      }
+    }
+  }
+
+  // Lines follow the cards: watch the map and every card, because a card can
+  // change height (status text arriving) without the map changing size.
+  let ro;
 
   $effect(() => {
     view; // re-measure whenever the topology changes
-    tick().then(measure);
+    tick().then(() => {
+      if (ro) {
+        ro.disconnect();
+        ro.observe(mapEl);
+        for (const el of Object.values(cardEls)) if (el) ro.observe(el);
+      }
+      measure();
+    });
   });
 
   onMount(() => {
-    const ro = new ResizeObserver(() => measure());
+    ro = new ResizeObserver(() => measure());
     ro.observe(mapEl);
+    for (const el of Object.values(cardEls)) if (el) ro.observe(el);
     return () => ro.disconnect();
   });
 
@@ -104,7 +160,7 @@
     </svg>
     <div class="labels" aria-hidden="true">
       {#each lines.filter((e) => e.label) as e (e.a + '|' + e.b)}
-        <span class="elabel {edgeClass(e)}" style="left:{(e.x1 + e.x2) / 2}px; top:{(e.y1 + e.y2) / 2}px">
+        <span class="elabel {edgeClass(e)}" style="left:{e.lx}px; top:{e.ly}px">
           <span class="licon k-{e.kind}">{@html LINK_ICONS[e.kind] || ''}</span>{e.label}
         </span>
       {/each}
@@ -168,4 +224,18 @@
     padding: 2px 7px 2px 5px; border-radius: 20px; white-space: nowrap; font-weight: 500;
   }
   .elabel.dim { opacity: 0.14; } .elabel.hl { border-color: var(--accent); }
+
+  /* Narrow screens: stack the sites, let each row of children wrap into as
+     many columns as fit (two on a phone), and keep the map inside the
+     viewport. Lines and labels are measured from the DOM, so they follow. */
+  @media (max-width: 760px) {
+    .map { width: auto; padding: 18px 10px 30px; }
+    .scene { align-items: stretch; gap: 32px; }
+    .top { flex-direction: column; align-items: stretch; gap: 24px; }
+    .tree { padding: 16px 12px 22px; gap: 38px; }
+    .tree.bottom { min-width: 0; }
+    .level { align-self: stretch; flex-wrap: wrap; gap: 38px 10px; }
+    .node { width: calc(50% - 5px); max-width: 176px; min-width: 140px; padding-left: 40px; }
+    .ic { left: 10px; }
+  }
 </style>

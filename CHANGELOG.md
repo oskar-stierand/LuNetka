@@ -72,7 +72,37 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-12 21:17: Changelog introduced (this commit)
+## 2026-12-12 21:24: Map fits narrow screens; README screenshot (this commit)
+
+**What:**
+- `frontend/src/components/TopologyMap.svelte`: below 760 px width
+  (`COMPACT` media query, kept in step with the `@media` block) the sites
+  stack vertically and every row of children wraps (two columns on a phone).
+  Lines and labels are still measured from the DOM. Labels of lines to a
+  wrapped second row move into the gap just above the child (on the line),
+  and overlapping sibling labels are pushed apart sideways (`spreadLabels`).
+  The `ResizeObserver` now watches every card too, because a card can grow
+  (status text arriving) without the map changing size. Size uses `offset*`
+  instead of `scroll*`, so the SVG does not stop the map from shrinking.
+  Desktop layout is unchanged.
+- `README.md`: new "What it looks like" section with a screenshot of the
+  live map, `docs/map-preview.webp` (the example config plus two extra
+  Tailscale devices).
+
+**Why:** During Phase 2 browser testing on a mobile viewport, the full-width
+Tailscale group with three or more children overflowed past the right edge
+and could not be reached. Done in a separate Claude session
+("Fix topology map overflow on narrow screens"). The screenshot was added at the
+user's request so the README shows what LuNeta looks like.
+
+**Verified:** The session checked the map in the browser at mobile (375 px) and desktop width.
+pytest (102), `npm test` (14), `npm run check:i18n` and the build pass.
+
+**Note:** The screenshot shows the user's real network: hostnames, a LAN IP,
+Tailscale IPs. That is fine while the repository is private; review it before
+making the repository public.
+
+## 2026-12-12 21:17: Changelog introduced (`2fea717`)
 
 **What:** Added this `CHANGELOG.md` with the full history so far, and a
 `CLAUDE.md` with the rule to update it with every commit.
