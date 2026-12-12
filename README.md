@@ -20,9 +20,11 @@ overlay** sitting on top of the physical network.
 
 ## Features
 
-- **Setup in the browser** *(in progress — see [ROADMAP.md](ROADMAP.md))*:
-  on first start LuNeta shows a setup screen instead of an empty map. Until
-  the wizard lands, the topology is one YAML file.
+- **Setup in the browser**: on first start a wizard asks a few simple
+  questions (locations, internet, router, important devices, Tailscale,
+  Home Assistant / TrueNAS) and draws the map. Everything can be changed
+  later in **Settings**, protected by an admin password — no YAML needed
+  (but the YAML file is still there if you prefer it).
 - **English and Czech UI** with a language switcher; more languages are one
   JSON file each.
 - **Trees that lay themselves out**: every device says where it is plugged in
@@ -45,16 +47,20 @@ cd LuNeta
 docker compose up -d
 ```
 
-Open **http://localhost:8080**. With an empty `./data` directory you get the
-setup screen. To start from the example instead:
+Open **http://localhost:8080** — the setup wizard starts. To start from the
+example instead:
 
 ```bash
 mkdir -p data && cp config.example.yaml data/config.yaml   # edit to match your network
 docker compose restart
 ```
 
-Home Assistant / TrueNAS credentials: copy `.env.example` to `.env` and fill
-it in (the setup UI will store them in `data/secrets.yaml` instead).
+Home Assistant / TrueNAS credentials are entered in the wizard or in
+Settings → Integrations and stored in `data/secrets.yaml`. Environment
+variables from `.env` (see `.env.example`) still work as a fallback.
+
+**Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
+you will be asked to create a new one. The map and its configuration stay.
 
 ### Development (without Docker)
 
@@ -65,7 +71,8 @@ cd frontend && npm install && npm run dev                 # UI on http://localho
 ```
 
 `npm run build` puts the UI into `frontend/dist`, which the backend then
-serves on :8080. Tests: `.venv/bin/pytest`; translations: `npm run check:i18n`.
+serves on :8080. Tests: `.venv/bin/pytest` and `npm test`; translations:
+`npm run check:i18n`.
 
 ## Configuration
 
@@ -126,13 +133,27 @@ perfect for the internet uplink, dumb switches, APs, etc.
 > running LuNeta*. Running it on an always-on box on your LAN that is also on
 > your tailnet (e.g. your NAS) gives every check what it needs.
 
+## Security
+
+- The **map is read-only and open** to anyone who can reach LuNeta (like
+  most homelab dashboards) — run it on your LAN / tailnet, not on the internet.
+- **Changing anything needs the admin password**, set in the first wizard
+  step. Until it is set, whoever opens LuNeta first creates it — so do the
+  setup right after installing.
+- Passwords are stored as scrypt hashes (`data/auth.yaml`, mode 600); sessions
+  are HttpOnly, SameSite=Strict cookies, and every change also needs an
+  `X-LuNeta` header (CSRF protection). Failed logins are rate-limited.
+- Credentials for integrations never leave the server; the UI only shows
+  whether one is set.
+
 ## Architecture
 
 ```
 data/config.yaml ─► store (migrate + validate) ─► poll loop ─► checks (ping/http/tailscale/ha/truenas)
-data/secrets.yaml ─┘          │                       │ every refresh_seconds
-                              ├─ GET /api/config      │  {state, issues, config, view}
-                              └─ GET /api/status ◄────┘  {state, reason code, params}
+data/secrets.yaml ─┤          │                       │ every refresh_seconds
+data/auth.yaml ────┘          ├─ GET /api/config      │  {state, issues, config, view}
+                              ├─ GET /api/status ◄────┘  {state, reason code, params}
+                              └─ /api/admin/*  (session cookie) — save config, test checks, credentials
                                        ▲
               frontend (Svelte, frontend/dist) — draws the trees, translates reason codes
 ```

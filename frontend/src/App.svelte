@@ -1,17 +1,22 @@
 <script>
   import { onMount } from 'svelte';
+  import { api } from './lib/api.js';
   import { initLanguage, locale, t } from './lib/i18n.svelte.js';
   import Header from './components/Header.svelte';
   import Legend from './components/Legend.svelte';
   import TopologyMap from './components/TopologyMap.svelte';
   import Drawer from './components/Drawer.svelte';
-  import SetupWelcome from './components/SetupWelcome.svelte';
   import ConfigErrors from './components/ConfigErrors.svelte';
+  import Login from './components/Login.svelte';
+  import Wizard from './components/setup/Wizard.svelte';
+  import Settings from './components/settings/Settings.svelte';
 
   initLanguage(null); // browser / saved language until the config is known
 
-  let phase = $state('loading'); // loading | api_error | setup | error | ready
-  let data = $state(null); // /api/config response
+  let phase = $state('loading'); // loading | api_error | ready (data loaded)
+  let data = $state(null); // /api/config
+  let auth = $state(null); // /api/auth
+  let route = $state(location.hash || '#/'); // #/  #/settings  #/login  #/password
   let status = $state({});
   let live = $state(null);
   let lastUpdate = $state(null);
@@ -21,25 +26,53 @@
   const refresh = $derived(data?.config?.refresh_seconds || 30);
   const time = $derived(lastUpdate ? lastUpdate.toLocaleTimeString(locale()) : '');
 
-  async function loadConfig() {
-    phase = 'loading';
+  // What to show. The setup wizard takes over while there is no config.
+  const screen = $derived.by(() => {
+    if (phase !== 'ready') return phase;
+    if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
+    if (route === '#/settings') return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
+    if (route === '#/login') return auth.logged_in ? data.state : 'login';
+    return data.state; // ready | error
+  });
+
+  function go(hash) {
+    if (location.hash !== hash) history.pushState(null, '', hash === '#/' ? location.pathname : hash);
+    route = hash;
+  }
+
+  async function load() {
     try {
-      const r = await fetch('api/config', { cache: 'no-store' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      data = await r.json();
+      [data, auth] = await Promise.all([api.config(), api.auth()]);
     } catch {
       phase = 'api_error';
       return;
     }
     initLanguage(data.config?.language);
-    phase = data.state;
+    phase = 'ready';
+  }
+
+  async function refreshAuth() {
+    auth = await api.auth();
+  }
+
+  async function afterLogin() {
+    await refreshAuth();
+    if (route === '#/login') go('#/');
+  }
+
+  async function afterSetup() {
+    await load();
+    go('#/');
+  }
+
+  async function loggedOut() {
+    await refreshAuth();
+    go('#/');
   }
 
   async function loadStatus() {
     try {
-      const r = await fetch('api/status', { cache: 'no-store' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      status = await r.json();
+      status = await api.status();
       live = true;
       lastUpdate = new Date();
     } catch {
@@ -47,10 +80,15 @@
     }
   }
 
-  onMount(loadConfig);
+  onMount(() => {
+    load();
+    const onpop = () => (route = location.hash || '#/');
+    window.addEventListener('popstate', onpop);
+    return () => window.removeEventListener('popstate', onpop);
+  });
 
   $effect(() => {
-    if (phase !== 'ready') return;
+    if (screen !== 'ready') return;
     let stopped = false;
     let timer;
     const expected = Object.keys(nodes).length;
@@ -69,18 +107,32 @@
   });
 </script>
 
-<Header title={data?.config?.title || 'LuNeta'} polling={phase === 'ready'} {live} {time} />
+<Header title={data?.config?.title || 'LuNeta'} polling={screen === 'ready'} {live} {time}>
+  {#if phase === 'ready' && (screen === 'ready' || screen === 'error')}
+    {#if auth.logged_in}
+      <button class="hbtn" type="button" onclick={() => go('#/settings')}>⚙ {t('settings.title')}</button>
+    {:else}
+      <button class="hbtn" type="button" onclick={() => go('#/settings')}>{t('login.open')}</button>
+    {/if}
+  {/if}
+</Header>
 
-{#if phase === 'loading'}
+{#if screen === 'loading'}
   <p class="center muted">{t('app.loading')}</p>
-{:else if phase === 'api_error'}
+{:else if screen === 'api_error'}
   <div class="center">
     <p>{t('app.api_error')}</p>
-    <button class="btn" type="button" onclick={loadConfig}>{t('app.retry')}</button>
+    <button class="btn" type="button" onclick={load}>{t('app.retry')}</button>
   </div>
-{:else if phase === 'setup'}
-  <SetupWelcome />
-{:else if phase === 'error'}
+{:else if screen === 'wizard'}
+  <Wizard {auth} ondone={afterSetup} />
+{:else if screen === 'login'}
+  <Login min={auth.min_password} ondone={afterLogin} oncancel={data.state === 'setup' ? null : () => go('#/')} />
+{:else if screen === 'create_password'}
+  <Login mode="create" min={auth.min_password} ondone={refreshAuth} oncancel={() => go('#/')} />
+{:else if screen === 'settings'}
+  <Settings onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
+{:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
 {:else}
   <Legend />
@@ -93,8 +145,9 @@
   .center { text-align: center; margin: 64px auto; }
   .muted { color: var(--muted); }
   .foot { color: var(--muted); font-size: 11.5px; padding: 0 28px 30px; max-width: 980px; line-height: 1.5; }
-  .btn {
-    background: var(--accent); color: #04111f; border: 0; border-radius: 8px; padding: 8px 16px;
-    font: inherit; font-weight: 600; cursor: pointer;
+  .hbtn {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer;
   }
+  .hbtn:hover { border-color: var(--accent); }
 </style>

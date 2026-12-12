@@ -57,3 +57,16 @@ def test_status_after_poll(tmp_path):
         st = c.get("/api/status").json()
         assert st["router"]["state"] == "down" and st["net"]["state"] == "static"
         assert c.get("/api/healthz").json()["last_poll_age_s"] is not None
+
+
+def test_frontend_cache_headers(tmp_path, monkeypatch):
+    from backend import main
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html>")
+    (dist / "assets" / "app-abc123.js").write_text("//")
+    monkeypatch.setattr(main, "FRONTEND_DIST", dist)
+    with TestClient(main.create_app(Store(tmp_path / "data"), start_polling=False)) as c:
+        assert c.get("/").headers["cache-control"] == "no-cache"
+        assert "immutable" in c.get("/assets/app-abc123.js").headers["cache-control"]
+        assert c.get("/api/healthz").status_code == 200  # API still wins over the static mount

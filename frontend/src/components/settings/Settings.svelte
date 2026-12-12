@@ -1,0 +1,322 @@
+<script>
+  import { onMount } from 'svelte';
+  import { api, ApiError } from '../../lib/api.js';
+  import { LANGUAGES, t } from '../../lib/i18n.svelte.js';
+  import { issueText } from '../../lib/status.js';
+  import { uniqueId } from '../../lib/ids.js';
+  import { cleanNode, newMonitor, siteOf } from '../../lib/editing.js';
+  import { NODE_ICONS } from '../../lib/icons.js';
+  import DeviceForm from './DeviceForm.svelte';
+  import IntegrationsForm from '../IntegrationsForm.svelte';
+
+  let { onsaved, onclose, onloggedout } = $props();
+
+  const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'security'];
+  let tab = $state('devices');
+  let draft = $state(null);
+  let dirty = $state(false);
+  let loadError = $state('');
+  let problems = $state([]);
+  let saved = $state(false);
+  let busy = $state(false);
+
+  // device editor
+  let editing = $state(null); // form copy
+  let editingId = $state(null); // null = new device
+
+  // integrations
+  let stored = $state(null);
+  let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false } });
+  let secretsMsg = $state('');
+
+  // password
+  let pw = $state({ current: '', next: '', confirm: '' });
+  let pwMsg = $state('');
+  let pwOk = $state(false);
+
+  onMount(async () => {
+    try {
+      const res = await api.adminConfig();
+      if (res.state === 'error') {
+        loadError = t('settings.config_error');
+        return;
+      }
+      draft = res.config || { version: 2, title: '', language: 'en', refresh_seconds: 30, sites: [], nodes: [], links: [] };
+      draft.links ||= [];
+      stored = await api.secrets();
+      secrets.home_assistant.url = stored.home_assistant.url || '';
+      secrets.truenas.url = stored.truenas.url || '';
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) onloggedout?.();
+      else loadError = t('app.api_error');
+    }
+  });
+
+  const changed = () => { dirty = true; saved = false; };
+  const nodeName = (id) => draft.nodes.find((n) => n.id === id)?.name || id;
+  const nodesInSite = (siteId) => draft.nodes.filter((n) => siteOf(draft.nodes, n.id) === siteId);
+
+  // ------------------------------------------------------------ devices
+  function toForm(n) {
+    const monitor = n.monitor ? { ...newMonitor(n.monitor.type), ...n.monitor } : null;
+    if (monitor?.down_states) monitor.down_states = monitor.down_states.join(', ');
+    return {
+      ...structuredClone($state.snapshot(n)),
+      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '',
+      link: { kind: n.link?.kind || 'cable', label: n.link?.label || '' },
+      monitor, fieldRows: Object.entries(n.fields || {}),
+    };
+  }
+
+  function edit(n) {
+    editingId = n.id;
+    editing = toForm(n);
+  }
+
+  function addDevice() {
+    const parent = draft.nodes.find((n) => n.type === 'router') || draft.nodes[0];
+    editingId = null;
+    editing = toForm({ id: '', type: 'server', name: '', parent: parent?.id, site: parent ? '' : draft.sites[0]?.id,
+      monitor: { type: 'ping' } });
+  }
+
+  function applyEdit() {
+    const form = $state.snapshot(editing);
+    if (!form.parent && !form.site) form.site = draft.sites[0]?.id;
+    if (editingId === null) {
+      form.id = uniqueId(form.name || form.type, new Set(draft.nodes.map((n) => n.id)), 'device');
+      draft.nodes.push(cleanNode(form));
+    } else {
+      draft.nodes[draft.nodes.findIndex((n) => n.id === editingId)] = cleanNode(form);
+    }
+    editing = null;
+    changed();
+  }
+
+  function deleteNode() {
+    draft.nodes = draft.nodes.filter((n) => n.id !== editingId);
+    draft.links = draft.links.filter((l) => l.a !== editingId && l.b !== editingId);
+    editing = null;
+    changed();
+  }
+
+  // ------------------------------------------------------------ sites / links
+  function addSite() {
+    const id = uniqueId(t('wizard.defaults.site'), new Set(draft.sites.map((s) => s.id)), 'site');
+    draft.sites.push({ id, name: t('wizard.defaults.site') });
+    changed();
+  }
+
+  function addLink() {
+    const [a, b] = draft.nodes;
+    if (a && b) draft.links.push({ a: a.id, b: b.id, kind: 'tailscale', label: '' });
+    changed();
+  }
+
+  // ------------------------------------------------------------ save
+  async function save() {
+    busy = true;
+    problems = [];
+    try {
+      const payload = $state.snapshot(draft);
+      payload.links = payload.links.map((l) => (l.label ? l : { a: l.a, b: l.b, kind: l.kind }));
+      await api.saveConfig(payload);
+      dirty = false;
+      saved = true;
+      onsaved?.();
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return onloggedout?.();
+      problems = e instanceof ApiError && e.issues.length ? e.issues.map((i) => `${issueText(i)} (${i.path})`) : [t('app.api_error')];
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function saveSecrets() {
+    secretsMsg = '';
+    const s = $state.snapshot(secrets);
+    try {
+      stored = await api.saveSecrets({
+        home_assistant: { url: s.home_assistant.url, token: s.home_assistant.token || null },
+        truenas: { url: s.truenas.url, api_key: s.truenas.api_key || null },
+      });
+      secrets.home_assistant.token = '';
+      secrets.truenas.api_key = '';
+      secretsMsg = t('settings.saved');
+    } catch {
+      secretsMsg = t('app.api_error');
+    }
+  }
+
+  async function clearSecret(kind) {
+    stored = await api.saveSecrets(kind === 'ha' ? { home_assistant: { token: '' } } : { truenas: { api_key: '' } });
+  }
+
+  async function changePassword() {
+    pwMsg = '';
+    pwOk = false;
+    if (pw.next.length < 8) return (pwMsg = t('wizard.password.too_short', { min: 8 }));
+    if (pw.next !== pw.confirm) return (pwMsg = t('wizard.password.mismatch'));
+    try {
+      await api.changePassword(pw.current, pw.next);
+      pw = { current: '', next: '', confirm: '' };
+      pwOk = true;
+      pwMsg = t('settings.password_changed');
+    } catch (e) {
+      pwMsg = e instanceof ApiError && e.status === 401 ? t('login.wrong') : t('app.api_error');
+    }
+  }
+
+  async function logout() {
+    await api.logout();
+    onloggedout?.();
+  }
+
+  function close() {
+    if (dirty && !confirm(t('settings.discard'))) return;
+    onclose?.();
+  }
+</script>
+
+<main class="panel wide">
+  <div class="head">
+    <h2>{t('settings.title')}</h2>
+    <span class="spacer"></span>
+    {#if dirty}<span class="badge">{t('settings.unsaved')}</span>{:else if saved}<span class="ok-msg">✓ {t('settings.saved')}</span>{/if}
+    <button class="btn" type="button" onclick={save} disabled={!dirty || busy || !draft}>{t('common.save')}</button>
+    <button class="btn secondary" type="button" onclick={close}>{t('settings.to_map')}</button>
+  </div>
+
+  {#if problems.length}
+    <ul class="problems" role="alert">{#each problems as p, i (i)}<li>{p}</li>{/each}</ul>
+  {/if}
+
+  {#if loadError}
+    <p class="problems">{loadError}</p>
+  {:else if !draft}
+    <p class="hint">{t('app.loading')}</p>
+  {:else}
+    <nav class="tabs" aria-label={t('settings.title')}>
+      {#each TABS as x (x)}
+        <button type="button" class="tab" class:on={tab === x} onclick={() => (tab = x)}>{t(`settings.tabs.${x}`)}</button>
+      {/each}
+    </nav>
+
+    {#if tab === 'devices'}
+      {#if editing && editingId === null}
+        <h3>{t('settings.new_device')}</h3>
+        <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
+      {:else}
+        <button class="btn secondary small" type="button" onclick={addDevice} disabled={!!editing}>+ {t('wizard.site.add_device')}</button>
+      {/if}
+      {#each draft.sites as s (s.id)}
+        <h3>{s.name}</h3>
+        {#each nodesInSite(s.id) as n (n.id)}
+          {#if editing && editingId === n.id}
+            <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites}
+              onapply={applyEdit} oncancel={() => (editing = null)} ondelete={deleteNode} />
+          {:else}
+            <div class="item">
+              <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
+              <span class="nm"><b>{n.name}</b>
+                <small>{n.parent ? t('settings.via', { parent: nodeName(n.parent) }) : t('settings.root')}{n.address ? ` · ${n.address}` : ''}</small></span>
+              <span class="tag">{t(`monitor.${n.monitor?.type || 'none'}`)}</span>
+              <button class="btn secondary small" type="button" onclick={() => edit(n)} disabled={!!editing}>{t('common.edit')}</button>
+            </div>
+          {/if}
+        {/each}
+      {/each}
+
+    {:else if tab === 'sites'}
+      <p class="hint">{t('settings.sites_hint')}</p>
+      {#each draft.sites as s, i (s.id)}
+        <div class="item">
+          <input class="input" bind:value={s.name} oninput={changed} aria-label={t('wizard.sites.name')} />
+          <select class="input pos" value={s.position || 'top'} onchange={(e) => { s.position = e.currentTarget.value; changed(); }} aria-label={t('settings.position')}>
+            <option value="top">{t('settings.position_top')}</option>
+            <option value="bottom">{t('settings.position_bottom')}</option>
+          </select>
+          <button class="btn link" type="button" disabled={draft.nodes.some((n) => n.site === s.id)}
+            title={t('settings.site_not_empty')} onclick={() => { draft.sites.splice(i, 1); changed(); }}>{t('common.remove')}</button>
+        </div>
+      {/each}
+      <button class="btn secondary small" type="button" onclick={addSite}>+ {t('wizard.sites.add')}</button>
+
+    {:else if tab === 'links'}
+      <p class="hint">{t('settings.links_hint')}</p>
+      {#each draft.links as l, i (i)}
+        <div class="item">
+          <select class="input" bind:value={l.a} onchange={changed}>{#each draft.nodes as n (n.id)}<option value={n.id}>{n.name}</option>{/each}</select>
+          <span>↔</span>
+          <select class="input" bind:value={l.b} onchange={changed}>{#each draft.nodes as n (n.id)}<option value={n.id}>{n.name}</option>{/each}</select>
+          <select class="input" bind:value={l.kind} onchange={changed}>
+            {#each ['cable', 'wifi', 'internet', 'tailscale'] as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
+          </select>
+          <input class="input" bind:value={l.label} oninput={changed} placeholder={t('settings.link_label')} />
+          <button class="btn link" type="button" onclick={() => { draft.links.splice(i, 1); changed(); }}>×</button>
+        </div>
+      {/each}
+      <button class="btn secondary small" type="button" onclick={addLink} disabled={draft.nodes.length < 2}>+ {t('settings.add_link')}</button>
+
+    {:else if tab === 'general'}
+      <label class="field"><span>{t('wizard.welcome.name')}</span><input class="input" bind:value={draft.title} oninput={changed} /></label>
+      <div class="grid2">
+        <label class="field"><span>{t('settings.default_language')}</span>
+          <select class="input" bind:value={draft.language} onchange={changed}>
+            {#each LANGUAGES as l (l.code)}<option value={l.code}>{l.name}</option>{/each}
+          </select>
+          <small>{t('settings.default_language_hint')}</small></label>
+        <label class="field"><span>{t('settings.refresh')}</span>
+          <input class="input" type="number" min="5" max="3600" bind:value={draft.refresh_seconds} oninput={changed} /></label>
+      </div>
+
+    {:else if tab === 'integrations'}
+      <p class="hint">{t('settings.integrations_hint')}</p>
+      <IntegrationsForm bind:secrets {stored} />
+      <div class="actions">
+        <span>
+          {#if stored?.home_assistant.token_set}<button class="btn link" type="button" onclick={() => clearSecret('ha')}>{t('settings.clear_ha')}</button>{/if}
+          {#if stored?.truenas.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('tn')}>{t('settings.clear_tn')}</button>{/if}
+        </span>
+        <span class="spacer"></span>
+        {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}
+        <button class="btn" type="button" onclick={saveSecrets}>{t('settings.save_integrations')}</button>
+      </div>
+
+    {:else if tab === 'security'}
+      <h3>{t('settings.change_password')}</h3>
+      <div class="narrow">
+        <label class="field"><span>{t('settings.current_password')}</span>
+          <input class="input" type="password" bind:value={pw.current} autocomplete="current-password" /></label>
+        <label class="field"><span>{t('settings.new_password')}</span>
+          <input class="input" type="password" bind:value={pw.next} autocomplete="new-password" /></label>
+        <label class="field"><span>{t('wizard.password.confirm')}</span>
+          <input class="input" type="password" bind:value={pw.confirm} autocomplete="new-password" /></label>
+        {#if pwMsg}<p class={pwOk ? 'ok-msg' : 'problems'}>{pwMsg}</p>{/if}
+        <button class="btn" type="button" onclick={changePassword} disabled={!pw.current || !pw.next}>{t('settings.change_password')}</button>
+      </div>
+      <h3>{t('settings.session')}</h3>
+      <button class="btn secondary" type="button" onclick={logout}>{t('settings.logout')}</button>
+    {/if}
+  {/if}
+</main>
+
+<style>
+  .wide { max-width: 900px; }
+  .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .head h2 { margin: 0; }
+  .spacer { flex: 1; }
+  .badge { font-size: 12px; color: var(--amber); }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 18px; flex-wrap: wrap; }
+  .tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; cursor: pointer; font: inherit; }
+  .tab.on { color: var(--text); border-bottom-color: var(--accent); }
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .item .input { flex: 1; min-width: 0; }
+  .item .pos { flex: 0 0 170px; }
+  .ic { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .ic :global(svg) { width: 100%; height: 100%; display: block; }
+  .nm { flex: 1; display: flex; flex-direction: column; font-size: 13px; }
+  .nm small { color: var(--muted); font-size: 11.5px; }
+  .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; color: var(--muted); }
+  .narrow { max-width: 380px; }
+</style>

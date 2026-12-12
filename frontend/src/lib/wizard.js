@@ -1,0 +1,135 @@
+// The setup wizard collects plain answers; buildConfig() turns them into a
+// version-2 config (see backend/schema.py). Pure functions — tested with
+// `npm test` (node --test).
+import { key, uniqueId } from './ids.js';
+
+export const INTERNET_KINDS = ['fiber', 'cable', 'dsl', 'mobile', 'satellite', 'other'];
+export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'hub', 'ap', 'switch', 'router', 'other'];
+
+export function newDevice(via = 'router') {
+  return { key: key(), name: '', type: 'server', address: '', via, link: via === 'ap' ? 'wifi' : 'cable' };
+}
+
+export function newSite(name = '') {
+  return {
+    key: key(),
+    name,
+    internet: { kind: 'fiber', provider: '', speed: '' },
+    router: { name: '', address: '' },
+    switch: { enabled: false, name: '', address: '' },
+    ap: { enabled: false, name: '', address: '' },
+    devices: [],
+  };
+}
+
+export function newAnswers({ language = 'en', siteName = '' } = {}) {
+  return {
+    title: '',
+    language,
+    sites: [newSite(siteName)],
+    tailscale: { enabled: false, devices: [] },
+  };
+}
+
+const clean = (s) => String(s ?? '').trim();
+const joinMeta = (...parts) => parts.map(clean).filter(Boolean).join(' · ') || undefined;
+const drop = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ''));
+
+/**
+ * @param answers  wizard state (newAnswers shape)
+ * @param labels   translated defaults: {network, internet, router, switch, ap, tailscale,
+ *                 internetKind: {fiber: 'Fiber', ...}}
+ */
+export function buildConfig(answers, labels) {
+  const siteIds = new Set();
+  const nodeIds = new Set();
+  const nodes = [];
+  const sites = [];
+  const pingIf = (address) => (clean(address) ? { type: 'ping' } : undefined);
+
+  for (const s of answers.sites) {
+    const siteName = clean(s.name) || labels.site;
+    const site = uniqueId(siteName, siteIds, 'site');
+    sites.push({ id: site, name: siteName });
+
+    const net = uniqueId(`${site}-internet`, nodeIds);
+    nodes.push(drop({
+      id: net, type: 'internet', name: labels.internet, site,
+      meta: joinMeta(labels.internetKind[s.internet.kind], s.internet.provider, s.internet.speed),
+    }));
+
+    const router = uniqueId(`${site}-router`, nodeIds);
+    nodes.push(drop({
+      id: router, type: 'router', name: clean(s.router.name) || labels.router, parent: net,
+      link: drop({ kind: 'internet', label: clean(s.internet.speed) || undefined }),
+      address: clean(s.router.address) || undefined, hub: true, monitor: pingIf(s.router.address),
+    }));
+
+    let sw = null;
+    if (s.switch.enabled) {
+      sw = uniqueId(`${site}-switch`, nodeIds);
+      nodes.push(drop({
+        id: sw, type: 'switch', name: clean(s.switch.name) || labels.switch, parent: router,
+        link: { kind: 'cable' }, address: clean(s.switch.address) || undefined,
+        hub: true, monitor: pingIf(s.switch.address),
+      }));
+    }
+
+    let ap = null;
+    if (s.ap.enabled) {
+      ap = uniqueId(`${site}-ap`, nodeIds);
+      nodes.push(drop({
+        id: ap, type: 'ap', name: clean(s.ap.name) || labels.ap, parent: sw || router,
+        link: { kind: 'cable' }, address: clean(s.ap.address) || undefined, monitor: pingIf(s.ap.address),
+      }));
+    }
+
+    const parentFor = { router, switch: sw || router, ap: ap || sw || router };
+    for (const d of s.devices) {
+      const name = clean(d.name);
+      if (!name) continue; // empty rows are ignored
+      nodes.push(drop({
+        id: uniqueId(name, nodeIds, 'device'), type: d.type || 'other', name,
+        parent: parentFor[d.via] || router, link: { kind: d.link === 'wifi' ? 'wifi' : 'cable' },
+        address: clean(d.address) || undefined, monitor: pingIf(d.address),
+      }));
+    }
+  }
+
+  if (answers.tailscale.enabled) {
+    const site = uniqueId('tailscale', siteIds);
+    sites.push({ id: site, name: labels.tailscale, position: 'bottom' });
+    const tailnet = uniqueId('tailnet', nodeIds);
+    nodes.push({ id: tailnet, type: 'tailscale', name: labels.tailscale, site });
+    for (const d of answers.tailscale.devices) {
+      const name = clean(d.name);
+      const address = clean(d.address);
+      if (!name || !address) continue;
+      nodes.push({
+        id: uniqueId(name, nodeIds, 'device'), type: d.type || 'other', name, parent: tailnet,
+        link: { kind: 'tailscale', label: address }, address, monitor: { type: 'tailscale' },
+      });
+    }
+  }
+
+  return {
+    version: 2,
+    title: clean(answers.title) || labels.network,
+    language: answers.language,
+    refresh_seconds: 30,
+    sites,
+    nodes,
+    links: [],
+  };
+}
+
+/** Problems that block moving on from a step: list of i18n keys (empty = ok). */
+export function stepProblems(step, answers, extra = {}) {
+  const p = [];
+  if (step === 'password') {
+    if ((extra.password || '').length < (extra.min || 8)) p.push('wizard.password.too_short');
+    else if (extra.password !== extra.confirm) p.push('wizard.password.mismatch');
+  }
+  if (step === 'sites' && !answers.sites.some((s) => clean(s.name))) p.push('wizard.sites.need_one');
+  return p;
+}

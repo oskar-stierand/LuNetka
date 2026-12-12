@@ -111,19 +111,25 @@ class Store:
         _atomic_write(self.config_path, dump_config(cfg))
 
     # ------------------------------------------------------------ secrets
-    def load_secrets(self) -> Secrets:
-        """File values win; environment variables (HA_URL, …) fill the gaps."""
+    def load_secrets_file(self) -> Secrets:
+        """Only what is stored in secrets.yaml (what the UI edits)."""
         data: dict = {}
         if self.secrets_path.exists():
             data = yaml.safe_load(self.secrets_path.read_text(encoding="utf-8")) or {}
         ha = data.get("home_assistant") or {}
         tn = data.get("truenas") or {}
+        return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
+                       truenas_url=tn.get("url"), truenas_key=tn.get("api_key"))
+
+    def load_secrets(self) -> Secrets:
+        """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
+        f = self.load_secrets_file()
         env = os.environ.get
         return Secrets(
-            ha_url=ha.get("url") or env("HA_URL") or None,
-            ha_token=ha.get("token") or env("HA_TOKEN") or None,
-            truenas_url=tn.get("url") or env("TRUENAS_URL") or None,
-            truenas_key=tn.get("api_key") or env("TRUENAS_KEY") or None,
+            ha_url=f.ha_url or env("HA_URL") or None,
+            ha_token=f.ha_token or env("HA_TOKEN") or None,
+            truenas_url=f.truenas_url or env("TRUENAS_URL") or None,
+            truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
         )
 
     def save_secrets(self, s: Secrets) -> None:

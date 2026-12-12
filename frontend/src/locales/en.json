@@ -52,7 +52,7 @@
     "reachable": "reachable",
     "unreachable": "unreachable",
     "http_status": "HTTP {status}",
-    "integration_not_configured": "{integration} is not connected yet",
+    "integration_not_configured": "{integration}: address or access key is missing",
     "integration_unreachable": "{integration} is unreachable",
     "entity_state": "{entity} = {value}",
     "truenas_up": "up · {version}",
@@ -63,22 +63,13 @@
     "tailscale_relay": "via relay {relay}",
     "offline": "offline",
     "unknown_monitor": "unknown check type “{type}”",
-    "poll_error": "check failed: {error}"
+    "poll_error": "check failed: {error}",
+    "integration_ok": "connected",
+    "integration_unauthorized": "{integration} rejected the credentials"
   },
   "setup": {
     "title": "Welcome to LuNeta",
-    "intro": "LuNeta draws a live map of your network and shows which devices are online. It is not set up yet.",
-    "wizard_title": "What the setup will ask you",
-    "steps": {
-      "welcome": "Language and a name for your network",
-      "password": "An admin password, so only you can change the setup",
-      "sites": "Your locations — for example Home or Cottage",
-      "devices": "For each location: the internet connection, the router and your important devices",
-      "tailscale": "Whether you use Tailscale — devices can be added with one click",
-      "integrations": "Optional: Home Assistant and TrueNAS",
-      "done": "Done — your live map appears"
-    },
-    "coming": "The setup wizard arrives in the next version. Until then, put a config.yaml into the data directory (see config.example.yaml) and restart LuNeta."
+    "intro": "LuNeta draws a live map of your network and shows which devices are online. It is not set up yet."
   },
   "errors": {
     "title": "The configuration could not be loaded",
@@ -97,6 +88,214 @@
     "node_without_site": "Device “{node}” has neither a location nor a parent device.",
     "monitor_needs_target": "Device “{node}” is checked by {monitor} but has no address.",
     "parent_cycle": "These devices are connected in a loop: {nodes}.",
-    "link_node_not_found": "A link refers to device “{node}”, which does not exist."
+    "link_node_not_found": "A link refers to device “{node}”, which does not exist.",
+    "password_too_short": "The password must have at least {min} characters."
+  },
+  "common": {
+    "back": "Back",
+    "next": "Next",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "done": "Done",
+    "edit": "Edit",
+    "name": "Name",
+    "remove": "Remove",
+    "test": "Test",
+    "testing": "testing…",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "node_type": {
+    "internet": "Internet",
+    "modem5g": "5G / LTE modem",
+    "router": "Router",
+    "switch": "Switch",
+    "ap": "Wi-Fi access point",
+    "hub": "Smart-home hub",
+    "nas": "NAS",
+    "server": "Server",
+    "pi": "Raspberry Pi / mini PC",
+    "desktop": "Desktop PC",
+    "laptop": "Laptop",
+    "phone": "Phone / tablet",
+    "tailscale": "Tailscale",
+    "other": "Other"
+  },
+  "login": {
+    "title": "Log in",
+    "lead": "Enter the admin password to change the setup.",
+    "password": "Password",
+    "submit": "Log in",
+    "wrong": "Wrong password.",
+    "too_many": "Too many attempts. Try again in {seconds} s.",
+    "open": "Log in",
+    "create_title": "Create an admin password",
+    "create_lead": "Settings are protected by a password (at least {min} characters). The map stays visible to everyone on your network."
+  },
+  "integrations": {
+    "url": "Address (URL)",
+    "ha_token": "Long-lived access token",
+    "tn_key": "API key",
+    "ha_hint": "Lets LuNeta read the state of any Home Assistant entity. Token: your HA profile → Security → Long-lived access tokens.",
+    "tn_hint": "Lets LuNeta check your TrueNAS and show its version. API key: TrueNAS → Settings → API Keys.",
+    "verify_tls": "Verify the HTTPS certificate (turn off for a self-signed certificate)",
+    "keep": "saved — leave empty to keep"
+  },
+  "wizard": {
+    "progress": "Step {step} of {total}",
+    "welcome": {
+      "lead": "A few simple questions and your map is ready. You can change everything later.",
+      "name": "Name of your network",
+      "name_hint": "Shown at the top of the map."
+    },
+    "password": {
+      "title": "Admin password",
+      "lead": "Only someone with this password can change the setup (at least {min} characters). The map itself stays visible to everyone on your network.",
+      "confirm": "Repeat password",
+      "too_short": "The password must have at least {min} characters.",
+      "mismatch": "The passwords do not match.",
+      "done": "The admin password is set.",
+      "already": "An admin password already exists — reload the page and log in."
+    },
+    "sites": {
+      "title": "Where is your equipment?",
+      "lead": "Each location gets its own tree on the map — for example your home and a cottage. One is enough.",
+      "name": "Location name",
+      "example1": "e.g. Home",
+      "example2": "e.g. Cottage",
+      "add": "Add location",
+      "need_one": "Enter at least one location."
+    },
+    "site": {
+      "lead": "Describe how this location connects to the internet and which devices you want to see.",
+      "internet": "Internet connection",
+      "provider": "Provider (optional)",
+      "provider_ph": "e.g. O2",
+      "speed": "Speed (optional)",
+      "speed_ph": "e.g. 1 Gbit or 100/30 Mbit",
+      "router": "Router",
+      "router_hint": "The box your internet comes into. Its IP address is usually 192.168.0.1 or 192.168.1.1 — with an address, LuNeta checks that it is online.",
+      "address": "IP address",
+      "address_optional": "IP address (optional)",
+      "more": "Behind the router",
+      "has_switch": "There is a network switch behind the router",
+      "has_ap": "There is a separate Wi-Fi access point",
+      "devices": "Important devices",
+      "devices_hint": "Add what you want to keep an eye on — NAS, servers, Home Assistant… With an IP address the device is checked by ping; without one it is only drawn.",
+      "type": "Type",
+      "via": "Connected to",
+      "link": "Connection",
+      "add_device": "Add device",
+      "via_router": "the router",
+      "via_switch": "the switch",
+      "via_ap": "the Wi-Fi access point"
+    },
+    "internet": {
+      "kinds": {
+        "fiber": "Fiber",
+        "cable": "Cable",
+        "dsl": "DSL",
+        "mobile": "Mobile (4G/5G)",
+        "satellite": "Satellite",
+        "other": "Other"
+      }
+    },
+    "quick": {
+      "nas": "NAS",
+      "server": "Server",
+      "pi": "Home Assistant",
+      "desktop": "PC"
+    },
+    "tailscale": {
+      "title": "Do you use Tailscale?",
+      "lead": "Tailscale connects your devices into a private network wherever they are. LuNeta can show which of them are online.",
+      "question": "Do you use Tailscale?",
+      "address": "Tailscale IP or hostname",
+      "devices_hint": "Add the devices you want to see (laptop, phone…). You find their addresses in the Tailscale app or admin console.",
+      "later": "Automatic import of all Tailscale devices is coming in the next version."
+    },
+    "integrations": {
+      "title": "Connect your services (optional)",
+      "lead": "If you use Home Assistant or TrueNAS, LuNeta can read their status directly. You can skip this and add it later in Settings."
+    },
+    "review": {
+      "title": "Check and save",
+      "lead": "This is what LuNeta will draw. After saving you will see the live map.",
+      "save": "Save and show the map",
+      "monitored": "{count} of {total} devices will be checked."
+    },
+    "defaults": {
+      "network": "My network",
+      "site": "Home",
+      "internet": "Internet",
+      "router": "Router",
+      "switch": "Switch",
+      "ap": "Wi-Fi access point"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "to_map": "Back to map",
+    "unsaved": "Unsaved changes",
+    "saved": "Saved",
+    "discard": "Discard unsaved changes?",
+    "config_error": "The configuration file has errors and cannot be edited here. Fix the file and restart LuNeta.",
+    "tabs": {
+      "devices": "Devices",
+      "sites": "Locations",
+      "links": "Extra links",
+      "general": "General",
+      "integrations": "Integrations",
+      "security": "Password"
+    },
+    "new_device": "New device",
+    "via": "via {parent}",
+    "root": "top of the tree",
+    "connected_to": "Connected to",
+    "no_parent": "— nothing (top of a tree) —",
+    "site": "Location",
+    "link_label": "Label (e.g. speed)",
+    "meta": "Subtitle",
+    "meta_ph": "e.g. model or role",
+    "hub": "Highlight as a central device",
+    "fields": "Details",
+    "fields_hint": "Extra facts shown in the device detail (model, serial number…).",
+    "field_key": "Name",
+    "field_value": "Value",
+    "add_field": "Add detail",
+    "delete_has_children": "Other devices are connected to this one. Connect them elsewhere first.",
+    "target": "Target (default: device address)",
+    "port": "TCP port (optional)",
+    "timeout": "Timeout (s)",
+    "max_status": "Highest OK HTTP status",
+    "entity": "Entity ID",
+    "monitor_help": {
+      "ping": "Checks that the device answers. With a port, a TCP connection is tried instead of ICMP.",
+      "http": "Loads a web address and checks the response code.",
+      "tailscale": "Asks Tailscale whether the device is online (direct or via relay).",
+      "home_assistant": "Reads an entity's state from Home Assistant (credentials under Integrations).",
+      "truenas": "Checks the TrueNAS API (credentials under Integrations)."
+    },
+    "sites_hint": "Each location is one tree on the map. “Bottom” trees span the full width — handy for a Tailscale overlay.",
+    "position": "Position",
+    "position_top": "Top (side by side)",
+    "position_bottom": "Bottom (full width)",
+    "site_not_empty": "Only empty locations can be removed.",
+    "links_hint": "Connections drawn in addition to the trees, e.g. a device that is also reachable via Tailscale.",
+    "add_link": "Add link",
+    "default_language": "Default language",
+    "default_language_hint": "Used when a browser has no language chosen yet.",
+    "refresh": "Check every (seconds)",
+    "integrations_hint": "Credentials are stored on the server only and are never shown again.",
+    "save_integrations": "Save integrations",
+    "clear_ha": "Remove Home Assistant token",
+    "clear_tn": "Remove TrueNAS key",
+    "change_password": "Change password",
+    "current_password": "Current password",
+    "new_password": "New password",
+    "password_changed": "Password changed. Other browsers have been logged out.",
+    "session": "Session",
+    "logout": "Log out"
   }
 }

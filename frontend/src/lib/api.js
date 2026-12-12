@@ -1,0 +1,45 @@
+// Thin fetch wrapper for the LuNeta API.
+// Mutating requests carry `X-LuNeta: 1` (required by the backend as CSRF protection).
+
+export class ApiError extends Error {
+  constructor(status, body) {
+    super(body?.error || body?.detail || `HTTP ${status}`);
+    this.status = status;
+    this.body = body || {};
+    this.issues = body?.issues || [];
+  }
+}
+
+async function request(method, path, body) {
+  const opts = { method, cache: 'no-store', headers: {} };
+  if (method !== 'GET') opts.headers['X-LuNeta'] = '1';
+  if (body !== undefined) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const r = await fetch(path.replace(/^\//, ''), opts);
+  let data = null;
+  try {
+    data = await r.json();
+  } catch {
+    /* empty or non-JSON body */
+  }
+  if (!r.ok) throw new ApiError(r.status, data);
+  return data;
+}
+
+export const api = {
+  config: () => request('GET', '/api/config'),
+  status: () => request('GET', '/api/status'),
+  auth: () => request('GET', '/api/auth'),
+  setupPassword: (password) => request('POST', '/api/setup/password', { password }),
+  login: (password) => request('POST', '/api/login', { password }),
+  logout: () => request('POST', '/api/logout'),
+  adminConfig: () => request('GET', '/api/admin/config'),
+  saveConfig: (config) => request('PUT', '/api/admin/config', config),
+  check: (node) => request('POST', '/api/admin/check', { node }),
+  secrets: () => request('GET', '/api/admin/secrets'),
+  saveSecrets: (data) => request('PUT', '/api/admin/secrets', data),
+  testIntegration: (data) => request('POST', '/api/admin/integrations/test', data),
+  changePassword: (current, next) => request('POST', '/api/admin/password', { current, new: next }),
+};

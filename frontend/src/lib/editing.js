@@ -1,0 +1,81 @@
+// Helpers for the settings editor (pure functions; tested with `npm test`).
+
+export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas'];
+
+/** Default monitor of a given type (what the form starts with). */
+export function newMonitor(type) {
+  switch (type) {
+    case 'ping': return { type, target: '', port: '', timeout: 2 };
+    case 'http': return { type, url: 'http://', timeout: 5, max_status: 400, verify_tls: true };
+    case 'tailscale': return { type, target: '' };
+    case 'home_assistant': return { type, entity: '', verify_tls: true };
+    case 'truenas': return { type, verify_tls: true };
+    default: return null;
+  }
+}
+
+const NUMERIC = new Set(['port', 'timeout', 'max_status']);
+
+/** Form values → config values: drop empty strings, convert numbers. */
+export function cleanMonitor(m) {
+  if (!m || !m.type) return undefined;
+  const out = {};
+  for (const [k, v] of Object.entries(m)) {
+    if (v === '' || v === null || v === undefined) continue;
+    if (NUMERIC.has(k)) {
+      const n = Number(v);
+      if (!Number.isNaN(n)) out[k] = n;
+    } else if (k === 'down_states' && typeof v === 'string') {
+      out[k] = v.split(',').map((s) => s.trim()).filter(Boolean);
+    } else {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+/** A node as edited in the form → a clean config node. */
+export function cleanNode(n) {
+  const out = { id: n.id, type: n.type || 'other', name: String(n.name || '').trim() || n.id };
+  if (n.parent) {
+    out.parent = n.parent;
+    if (n.site) out.site = n.site; // explicit site on a child = shown as root of another tree
+    const link = { kind: n.link?.kind || 'cable' };
+    if (n.link?.label?.trim()) link.label = n.link.label.trim();
+    out.link = link;
+  } else {
+    out.site = n.site;
+  }
+  for (const k of ['address', 'meta']) if (n[k]?.trim?.()) out[k] = n[k].trim();
+  if (n.hub) out.hub = true;
+  const fields = Object.fromEntries((n.fieldRows || Object.entries(n.fields || {}))
+    .map(([k, v]) => [String(k).trim(), String(v ?? '').trim()]).filter(([k]) => k));
+  if (Object.keys(fields).length) out.fields = fields;
+  const m = cleanMonitor(n.monitor);
+  if (m) out.monitor = m;
+  return out;
+}
+
+/** Ids of `id` and everything below it (to keep the parent picker free of loops). */
+export function descendants(nodes, id) {
+  const out = new Set([id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const n of nodes) if (n.parent && out.has(n.parent) && !out.has(n.id)) { out.add(n.id); grew = true; }
+  }
+  return out;
+}
+
+/** Site a node ends up in (own site or inherited from its parents). */
+export function siteOf(nodes, id) {
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+  const seen = new Set();
+  let cur = byId[id];
+  while (cur && !seen.has(cur.id)) {
+    if (cur.site) return cur.site;
+    seen.add(cur.id);
+    cur = cur.parent ? byId[cur.parent] : null;
+  }
+  return null;
+}

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check:i18n": "node scripts/check-i18n.js"
+    "check:i18n": "node scripts/check-i18n.js",
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

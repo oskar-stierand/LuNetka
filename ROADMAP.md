@@ -43,20 +43,26 @@ Repo je zatím soukromé.
       jednotlivých kontrol místo globálního `verify=False`; ping na macOS
       (jednotky `-W`)
 
-## Fáze 1: Nastavovací UI (MVP)
+## Fáze 1: Nastavovací UI (MVP) ✅
 
-- [ ] **První spuštění:** když konfigurace chybí, místo mapy se otevře průvodce
-- [ ] **Heslo správce** se nastaví v prvním kroku průvodce, editace a
-      nastavení jsou jen po přihlášení, mapa může zůstat jen ke čtení
-- [ ] API pro úpravy konfigurace (uzly, skupiny/stromy, propojení, nastavení)
-- [ ] **Uzly:** formulář s typem, jménem a IP, výběr způsobu sledování
-      (ping / http / tailscale / home_assistant / truenas) s poli podle něj
-- [ ] **Tlačítko „Otestovat“** spustí měření hned a ukáže výsledek
-- [ ] **Propojení:** typ linky (kabel / WiFi / internet / Tailscale) a rychlost
-- [ ] **Stromy:** uzly mezi řádky přetahovat myší, vedle živý náhled mapy
-- [ ] **Integrace:** stránka pro adresu a token Home Assistantu a TrueNASu,
-      ukládání do `/data`, v UI jen maskovaně
-- [ ] Po uložení se změny projeví hned, bez restartu kontejneru
+- [x] **První spuštění:** když konfigurace chybí, otevře se průvodce
+      (jazyk a název → heslo → lokality → pro každou lokalitu internet,
+      router, switch / AP a důležitá zařízení → Tailscale → integrace →
+      souhrn → uložit)
+- [x] **Heslo správce** v prvním kroku průvodce (scrypt, `data/auth.yaml`),
+      přihlášení přes HttpOnly cookie, ochrana proti CSRF (`X-LuNeta`
+      hlavička + SameSite), omezení pokusů o přihlášení, změna hesla
+      odhlásí ostatní prohlížeče. Mapa zůstává jen ke čtení pro všechny.
+- [x] API pro úpravy konfigurace (`/api/admin/*`)
+- [x] **Nastavení:** zařízení (formulář s typem, připojením, adresou, kontrolou
+      podle typu a podrobnostmi), lokality, spoje navíc, obecné, integrace, heslo
+- [x] **Tlačítko „Otestovat“** u zařízení i integrací
+- [x] **Integrace:** Home Assistant a TrueNAS, tokeny jen na serveru,
+      v UI maskované
+- [x] Po uložení se změny projeví hned (okamžitá kontrola nové topologie)
+- Přetahování uzlů mezi řádky už není potřeba: řádky stromu se skládají
+  samy z „Připojeno k“. Místo živého náhledu mapy ukazuje průvodce souhrn
+  jako strom.
 
 ## Fáze 2: Pomoc při zakládání
 

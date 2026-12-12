@@ -1,11 +1,24 @@
 """LuNeta — live network topology map.
 
 Loads the topology from the data directory, polls every node's monitor on a
-schedule and serves the topology (/api/config), live statuses (/api/status)
-and the built frontend (frontend/dist).
+schedule and serves the topology, live statuses, the setup/admin API and the
+built frontend (frontend/dist).
+
+Public (read-only, for the map):
+    GET  /api/config  /api/status  /api/healthz  /api/auth
+Setup (only while no admin password exists):
+    POST /api/setup/password
+Session:
+    POST /api/login  /api/logout
+Admin (session cookie + `X-LuNeta: 1` header):
+    GET/PUT /api/admin/config      full config incl. monitors / replace it
+    POST    /api/admin/check       run one check now (the "Test" button)
+    GET/PUT /api/admin/secrets     integration credentials (tokens never returned)
+    POST    /api/admin/integrations/test
+    POST    /api/admin/password    change the admin password
 
 Environment:
-    DATA_DIR      where config.yaml and secrets.yaml live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml and auth.yaml live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
 """
 from __future__ import annotations
@@ -17,25 +30,46 @@ import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 
 import httpx
-from fastapi import FastAPI
+from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import pollers
+from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .layout import build_view
-from .store import LoadResult, Store
+from .migrate import migrate
+from .schema import ConfigError, Issue, parse_config
+from .store import LoadResult, Secrets, Store, dump_config
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 log = logging.getLogger("luneta")
 
 
+class FrontendFiles(StaticFiles):
+    """Built frontend: index.html is always revalidated (new versions show up at once),
+    hashed files in /assets are cached for a year."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path.startswith("assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def default_store() -> Store:
     data_dir = Path(os.environ.get("DATA_DIR", ROOT / "data"))
     legacy = Path(os.environ.get("CONFIG_PATH", ROOT / "config.yaml"))
     return Store(data_dir, legacy)
+
+
+def _clients() -> tuple[httpx.AsyncClient, httpx.AsyncClient]:
+    return httpx.AsyncClient(), httpx.AsyncClient(verify=False)
 
 
 class Runtime:
@@ -47,6 +81,7 @@ class Runtime:
         self.status: dict[str, dict] = {}
         self.last_poll: float | None = None
         self.tailscale = pollers.TailscaleCache()
+        self._wake: asyncio.Event | None = None
 
     def reload(self) -> None:
         self.loaded = self.store.load()
@@ -54,6 +89,8 @@ class Runtime:
             log.warning("config error in %s: %s", self.loaded.source, self.loaded.issues)
         ids = {n.id for n in self.loaded.config.nodes} if self.loaded.config else set()
         self.status = {k: v for k, v in self.status.items() if k in ids}
+        if self._wake:
+            self._wake.set()  # poll the new topology right away
 
     async def poll_once(self, ctx: pollers.PollContext) -> None:
         cfg = self.loaded.config
@@ -68,18 +105,37 @@ class Runtime:
         self.last_poll = time.time()
 
     async def run(self) -> None:
-        async with httpx.AsyncClient() as client, httpx.AsyncClient(verify=False) as insecure:
+        self._wake = asyncio.Event()
+        client, insecure = _clients()
+        async with client, insecure:
             ctx = pollers.PollContext(client=client, insecure_client=insecure)
             while True:
+                self._wake.clear()
                 try:
                     await self.poll_once(ctx)
                 except Exception:  # keep the loop alive no matter what
                     log.exception("poll cycle failed")
                 cfg = self.loaded.config
-                await asyncio.sleep(cfg.refresh_seconds if cfg else 5)
+                with contextlib.suppress(asyncio.TimeoutError):
+                    await asyncio.wait_for(self._wake.wait(), cfg.refresh_seconds if cfg else 5)
+
+    async def check_node(self, node: dict) -> dict:
+        """Run a single node's monitor once, outside the loop (the UI's Test button)."""
+        spec = {k: node.get(k) for k in ("type", "name", "address", "monitor") if node.get(k) is not None}
+        spec.update(id="check", site="check", name=spec.get("name") or "check")
+        cfg = parse_config({"version": 2, "sites": [{"id": "check", "name": "check"}], "nodes": [spec]})
+        n = cfg.nodes[0]
+        client, insecure = _clients()
+        async with client, insecure:
+            ctx = pollers.PollContext(client=client, insecure_client=insecure,
+                                      secrets=self.store.load_secrets())
+            if n.monitor and n.monitor.type == "tailscale":
+                await self.tailscale.refresh()
+                ctx.tailscale = self.tailscale
+            return await pollers.poll_node(n, ctx)
 
     def public_config(self) -> dict:
-        """Config for the browser: monitors reduced to their type."""
+        """Config for the map: monitors reduced to their type."""
         cfg = self.loaded.config
         if cfg is None:
             return {}
@@ -90,8 +146,38 @@ class Runtime:
         return data
 
 
+async def test_integration(kind: str, url: str | None, credential: str | None, verify_tls: bool) -> dict:
+    if not url or not credential:
+        return pollers.result("unknown", "integration_not_configured", integration=kind)
+    path = {"home_assistant": "/api/", "truenas": "/api/v2.0/system/info"}[kind]
+    async with httpx.AsyncClient(verify=verify_tls) as client:
+        start = time.perf_counter()
+        try:
+            r = await client.get(url.rstrip("/") + path, timeout=8,
+                                 headers={"Authorization": f"Bearer {credential}"})
+        except Exception:
+            return pollers.result("down", "integration_unreachable", integration=kind)
+    lat = round((time.perf_counter() - start) * 1000, 1)
+    if r.status_code in (401, 403):
+        return pollers.result("down", "integration_unauthorized", lat, integration=kind)
+    if r.status_code != 200:
+        return pollers.result("down", "http_status", lat, status=r.status_code)
+    params: dict[str, Any] = {"integration": kind}
+    if kind == "truenas":
+        with contextlib.suppress(Exception):
+            params["version"] = str(r.json().get("version", ""))[:40]
+    return pollers.result("online", "integration_ok", lat, **params)
+
+
+def _issues_response(issues: list[Issue], status: int = 422) -> JSONResponse:
+    return JSONResponse({"issues": issues}, status_code=status)
+
+
 def create_app(store: Store | None = None, start_polling: bool = True) -> FastAPI:
-    runtime = Runtime(store or default_store())
+    store = store or default_store()
+    runtime = Runtime(store)
+    auth = Auth(store.data_dir)
+    throttle = LoginThrottle()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -105,7 +191,27 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
 
     app = FastAPI(title="LuNeta", lifespan=lifespan)
     app.state.runtime = runtime
+    app.state.auth = auth
 
+    # ------------------------------------------------------------ helpers
+    def logged_in(request: Request) -> bool:
+        return auth.verify_token(request.cookies.get(COOKIE))
+
+    def start_session(request: Request, response: Response) -> None:
+        response.set_cookie(COOKIE, auth.issue_token(), max_age=SESSION_SECONDS, httponly=True,
+                            samesite="strict", secure=request.url.scheme == "https", path="/")
+
+    def csrf(request: Request) -> None:
+        if request.headers.get("x-luneta") != "1":
+            raise HTTPException(403, "missing X-LuNeta header")
+
+    def admin(request: Request) -> None:
+        if not logged_in(request):
+            raise HTTPException(401, "login required")
+        if request.method not in ("GET", "HEAD"):
+            csrf(request)
+
+    # ------------------------------------------------------------ public
     @app.get("/api/config")
     def api_config():
         ld = runtime.loaded
@@ -129,8 +235,112 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
                 "nodes": len(cfg.nodes) if cfg else 0,
                 "polled": len(runtime.status), "last_poll_age_s": age}
 
+    @app.get("/api/auth")
+    def api_auth(request: Request):
+        return {"password_set": auth.password_set(), "logged_in": logged_in(request),
+                "min_password": MIN_PASSWORD}
+
+    # ------------------------------------------------------------ setup + session
+    @app.post("/api/setup/password", dependencies=[Depends(csrf)])
+    def setup_password(request: Request, response: Response, password: str = Body(..., embed=True)):
+        if auth.password_set():
+            raise HTTPException(409, "password already set")
+        try:
+            auth.set_password(password)
+        except ValueError as e:
+            return _issues_response([Issue(str(e), min=MIN_PASSWORD)])
+        start_session(request, response)
+        return {"ok": True}
+
+    @app.post("/api/login", dependencies=[Depends(csrf)])
+    def login(request: Request, response: Response, password: str = Body(..., embed=True)):
+        client = request.client.host if request.client else "?"
+        wait = throttle.retry_after(client)
+        if wait:
+            return JSONResponse({"error": "too_many_attempts", "retry_after": wait}, status_code=429,
+                                headers={"Retry-After": str(wait)})
+        if not auth.verify_password(password):
+            throttle.failed(client)
+            return JSONResponse({"error": "wrong_password"}, status_code=401)
+        throttle.succeeded(client)
+        start_session(request, response)
+        return {"ok": True}
+
+    @app.post("/api/logout", dependencies=[Depends(csrf)])
+    def logout(response: Response):
+        response.delete_cookie(COOKIE, path="/")
+        return {"ok": True}
+
+    # ------------------------------------------------------------ admin
+    @app.get("/api/admin/config", dependencies=[Depends(admin)])
+    def admin_get_config():
+        ld = runtime.loaded
+        cfg = ld.config.model_dump(mode="json", exclude_none=True) if ld.config else None
+        return {"state": ld.state, "issues": ld.issues, "config": cfg}
+
+    @app.put("/api/admin/config", dependencies=[Depends(admin)])
+    def admin_put_config(data: dict = Body(...)):
+        try:
+            migrated, _ = migrate(data)
+            cfg = parse_config(migrated)
+            store.save(cfg)
+        except ConfigError as e:
+            return _issues_response(e.issues)
+        runtime.reload()
+        return {"ok": True, "yaml": dump_config(cfg)}
+
+    @app.post("/api/admin/check", dependencies=[Depends(admin)])
+    async def admin_check(node: dict = Body(..., embed=True)):
+        try:
+            return await runtime.check_node(node)
+        except ConfigError as e:
+            return _issues_response(e.issues)
+
+    def secrets_view(s: Secrets) -> dict:
+        return {"home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
+                "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)}}
+
+    @app.get("/api/admin/secrets", dependencies=[Depends(admin)])
+    def admin_get_secrets():
+        return secrets_view(store.load_secrets())
+
+    @app.put("/api/admin/secrets", dependencies=[Depends(admin)])
+    def admin_put_secrets(data: dict = Body(...)):
+        """Fields left out (or null) keep their value; an empty string clears it."""
+        cur = store.load_secrets_file()
+        ha, tn = data.get("home_assistant") or {}, data.get("truenas") or {}
+        for attr, value in (("ha_url", ha.get("url")), ("ha_token", ha.get("token")),
+                            ("truenas_url", tn.get("url")), ("truenas_key", tn.get("api_key"))):
+            if value is not None:
+                setattr(cur, attr, str(value).strip() or None)
+        store.save_secrets(cur)
+        return secrets_view(store.load_secrets())
+
+    @app.post("/api/admin/integrations/test", dependencies=[Depends(admin)])
+    async def admin_test_integration(data: dict = Body(...)):
+        kind = data.get("integration")
+        if kind not in ("home_assistant", "truenas"):
+            raise HTTPException(400, "unknown integration")
+        s = store.load_secrets()
+        url = data.get("url") or (s.ha_url if kind == "home_assistant" else s.truenas_url)
+        cred = data.get("token") or (s.ha_token if kind == "home_assistant" else s.truenas_key)
+        return await test_integration(kind, url, cred, bool(data.get("verify_tls", True)))
+
+    @app.post("/api/admin/password", dependencies=[Depends(admin)])
+    def admin_password(request: Request, response: Response,
+                       current: str = Body(...), new: str = Body(...)):
+        if not auth.verify_password(current):
+            return JSONResponse({"error": "wrong_password"}, status_code=401)
+        try:
+            auth.set_password(new)  # rotates the session key → other browsers are logged out
+        except ValueError as e:
+            return _issues_response([Issue(str(e), min=MIN_PASSWORD)])
+        start_session(request, response)
+        return {"ok": True}
+
+    # ------------------------------------------------------------ frontend
     if FRONTEND_DIST.is_dir():
-        app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
+        app.mount("/", FrontendFiles(directory=FRONTEND_DIST, html=True), name="frontend")
     else:
         @app.get("/", response_class=HTMLResponse)
         def no_frontend():

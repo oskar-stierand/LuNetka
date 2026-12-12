@@ -15,11 +15,12 @@ def emitted(pattern, *files):
 
 
 def test_reason_and_issue_codes_are_translated():
-    reasons = emitted(r'result\("\w+", "(\w+)"', "pollers.py")
+    reasons = emitted(r'result\("\w+", "(\w+)"', "pollers.py", "main.py")
     reasons |= emitted(r'\("(tailscale_\w+)", \{', "pollers.py")
     issues = emitted(r'Issue\("(\w+)"', "schema.py", "store.py")
-    assert {"reachable", "tailscale_relay", "poll_error"} <= reasons
-    assert {"parent_cycle", "yaml_error"} <= issues
+    issues |= emitted(r'ValueError\("(\w+)"\)', "auth.py")
+    assert {"reachable", "tailscale_relay", "poll_error", "integration_ok"} <= reasons
+    assert {"parent_cycle", "yaml_error", "password_too_short"} <= issues
     for path in LOCALES.glob("*.json"):
         msgs = json.loads(path.read_text())
         assert not reasons - msgs["reason"].keys(), f"{path.name}: {reasons - msgs['reason'].keys()}"

@@ -3,7 +3,7 @@
   import LanguageSwitcher from './LanguageSwitcher.svelte';
 
   /** live: null = not polling (yet), true = last status fetch ok, false = API unreachable */
-  let { title = 'LuNeta', live = null, time = '', polling = false } = $props();
+  let { title = 'LuNeta', live = null, time = '', polling = false, children } = $props();
 </script>
 
 <header>
@@ -17,6 +17,7 @@
         {:else}{t('app.connecting')}{/if}
       </span>
     {/if}
+    {@render children?.()}
     <LanguageSwitcher />
   </span>
 </header>

@@ -52,7 +52,7 @@
     "reachable": "dosažitelné",
     "unreachable": "nedosažitelné",
     "http_status": "HTTP {status}",
-    "integration_not_configured": "{integration} zatím není připojený",
+    "integration_not_configured": "{integration}: chybí adresa nebo přístupový klíč",
     "integration_unreachable": "{integration} je nedostupný",
     "entity_state": "{entity} = {value}",
     "truenas_up": "běží · {version}",
@@ -63,22 +63,13 @@
     "tailscale_relay": "přes relay {relay}",
     "offline": "offline",
     "unknown_monitor": "neznámý typ kontroly „{type}“",
-    "poll_error": "kontrola selhala: {error}"
+    "poll_error": "kontrola selhala: {error}",
+    "integration_ok": "připojeno",
+    "integration_unauthorized": "{integration} odmítl přístupové údaje"
   },
   "setup": {
     "title": "Vítejte v LuNetě",
-    "intro": "LuNeta kreslí živou mapu vaší sítě a ukazuje, která zařízení jsou online. Zatím není nastavená.",
-    "wizard_title": "Na co se vás nastavení zeptá",
-    "steps": {
-      "welcome": "Jazyk a název vaší sítě",
-      "password": "Heslo správce, aby nastavení mohl měnit jen vy",
-      "sites": "Vaše lokality — třeba Domov nebo Chalupa",
-      "devices": "Pro každou lokalitu: připojení k internetu, router a důležitá zařízení",
-      "tailscale": "Jestli používáte Tailscale — zařízení přidáte jedním kliknutím",
-      "integrations": "Nepovinně: Home Assistant a TrueNAS",
-      "done": "Hotovo — zobrazí se živá mapa"
-    },
-    "coming": "Průvodce nastavením přijde v příští verzi. Do té doby vložte config.yaml do datového adresáře (viz config.example.yaml) a LuNetu restartujte."
+    "intro": "LuNeta kreslí živou mapu vaší sítě a ukazuje, která zařízení jsou online. Zatím není nastavená."
   },
   "errors": {
     "title": "Konfiguraci se nepodařilo načíst",
@@ -97,6 +88,214 @@
     "node_without_site": "Zařízení „{node}“ nemá lokalitu ani nadřazené zařízení.",
     "monitor_needs_target": "Zařízení „{node}“ se kontroluje přes {monitor}, ale nemá adresu.",
     "parent_cycle": "Tato zařízení jsou propojená do kruhu: {nodes}.",
-    "link_node_not_found": "Spoj odkazuje na zařízení „{node}“, které neexistuje."
+    "link_node_not_found": "Spoj odkazuje na zařízení „{node}“, které neexistuje.",
+    "password_too_short": "Heslo musí mít aspoň {min} znaků."
+  },
+  "common": {
+    "back": "Zpět",
+    "next": "Další",
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "delete": "Smazat",
+    "done": "Hotovo",
+    "edit": "Upravit",
+    "name": "Název",
+    "remove": "Odebrat",
+    "test": "Otestovat",
+    "testing": "testuji…",
+    "yes": "Ano",
+    "no": "Ne"
+  },
+  "node_type": {
+    "internet": "Internet",
+    "modem5g": "5G / LTE modem",
+    "router": "Router",
+    "switch": "Switch",
+    "ap": "Wi-Fi přístupový bod",
+    "hub": "Hub chytré domácnosti",
+    "nas": "NAS",
+    "server": "Server",
+    "pi": "Raspberry Pi / mini PC",
+    "desktop": "Stolní počítač",
+    "laptop": "Notebook",
+    "phone": "Telefon / tablet",
+    "tailscale": "Tailscale",
+    "other": "Jiné"
+  },
+  "login": {
+    "title": "Přihlášení",
+    "lead": "Pro změnu nastavení zadejte heslo správce.",
+    "password": "Heslo",
+    "submit": "Přihlásit",
+    "wrong": "Špatné heslo.",
+    "too_many": "Příliš mnoho pokusů. Zkuste to znovu za {seconds} s.",
+    "open": "Přihlásit",
+    "create_title": "Vytvořte heslo správce",
+    "create_lead": "Nastavení chrání heslo (aspoň {min} znaků). Mapa zůstane viditelná všem ve vaší síti."
+  },
+  "integrations": {
+    "url": "Adresa (URL)",
+    "ha_token": "Dlouhodobý přístupový token",
+    "tn_key": "API klíč",
+    "ha_hint": "LuNeta pak může číst stav libovolné entity Home Assistantu. Token: váš profil v HA → Zabezpečení → Dlouhodobé přístupové tokeny.",
+    "tn_hint": "LuNeta pak může kontrolovat váš TrueNAS a ukazovat jeho verzi. API klíč: TrueNAS → Settings → API Keys.",
+    "verify_tls": "Ověřovat HTTPS certifikát (vypněte u vlastního certifikátu)",
+    "keep": "uloženo — nechte prázdné, zůstane"
+  },
+  "wizard": {
+    "progress": "Krok {step} z {total}",
+    "welcome": {
+      "lead": "Pár jednoduchých otázek a mapa je hotová. Všechno půjde později změnit.",
+      "name": "Název vaší sítě",
+      "name_hint": "Zobrazí se nahoře na mapě."
+    },
+    "password": {
+      "title": "Heslo správce",
+      "lead": "Nastavení bude moct měnit jen ten, kdo zná toto heslo (aspoň {min} znaků). Samotná mapa zůstane viditelná všem ve vaší síti.",
+      "confirm": "Heslo znovu",
+      "too_short": "Heslo musí mít aspoň {min} znaků.",
+      "mismatch": "Hesla se neshodují.",
+      "done": "Heslo správce je nastavené.",
+      "already": "Heslo správce už existuje — obnovte stránku a přihlaste se."
+    },
+    "sites": {
+      "title": "Kde máte zařízení?",
+      "lead": "Každá lokalita bude mít na mapě vlastní strom — třeba domov a chalupa. Stačí jedna.",
+      "name": "Název lokality",
+      "example1": "např. Domov",
+      "example2": "např. Chalupa",
+      "add": "Přidat lokalitu",
+      "need_one": "Zadejte aspoň jednu lokalitu."
+    },
+    "site": {
+      "lead": "Popište, jak je lokalita připojená k internetu a která zařízení chcete vidět.",
+      "internet": "Připojení k internetu",
+      "provider": "Poskytovatel (nepovinné)",
+      "provider_ph": "např. O2",
+      "speed": "Rychlost (nepovinné)",
+      "speed_ph": "např. 1 Gbit nebo 100/30 Mbit",
+      "router": "Router",
+      "router_hint": "Krabička, do které vede internet. Jeho IP adresa bývá 192.168.0.1 nebo 192.168.1.1 — s adresou bude LuNeta kontrolovat, že je online.",
+      "address": "IP adresa",
+      "address_optional": "IP adresa (nepovinné)",
+      "more": "Za routerem",
+      "has_switch": "Za routerem je síťový switch",
+      "has_ap": "Je tu samostatný Wi-Fi přístupový bod",
+      "devices": "Důležitá zařízení",
+      "devices_hint": "Přidejte, co chcete hlídat — NAS, servery, Home Assistant… Zařízení s IP adresou se kontroluje pingem, bez adresy se jen nakreslí.",
+      "type": "Typ",
+      "via": "Připojeno k",
+      "link": "Připojení",
+      "add_device": "Přidat zařízení",
+      "via_router": "routeru",
+      "via_switch": "switchi",
+      "via_ap": "Wi-Fi přístupovému bodu"
+    },
+    "internet": {
+      "kinds": {
+        "fiber": "Optika",
+        "cable": "Kabel",
+        "dsl": "DSL",
+        "mobile": "Mobilní (4G/5G)",
+        "satellite": "Satelit",
+        "other": "Jiné"
+      }
+    },
+    "quick": {
+      "nas": "NAS",
+      "server": "Server",
+      "pi": "Home Assistant",
+      "desktop": "PC"
+    },
+    "tailscale": {
+      "title": "Používáte Tailscale?",
+      "lead": "Tailscale propojuje vaše zařízení do soukromé sítě, ať jsou kdekoli. LuNeta umí ukázat, která jsou online.",
+      "question": "Používáte Tailscale?",
+      "address": "Tailscale IP nebo hostname",
+      "devices_hint": "Přidejte zařízení, která chcete vidět (notebook, telefon…). Adresy najdete v aplikaci nebo administraci Tailscale.",
+      "later": "Automatický import všech zařízení z Tailscale přijde v příští verzi."
+    },
+    "integrations": {
+      "title": "Připojte své služby (nepovinné)",
+      "lead": "Pokud používáte Home Assistant nebo TrueNAS, LuNeta z nich může číst stav přímo. Můžete přeskočit a doplnit později v Nastavení."
+    },
+    "review": {
+      "title": "Kontrola a uložení",
+      "lead": "Tohle LuNeta nakreslí. Po uložení uvidíte živou mapu.",
+      "save": "Uložit a zobrazit mapu",
+      "monitored": "Kontrolovat se bude {count} z {total} zařízení."
+    },
+    "defaults": {
+      "network": "Moje síť",
+      "site": "Domov",
+      "internet": "Internet",
+      "router": "Router",
+      "switch": "Switch",
+      "ap": "Wi-Fi přístupový bod"
+    }
+  },
+  "settings": {
+    "title": "Nastavení",
+    "to_map": "Zpět na mapu",
+    "unsaved": "Neuložené změny",
+    "saved": "Uloženo",
+    "discard": "Zahodit neuložené změny?",
+    "config_error": "Konfigurační soubor obsahuje chyby a tady ho nejde upravit. Opravte soubor a LuNetu restartujte.",
+    "tabs": {
+      "devices": "Zařízení",
+      "sites": "Lokality",
+      "links": "Spoje navíc",
+      "general": "Obecné",
+      "integrations": "Integrace",
+      "security": "Heslo"
+    },
+    "new_device": "Nové zařízení",
+    "via": "přes {parent}",
+    "root": "vrchol stromu",
+    "connected_to": "Připojeno k",
+    "no_parent": "— ničemu (vrchol stromu) —",
+    "site": "Lokalita",
+    "link_label": "Popisek (např. rychlost)",
+    "meta": "Podtitulek",
+    "meta_ph": "např. model nebo role",
+    "hub": "Zvýraznit jako centrální prvek",
+    "fields": "Podrobnosti",
+    "fields_hint": "Údaje navíc v detailu zařízení (model, sériové číslo…).",
+    "field_key": "Název",
+    "field_value": "Hodnota",
+    "add_field": "Přidat údaj",
+    "delete_has_children": "K tomuto zařízení jsou připojená další. Nejdřív je připojte jinam.",
+    "target": "Cíl (výchozí: adresa zařízení)",
+    "port": "TCP port (nepovinné)",
+    "timeout": "Časový limit (s)",
+    "max_status": "Nejvyšší HTTP stav v pořádku",
+    "entity": "ID entity",
+    "monitor_help": {
+      "ping": "Ověřuje, že zařízení odpovídá. S portem se místo ICMP zkouší TCP spojení.",
+      "http": "Načte webovou adresu a zkontroluje kód odpovědi.",
+      "tailscale": "Zeptá se Tailscale, jestli je zařízení online (přímo nebo přes relay).",
+      "home_assistant": "Čte stav entity z Home Assistantu (přístup v záložce Integrace).",
+      "truenas": "Kontroluje API TrueNASu (přístup v záložce Integrace)."
+    },
+    "sites_hint": "Každá lokalita je na mapě jeden strom. Stromy „dole“ jsou přes celou šířku — hodí se pro Tailscale.",
+    "position": "Umístění",
+    "position_top": "Nahoře (vedle sebe)",
+    "position_bottom": "Dole (přes celou šířku)",
+    "site_not_empty": "Odebrat jde jen prázdnou lokalitu.",
+    "links_hint": "Spoje kreslené navíc ke stromům, třeba zařízení dostupné i přes Tailscale.",
+    "add_link": "Přidat spoj",
+    "default_language": "Výchozí jazyk",
+    "default_language_hint": "Použije se, když si prohlížeč ještě jazyk nevybral.",
+    "refresh": "Kontrolovat každých (sekund)",
+    "integrations_hint": "Přístupové údaje se ukládají jen na serveru a už se nikdy nezobrazí.",
+    "save_integrations": "Uložit integrace",
+    "clear_ha": "Odebrat token Home Assistantu",
+    "clear_tn": "Odebrat klíč TrueNASu",
+    "change_password": "Změnit heslo",
+    "current_password": "Současné heslo",
+    "new_password": "Nové heslo",
+    "password_changed": "Heslo je změněné. Ostatní prohlížeče byly odhlášeny.",
+    "session": "Relace",
+    "logout": "Odhlásit"
   }
 }
