@@ -1,0 +1,419 @@
+"""Finding devices to add to the map: a LAN scan and the Tailscale device list.
+
+LAN scan (adapted from the earlier local-network-scanner project, made async
+and dependency-free; nothing needs root):
+  1. ping sweep of the subnet (bounded concurrency)
+  2. ARP cache — also catches hosts that answer ARP but block ping
+  3. UPnP/SSDP — friendly name, manufacturer, model
+  4. per host: reverse DNS and a few TCP ports, used to guess the device type
+No data leaves the local network (no MAC-vendor web lookups).
+"""
+from __future__ import annotations
+
+import asyncio
+import ipaddress
+import os
+import re
+import socket
+import time
+import uuid
+from dataclasses import dataclass, field
+from urllib.parse import urlparse
+
+import httpx
+
+from . import pollers
+
+MIN_PREFIX = 22            # largest subnet we scan: /22 = 1022 hosts
+PING_CONCURRENCY = 64
+PORT_CONCURRENCY = 128
+PING_TIMEOUT = 1.0
+PORT_TIMEOUT = 0.4
+SSDP_ADDR, SSDP_PORT, SSDP_WAIT = "239.255.255.250", 1900, 2.5
+DESCRIPTION_MAX_BYTES = 64 * 1024
+
+# port → what it suggests (used for the type guess and shown as hints)
+PROBE_PORTS = {
+    22: "ssh", 80: "http", 443: "https", 445: "smb", 548: "afp", 554: "rtsp", 631: "ipp",
+    1883: "mqtt", 2049: "nfs", 3389: "rdp", 5000: "dsm", 5001: "dsm-https", 8006: "proxmox",
+    8123: "home-assistant", 9100: "printer", 32400: "plex", 62078: "apple-device",
+}
+
+
+class SubnetError(ValueError):
+    """Carries an issue code: subnet_invalid | subnet_not_private | subnet_too_large."""
+
+
+def parse_subnet(text: str) -> ipaddress.IPv4Network:
+    try:
+        net = ipaddress.IPv4Network(str(text).strip(), strict=False)
+    except (ValueError, TypeError):
+        raise SubnetError("subnet_invalid") from None
+    if not net.is_private or net.is_loopback or net.is_link_local:
+        raise SubnetError("subnet_not_private")
+    if net.prefixlen < MIN_PREFIX:
+        raise SubnetError("subnet_too_large")
+    return net
+
+
+# ---------------------------------------------------------------- subnet suggestions
+def local_ipv4() -> str | None:
+    """The address this machine uses for outgoing traffic (no packet is sent)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.0.2.1", 9))  # TEST-NET-1; UDP connect only picks a route
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
+def in_container() -> bool:
+    return os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv")
+
+
+def suggest_subnets(addresses: list[str]) -> dict:
+    """Subnets worth scanning: /24 around router addresses from the config and around
+    this machine's own address. `container_network` warns that LuNeta probably only
+    sees a Docker bridge network."""
+    out: list[dict] = []
+
+    def add(ip: str | None, source: str):
+        try:
+            addr = ipaddress.IPv4Address(ip)
+        except (ValueError, TypeError):
+            return
+        if not addr.is_private or addr.is_loopback:
+            return
+        net = str(ipaddress.IPv4Network(f"{addr}/24", strict=False))
+        if all(o["subnet"] != net for o in out):
+            out.append({"subnet": net, "source": source})
+
+    for a in addresses:
+        add(a, "config")
+    own = local_ipv4()
+    add(own, "this_host")
+    container = bool(own) and in_container() and ipaddress.IPv4Address(own) in ipaddress.IPv4Network("172.16.0.0/12")
+    return {"subnets": out, "container_network": container}
+
+
+# ---------------------------------------------------------------- ARP cache
+_MAC = re.compile(r"([0-9a-f]{1,2}(?::[0-9a-f]{1,2}){5})", re.I)
+
+
+def _norm_mac(mac: str) -> str | None:
+    parts = mac.lower().split(":")
+    if len(parts) != 6:
+        return None
+    mac = ":".join(p.zfill(2) for p in parts)
+    return None if mac in ("00:00:00:00:00:00", "ff:ff:ff:ff:ff:ff") else mac
+
+
+def parse_proc_arp(text: str) -> dict[str, str]:
+    """Linux /proc/net/arp → {ip: mac} (complete entries only)."""
+    out = {}
+    for line in text.splitlines()[1:]:
+        cols = line.split()
+        if len(cols) >= 4 and cols[2] != "0x0":
+            mac = _norm_mac(cols[3])
+            if mac:
+                out[cols[0]] = mac
+    return out
+
+
+def parse_arp_an(text: str) -> dict[str, str]:
+    """`arp -an` (macOS/BSD) → {ip: mac}: '? (192.168.0.1) at aa:bb:cc:dd:ee:ff on en0 …'."""
+    out = {}
+    for line in text.splitlines():
+        m = re.search(r"\((\d+\.\d+\.\d+\.\d+)\) at (\S+)", line)
+        if m and _MAC.fullmatch(m.group(2)):
+            mac = _norm_mac(m.group(2))
+            if mac:
+                out[m.group(1)] = mac
+    return out
+
+
+async def read_arp_cache() -> dict[str, str]:
+    if os.path.exists("/proc/net/arp"):
+        try:
+            with open("/proc/net/arp", encoding="utf-8") as f:
+                return parse_proc_arp(f.read())
+        except OSError:
+            return {}
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            "arp", "-an", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(proc.communicate(), 5)
+        return parse_arp_an(out.decode(errors="ignore"))
+    except (OSError, asyncio.TimeoutError):
+        return {}
+
+
+# ---------------------------------------------------------------- SSDP / UPnP
+def parse_ssdp_response(text: str) -> dict[str, str]:
+    headers = {}
+    for line in text.splitlines()[1:]:
+        if ":" in line:
+            k, _, v = line.partition(":")
+            headers[k.strip().lower()] = v.strip()
+    return headers
+
+
+def _ssdp_search(wait: float) -> list[tuple[str, dict]]:
+    msg = (f"M-SEARCH * HTTP/1.1\r\nHOST: {SSDP_ADDR}:{SSDP_PORT}\r\n"
+           'MAN: "ssdp:discover"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n').encode()
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+    sock.settimeout(0.5)
+    found = []
+    try:
+        sock.sendto(msg, (SSDP_ADDR, SSDP_PORT))
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            try:
+                data, addr = sock.recvfrom(8192)
+            except socket.timeout:
+                continue
+            found.append((addr[0], parse_ssdp_response(data.decode(errors="ignore"))))
+    except OSError:
+        pass
+    finally:
+        sock.close()
+    return found
+
+
+_TAGS = ("friendlyName", "manufacturer", "modelName", "modelNumber", "deviceType")
+
+
+def parse_description(xml: str) -> dict[str, str]:
+    """Pick a few tags from a UPnP description (regex, so no XML entity expansion)."""
+    out = {}
+    for tag in _TAGS:
+        m = re.search(rf"<{tag}>\s*([^<]{{1,200}}?)\s*</{tag}>", xml)
+        if m:
+            out[tag] = m.group(1).strip()
+    return out
+
+
+async def ssdp_devices(client: httpx.AsyncClient, wait: float = SSDP_WAIT) -> dict[str, dict]:
+    """{ip: {server, friendlyName, manufacturer, modelName, deviceType}}"""
+    responses = await asyncio.to_thread(_ssdp_search, wait)
+    by_ip: dict[str, dict] = {}
+    locations: dict[str, str] = {}
+    for ip, h in responses:
+        info = by_ip.setdefault(ip, {})
+        if h.get("server") and "server" not in info:
+            info["server"] = h["server"][:120]
+        loc = h.get("location", "")
+        u = urlparse(loc)
+        # only fetch descriptions from the device that answered (no redirects elsewhere)
+        if u.scheme in ("http", "https") and u.hostname == ip and ip not in locations:
+            locations[ip] = loc
+
+    async def fetch(ip: str, url: str):
+        try:
+            async with client.stream("GET", url, timeout=3) as r:
+                if r.status_code != 200:
+                    return
+                body = b""
+                async for chunk in r.aiter_bytes():
+                    body += chunk
+                    if len(body) > DESCRIPTION_MAX_BYTES:
+                        break
+            by_ip[ip].update(parse_description(body.decode(errors="ignore")))
+        except Exception:
+            pass
+
+    await asyncio.gather(*(fetch(ip, url) for ip, url in locations.items()))
+    return by_ip
+
+
+# ---------------------------------------------------------------- per-host details
+async def open_ports(ip: str, sem: asyncio.Semaphore) -> list[int]:
+    async def one(port: int):
+        async with sem:
+            ok, _ = await pollers._tcp_ping(ip, port, PORT_TIMEOUT)
+            return port if ok else None
+    return sorted(p for p in await asyncio.gather(*(one(p) for p in PROBE_PORTS)) if p)
+
+
+async def reverse_dns(ip: str) -> str | None:
+    try:
+        name = (await asyncio.wait_for(asyncio.to_thread(socket.gethostbyaddr, ip), 2))[0]
+    except (OSError, asyncio.TimeoutError):
+        return None
+    return name.rstrip(".") or None
+
+
+def short_hostname(name: str | None) -> str | None:
+    if not name:
+        return None
+    first = name.split(".")[0]
+    return None if re.fullmatch(r"[\d-]+", first) else first
+
+
+def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gateway: str | None) -> str:
+    """Best guess for the device type; the user can always change it."""
+    text = " ".join([ssdp.get("deviceType", ""), ssdp.get("manufacturer", ""), ssdp.get("modelName", ""),
+                     ssdp.get("friendlyName", ""), ssdp.get("server", ""), hostname or ""]).lower()
+    p = set(ports)
+    if ip == gateway or "internetgatewaydevice" in text:
+        return "router"
+    if 8123 in p or "homeassistant" in text or "home assistant" in text:
+        return "pi"
+    if "accesspoint" in text or "unifi" in text:
+        return "ap"
+    if any(k in text for k in ("truenas", "synology", "qnap", "diskstation")):
+        return "nas"
+    if 62078 in p:  # Apple lockdown port: iPhone / iPad, sometimes a Mac
+        return "laptop" if "mac" in text else "phone"
+    if any(k in text for k in ("iphone", "ipad", "android")):
+        return "phone"
+    if any(k in text for k in ("macbook", "laptop")):
+        return "laptop"
+    # 5000 alone is also AirPlay on Macs, so only 5001 (DSM over HTTPS) or NFS counts
+    if 5001 in p or (2049 in p and 3389 not in p):
+        return "nas"
+    if 8006 in p or 32400 in p:
+        return "server"
+    if 3389 in p:
+        return "desktop"
+    if 445 in p and (80 in p or 443 in p):
+        return "nas"
+    if 22 in p:
+        return "server"
+    return "other"
+
+
+def suggest_name(ip: str, ssdp: dict, hostname: str | None) -> str:
+    if ssdp.get("friendlyName"):
+        return ssdp["friendlyName"][:60]
+    if short_hostname(hostname):
+        return short_hostname(hostname)
+    model = " ".join(x for x in (ssdp.get("manufacturer"), ssdp.get("modelName")) if x)
+    return model[:60] or ip
+
+
+# ---------------------------------------------------------------- scan job
+@dataclass
+class ScanJob:
+    subnet: str
+    gateway: str | None = None
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    state: str = "running"          # running | done | error
+    phase: str = "ping"             # ping | ssdp | details | done
+    done: int = 0
+    total: int = 0
+    results: list[dict] = field(default_factory=list)
+    error: str | None = None        # issue code: subnet_* | scan_failed
+    detail: str | None = None
+    started: float = field(default_factory=time.time)
+    finished: float | None = None
+
+    def view(self) -> dict:
+        return {"id": self.id, "subnet": self.subnet, "state": self.state, "phase": self.phase,
+                "done": self.done, "total": self.total, "results": self.results, "error": self.error, "detail": self.detail,
+                "seconds": round((self.finished or time.time()) - self.started, 1)}
+
+
+async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None) -> None:
+    """Fill `job` in place. The steps can be swapped out (tests)."""
+    ping = ping or (lambda ip: pollers._icmp_ping(ip, PING_TIMEOUT))
+    arp = arp or read_arp_cache
+    try:
+        net = parse_subnet(job.subnet)
+        hosts = [str(h) for h in net.hosts()]
+        job.total = len(hosts)
+        sem = asyncio.Semaphore(PING_CONCURRENCY)
+        alive: dict[str, dict] = {}
+
+        async def sweep(ip: str):
+            async with sem:
+                ok, lat = await ping(ip)
+            job.done += 1
+            if ok:
+                alive[ip] = {"latency_ms": lat, "pinged": True}
+
+        async with httpx.AsyncClient() as client:
+            ssdp_task = asyncio.create_task(ssdp(client) if ssdp else ssdp_devices(client))
+            await asyncio.gather(*(sweep(ip) for ip in hosts))
+            job.phase = "ssdp"
+            arp_table = await arp()
+            upnp = await ssdp_task
+
+        in_net = lambda ip: ipaddress.IPv4Address(ip) in net  # noqa: E731
+        for ip in list(arp_table) + list(upnp):
+            if in_net(ip):
+                alive.setdefault(ip, {"latency_ms": None, "pinged": False})
+
+        job.phase = "details"
+        job.done, job.total = 0, len(alive)
+        port_sem = asyncio.Semaphore(PORT_CONCURRENCY)
+
+        async def describe(ip: str):
+            if details:
+                ports, hostname = await details(ip)
+            else:
+                ports, hostname = await asyncio.gather(open_ports(ip, port_sem), reverse_dns(ip))
+            info = upnp.get(ip, {})
+            job.done += 1
+            return {
+                "ip": ip,
+                "mac": arp_table.get(ip),
+                "hostname": hostname,
+                "name": suggest_name(ip, info, hostname),
+                "type": guess_type(ip, ports, info, hostname, job.gateway),
+                "manufacturer": info.get("manufacturer"),
+                "model": " ".join(x for x in (info.get("modelName"), info.get("modelNumber")) if x) or None,
+                "ports": ports,
+                "latency_ms": alive[ip]["latency_ms"],
+                "answers_ping": alive[ip]["pinged"],
+            }
+
+        results = await asyncio.gather(*(describe(ip) for ip in alive))
+        job.results = sorted(results, key=lambda r: ipaddress.IPv4Address(r["ip"]))
+        job.state, job.phase = "done", "done"
+    except SubnetError as e:
+        job.state, job.error = "error", str(e)
+    except Exception as e:  # never leave a job hanging in "running"
+        job.state, job.error, job.detail = "error", "scan_failed", str(e)[:200]
+    finally:
+        job.finished = time.time()
+
+
+# ---------------------------------------------------------------- Tailscale
+def guess_tailscale_type(os_name: str, hostname: str) -> str:
+    o, h = (os_name or "").lower(), (hostname or "").lower()
+    if "truenas" in h or re.search(r"\bnas\b", h):
+        return "nas"
+    if "homeassistant" in h or "home-assistant" in h:
+        return "pi"
+    if o in ("ios", "android"):
+        return "phone"
+    if o == "macos":
+        return "laptop"
+    if o == "windows":
+        return "desktop"
+    if o in ("linux", "freebsd", "openbsd"):
+        return "server"
+    return "other"
+
+
+def tailscale_devices(ts: pollers.TailscaleCache) -> list[dict]:
+    out = []
+    for d in ts.devices:
+        ipv4 = next((ip for ip in d["ips"] if ":" not in ip), d["ips"][0] if d["ips"] else None)
+        name = d["name"]
+        if name.lower() in ("", "localhost") and d["dns"]:  # iOS often reports "localhost"
+            name = d["dns"].split(".")[0]
+        out.append({
+            "name": name, "hostname": d["dns"], "ip": ipv4, "os": d["os"],
+            "online": d["online"], "self": d["self"],
+            "type": guess_tailscale_type(d["os"], name),
+        })
+    return sorted(out, key=lambda x: (not x["self"], x["name"].lower()))
+
+
+__all__ = ["ScanJob", "SubnetError", "parse_subnet", "run_lan_scan", "suggest_subnets", "tailscale_devices",
+           "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description"]

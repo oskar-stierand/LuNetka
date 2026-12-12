@@ -42,4 +42,11 @@ export const api = {
   saveSecrets: (data) => request('PUT', '/api/admin/secrets', data),
   testIntegration: (data) => request('POST', '/api/admin/integrations/test', data),
   changePassword: (current, next) => request('POST', '/api/admin/password', { current, new: next }),
+  subnets: (addresses = []) =>
+    request('GET', `/api/admin/discover/subnets?${addresses.filter(Boolean).map((a) => `address=${encodeURIComponent(a)}`).join('&')}`),
+  scanLan: (subnet, gateway) => request('POST', '/api/admin/discover/lan', { subnet, gateway: gateway || null }),
+  scanJob: (id) => request('GET', `/api/admin/discover/lan/${encodeURIComponent(id)}`),
+  tailscaleDevices: () => request('GET', '/api/admin/discover/tailscale'),
+  importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
+  exportUrl: 'api/admin/config/export',
 };

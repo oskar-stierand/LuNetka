@@ -64,11 +64,20 @@ Repo je zatím soukromé.
   samy z „Připojeno k“. Místo živého náhledu mapy ukazuje průvodce souhrn
   jako strom.
 
-## Fáze 2: Pomoc při zakládání
+## Fáze 2: Pomoc při zakládání ✅
 
-- [ ] Import z Tailscale: seznam zařízení v tailnetu, zaškrtnout a přidat
-- [ ] Prohledání LAN (ping sweep podsítě) s návrhy nalezených zařízení
-- [ ] Import a export YAML (stávající `config.example.yaml` jde rovnou načíst)
+- [x] **Import z Tailscale:** seznam zařízení v tailnetu se stavem, OS a odhadem
+      typu; zaškrtnout a přidat (v průvodci i v Nastavení). Zařízení, která už
+      na mapě jsou, jsou označená.
+- [x] **Hledání v LAN** (převzato a přepsáno z `local-network-scanner`):
+      ping sweep podsítě + ARP cache + UPnP/SSDP (jméno, výrobce, model) +
+      reverzní DNS + pár portů pro odhad typu. Bez roota, bez dalších
+      závislostí, nic neodchází mimo síť (žádné hledání výrobce podle MAC na
+      internetu). Návrh podsítě podle routeru. V Docker bridge síti UI upozorní,
+      že je potřeba `network_mode: host`.
+- [x] **Import a export YAML** v Nastavení → Obecné: stažení konfigurace,
+      nahrání souboru (i staršího formátu) s kontrolou a souhrnem před nahrazením
+- Později: vestavěná offline tabulka výrobců podle MAC, mDNS jména (`.local`)
 
 ## Fáze 3: TrueNAS app
 

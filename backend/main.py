@@ -33,11 +33,13 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import Body, Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import pollers
+import yaml
+
+from . import discovery, pollers
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .layout import build_view
 from .migrate import migrate
@@ -178,6 +180,8 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
     runtime = Runtime(store)
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
+    scans: dict[str, discovery.ScanJob] = {}
+    scan_tasks: set[asyncio.Task] = set()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -295,6 +299,86 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
             return await runtime.check_node(node)
         except ConfigError as e:
             return _issues_response(e.issues)
+
+    @app.get("/api/admin/config/export", dependencies=[Depends(admin)])
+    def admin_export_config():
+        ld = runtime.loaded
+        if not ld.config:
+            raise HTTPException(409, "no valid configuration to export")
+        return Response(dump_config(ld.config), media_type="application/x-yaml",
+                        headers={"Content-Disposition": 'attachment; filename="luneta-config.yaml"'})
+
+    @app.post("/api/admin/config/import", dependencies=[Depends(admin)])
+    def admin_import_config(data: dict = Body(...)):
+        """Check an uploaded YAML file ({yaml, apply:false}) and, if asked, replace
+        the configuration with it ({apply:true})."""
+        text = data.get("yaml")
+        if not isinstance(text, str) or len(text) > 1_000_000:
+            return _issues_response([Issue("yaml_error", message="")])
+        try:
+            raw = yaml.safe_load(text)
+        except yaml.YAMLError as e:
+            line = getattr(getattr(e, "problem_mark", None), "line", None)
+            where = f" (line {line + 1})" if line is not None else ""
+            return _issues_response([Issue("yaml_error", message=f"{getattr(e, 'problem', '') or e}{where}"[:200])])
+        if not isinstance(raw, dict):
+            return _issues_response([Issue("not_a_mapping")])
+        try:
+            migrated_data, migrated = migrate(raw)
+            cfg = parse_config(migrated_data)
+        except ConfigError as e:
+            return _issues_response(e.issues)
+        summary = {"title": cfg.title, "sites": len(cfg.sites), "nodes": len(cfg.nodes),
+                   "links": len(cfg.links), "migrated": migrated}
+        if data.get("apply"):
+            store.save(cfg)
+            runtime.reload()
+        return {"ok": True, "applied": bool(data.get("apply")), "summary": summary}
+
+    # ------------------------------------------------------------ discovery
+    @app.get("/api/admin/discover/subnets", dependencies=[Depends(admin)])
+    def admin_discover_subnets(address: list[str] = Query(default=[])):
+        """Subnets worth scanning: around the given addresses (the wizard's routers),
+        the routers in the saved configuration, and this machine."""
+        addrs = list(address)
+        if runtime.loaded.config:
+            addrs += [n.address for n in runtime.loaded.config.nodes if n.type == "router" and n.address]
+        return discovery.suggest_subnets(addrs)
+
+    @app.post("/api/admin/discover/lan", dependencies=[Depends(admin)])
+    async def admin_discover_lan(data: dict = Body(...)):
+        try:
+            net = discovery.parse_subnet(data.get("subnet", ""))
+        except discovery.SubnetError as e:
+            return _issues_response([Issue(str(e), "subnet")])
+        if any(j.state == "running" for j in scans.values()):
+            return _issues_response([Issue("scan_running")], 409)
+        gateway = data.get("gateway") or None
+        job = discovery.ScanJob(subnet=str(net), gateway=gateway)
+        # keep only the latest few jobs
+        for old in sorted(scans.values(), key=lambda j: j.started)[:-4]:
+            scans.pop(old.id, None)
+        scans[job.id] = job
+        task = asyncio.create_task(discovery.run_lan_scan(job))
+        scan_tasks.add(task)
+        task.add_done_callback(scan_tasks.discard)
+        return job.view()
+
+    @app.get("/api/admin/discover/lan/{job_id}", dependencies=[Depends(admin)])
+    def admin_discover_lan_job(job_id: str):
+        job = scans.get(job_id)
+        if not job:
+            raise HTTPException(404, "scan not found")
+        return job.view()
+
+    @app.get("/api/admin/discover/tailscale", dependencies=[Depends(admin)])
+    async def admin_discover_tailscale():
+        await runtime.tailscale.refresh()
+        ts = runtime.tailscale
+        if not ts.available:
+            reason, params = ts.error or ("tailscale_error", {"error": ""})
+            return {"available": False, "reason": reason, "params": params, "devices": []}
+        return {"available": True, "devices": discovery.tailscale_devices(ts)}
 
     def secrets_view(s: Secrets) -> dict:
         return {"home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},

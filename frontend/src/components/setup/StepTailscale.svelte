@@ -3,11 +3,21 @@
   import { key } from '../../lib/ids.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import TestButton from '../TestButton.svelte';
+  import TailscaleList from '../discover/TailscaleList.svelte';
+  import { knownAddresses } from '../../lib/discover.js';
 
   let { tailscale = $bindable() } = $props();
 
   function add() {
     tailscale.devices.push({ key: key(), name: '', type: 'laptop', address: '' });
+  }
+
+  const known = $derived(knownAddresses(tailscale.devices));
+
+  function addFound(items) {
+    // drop the empty row the "Yes" button created
+    tailscale.devices = tailscale.devices.filter((d) => d.name.trim() || d.address.trim());
+    for (const f of items) tailscale.devices.push({ key: key(), name: f.name, type: f.type, address: f.ip });
   }
 </script>
 
@@ -15,10 +25,11 @@
   <button type="button" class="choice" class:on={!tailscale.enabled} role="radio" aria-checked={!tailscale.enabled}
     onclick={() => (tailscale.enabled = false)}>{t('common.no')}</button>
   <button type="button" class="choice" class:on={tailscale.enabled} role="radio" aria-checked={tailscale.enabled}
-    onclick={() => { tailscale.enabled = true; if (!tailscale.devices.length) add(); }}>{t('common.yes')}</button>
+    onclick={() => (tailscale.enabled = true)}>{t('common.yes')}</button>
 </div>
 
 {#if tailscale.enabled}
+  <div class="box"><TailscaleList {known} onadd={addFound} /></div>
   <p class="hint">{t('wizard.tailscale.devices_hint')}</p>
   {#each tailscale.devices as d, i (d.key)}
     <div class="box">
@@ -38,10 +49,8 @@
     </div>
   {/each}
   <button class="btn secondary small" type="button" onclick={add}>+ {t('wizard.site.add_device')}</button>
-  <p class="hint later">{t('wizard.tailscale.later')}</p>
 {/if}
 
 <style>
   .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  .later { margin-top: 16px; }
 </style>

@@ -90,7 +90,12 @@
     "monitor_needs_target": "Zařízení „{node}“ se kontroluje přes {monitor}, ale nemá adresu.",
     "parent_cycle": "Tato zařízení jsou propojená do kruhu: {nodes}.",
     "link_node_not_found": "Spoj odkazuje na zařízení „{node}“, které neexistuje.",
-    "password_too_short": "Heslo musí mít aspoň {min} znaků."
+    "password_too_short": "Heslo musí mít aspoň {min} znaků.",
+    "subnet_invalid": "Tohle není platný rozsah sítě. Použijte např. 192.168.1.0/24.",
+    "subnet_not_private": "Prohledat jde jen domácí / privátní síť (např. 192.168.x.x, 10.x.x.x).",
+    "subnet_too_large": "Rozsah je příliš velký. Použijte /22 nebo menší (nejvýš 1022 adres).",
+    "scan_running": "Hledání už běží. Počkejte, až doběhne.",
+    "scan_failed": "Hledání selhalo."
   },
   "common": {
     "back": "Zpět",
@@ -213,8 +218,7 @@
       "lead": "Tailscale propojuje vaše zařízení do soukromé sítě, ať jsou kdekoli. LuNeta umí ukázat, která jsou online.",
       "question": "Používáte Tailscale?",
       "address": "Tailscale IP nebo hostname",
-      "devices_hint": "Přidejte zařízení, která chcete vidět (notebook, telefon…). Adresy najdete v aplikaci nebo administraci Tailscale.",
-      "later": "Automatický import všech zařízení z Tailscale přijde v příští verzi."
+      "devices_hint": "Vyberte zařízení ze seznamu nahoře, nebo je přidejte ručně (adresu najdete v aplikaci Tailscale)."
     },
     "integrations": {
       "title": "Připojte své služby (nepovinné)",
@@ -298,5 +302,52 @@
     "password_changed": "Heslo je změněné. Ostatní prohlížeče byly odhlášeny.",
     "session": "Relace",
     "logout": "Odhlásit"
+  },
+  "discover": {
+    "find": "Najít zařízení v síti",
+    "find_short": "Najít zařízení",
+    "hide": "Skrýt hledání",
+    "lan": "Místní síť",
+    "tailscale": "Tailscale",
+    "subnet": "Rozsah sítě",
+    "subnet_hint": "LuNeta zkusí každou adresu v rozsahu. Trvá to asi 10–30 sekund a nepotřebuje žádná zvláštní práva.",
+    "suggested": "Návrhy:",
+    "source_config": "podle routeru",
+    "source_this_host": "síť tohoto počítače",
+    "start": "Hledat",
+    "again": "Hledat znovu",
+    "phase_ping": "Hledám zařízení… {done} / {total}",
+    "phase_ssdp": "Ptám se zařízení na jména…",
+    "phase_details": "Zjišťuji, co jsou zač… {done} / {total}",
+    "found": "Nalezeno {count} zařízení za {seconds} s.",
+    "found_none": "Žádné zařízení neodpovědělo. Zkontrolujte rozsah – nebo LuNeta vaši síť nevidí (viz níže).",
+    "container_warning": "LuNeta běží v kontejneru s vlastní interní sítí, takže vaši domácí síť nevidí. Pro hledání spusťte kontejner se sítí hostitele (network_mode: host). Zařízení můžete dál přidávat ručně.",
+    "known": "už je na mapě",
+    "no_ping": "neodpovídá na ping",
+    "select_all": "Vybrat všechna nová",
+    "add_selected": "Přidat vybraná ({count})",
+    "added": "Přidáno {count} zařízení. Zkontrolujte níže jejich jména a typy.",
+    "connect_to": "Připojit k",
+    "ports": "Otevřené služby",
+    "ts_loading": "Načítám zařízení z Tailscale…",
+    "ts_unavailable": "Tailscale není dostupný: {reason}",
+    "ts_none": "V tailnetu nejsou žádná zařízení.",
+    "this_device": "toto zařízení",
+    "offline": "offline",
+    "reload": "Načíst znovu",
+    "new_site_tailscale": "Vytvoří se pro ně nová lokalita „Tailscale“."
+  },
+  "backup": {
+    "title": "Záloha a import",
+    "hint": "Stáhněte celou konfiguraci jako soubor YAML, nebo nějakou nahrajte (i ze starší verze LuNety).",
+    "export": "Stáhnout konfiguraci",
+    "import": "Nahrát ze souboru…",
+    "checking": "Kontroluji soubor…",
+    "summary": "„{title}“: {sites} lokalit, {nodes} zařízení, {links} spojů navíc.",
+    "migrated": "Soubor je ve starším formátu a převede se.",
+    "apply": "Nahradit současnou konfiguraci",
+    "confirm": "Nahradit současnou konfiguraci tímto souborem? Současná zůstane jako config.yaml.bak.",
+    "applied": "Konfigurace byla nahrazena.",
+    "unsaved_first": "Nejdřív uložte nebo zahoďte neuložené změny."
   }
 }

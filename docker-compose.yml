@@ -13,6 +13,11 @@ services:
         required: false
     restart: unless-stopped
 
+    # --- Finding devices on your LAN (Settings → Find devices) ---
+    # In the default bridge network the container only sees Docker's internal
+    # network, so the LAN search finds nothing. Use `network_mode: host`
+    # (see below) if you want it. Checks of known addresses work either way.
+    #
     # --- Tailscale checks ---
     # The `tailscale` CLI must be able to reach tailscaled from inside the
     # container. Easiest: run on the host network and share the host's socket

@@ -2,6 +2,8 @@
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES, INTERNET_KINDS, newDevice } from '../../lib/wizard.js';
   import TestButton from '../TestButton.svelte';
+  import LanScan from '../discover/LanScan.svelte';
+  import { knownAddresses, linkFor } from '../../lib/discover.js';
 
   let { site = $bindable() } = $props();
 
@@ -26,6 +28,22 @@
   function add(preset = {}) {
     const via = site.switch.enabled ? 'switch' : 'router';
     site.devices.push({ ...newDevice(via), ...preset, name: preset.name ? t(`wizard.quick.${preset.type}`, {}) : '' });
+  }
+
+  let scanning = $state(false);
+  const known = $derived(knownAddresses([site.router, site.switch, site.ap, ...site.devices]));
+
+  function addFound(items) {
+    for (const f of items) {
+      // the router itself is already on the map: fill in its address/name instead
+      if (f.type === 'router' && !site.router.address.trim()) {
+        site.router.address = f.ip;
+        if (!site.router.name.trim()) site.router.name = f.name;
+        continue;
+      }
+      const via = linkFor(f.type) === 'wifi' && site.ap.enabled ? 'ap' : site.switch.enabled ? 'switch' : 'router';
+      site.devices.push({ ...newDevice(via), name: f.name, type: f.type, address: f.ip, link: linkFor(f.type) });
+    }
   }
 
   const ping = (address, name) => ({ name: name || 'test', address, monitor: { type: 'ping' } });
@@ -77,6 +95,11 @@
 
 <h3>{t('wizard.site.devices')}</h3>
 <p class="hint">{t('wizard.site.devices_hint')}</p>
+<button class="btn secondary small find" type="button" onclick={() => (scanning = !scanning)}>
+  {scanning ? t('discover.hide') : `🔍 ${t('discover.find')}`}</button>
+{#if scanning}
+  <div class="box"><LanScan seeds={[site.router.address]} gateway={site.router.address.trim()} {known} onadd={addFound} /></div>
+{/if}
 {#each site.devices as d, i (d.key)}
   <div class="box device">
     <div class="grid3">
@@ -115,4 +138,5 @@
   .indent { margin-left: 24px; }
   .device .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   h3:first-child { margin-top: 0; }
+  .find { margin-bottom: 12px; }
 </style>

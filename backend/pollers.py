@@ -193,9 +193,11 @@ class TailscaleCache:
         self.available = False
         self.error: tuple[str, dict] | None = None  # (reason, params)
         self.exe: str | None = None  # the CLI that worked last time
+        self.devices: list[dict] = []
 
     def load_status(self, data: dict) -> None:
         self.peers, self.available, self.error = {}, True, None
+        self.devices = []  # for the import list: one entry per device
 
         def put(info, *keys):
             for k in keys:
@@ -205,7 +207,17 @@ class TailscaleCache:
         # `Relay` is the peer's home DERP region and is always set. The connection
         # is direct when `CurAddr` (the peer's current UDP endpoint) is set;
         # otherwise traffic goes through the DERP relay.
+        def device(d: dict, is_self: bool):
+            self.devices.append({
+                "name": d.get("HostName") or "", "dns": (d.get("DNSName") or "").rstrip(".") or None,
+                "ips": list(d.get("TailscaleIPs") or []), "os": d.get("OS") or "",
+                "online": True if is_self else bool(d.get("Online")), "self": is_self})
+
         s = data.get("Self") or {}
+        if s:
+            device(s, True)
+        for p in (data.get("Peer") or {}).values():
+            device(p, False)
         put({"online": True, "self": True},
             s.get("HostName"), s.get("DNSName"), *(s.get("TailscaleIPs") or []))
         for p in (data.get("Peer") or {}).values():

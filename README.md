@@ -25,6 +25,11 @@ overlay** sitting on top of the physical network.
   Home Assistant / TrueNAS) and draws the map. Everything can be changed
   later in **Settings**, protected by an admin password — no YAML needed
   (but the YAML file is still there if you prefer it).
+- **Finds your devices**: a LAN search (ping sweep + ARP + UPnP names and
+  models, no root needed, nothing leaves your network) and the list of devices
+  in your tailnet — tick the ones you want and they are on the map.
+- **Backup & import**: download the configuration as YAML or load one
+  (older formats are converted).
 - **English and Czech UI** with a language switcher; more languages are one
   JSON file each.
 - **Trees that lay themselves out**: every device says where it is plugged in
@@ -153,7 +158,8 @@ data/config.yaml ─► store (migrate + validate) ─► poll loop ─► check
 data/secrets.yaml ─┤          │                       │ every refresh_seconds
 data/auth.yaml ────┘          ├─ GET /api/config      │  {state, issues, config, view}
                               ├─ GET /api/status ◄────┘  {state, reason code, params}
-                              └─ /api/admin/*  (session cookie) — save config, test checks, credentials
+                              └─ /api/admin/*  (session cookie) — save / import / export config,
+                                                 test checks, credentials, LAN + Tailscale discovery
                                        ▲
               frontend (Svelte, frontend/dist) — draws the trees, translates reason codes
 ```

@@ -90,7 +90,12 @@
     "monitor_needs_target": "Device “{node}” is checked by {monitor} but has no address.",
     "parent_cycle": "These devices are connected in a loop: {nodes}.",
     "link_node_not_found": "A link refers to device “{node}”, which does not exist.",
-    "password_too_short": "The password must have at least {min} characters."
+    "password_too_short": "The password must have at least {min} characters.",
+    "subnet_invalid": "This is not a valid network range. Use e.g. 192.168.1.0/24.",
+    "subnet_not_private": "Only home / private networks can be scanned (e.g. 192.168.x.x, 10.x.x.x).",
+    "subnet_too_large": "This range is too large. Use /22 or smaller (at most 1022 addresses).",
+    "scan_running": "A scan is already running. Wait for it to finish.",
+    "scan_failed": "The scan failed."
   },
   "common": {
     "back": "Back",
@@ -213,8 +218,7 @@
       "lead": "Tailscale connects your devices into a private network wherever they are. LuNeta can show which of them are online.",
       "question": "Do you use Tailscale?",
       "address": "Tailscale IP or hostname",
-      "devices_hint": "Add the devices you want to see (laptop, phone…). You find their addresses in the Tailscale app or admin console.",
-      "later": "Automatic import of all Tailscale devices is coming in the next version."
+      "devices_hint": "Pick devices from the list above, or add one by hand (its address is in the Tailscale app)."
     },
     "integrations": {
       "title": "Connect your services (optional)",
@@ -298,5 +302,52 @@
     "password_changed": "Password changed. Other browsers have been logged out.",
     "session": "Session",
     "logout": "Log out"
+  },
+  "discover": {
+    "find": "Find devices on the network",
+    "find_short": "Find devices",
+    "hide": "Hide search",
+    "lan": "Local network",
+    "tailscale": "Tailscale",
+    "subnet": "Network range",
+    "subnet_hint": "LuNeta tries every address in this range. It takes about 10–30 seconds and needs no special rights.",
+    "suggested": "Suggested:",
+    "source_config": "from your router",
+    "source_this_host": "this computer’s network",
+    "start": "Search",
+    "again": "Search again",
+    "phase_ping": "Looking for devices… {done} / {total}",
+    "phase_ssdp": "Asking devices for their names…",
+    "phase_details": "Checking what the devices are… {done} / {total}",
+    "found": "Found {count} devices in {seconds} s.",
+    "found_none": "No devices answered. Check the range, or LuNeta may not see your network (see below).",
+    "container_warning": "LuNeta runs in a container with its own internal network, so it cannot see your home network. To use search, run the container with host networking (network_mode: host). You can still add devices by hand.",
+    "known": "already on the map",
+    "no_ping": "does not answer ping",
+    "select_all": "Select all new",
+    "add_selected": "Add selected ({count})",
+    "added": "Added {count} devices. Check their names and types below.",
+    "connect_to": "Connect to",
+    "ports": "Open services",
+    "ts_loading": "Loading devices from Tailscale…",
+    "ts_unavailable": "Tailscale is not available: {reason}",
+    "ts_none": "No devices in your tailnet.",
+    "this_device": "this device",
+    "offline": "offline",
+    "reload": "Reload",
+    "new_site_tailscale": "A new “Tailscale” location will be created for them."
+  },
+  "backup": {
+    "title": "Backup & import",
+    "hint": "Download the whole configuration as a YAML file, or load one (also from an older LuNeta version).",
+    "export": "Download configuration",
+    "import": "Load from file…",
+    "checking": "Checking the file…",
+    "summary": "“{title}”: {sites} locations, {nodes} devices, {links} extra links.",
+    "migrated": "The file uses an older format and will be converted.",
+    "apply": "Replace current configuration",
+    "confirm": "Replace the current configuration with this file? The current one is kept as config.yaml.bak.",
+    "applied": "The configuration was replaced.",
+    "unsaved_first": "Save or discard your unsaved changes first."
   }
 }

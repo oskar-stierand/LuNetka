@@ -8,6 +8,7 @@
   import { NODE_ICONS } from '../../lib/icons.js';
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
+  import Discover from './Discover.svelte';
 
   let { onsaved, onclose, onloggedout } = $props();
 
@@ -23,6 +24,13 @@
   // device editor
   let editing = $state(null); // form copy
   let editingId = $state(null); // null = new device
+
+  let finding = $state(false);
+
+  // backup / import
+  let importCheck = $state(null); // {text, summary} | {issues}
+  let importMsg = $state('');
+  let fileInput = $state(null);
 
   // integrations
   let stored = $state(null);
@@ -132,6 +140,43 @@
     }
   }
 
+  // ------------------------------------------------------------ backup
+  async function loadDraft() {
+    const res = await api.adminConfig();
+    draft = res.config;
+    draft.links ||= [];
+    dirty = false;
+  }
+
+  async function pickFile(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    importMsg = '';
+    importCheck = null;
+    if (!file) return;
+    const text = await file.text();
+    try {
+      const res = await api.importConfig(text, false);
+      importCheck = { text, summary: res.summary, name: file.name };
+    } catch (err) {
+      importCheck = { issues: err instanceof ApiError && err.issues.length ? err.issues.map(issueText) : [t('app.api_error')] };
+    }
+  }
+
+  async function applyImport() {
+    if (dirty) return (importMsg = t('backup.unsaved_first'));
+    if (!confirm(t('backup.confirm'))) return;
+    try {
+      await api.importConfig(importCheck.text, true);
+      importCheck = null;
+      await loadDraft();
+      importMsg = t('backup.applied');
+      onsaved?.();
+    } catch (err) {
+      importCheck = { issues: err instanceof ApiError && err.issues.length ? err.issues.map(issueText) : [t('app.api_error')] };
+    }
+  }
+
   async function saveSecrets() {
     secretsMsg = '';
     const s = $state.snapshot(secrets);
@@ -207,7 +252,12 @@
         <h3>{t('settings.new_device')}</h3>
         <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
       {:else}
-        <button class="btn secondary small" type="button" onclick={addDevice} disabled={!!editing}>+ {t('wizard.site.add_device')}</button>
+        <div class="row-btns">
+          <button class="btn secondary small" type="button" onclick={addDevice} disabled={!!editing}>+ {t('wizard.site.add_device')}</button>
+          <button class="btn secondary small" type="button" onclick={() => (finding = !finding)} disabled={!!editing}>
+            {finding ? t('discover.hide') : `🔍 ${t('discover.find_short')}`}</button>
+        </div>
+        {#if finding}<Discover bind:draft onchange={changed} />{/if}
       {/if}
       {#each draft.sites as s (s.id)}
         <h3>{s.name}</h3>
@@ -270,6 +320,28 @@
           <input class="input" type="number" min="5" max="3600" bind:value={draft.refresh_seconds} oninput={changed} /></label>
       </div>
 
+      <h3>{t('backup.title')}</h3>
+      <p class="hint">{t('backup.hint')}</p>
+      <div class="row-btns">
+        <a class="btn secondary small" href={api.exportUrl} download="luneta-config.yaml">⬇ {t('backup.export')}</a>
+        <button class="btn secondary small" type="button" onclick={() => fileInput.click()}>⬆ {t('backup.import')}</button>
+        <input type="file" accept=".yaml,.yml,text/yaml,application/x-yaml" hidden bind:this={fileInput} onchange={pickFile} />
+      </div>
+      {#if importCheck?.issues}
+        <ul class="problems" role="alert">{#each importCheck.issues as p, i (i)}<li>{p}</li>{/each}</ul>
+      {:else if importCheck?.summary}
+        <div class="box">
+          <p><b>{importCheck.name}</b><br />{t('backup.summary', importCheck.summary)}</p>
+          {#if importCheck.summary.migrated}<p class="hint">{t('backup.migrated')}</p>{/if}
+          <div class="actions">
+            <button class="btn link" type="button" onclick={() => (importCheck = null)}>{t('common.cancel')}</button>
+            <span class="spacer"></span>
+            <button class="btn" type="button" onclick={applyImport}>{t('backup.apply')}</button>
+          </div>
+        </div>
+      {/if}
+      {#if importMsg}<p class={importMsg === t('backup.applied') ? 'ok-msg' : 'problems'}>{importMsg}</p>{/if}
+
     {:else if tab === 'integrations'}
       <p class="hint">{t('settings.integrations_hint')}</p>
       <IntegrationsForm bind:secrets {stored} />
@@ -319,4 +391,6 @@
   .nm small { color: var(--muted); font-size: 11.5px; }
   .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; color: var(--muted); }
   .narrow { max-width: 380px; }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 </style>
