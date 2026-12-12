@@ -10,6 +10,7 @@ export function knownAddresses(items) {
   for (const x of items) {
     if (norm(x?.address)) out.add(norm(x.address));
     if (norm(x?.monitor?.target)) out.add(norm(x.monitor.target));
+    if (norm(x?.tailscale)) out.add(norm(x.tailscale));
   }
   return out;
 }

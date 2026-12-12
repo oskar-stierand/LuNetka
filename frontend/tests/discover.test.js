@@ -46,3 +46,40 @@ test('tailscaleAdditions creates a location when there is no tailnet', () => {
   assert.equal(r.nodes[0].site, 'tailscale-2');
   assert.equal(r.nodes[1].parent, r.nodes[0].id);
 });
+
+import { applyMatch, needsAction } from '../src/lib/tailnet.js';
+
+const TS_CFG = {
+  nodes: [
+    { id: 'nas', name: 'True NAS', address: '192.168.0.210', parent: 'r' },
+    { id: 'ha', name: 'Home Assistant', address: '100.70.20.2', parent: 'sw' },
+    { id: 'tailnet', type: 'tailscale', site: 'ts' },
+    { id: 'ts-ha', name: 'homeassistant', parent: 'tailnet', address: '100.70.20.2' },
+  ],
+  links: [{ a: 'ts-ha', b: 'nas', kind: 'tailscale' }],
+};
+const HA = { node: 'ha', match: 'address', linked: true, duplicate: 'ts-ha', peer: { name: 'homeassistant', ip: '100.70.20.2' } };
+const NAS = { node: 'nas', match: 'name', linked: false, duplicate: null, peer: { name: 'truenas', ip: '100.70.10.10' } };
+
+test('needsAction: duplicates and name matches need a decision', () => {
+  assert.ok(needsAction(HA, TS_CFG.nodes));
+  assert.ok(needsAction(NAS, TS_CFG.nodes));
+  assert.ok(!needsAction(NAS, TS_CFG.nodes, new Set(['nas|truenas'])));
+  assert.ok(!needsAction({ ...HA, duplicate: null }, TS_CFG.nodes)); // sure match, nothing to do
+});
+
+test('applyMatch merges a duplicate and links by name', () => {
+  const merged = applyMatch(TS_CFG, HA);
+  assert.deepEqual(merged.nodes.map((n) => n.id), ['nas', 'ha', 'tailnet']);
+  assert.equal(merged.nodes[1].tailscale, '100.70.20.2');
+  assert.deepEqual(merged.links, []);
+  assert.ok(!needsAction(HA, merged.nodes));
+  const linked = applyMatch(TS_CFG, NAS);
+  assert.equal(linked.nodes[0].tailscale, '100.70.10.10');
+  assert.ok(!needsAction(NAS, linked.nodes));
+});
+
+test('applyMatch keeps a duplicate that has devices below it', () => {
+  const cfg = { nodes: [...TS_CFG.nodes, { id: 'child', parent: 'ts-ha' }], links: [] };
+  assert.ok(applyMatch(cfg, HA).nodes.some((n) => n.id === 'ts-ha'));
+});

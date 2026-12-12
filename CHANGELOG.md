@@ -49,12 +49,13 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
+| `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `ids.js`) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `ids.js`) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, i18n coverage |
 
 **Principles that hold throughout:**
@@ -72,7 +73,87 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-12 21:24: Map fits narrow screens; README screenshot (this commit)
+## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (this commit)
+
+Feedback from the first real use (native run on the MacBook, the user's own
+config with sites Doma, Chalupa and Tailscale).
+
+**What:**
+- **Location picker in the device form** (`DeviceForm.svelte`, `editing.js`
+  `formSite`/`applyFormSite`/`defaultParent`). Adding a device offered no way to
+  pick its location: a device with a parent inherits the parent's site, so the
+  form hid the field. Now the location select is always shown; changing it picks
+  that location's router (or 5G modem, hub, first device) as the parent. "Connected
+  to" lists the location's devices first and other locations in an optgroup
+  ("name — site"). A parent in another location is allowed (explicit `site` is
+  then saved, with a hint); otherwise `site` is left out so it keeps inheriting.
+  Settings gets "+ add device here" per location and renders the new-device form
+  under that location.
+- **New devices no longer fail to save:** `cleanNode` drops a ping/tailscale
+  check when the device has no address and no target (it used to send it and the
+  backend answered 422 `monitor_needs_target`).
+- **Edit button in the map's device detail** (`Drawer.svelte`): "Edit this device"
+  (or "Log in to edit") opens Settings with that device's form open and scrolled
+  into view.
+- **Map actions per location** (`TopologyMap.svelte`, logged-in only, dimmed until
+  hover): + add device, 🔍 find devices, ✎ edit location; "+ Add location" under
+  the map; an empty location says so. They route to `#/settings/<kind>/<id>`
+  (`device|add|find|site|newsite`), parsed in `App.svelte` into an `intent` that
+  `Settings.svelte` opens (`openRequested`). "Find" starts `Discover.svelte` for
+  that location (`site` prop): its router as parent, or the Tailscale list for a
+  Tailscale location. 5G modems count as routers here (the user's Chalupa router
+  is an NE200).
+- **Tailscale layer** (`backend/tailnet.py`, new `Node.tailscale` field). A device
+  is drawn once, where it physically is; if it is also in the tailnet, the map
+  draws a dashed Tailscale line from the tailnet node to it (labelled with its
+  Tailscale IP) and its card/drawer show its VPN state next to its own status.
+  - Sure match, automatic: the device's `address` is a Tailscale IP / MagicDNS
+    name known to `tailscale status`. Explicit: the optional "Tailscale address"
+    field (for devices with a LAN address, e.g. the NAS).
+  - Backend: `poll_once` asks Tailscale whenever `needs_tailscale(cfg)` and adds
+    `status[id].tailscale = {state, reason, params, ip, via, how}` from
+    `overlay()`. Devices inside the Tailscale group are not overlaid.
+    `TailscaleCache.device(key)` finds a tailnet device by IP, MagicDNS name, its
+    short form or host name. A `tailscale` monitor uses `node.tailscale` as target
+    when set (and that counts as a target in validation).
+  - `GET /api/admin/tailscale/matches`: physical devices that are (or look like)
+    tailnet devices: `match` explicit|address|name, `duplicate` = a card in the
+    Tailscale group standing for the same device. Settings shows "These devices
+    are also in Tailscale" with **Merge** (fills `tailscale`, removes the duplicate
+    card and its extra links, unless devices hang below it), **Connect** (name
+    match, fills `tailscale`) and **Not the same** (remembered in localStorage).
+    The map shows a hint bar to logged-in users while suggestions are pending.
+  - The frontend adds the VPN lines itself from `status` (not `view.edges`), so
+    they follow the live state without a config change.
+
+**Why:**
+- The user added the Raspberry Pi with Home Assistant to Chalupa by its Tailscale
+  IP, while the same device was already in the Tailscale group: one device drawn
+  twice. Physical location is the truth; Tailscale is an overlay on top of it,
+  like in the original example config (tailscale lines into both sites). Name
+  matches are only suggested and nothing is deleted without a click, because a
+  wrong automatic merge would remove a card the user made.
+- Alternatives rejected: auto-merging by name (too risky); writing the overlay
+  into `links` (would go stale when a peer changes its IP; derived from status
+  instead).
+- Map actions and deep links: the user wanted to manage locations and add/find
+  devices directly from the map instead of hunting through Settings.
+
+**Verified:** pytest 119 passed (new `tests/test_tailnet.py`: Tailscale address
+detection, overlay auto/explicit, matches incl. duplicates and name matches, poll
+loop, matches API, field round-trip); `npm test` 22 passed (form site helpers,
+`needsAction`/`applyMatch`); check:i18n; build. In the browser on a copy of the
+user's config with the real tailnet: all map actions open the right place; Settings
+suggested merging both Home Assistant and True NAS; after merging, the map shows
+Tailscale lines to Home Assistant in Chalupa (relay fra) and to True NAS at home
+("Tailscale · offline").
+
+**Known limitations:** right after saving, a device whose ping times out may get
+its Tailscale line one status refresh later (the first poll waits for the
+timeout). "Not the same" is per browser. A running server must be restarted to
+know the new field (otherwise saving answers "Extra inputs are not permitted").
+
+## 2026-12-12 21:24: Map fits narrow screens; README screenshot (`9efdb45`)
 
 **What:**
 - `frontend/src/components/TopologyMap.svelte`: below 760 px width

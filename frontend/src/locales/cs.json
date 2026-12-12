@@ -32,7 +32,10 @@
     "status": "Stav",
     "address": "Adresa",
     "monitor": "Kontrola",
-    "close": "Zavřít"
+    "close": "Zavřít",
+    "edit": "Upravit zařízení",
+    "edit_login": "Přihlásit se a upravit",
+    "tailscale_ip": "Adresa v Tailscale"
   },
   "monitor": {
     "none": "nesleduje se",
@@ -301,7 +304,13 @@
     "new_password": "Nové heslo",
     "password_changed": "Heslo je změněné. Ostatní prohlížeče byly odhlášeny.",
     "session": "Relace",
-    "logout": "Odhlásit"
+    "logout": "Odhlásit",
+    "other_sites": "Jiné lokality",
+    "cross_site_hint": "Připojeno k zařízení z jiné lokality: zařízení se nakreslí na vrchol stromu své lokality a povede k němu spojnice.",
+    "add_here": "přidat zařízení sem",
+    "site_empty": "Zatím tu nejsou žádná zařízení.",
+    "tailscale": "Adresa v Tailscale (nepovinné)",
+    "tailscale_hint": "IP nebo jméno zařízení ve vašem tailnetu. Mapa k němu pak nakreslí čáru z Tailscale a ukáže jeho stav ve VPN. Když je adresa zařízení přímo jeho Tailscale IP, LuNeta to pozná sama."
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -349,5 +358,23 @@
     "confirm": "Nahradit současnou konfiguraci tímto souborem? Současná zůstane jako config.yaml.bak.",
     "applied": "Konfigurace byla nahrazena.",
     "unsaved_first": "Nejdřív uložte nebo zahoďte neuložené změny."
+  },
+  "map": {
+    "add_device": "Přidat zařízení do této lokality",
+    "find_devices": "Najít zařízení pro tuto lokalitu",
+    "edit_site": "Upravit lokalitu",
+    "add_site": "Přidat lokalitu",
+    "site_empty": "Zatím bez zařízení.",
+    "ts_matches": "{count} zařízení na mapě je i v Tailscale.",
+    "ts_review": "Zkontrolovat"
+  },
+  "tsmatch": {
+    "title": "Tato zařízení jsou i v Tailscale",
+    "hint": "Propojte je s vrstvou Tailscale: mapa pak ukáže každé zařízení jen jednou, tam kde opravdu je, s čarou z Tailscale a jeho stavem ve VPN.",
+    "duplicate": "je „{peer}“ ve vašem tailnetu, které je na mapě ještě zvlášť jako „{dup}“ ve skupině Tailscale",
+    "same_name": "vypadá jako „{peer}“ ({ip}) ve vašem tailnetu",
+    "merge": "Sloučit",
+    "link": "Propojit",
+    "ignore": "Není to totéž"
   }
 }

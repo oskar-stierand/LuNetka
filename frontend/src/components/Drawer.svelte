@@ -2,7 +2,7 @@
   import { t } from '../lib/i18n.svelte.js';
   import { statusText } from '../lib/status.js';
 
-  let { node = null, status = null, onclose } = $props();
+  let { node = null, status = null, onclose, onedit, canEdit = false } = $props();
 
   function onkeydown(e) {
     if (e.key === 'Escape' && node) onclose?.();
@@ -24,12 +24,25 @@
       <span class="k">{t('drawer.monitor')}</span>
       <span class="v">{t(`monitor.${node.monitor?.type || 'none'}`)}</span>
     </div>
+    {#if status?.tailscale && node.monitor?.type !== 'tailscale'}
+      <div class="row">
+        <span class="k">Tailscale</span>
+        <span class="badge"><span class="dot {status.tailscale.state}"></span>{statusText(status.tailscale)}</span>
+      </div>
+    {/if}
+    {#if status?.tailscale?.ip || node.tailscale}
+      <div class="row"><span class="k">{t('drawer.tailscale_ip')}</span><span class="v mono">{status?.tailscale?.ip || node.tailscale}</span></div>
+    {/if}
     {#if node.address}
       <div class="row"><span class="k">{t('drawer.address')}</span><span class="v mono">{node.address}</span></div>
     {/if}
     {#each Object.entries(node.fields || {}) as [k, v] (k)}
       <div class="row"><span class="k">{k}</span><span class="v mono">{v}</span></div>
     {/each}
+    {#if onedit}
+      <button class="btn secondary small edit" type="button" onclick={() => onedit(node.id)}>
+        ✎ {canEdit ? t('drawer.edit') : t('drawer.edit_login')}</button>
+    {/if}
   {/if}
 </aside>
 
@@ -48,5 +61,6 @@
   .k { color: var(--muted); }
   .v { text-align: right; }
   .mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
+  .edit { margin-top: 18px; width: 100%; }
   .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; text-align: right; }
 </style>

@@ -32,7 +32,10 @@
     "status": "Status",
     "address": "Address",
     "monitor": "Checked by",
-    "close": "Close"
+    "close": "Close",
+    "edit": "Edit this device",
+    "edit_login": "Log in to edit",
+    "tailscale_ip": "Tailscale address"
   },
   "monitor": {
     "none": "not monitored",
@@ -301,7 +304,13 @@
     "new_password": "New password",
     "password_changed": "Password changed. Other browsers have been logged out.",
     "session": "Session",
-    "logout": "Log out"
+    "logout": "Log out",
+    "other_sites": "Other locations",
+    "cross_site_hint": "Connected to a device in another location: this device is drawn at the top of its own location’s tree, with a line to that device.",
+    "add_here": "add device here",
+    "site_empty": "No devices here yet.",
+    "tailscale": "Tailscale address (optional)",
+    "tailscale_hint": "Its IP or name in your tailnet. The map then shows a Tailscale line to it and its VPN state. LuNeta fills this in itself when the device’s address is its Tailscale IP."
   },
   "discover": {
     "find": "Find devices on the network",
@@ -349,5 +358,23 @@
     "confirm": "Replace the current configuration with this file? The current one is kept as config.yaml.bak.",
     "applied": "The configuration was replaced.",
     "unsaved_first": "Save or discard your unsaved changes first."
+  },
+  "map": {
+    "add_device": "Add a device to this location",
+    "find_devices": "Find devices for this location",
+    "edit_site": "Edit this location",
+    "add_site": "Add location",
+    "site_empty": "No devices yet.",
+    "ts_matches": "{count} devices on the map are also in Tailscale.",
+    "ts_review": "Review"
+  },
+  "tsmatch": {
+    "title": "These devices are also in Tailscale",
+    "hint": "Connect them to the Tailscale layer: the map then shows each device once, where it really is, with a Tailscale line and its VPN state.",
+    "duplicate": "is “{peer}” in your tailnet, which is also drawn separately as “{dup}” in the Tailscale group",
+    "same_name": "looks like “{peer}” ({ip}) in your tailnet",
+    "merge": "Merge",
+    "link": "Connect",
+    "ignore": "Not the same"
   }
 }

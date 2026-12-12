@@ -109,6 +109,7 @@ class Node(_Model):
     hub: bool = False               # highlight as a central element
     fields: dict[str, str] = Field(default_factory=dict)  # shown in the detail drawer
     monitor: Monitor | None = None  # omitted = static element
+    tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
 
 
 class Config(_Model):
@@ -184,7 +185,8 @@ def semantic_issues(cfg: Config) -> list[Issue]:
         elif not n.site:
             issues.append(Issue("node_without_site", f"{p}.site", node=n.id))
         m = n.monitor
-        if m is not None and m.type in ("ping", "tailscale") and not (m.target or n.address):
+        if m is not None and m.type in ("ping", "tailscale") and not (
+                m.target or n.address or (m.type == "tailscale" and n.tailscale)):
             issues.append(Issue("monitor_needs_target", f"{p}.monitor", node=n.id, monitor=m.type))
 
     # cycles in parent chains

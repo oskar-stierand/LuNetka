@@ -47,6 +47,7 @@ export const api = {
   scanLan: (subnet, gateway) => request('POST', '/api/admin/discover/lan', { subnet, gateway: gateway || null }),
   scanJob: (id) => request('GET', `/api/admin/discover/lan/${encodeURIComponent(id)}`),
   tailscaleDevices: () => request('GET', '/api/admin/discover/tailscale'),
+  tailscaleMatches: () => request('GET', '/api/admin/tailscale/matches'),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',
 };

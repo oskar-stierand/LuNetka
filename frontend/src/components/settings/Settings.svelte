@@ -1,16 +1,17 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { api, ApiError } from '../../lib/api.js';
   import { LANGUAGES, t } from '../../lib/i18n.svelte.js';
   import { issueText } from '../../lib/status.js';
   import { uniqueId } from '../../lib/ids.js';
-  import { cleanNode, newMonitor, siteOf } from '../../lib/editing.js';
+  import { applyFormSite, cleanNode, defaultParent, formSite, newMonitor, siteOf } from '../../lib/editing.js';
   import { NODE_ICONS } from '../../lib/icons.js';
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
   import Discover from './Discover.svelte';
+  import { applyMatch, matchKey, needsAction } from '../../lib/tailnet.js';
 
-  let { onsaved, onclose, onloggedout } = $props();
+  let { intent = null, onsaved, onclose, onloggedout } = $props();
 
   const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'security'];
   let tab = $state('devices');
@@ -51,6 +52,8 @@
       }
       draft = res.config || { version: 2, title: '', language: 'en', refresh_seconds: 30, sites: [], nodes: [], links: [] };
       draft.links ||= [];
+      openRequested();
+      loadMatches();
       stored = await api.secrets();
       secrets.home_assistant.url = stored.home_assistant.url || '';
       secrets.truenas.url = stored.truenas.url || '';
@@ -59,6 +62,74 @@
       else loadError = t('app.api_error');
     }
   });
+
+  // opened from the map (see App.svelte `intent`): go straight to the right place
+  let findSite = $state(null);
+
+  async function openRequested() {
+    if (!intent) return;
+    const { kind, id } = intent;
+    const site = draft.sites.find((x) => x.id === id);
+    if (kind === 'device') {
+      const n = draft.nodes.find((x) => x.id === id);
+      if (!n) return;
+      tab = 'devices';
+      edit(n);
+      await tick();
+      document.querySelector('.box.form')?.scrollIntoView({ block: 'center' });
+    } else if (kind === 'add' && site) {
+      tab = 'devices';
+      addDevice(site.id);
+      await tick();
+      document.querySelector('.box.form')?.scrollIntoView({ block: 'center' });
+      document.querySelector('.box.form input')?.focus();
+    } else if (kind === 'find' && site) {
+      tab = 'devices';
+      findSite = site.id;
+      finding = true;
+    } else if (kind === 'site' && site) {
+      tab = 'sites';
+      await tick();
+      const el = document.querySelector(`[data-site="${CSS.escape(site.id)}"]`);
+      el?.scrollIntoView({ block: 'center' });
+      el?.focus();
+      el?.select();
+    } else if (kind === 'newsite') {
+      tab = 'sites';
+      addSite();
+      await tick();
+      const els = document.querySelectorAll('[data-site]');
+      els[els.length - 1]?.focus();
+      els[els.length - 1]?.select();
+    }
+  }
+
+  // ------------------------------------------------------------ Tailscale layer suggestions
+  const IGNORED_KEY = 'luneta.ignoredTailscaleMatches';
+  let matches = $state([]);
+  let ignored = $state(new Set(JSON.parse(localStorage.getItem(IGNORED_KEY) || '[]')));
+  const pending = $derived(draft ? matches.filter((m) => needsAction(m, draft.nodes, ignored)) : []);
+
+  async function loadMatches() {
+    try {
+      const res = await api.tailscaleMatches();
+      matches = res.matches || [];
+    } catch {
+      matches = [];
+    }
+  }
+
+  function acceptMatch(m) {
+    const r = applyMatch($state.snapshot(draft), m);
+    draft.nodes = r.nodes;
+    draft.links = r.links;
+    changed();
+  }
+
+  function ignoreMatch(m) {
+    ignored = new Set([...ignored, matchKey(m)]);
+    localStorage.setItem(IGNORED_KEY, JSON.stringify([...ignored]));
+  }
 
   const changed = () => { dirty = true; saved = false; };
   const nodeName = (id) => draft.nodes.find((n) => n.id === id)?.name || id;
@@ -70,9 +141,9 @@
     if (monitor?.down_states) monitor.down_states = monitor.down_states.join(', ');
     return {
       ...structuredClone($state.snapshot(n)),
-      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '',
+      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '',
       link: { kind: n.link?.kind || 'cable', label: n.link?.label || '' },
-      monitor, fieldRows: Object.entries(n.fields || {}),
+      monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
     };
   }
 
@@ -81,15 +152,18 @@
     editing = toForm(n);
   }
 
-  function addDevice() {
-    const parent = draft.nodes.find((n) => n.type === 'router') || draft.nodes[0];
+  let newSiteId = $state(null); // location the new-device form was opened from
+
+  function addDevice(siteId = draft.sites[0]?.id) {
     editingId = null;
-    editing = toForm({ id: '', type: 'server', name: '', parent: parent?.id, site: parent ? '' : draft.sites[0]?.id,
+    newSiteId = siteId;
+    editing = toForm({ id: '', type: 'server', name: '', parent: defaultParent(draft.nodes, siteId), site: siteId,
       monitor: { type: 'ping' } });
+    editing.loc = siteId;
   }
 
   function applyEdit() {
-    const form = $state.snapshot(editing);
+    const form = applyFormSite(draft.nodes, $state.snapshot(editing));
     if (!form.parent && !form.site) form.site = draft.sites[0]?.id;
     if (editingId === null) {
       form.id = uniqueId(form.name || form.type, new Set(draft.nodes.map((n) => n.id)), 'device');
@@ -248,19 +322,44 @@
     </nav>
 
     {#if tab === 'devices'}
-      {#if editing && editingId === null}
-        <h3>{t('settings.new_device')}</h3>
-        <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
-      {:else}
+      {#if pending.length}
+        <div class="box ts-sugg">
+          <b>{t('tsmatch.title')}</b>
+          <p class="hint">{t('tsmatch.hint')}</p>
+          {#each pending as m (matchKey(m))}
+            <div class="item">
+              <span class="nm">
+                <b>{nodeName(m.node)}</b>
+                <small>{m.duplicate ? t('tsmatch.duplicate', { peer: m.peer.name, dup: nodeName(m.duplicate) })
+                  : t('tsmatch.same_name', { peer: m.peer.name, ip: m.peer.ip })}</small>
+              </span>
+              <button class="btn link small" type="button" onclick={() => ignoreMatch(m)}>{t('tsmatch.ignore')}</button>
+              <button class="btn small" type="button" onclick={() => acceptMatch(m)}>
+                {m.duplicate ? t('tsmatch.merge') : t('tsmatch.link')}</button>
+            </div>
+          {/each}
+        </div>
+      {/if}
+      {#if !(editing && editingId === null)}
         <div class="row-btns">
-          <button class="btn secondary small" type="button" onclick={addDevice} disabled={!!editing}>+ {t('wizard.site.add_device')}</button>
+          <button class="btn secondary small" type="button" onclick={() => addDevice()} disabled={!!editing || !draft.sites.length}>+ {t('wizard.site.add_device')}</button>
           <button class="btn secondary small" type="button" onclick={() => (finding = !finding)} disabled={!!editing}>
             {finding ? t('discover.hide') : `🔍 ${t('discover.find_short')}`}</button>
         </div>
-        {#if finding}<Discover bind:draft onchange={changed} />{/if}
+        {#if finding}<Discover bind:draft site={findSite} onchange={changed} />{/if}
       {/if}
       {#each draft.sites as s (s.id)}
-        <h3>{s.name}</h3>
+        <div class="site-head">
+          <h3>{s.name}</h3>
+          <button class="btn link small" type="button" onclick={() => addDevice(s.id)} disabled={!!editing}>+ {t('settings.add_here')}</button>
+        </div>
+        {#if editing && editingId === null && newSiteId === s.id}
+          <h4 class="new">{t('settings.new_device')}</h4>
+          <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
+        {/if}
+        {#if !nodesInSite(s.id).length && !(editing && editingId === null && newSiteId === s.id)}
+          <p class="hint">{t('settings.site_empty')}</p>
+        {/if}
         {#each nodesInSite(s.id) as n (n.id)}
           {#if editing && editingId === n.id}
             <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites}
@@ -281,7 +380,7 @@
       <p class="hint">{t('settings.sites_hint')}</p>
       {#each draft.sites as s, i (s.id)}
         <div class="item">
-          <input class="input" bind:value={s.name} oninput={changed} aria-label={t('wizard.sites.name')} />
+          <input class="input" bind:value={s.name} oninput={changed} aria-label={t('wizard.sites.name')} data-site={s.id} />
           <select class="input pos" value={s.position || 'top'} onchange={(e) => { s.position = e.currentTarget.value; changed(); }} aria-label={t('settings.position')}>
             <option value="top">{t('settings.position_top')}</option>
             <option value="bottom">{t('settings.position_bottom')}</option>
@@ -391,6 +490,11 @@
   .nm small { color: var(--muted); font-size: 11.5px; }
   .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; color: var(--muted); }
   .narrow { max-width: 380px; }
+  .site-head { display: flex; align-items: baseline; gap: 12px; }
+  .site-head h3 { margin-bottom: 6px; }
+  h4.new { font-size: 13px; margin: 4px 0 6px; color: var(--accent); }
+  .ts-sugg { border-color: var(--ts); }
+  .ts-sugg .item:last-child { border-bottom: 0; }
   .row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 </style>

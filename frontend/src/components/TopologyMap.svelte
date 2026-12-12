@@ -2,13 +2,15 @@
   import { onMount, tick } from 'svelte';
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
+  import { t } from '../lib/i18n.svelte.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
    * nodes:  {id: node} from the public config
    * status: {id: status} from /api/status
    */
-  let { view, nodes, status, onselect } = $props();
+  // onsite(kind, siteId): 'site' | 'add' | 'find' | 'newsite' (shown only when canEdit)
+  let { view, nodes, status, onselect, onsite = null, canEdit = false } = $props();
 
   let mapEl;
   const cardEls = {};
@@ -23,10 +25,25 @@
   const topSites = $derived(view.sites.filter((s) => s.position !== 'bottom'));
   const bottomSites = $derived(view.sites.filter((s) => s.position === 'bottom'));
 
+  // The Tailscale layer: a dashed line from the tailnet node to every physical
+  // device the backend found in the tailnet (status[id].tailscale.via).
+  const edges = $derived.by(() => {
+    const have = new Set(view.edges.flatMap((e) => [`${e.a}|${e.b}`, `${e.b}|${e.a}`]));
+    const vpn = [];
+    for (const [id, s] of Object.entries(status || {})) {
+      const via = s?.tailscale?.via;
+      if (via && nodes[via] && nodes[id] && !have.has(`${via}|${id}`)) {
+        vpn.push({ a: via, b: id, kind: 'tailscale', label: s.tailscale.ip || '', vpn: true });
+      }
+    }
+    return vpn.length ? [...view.edges, ...vpn] : view.edges;
+  });
+  const edgeKey = $derived(edges.map((e) => `${e.a}|${e.b}`).join(','));
+
   const neighbours = $derived.by(() => {
     if (!hovered) return null;
     const set = new Set([hovered]);
-    for (const e of view.edges) {
+    for (const e of edges) {
       if (e.a === hovered) set.add(e.b);
       if (e.b === hovered) set.add(e.a);
     }
@@ -45,7 +62,7 @@
       const y = r.top - mr.top;
       return { cx: x + r.width / 2, cy: y + r.height / 2, top: y, bottom: y + r.height };
     };
-    lines = view.edges
+    lines = edges
       .filter((e) => cardEls[e.a] && cardEls[e.b])
       .map((e) => {
         const p = box(cardEls[e.a]);
@@ -95,7 +112,7 @@
   let ro;
 
   $effect(() => {
-    view; // re-measure whenever the topology changes
+    view; edgeKey; // re-measure whenever the topology or the Tailscale layer changes
     tick().then(() => {
       if (ro) {
         ro.disconnect();
@@ -119,7 +136,20 @@
 
 {#snippet tree(site)}
   <section class="tree" class:bottom={site.position === 'bottom'} aria-label={site.name}>
-    <h2 class="tlabel">{site.name}</h2>
+    <div class="thead">
+      <h2 class="tlabel">{site.name}</h2>
+      {#if canEdit && onsite}
+        <span class="tacts">
+          <button type="button" class="tact" onclick={() => onsite('add', site.id)}
+            title={t('map.add_device')} aria-label={t('map.add_device')}>+</button>
+          <button type="button" class="tact" onclick={() => onsite('find', site.id)}
+            title={t('map.find_devices')} aria-label={t('map.find_devices')}>🔍</button>
+          <button type="button" class="tact" onclick={() => onsite('site', site.id)}
+            title={t('map.edit_site')} aria-label={t('map.edit_site')}>✎</button>
+        </span>
+      {/if}
+    </div>
+    {#if !site.levels.length}<p class="empty">{t('map.site_empty')}</p>{/if}
     {#each site.levels as level, i (i)}
       <div class="level">
         {#each level as id (id)}
@@ -143,6 +173,9 @@
             <span class="nm">{n.name}</span>
             {#if n.meta}<span class="meta">{n.meta}</span>{/if}
             <span class="live">{statusText(s)}</span>
+            {#if s?.tailscale && n.monitor?.type !== 'tailscale'}
+              <span class="vpn"><span class="vdot {s.tailscale.state}"></span>Tailscale · {statusText(s.tailscale)}</span>
+            {/if}
             <span class="sdot {s?.state || 'pending'}"></span>
           </button>
         {/each}
@@ -170,6 +203,9 @@
         <div class="top">{#each topSites as site (site.id)}{@render tree(site)}{/each}</div>
       {/if}
       {#each bottomSites as site (site.id)}{@render tree(site)}{/each}
+      {#if canEdit && onsite}
+        <button type="button" class="newsite" onclick={() => onsite('newsite', null)}>+ {t('map.add_site')}</button>
+      {/if}
     </div>
   </div>
 </div>
@@ -185,7 +221,21 @@
     padding: 18px 16px 24px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255, 255, 255, 0.012);
   }
   .tree.bottom { border-style: dashed; border-color: rgba(179, 107, 255, 0.34); background: rgba(179, 107, 255, 0.03); min-width: min(720px, 100%); }
-  .tlabel { font-size: 12.5px; font-weight: 700; margin: 0 0 -14px; }
+  .thead { display: flex; align-items: center; gap: 8px; margin: 0 0 -14px; }
+  .tlabel { font-size: 12.5px; font-weight: 700; margin: 0; }
+  .tacts { display: inline-flex; gap: 2px; opacity: 0.45; transition: opacity 0.15s; }
+  .tree:hover .tacts, .tacts:focus-within { opacity: 1; }
+  .tact {
+    width: 24px; height: 22px; border: 1px solid transparent; border-radius: 6px; background: none;
+    color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; line-height: 1; padding: 0;
+  }
+  .tact:hover, .tact:focus-visible { border-color: var(--line); color: var(--text); background: var(--panel); outline: none; }
+  .empty { color: var(--muted); font-size: 12px; margin: 18px 0 0; }
+  .newsite {
+    border: 1px dashed var(--line); border-radius: 12px; background: none; color: var(--muted);
+    padding: 10px 18px; font: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .newsite:hover { border-color: var(--accent); color: var(--text); }
   .level { display: flex; justify-content: center; gap: 18px; flex-wrap: nowrap; }
 
   .node {
@@ -200,6 +250,9 @@
   .nm { font-size: 12.5px; font-weight: 620; line-height: 1.25; }
   .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
   .live { font-size: 10px; margin-top: 3px; color: var(--muted); min-height: 12px; }
+  .vpn { font-size: 10px; margin-top: 2px; color: var(--ts); display: flex; align-items: baseline; gap: 4px; line-height: 1.3; }
+  .vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--grey); flex: none; transform: translateY(-1px); }
+  .vdot.online { background: var(--green); } .vdot.down { background: var(--red); } .vdot.unknown { background: var(--amber); }
   .sdot { position: absolute; right: 9px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--grey); transition: 0.3s; }
   .sdot.online { background: var(--green); } .sdot.down { background: var(--red); }
   .sdot.unknown { background: var(--amber); } .sdot.static { background: var(--blue); }

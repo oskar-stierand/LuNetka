@@ -10,7 +10,10 @@
 #   nodes  — every device says where it is plugged in (`parent`) and how
 #            (`link`); the rows of the tree are derived from that.
 #            Nodes without a parent need a `site`; children inherit it.
-#   links  — only extra connections outside the trees (e.g. Tailscale).
+#   links  — only extra connections outside the trees.
+#   tailscale (per node, optional) — the device's Tailscale IP or MagicDNS name.
+#            The map then draws a Tailscale line to it and shows its VPN state.
+#            Not needed when `address` already is the Tailscale IP.
 #
 # monitor (optional; omitted = static network element):
 #   {type: ping}                      ICMP to `address` (or `target`); add `port` for TCP

@@ -10,13 +10,14 @@
   import Login from './components/Login.svelte';
   import Wizard from './components/setup/Wizard.svelte';
   import Settings from './components/settings/Settings.svelte';
+  import { needsAction } from './lib/tailnet.js';
 
   initLanguage(null); // browser / saved language until the config is known
 
   let phase = $state('loading'); // loading | api_error | ready (data loaded)
   let data = $state(null); // /api/config
   let auth = $state(null); // /api/auth
-  let route = $state(location.hash || '#/'); // #/  #/settings  #/login  #/password
+  let route = $state(location.hash || '#/'); // #/  #/settings  #/settings/<device id>  #/login
   let status = $state({});
   let live = $state(null);
   let lastUpdate = $state(null);
@@ -24,13 +25,21 @@
 
   const nodes = $derived(Object.fromEntries((data?.config?.nodes || []).map((n) => [n.id, n])));
   const refresh = $derived(data?.config?.refresh_seconds || 30);
+  // #/settings/<kind>/<id>: open Settings at a given place (from the map):
+  // device/<id> edit a device · add/<site> new device · find/<site> find devices
+  // site/<site> edit a location · newsite add a location
+  const intent = $derived.by(() => {
+    const m = route.match(/^#\/settings\/(device|add|find|site|newsite)(?:\/(.+))?$/);
+    return m ? { kind: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : null;
+  });
+  const settingsLink = (kind, id) => `#/settings/${kind}${id ? `/${encodeURIComponent(id)}` : ''}`;
   const time = $derived(lastUpdate ? lastUpdate.toLocaleTimeString(locale()) : '');
 
   // What to show. The setup wizard takes over while there is no config.
   const screen = $derived.by(() => {
     if (phase !== 'ready') return phase;
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
-    if (route === '#/settings') return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
+    if (route === '#/settings' || intent) return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
     if (route === '#/login') return auth.logged_in ? data.state : 'login';
     return data.state; // ready | error
   });
@@ -79,6 +88,17 @@
       live = false;
     }
   }
+
+  // Logged-in users get a hint on the map when devices could join the Tailscale layer
+  let tsPending = $state(0);
+  $effect(() => {
+    if (screen !== 'ready' || !auth?.logged_in) return;
+    const list = data.config.nodes;
+    api.tailscaleMatches().then((res) => {
+      const ignored = new Set(JSON.parse(localStorage.getItem('luneta.ignoredTailscaleMatches') || '[]'));
+      tsPending = (res.matches || []).filter((m) => needsAction(m, list, ignored)).length;
+    }).catch(() => (tsPending = 0));
+  });
 
   onMount(() => {
     load();
@@ -131,14 +151,22 @@
 {:else if screen === 'create_password'}
   <Login mode="create" min={auth.min_password} ondone={refreshAuth} oncancel={() => go('#/')} />
 {:else if screen === 'settings'}
-  <Settings onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
+  {#key route}
+    <Settings {intent} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
+  {/key}
 {:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
 {:else}
+  {#if auth.logged_in && tsPending}
+    <div class="tsbar">{t('map.ts_matches', { count: tsPending })}
+      <button class="hbtn" type="button" onclick={() => go('#/settings')}>{t('map.ts_review')}</button></div>
+  {/if}
   <Legend />
-  <TopologyMap view={data.view} {nodes} {status} onselect={(id) => (selected = id)} />
+  <TopologyMap view={data.view} {nodes} {status} onselect={(id) => (selected = id)}
+    canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))} />
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
-  <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)} />
+  <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
+    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }} />
 {/if}
 
 <style>
@@ -150,4 +178,8 @@
     padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer;
   }
   .hbtn:hover { border-color: var(--accent); }
+  .tsbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 28px; font-size: 12.5px;
+    color: var(--ts); background: rgba(179, 107, 255, 0.06); border-bottom: 1px solid rgba(179, 107, 255, 0.25);
+  }
 </style>

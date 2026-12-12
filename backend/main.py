@@ -39,7 +39,7 @@ from fastapi.staticfiles import StaticFiles
 
 import yaml
 
-from . import discovery, pollers
+from . import discovery, pollers, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .layout import build_view
 from .migrate import migrate
@@ -98,12 +98,18 @@ class Runtime:
         cfg = self.loaded.config
         if cfg is None:
             return
-        if any(n.monitor and n.monitor.type == "tailscale" for n in cfg.nodes):
+        use_ts = tailnet.needs_tailscale(cfg)
+        if use_ts:
             await self.tailscale.refresh()
             ctx.tailscale = self.tailscale
         ctx.secrets = self.store.load_secrets()
         results = await asyncio.gather(*(pollers.poll_node(n, ctx) for n in cfg.nodes))
-        self.status = {n.id: r for n, r in zip(cfg.nodes, results)}
+        status = {n.id: r for n, r in zip(cfg.nodes, results)}
+        # the Tailscale layer: VPN state of physical devices that are in the tailnet
+        if use_ts:
+            for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
+                status[node_id]["tailscale"] = vpn
+        self.status = status
         self.last_poll = time.time()
 
     async def run(self) -> None:
@@ -370,6 +376,18 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         if not job:
             raise HTTPException(404, "scan not found")
         return job.view()
+
+    @app.get("/api/admin/tailscale/matches", dependencies=[Depends(admin)])
+    async def admin_tailscale_matches():
+        """Devices on the map that are (or look like) tailnet devices: what Settings
+        offers to link or merge."""
+        cfg = runtime.loaded.config
+        await runtime.tailscale.refresh()
+        ts = runtime.tailscale
+        if not ts.available:
+            reason, params = ts.error or ("tailscale_error", {"error": ""})
+            return {"available": False, "reason": reason, "params": params, "matches": []}
+        return {"available": True, "matches": tailnet.matches(cfg, ts) if cfg else []}
 
     @app.get("/api/admin/discover/tailscale", dependencies=[Depends(admin)])
     async def admin_discover_tailscale():

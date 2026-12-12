@@ -207,22 +207,33 @@ class TailscaleCache:
         # `Relay` is the peer's home DERP region and is always set. The connection
         # is direct when `CurAddr` (the peer's current UDP endpoint) is set;
         # otherwise traffic goes through the DERP relay.
-        def device(d: dict, is_self: bool):
-            self.devices.append({
+        def device(d: dict, is_self: bool) -> dict:
+            dev = {
                 "name": d.get("HostName") or "", "dns": (d.get("DNSName") or "").rstrip(".") or None,
                 "ips": list(d.get("TailscaleIPs") or []), "os": d.get("OS") or "",
-                "online": True if is_self else bool(d.get("Online")), "self": is_self})
+                "online": True if is_self else bool(d.get("Online")), "self": is_self}
+            self.devices.append(dev)
+            return dev
+
+        def keys(d: dict, dev: dict):
+            short = dev["dns"].split(".")[0] if dev["dns"] else None
+            return d.get("HostName"), dev["dns"], short, *(d.get("TailscaleIPs") or [])
 
         s = data.get("Self") or {}
         if s:
-            device(s, True)
+            dev = device(s, True)
+            put({"online": True, "self": True, "dev": dev}, *keys(s, dev))
         for p in (data.get("Peer") or {}).values():
-            device(p, False)
-        put({"online": True, "self": True},
-            s.get("HostName"), s.get("DNSName"), *(s.get("TailscaleIPs") or []))
-        for p in (data.get("Peer") or {}).values():
-            put({"online": bool(p.get("Online")), "direct": bool(p.get("CurAddr")), "relay": p.get("Relay", "")},
-                p.get("HostName"), p.get("DNSName"), *(p.get("TailscaleIPs") or []))
+            dev = device(p, False)
+            put({"online": bool(p.get("Online")), "direct": bool(p.get("CurAddr")), "relay": p.get("Relay", ""),
+                 "dev": dev}, *keys(p, dev))
+
+    def device(self, key: str | None) -> dict | None:
+        """The tailnet device known under `key` (Tailscale IP, MagicDNS name or host name)."""
+        if not key or not self.available:
+            return None
+        p = self.peers.get(str(key).rstrip(".").lower())
+        return p["dev"] if p else None
 
     async def refresh(self) -> None:
         """Try every candidate until one returns valid status JSON; remember it
@@ -268,7 +279,7 @@ class TailscaleCache:
 async def poll_tailscale(node: Node, m, ctx: PollContext) -> dict:
     if ctx.tailscale is None:
         return result("unknown", "tailscale_cli_missing")
-    return ctx.tailscale.lookup(m.target or node.address)
+    return ctx.tailscale.lookup(m.target or node.tailscale or node.address)
 
 
 POLLERS = {

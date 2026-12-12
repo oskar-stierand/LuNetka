@@ -1,21 +1,26 @@
 <script>
   // Settings → Devices → "Find devices": LAN scan or Tailscale list, added to the draft.
   import { t } from '../../lib/i18n.svelte.js';
-  import { siteOf } from '../../lib/editing.js';
+  import { defaultParent, siteOf } from '../../lib/editing.js';
   import { knownAddresses, lanNodes, tailscaleAdditions } from '../../lib/discover.js';
   import LanScan from '../discover/LanScan.svelte';
   import TailscaleList from '../discover/TailscaleList.svelte';
 
-  let { draft = $bindable(), onchange } = $props();
+  // site: location to search for (from the map) — picks its router as parent,
+  // or the Tailscale list for a Tailscale location
+  let { draft = $bindable(), site = null, onchange } = $props();
 
-  let source = $state('lan');
-  const hubs = $derived(draft.nodes.filter((n) => ['router', 'switch', 'ap', 'hub'].includes(n.type)));
-  let parent = $state(draft.nodes.find((n) => n.type === 'router')?.id || draft.nodes[0]?.id || '');
+  const tsSite = site && draft.nodes.some((n) => n.type === 'tailscale' && siteOf(draft.nodes, n.id) === site);
+  let source = $state(tsSite ? 'tailscale' : 'lan');
+  // things devices usually hang off; the current choice is always listed
+  const HUB_TYPES = ['router', 'modem5g', 'switch', 'ap', 'hub'];
+  const hubs = $derived(draft.nodes.filter((n) => HUB_TYPES.includes(n.type) || n.hub || n.id === parent));
+  let parent = $state((site && defaultParent(draft.nodes, site)) || draft.nodes.find((n) => n.type === 'router')?.id || draft.nodes[0]?.id || '');
   const known = $derived(knownAddresses(draft.nodes));
   const routers = $derived(draft.nodes.filter((n) => n.type === 'router' && n.address).map((n) => n.address));
   const gateway = $derived.by(() => {
     const p = draft.nodes.find((n) => n.id === parent);
-    return p?.type === 'router' ? p.address || '' : '';
+    return p?.type === 'router' || p?.type === 'modem5g' ? p.address || '' : '';
   });
   const siteName = (id) => draft.sites.find((s) => s.id === siteOf(draft.nodes, id))?.name || '';
   const hasTailnet = $derived(draft.nodes.some((n) => n.type === 'tailscale'));

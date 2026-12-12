@@ -46,13 +46,15 @@ export function cleanNode(n) {
   } else {
     out.site = n.site;
   }
-  for (const k of ['address', 'meta']) if (n[k]?.trim?.()) out[k] = n[k].trim();
+  for (const k of ['address', 'meta', 'tailscale']) if (n[k]?.trim?.()) out[k] = n[k].trim();
   if (n.hub) out.hub = true;
   const fields = Object.fromEntries((n.fieldRows || Object.entries(n.fields || {}))
     .map(([k, v]) => [String(k).trim(), String(v ?? '').trim()]).filter(([k]) => k));
   if (Object.keys(fields).length) out.fields = fields;
   const m = cleanMonitor(n.monitor);
-  if (m) out.monitor = m;
+  // ping / tailscale need something to check; without an address the device is only drawn
+  const needsTarget = m && (m.type === 'ping' || m.type === 'tailscale');
+  if (m && !(needsTarget && !out.address && !m.target)) out.monitor = m;
   return out;
 }
 
@@ -78,4 +80,27 @@ export function siteOf(nodes, id) {
     cur = cur.parent ? byId[cur.parent] : null;
   }
   return null;
+}
+
+/** Location of a node as shown in the form: its own explicit site, or its parent's. */
+export function formSite(nodes, node) {
+  return node.site || (node.parent && siteOf(nodes, node.parent)) || '';
+}
+
+/**
+ * Store the location picked in the form: a child of a device in the same location
+ * inherits it (no explicit site); a top-of-tree device, or one connected to a
+ * device in another location, keeps an explicit site.
+ */
+export function applyFormSite(nodes, form) {
+  const loc = form.loc || form.site || '';
+  const parentSite = form.parent ? siteOf(nodes, form.parent) : null;
+  return { ...form, site: form.parent && parentSite === loc ? '' : loc };
+}
+
+/** Default parent for a new device in a location: its router, else its first device. */
+export function defaultParent(nodes, siteId) {
+  const here = nodes.filter((n) => siteOf(nodes, n.id) === siteId);
+  return (here.find((n) => n.type === 'router') || here.find((n) => n.type === 'modem5g')
+    || here.find((n) => n.hub) || here[0])?.id || '';
 }

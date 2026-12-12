@@ -1,7 +1,7 @@
 <script>
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { cleanMonitor, descendants, siteOf } from '../../lib/editing.js';
+  import { cleanMonitor, defaultParent, descendants, siteOf } from '../../lib/editing.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
 
@@ -11,6 +11,15 @@
   const ALL_TYPES = ['internet', 'modem5g', ...DEVICE_TYPES.filter((x) => x !== 'other'), 'tailscale', 'other'];
   const blocked = $derived(descendants(nodes, node.id));
   const parents = $derived(nodes.filter((n) => !blocked.has(n.id)));
+  // "Connected to" lists the devices of the chosen location first, the rest below
+  const here = $derived(parents.filter((p) => siteOf(nodes, p.id) === node.loc));
+  const elsewhere = $derived(parents.filter((p) => siteOf(nodes, p.id) !== node.loc));
+
+  function changeSite(e) {
+    node.loc = e.currentTarget.value;
+    // a parent from the old location would pull the device back there
+    if (node.parent && siteOf(nodes, node.parent) !== node.loc) node.parent = defaultParent(parents, node.loc);
+  }
   const siteName = (id) => sites.find((s) => s.id === siteOf(nodes, id))?.name || '';
   const hasChildren = $derived(nodes.some((n) => n.parent === node.id));
   const testNode = $derived({ name: node.name || node.id, address: node.address, monitor: cleanMonitor($state.snapshot(node.monitor)) });
@@ -26,27 +35,32 @@
   </div>
 
   <div class="grid2">
+    <label class="field"><span>{t('settings.site')}</span>
+      <select class="input" value={node.loc} onchange={changeSite}>
+        {#each sites as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+      </select></label>
     <label class="field"><span>{t('settings.connected_to')}</span>
       <select class="input" bind:value={node.parent}>
         <option value="">{t('settings.no_parent')}</option>
-        {#each parents as p (p.id)}<option value={p.id}>{p.name} — {siteName(p.id)}</option>{/each}
+        {#each here as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
+        {#if elsewhere.length}
+          <optgroup label={t('settings.other_sites')}>
+            {#each elsewhere as p (p.id)}<option value={p.id}>{p.name} — {siteName(p.id)}</option>{/each}
+          </optgroup>
+        {/if}
       </select></label>
-    {#if node.parent}
-      <div class="grid2 inner">
-        <label class="field"><span>{t('wizard.site.link')}</span>
-          <select class="input" bind:value={node.link.kind}>
-            {#each ['cable', 'wifi', 'internet', 'tailscale'] as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
-          </select></label>
-        <label class="field"><span>{t('settings.link_label')}</span>
-          <input class="input" bind:value={node.link.label} placeholder="1 Gbit" /></label>
-      </div>
-    {:else}
-      <label class="field"><span>{t('settings.site')}</span>
-        <select class="input" bind:value={node.site}>
-          {#each sites as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-        </select></label>
-    {/if}
   </div>
+  {#if node.parent}
+    <div class="grid2">
+      <label class="field"><span>{t('wizard.site.link')}</span>
+        <select class="input" bind:value={node.link.kind}>
+          {#each ['cable', 'wifi', 'internet', 'tailscale'] as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
+        </select></label>
+      <label class="field"><span>{t('settings.link_label')}</span>
+        <input class="input" bind:value={node.link.label} placeholder="1 Gbit" /></label>
+    </div>
+    {#if siteOf(nodes, node.parent) !== node.loc}<p class="hint">{t('settings.cross_site_hint')}</p>{/if}
+  {/if}
 
   <div class="grid2">
     <label class="field"><span>{t('wizard.site.address_optional')}</span>
@@ -54,6 +68,9 @@
     <label class="field"><span>{t('settings.meta')}</span>
       <input class="input" bind:value={node.meta} placeholder={t('settings.meta_ph')} /></label>
   </div>
+  <label class="field"><span>{t('settings.tailscale')}</span>
+    <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
+    <small>{t('settings.tailscale_hint')}</small></label>
   <label class="check"><input type="checkbox" bind:checked={node.hub} />{t('settings.hub')}</label>
 
   <MonitorFields bind:monitor={node.monitor} address={node.address} />
@@ -84,7 +101,6 @@
 
 <style>
   .form { border-color: var(--accent); }
-  .inner { gap: 0 10px; }
   h4 { font-size: 13px; margin: 18px 0 4px; }
   .frow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }
 </style>

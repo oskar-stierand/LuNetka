@@ -28,3 +28,45 @@ test('descendants and siteOf', () => {
   assert.equal(siteOf(nodes, 'c'), 's');
   assert.equal(siteOf(nodes, 'd'), 't');
 });
+
+import { applyFormSite, defaultParent, formSite } from '../src/lib/editing.js';
+
+const NODES = [
+  { id: 'net', type: 'internet', site: 'home' },
+  { id: 'r', type: 'router', parent: 'net' },
+  { id: 'nas', type: 'nas', parent: 'r' },
+  { id: 'net2', type: 'internet', site: 'cottage' },
+  { id: 'cross', type: 'pi', parent: 'r', site: 'cottage' },
+];
+
+test('formSite: explicit site wins, otherwise inherited', () => {
+  assert.equal(formSite(NODES, NODES[2]), 'home');
+  assert.equal(formSite(NODES, NODES[4]), 'cottage');
+  assert.equal(formSite(NODES, { parent: '', site: '' }), '');
+});
+
+test('applyFormSite: child in the same location inherits, others keep a site', () => {
+  assert.equal(applyFormSite(NODES, { parent: 'r', loc: 'home' }).site, '');
+  assert.equal(applyFormSite(NODES, { parent: 'r', loc: 'cottage' }).site, 'cottage');
+  assert.equal(applyFormSite(NODES, { parent: '', loc: 'cottage' }).site, 'cottage');
+});
+
+test('defaultParent prefers the router of the location', () => {
+  assert.equal(defaultParent(NODES, 'home'), 'r');
+  assert.equal(defaultParent(NODES, 'cottage'), 'net2');
+  assert.equal(defaultParent(NODES, 'empty'), '');
+});
+
+test('cleanNode drops a ping / tailscale check when there is nothing to check', () => {
+  assert.equal(cleanNode({ id: 'a', name: 'A', site: 's', monitor: { type: 'ping', target: '', port: '' } }).monitor, undefined);
+  assert.equal(cleanNode({ id: 'a', name: 'A', site: 's', monitor: { type: 'tailscale', target: '' } }).monitor, undefined);
+  assert.deepEqual(cleanNode({ id: 'a', name: 'A', site: 's', address: '10.0.0.1', monitor: { type: 'ping' } }).monitor, { type: 'ping' });
+  assert.deepEqual(cleanNode({ id: 'a', name: 'A', site: 's', monitor: { type: 'ping', target: 'nas.local' } }).monitor,
+    { type: 'ping', target: 'nas.local' });
+  assert.deepEqual(cleanNode({ id: 'a', name: 'A', site: 's', monitor: { type: 'truenas' } }).monitor, { type: 'truenas' });
+});
+
+test('defaultParent takes a 5G modem when there is no router', () => {
+  const nodes = [{ id: 'net', type: 'internet', site: 'c' }, { id: 'm', type: 'modem5g', parent: 'net' }, { id: 'sw', type: 'switch', parent: 'm', hub: true }];
+  assert.equal(defaultParent(nodes, 'c'), 'm');
+});
