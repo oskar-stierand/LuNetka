@@ -1,0 +1,26 @@
+services:
+  LuNeta:
+    build: .
+    container_name: LuNeta
+    ports:
+      - "8080:8080"
+    volumes:
+      # Your topology. Copy config.example.yaml -> config.yaml and edit.
+      - ./config.yaml:/app/config.yaml:ro
+    env_file:
+      - .env            # HA_TOKEN, TRUENAS_KEY, ... (copy from .env.example)
+    restart: unless-stopped
+
+    # --- Tailscale poller ---
+    # The `tailscale` CLI must be reachable from inside the container. Easiest:
+    # run on the host network and let the container use the host's tailscaled.
+    # Uncomment both lines below (Linux host with Tailscale installed):
+    #
+    # network_mode: host
+    # volumes:
+    #   - ./config.yaml:/app/config.yaml:ro
+    #   - /var/run/tailscale:/var/run/tailscale
+    #   - /usr/bin/tailscale:/usr/bin/tailscale:ro
+    #
+    # Without this, nodes monitored by `tailscale` show "unknown" — ping/http
+    # pollers still work fine.

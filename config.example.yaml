@@ -1,0 +1,141 @@
+# LuNeta — example topology (also doubles as Domeček's live map).
+# Copy to config.yaml and edit. Credentials NEVER go here — they live in .env
+# (HA_TOKEN, TRUENAS_KEY). This file is safe to share / commit as an example.
+
+title: "Síťová mapa — Domeček"
+refresh_seconds: 30
+
+# Groups are the "trees". region: top  -> side-by-side at the top
+#                         region: bottom -> full-width below (e.g. the overlay)
+# levels: each inner list is one row of the tree (root at the top).
+groups:
+  - id: domov
+    label: "🏙️ Domov"
+    region: top
+    levels:
+      - [net-domov]
+      - [ax10]
+      - [nas, office-pc, study, gaming-pc]
+  - id: chalupa
+    label: "🏡 Chalupa Zelená"
+    region: top
+    levels:
+      - [net-chalupa]
+      - [ne200]
+      - [switch]
+      - [ha, ap, tapo-h200]
+  - id: tail
+    label: "🔗 Tailscale overlay"
+    region: bottom
+    levels:
+      - [tailnet]
+      - [mac, iphone]
+
+nodes:
+  # ---- Domov ----
+  - id: net-domov
+    type: internet
+    name: "Internet"
+    meta: "O2 optika · 1/1 Gbit"
+    fields: {Poskytovatel: "Example Fiber", Typ: "optika", Rychlost: "1 Gbit ↓ / 1 Gbit ↑", NAT: "CGNAT"}
+  - id: ax10
+    type: router
+    name: "Archer AX10"
+    meta: "Router · WiFi 6 · 192.168.0.1"
+    hub: true
+    fields: {Model: "TP-Link Archer AX10", IP: "192.168.0.1", WiFi: "WiFi 6 (AX1500)"}
+    monitor: {type: ping, target: "192.168.0.1"}
+  - id: nas
+    type: nas
+    name: "NAS — TrueNAS"
+    meta: "192.168.0.210 · gigabit"
+    fields: {Hostname: truenas, "LAN IP": "192.168.0.210", Tailscale: "100.70.10.10", Systém: "TrueNAS 25.10.8"}
+    monitor: {type: ping, target: "192.168.0.210"}   # or: {type: truenas}  (needs TRUENAS_URL/KEY)
+  - id: office-pc
+    type: desktop
+    name: "Office PC"
+    meta: "office-pc · WiFi"
+    fields: {Hostname: office-pc, Tailscale: "100.70.30.12", OS: "Windows 10"}
+    monitor: {type: tailscale, target: "100.70.30.12"}
+  - id: study
+    type: desktop
+    name: "Study PC"
+    meta: "study-pc · WiFi"
+    fields: {Hostname: study-pc, Tailscale: "100.70.30.13", OS: "Windows 10"}
+    monitor: {type: tailscale, target: "100.70.30.13"}
+  - id: gaming-pc
+    type: desktop
+    name: "Gaming PC"
+    meta: "gaming-pc · WiFi"
+    fields: {Hostname: gaming-pc, Tailscale: "100.70.30.14", OS: "Windows 10"}
+    monitor: {type: tailscale, target: "100.70.30.14"}
+
+  # ---- Chalupa ----
+  - id: net-chalupa
+    type: internet
+    name: "Internet"
+    meta: "O2 5G · ~100/30 Mbit"
+    fields: {Poskytovatel: "Example Mobile (SIM)", Typ: "5G", Rychlost: "~100 ↓ / ~30 ↑ Mbit"}
+  - id: ne200
+    type: modem5g
+    name: "TP-Link NE200"
+    meta: "5G modem"
+    fields: {Model: "TP-Link NE200", APN: internet}
+  - id: switch
+    type: switch
+    name: "ProCurve 1410-16G"
+    meta: "Switch · 16× gigabit"
+    hub: true
+    fields: {Model: "HP ProCurve 1410-16G", Porty: "16× 1 Gbit"}
+  - id: ha
+    type: pi
+    name: "Home Assistant"
+    meta: "homeassistant · RPi"
+    fields: {Hostname: homeassistant, Tailscale: "100.70.20.2", HW: "Raspberry Pi (HAOS)"}
+    monitor: {type: tailscale, target: "100.70.20.2"}   # or: {type: http, url: "http://100.70.20.2:8123"}
+  - id: ap
+    type: ap
+    name: "UniFi nanoHD"
+    meta: "AP · WiFi 5"
+    fields: {Model: "UniFi nanoHD", WiFi: "WiFi 5 (AC)"}
+  - id: tapo-h200
+    type: hub
+    name: "Tapo H200"
+    meta: "Smart home hub · mozek"
+    fields: {Model: "TP-Link Tapo H200", Role: "hub Tapo senzorů (integ. do HA)"}
+
+  # ---- Tailscale overlay ----
+  - id: tailnet
+    type: tailscale
+    name: "Tailscale"
+    meta: "tailnet · relay „fra\""
+    tsNode: true
+    fields: {Síť: "Tailscale tailnet", Propojení: "DERP relay (Frankfurt)"}
+  - id: mac
+    type: laptop
+    name: "MacBook Pro"
+    meta: "travel-laptop"
+    fields: {Hostname: travel-laptop, Tailscale: "100.70.30.4", OS: macOS}
+    monitor: {type: tailscale, target: "100.70.30.4"}
+  - id: iphone
+    type: phone
+    name: "iPhone"
+    meta: "phone-sam"
+    fields: {Hostname: phone-sam, Tailscale: "100.70.30.5", OS: iOS}
+    monitor: {type: tailscale, target: "100.70.30.5"}
+
+links:
+  - {a: net-domov, b: ax10, k: net,   l: "O2 · 1 Gbit"}
+  - {a: ax10,  b: nas,     k: cable, l: "1 Gbit"}
+  - {a: ax10,  b: office-pc, k: wifi,  l: "WiFi 6"}
+  - {a: ax10,  b: study,   k: wifi,  l: "WiFi 6"}
+  - {a: ax10,  b: gaming-pc,  k: wifi,  l: "WiFi 6"}
+  - {a: net-chalupa, b: ne200, k: net, l: "5G ~100/30"}
+  - {a: ne200,  b: switch,    k: cable, l: "1 Gbit"}
+  - {a: switch, b: ha,        k: cable, l: "1 Gbit"}
+  - {a: switch, b: ap,        k: cable, l: "1 Gbit"}
+  - {a: switch, b: tapo-h200, k: cable, l: "1 Gbit"}
+  - {a: tailnet, b: nas,    k: ts, l: "100.70.10.10"}
+  - {a: tailnet, b: ha,     k: ts, l: "relay fra"}
+  - {a: tailnet, b: mac,    k: ts, l: "100.70.30.4"}
+  - {a: tailnet, b: iphone, k: ts, l: "100.70.30.5"}

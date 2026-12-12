@@ -1,0 +1,15 @@
+# Local, personal, or secret — never commit
+.env
+config.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
