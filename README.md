@@ -122,7 +122,7 @@ are converted automatically when loaded and saved in the new format next time.
 |------|--------|-------|
 | `ping` | optional `target` (default: node `address`), `port`, `timeout` | ICMP (or TCP if `port`) reachability from the host running LuNeta |
 | `http` | `url`, optional `timeout`, `max_status`, `verify_tls` | — |
-| `tailscale` | optional `target` (TS IP or hostname; default: `address`) | `tailscale` CLI reachable in the container (see compose notes) |
+| `tailscale` | optional `target` (TS IP or hostname; default: `address`) | the `tailscale` CLI: on PATH, in a standard location, or the macOS app — all are tried in turn and the first that answers is used (`TAILSCALE_BIN` is tried first). In Docker see the compose notes |
 | `home_assistant` | `entity`, optional `down_states`, `verify_tls` | Home Assistant URL + token |
 | `truenas` | optional `verify_tls` | TrueNAS URL + API key |
 

@@ -80,14 +80,14 @@ def test_tailscale_lookup():
         "Peer": {
             "a": {"HostName": "Laptop", "DNSName": "laptop.tail.ts.net.", "Online": True,
                   "Relay": "fra", "TailscaleIPs": ["100.1.1.2"]},
-            "b": {"HostName": "phone", "Online": True, "Relay": "", "CurAddr": "1.2.3.4:41641",
+            "b": {"HostName": "phone", "Online": True, "Relay": "fra", "CurAddr": "1.2.3.4:41641",
                   "TailscaleIPs": ["100.1.1.3"]},
             "c": {"HostName": "old", "Online": False, "TailscaleIPs": ["100.1.1.4"]},
         },
     })
     c = ctx(tailscale=ts)
     mon = {"type": "tailscale"}
-    assert run(node(mon, "100.1.1.1"), c)["reason"] == "tailscale_direct"
+    assert run(node(mon, "100.1.1.1"), c)["reason"] == "tailscale_self"
     r = run(node(mon, "laptop"), c)
     assert (r["reason"], r["params"]) == ("tailscale_relay", {"relay": "fra"})
     assert run(node(mon, "laptop.tail.ts.net"), c)["state"] == "online"
@@ -121,3 +121,59 @@ def test_ping_timeout_units(monkeypatch):
     assert pollers._ping_cmd("h", 2) == ["ping", "-c", "1", "-W", "2", "h"]
     monkeypatch.setattr(pollers.sys, "platform", "darwin")
     assert pollers._ping_cmd("h", 2) == ["ping", "-c", "1", "-W", "2000", "h"]
+
+
+def _script(path, body):
+    path.write_text("#!/bin/sh\n" + body + "\n")
+    path.chmod(0o755)
+    return str(path)
+
+
+STATUS_JSON = '{"Self": {"HostName": "me", "TailscaleIPs": ["100.1.1.1"]}, "Peer": {}}'
+
+
+def test_tailscale_candidates_order_and_dedup(monkeypatch, tmp_path):
+    full = _script(tmp_path / "Tailscale", "exit 0")
+    monkeypatch.setenv("TAILSCALE_BIN", "/custom/tailscale")
+    monkeypatch.setattr(pollers.shutil, "which", lambda name: full)
+    monkeypatch.setattr(pollers, "TAILSCALE_CANDIDATES", ("/nonexistent/tailscale", full))
+    assert pollers.tailscale_candidates() == ["/custom/tailscale", full]
+    monkeypatch.delenv("TAILSCALE_BIN")
+    monkeypatch.setattr(pollers.shutil, "which", lambda name: None)
+    monkeypatch.setattr(pollers, "TAILSCALE_CANDIDATES", ())
+    assert pollers.tailscale_candidates() == []
+
+
+def test_tailscale_falls_back_to_next_candidate(monkeypatch, tmp_path):
+    broken = _script(tmp_path / "broken", "echo 'not running' >&2; exit 1")
+    garbage = _script(tmp_path / "garbage", "echo 'not json'")
+    good = _script(tmp_path / "good", f"echo '{STATUS_JSON}'")
+    monkeypatch.setattr(pollers, "tailscale_candidates", lambda: [broken, "/nonexistent/x", garbage, good])
+    ts = pollers.TailscaleCache()
+    asyncio.run(ts.refresh())
+    assert ts.available and ts.exe == good
+    assert ts.lookup("100.1.1.1")["reason"] == "tailscale_self"
+    # the working one is tried first next time
+    calls = []
+    real = pollers._tailscale_status
+
+    async def spy(exe):
+        calls.append(exe)
+        return await real(exe)
+    monkeypatch.setattr(pollers, "_tailscale_status", spy)
+    asyncio.run(ts.refresh())
+    assert calls == [good]
+
+
+def test_tailscale_all_candidates_fail(monkeypatch, tmp_path):
+    broken = _script(tmp_path / "broken", "echo 'daemon not running' >&2; exit 1")
+    monkeypatch.setattr(pollers, "tailscale_candidates", lambda: ["/nonexistent/x", broken])
+    ts = pollers.TailscaleCache()
+    asyncio.run(ts.refresh())
+    assert ts.error == ("tailscale_error", {"error": "daemon not running"}) and ts.exe is None
+    monkeypatch.setattr(pollers, "tailscale_candidates", lambda: ["/nonexistent/x"])
+    asyncio.run(ts.refresh())
+    assert ts.error == ("tailscale_cli_missing", {})
+    monkeypatch.setattr(pollers, "tailscale_candidates", lambda: [])
+    asyncio.run(ts.refresh())
+    assert ts.error == ("tailscale_cli_missing", {})

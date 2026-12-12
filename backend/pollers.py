@@ -136,11 +136,63 @@ async def poll_truenas(node: Node, m, ctx: PollContext) -> dict:
 
 
 # ---------- Tailscale (one `tailscale status --json` per cycle, then lookups) ----------
+# Where the CLI may live: PATH, Linux packages, Homebrew, and the macOS app
+# (which bundles the CLI inside the app without putting it on PATH).
+TAILSCALE_CANDIDATES = (
+    "/usr/bin/tailscale",
+    "/usr/local/bin/tailscale",
+    "/opt/homebrew/bin/tailscale",
+    "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+)
+
+
+def tailscale_candidates() -> list[str]:
+    """Every way to run the CLI, in order: TAILSCALE_BIN, `tailscale` on PATH,
+    then the known full paths. No duplicates; paths that do not exist are skipped
+    (TAILSCALE_BIN is kept as given, so a wrong value shows up as an error)."""
+    out: list[str] = []
+
+    def add(path: str | None) -> None:
+        if path and path not in out:
+            out.append(path)
+
+    add(os.environ.get("TAILSCALE_BIN"))
+    add(shutil.which("tailscale"))
+    for c in TAILSCALE_CANDIDATES:
+        if os.access(c, os.X_OK):
+            add(c)
+    return out
+
+
+async def _tailscale_status(exe: str) -> tuple[dict | None, str | None]:
+    """Run `<exe> status --json` → (data, None) on success, (None, error) otherwise.
+    A missing executable raises FileNotFoundError."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            exe, "status", "--json",
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        out, err = await proc.communicate()
+    except FileNotFoundError:
+        raise
+    except Exception as e:
+        return None, str(e)[:200]
+    if proc.returncode != 0:
+        return None, (err.decode(errors="ignore").strip() or f"exit code {proc.returncode}")[:200]
+    try:
+        data = json.loads(out.decode())
+    except ValueError as e:
+        return None, f"invalid JSON: {e}"[:200]
+    if not isinstance(data, dict):
+        return None, "invalid JSON: not an object"
+    return data, None
+
+
 class TailscaleCache:
     def __init__(self):
         self.peers: dict[str, dict] = {}
         self.available = False
         self.error: tuple[str, dict] | None = None  # (reason, params)
+        self.exe: str | None = None  # the CLI that worked last time
 
     def load_status(self, data: dict) -> None:
         self.peers, self.available, self.error = {}, True, None
@@ -150,34 +202,40 @@ class TailscaleCache:
                 if k:
                     self.peers[str(k).rstrip(".").lower()] = info
 
+        # `Relay` is the peer's home DERP region and is always set. The connection
+        # is direct when `CurAddr` (the peer's current UDP endpoint) is set;
+        # otherwise traffic goes through the DERP relay.
         s = data.get("Self") or {}
-        put({"online": True, "relay": s.get("Relay", ""), "self": True},
+        put({"online": True, "self": True},
             s.get("HostName"), s.get("DNSName"), *(s.get("TailscaleIPs") or []))
         for p in (data.get("Peer") or {}).values():
-            put({"online": bool(p.get("Online")), "relay": p.get("Relay", "")},
+            put({"online": bool(p.get("Online")), "direct": bool(p.get("CurAddr")), "relay": p.get("Relay", "")},
                 p.get("HostName"), p.get("DNSName"), *(p.get("TailscaleIPs") or []))
 
     async def refresh(self) -> None:
-        exe = shutil.which("tailscale") or os.environ.get("TAILSCALE_BIN", "/usr/bin/tailscale")
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                exe, "status", "--json",
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-            out, err = await proc.communicate()
-        except FileNotFoundError:
-            self.available, self.error = False, ("tailscale_cli_missing", {})
-            return
-        except Exception as e:
-            self.available, self.error = False, ("tailscale_error", {"error": str(e)[:200]})
-            return
-        if proc.returncode != 0:
-            self.available = False
-            self.error = ("tailscale_error", {"error": err.decode(errors="ignore").strip()[:200]})
-            return
-        try:
-            self.load_status(json.loads(out.decode()))
-        except ValueError as e:
-            self.available, self.error = False, ("tailscale_error", {"error": str(e)[:200]})
+        """Try every candidate until one returns valid status JSON; remember it
+        so the next cycles start with the one that worked."""
+        candidates = tailscale_candidates()
+        if self.exe in candidates:
+            candidates.remove(self.exe)
+            candidates.insert(0, self.exe)
+        last_error: str | None = None
+        for exe in candidates:
+            try:
+                data, error = await _tailscale_status(exe)
+            except FileNotFoundError:
+                continue
+            if data is not None:
+                self.exe = exe
+                self.load_status(data)
+                return
+            last_error = error
+        self.exe = None
+        self.available = False
+        if last_error is None:  # nothing could even be started
+            self.error = ("tailscale_cli_missing", {})
+        else:
+            self.error = ("tailscale_error", {"error": last_error})
 
     def lookup(self, target: str) -> dict:
         if not self.available:
@@ -186,10 +244,13 @@ class TailscaleCache:
         p = self.peers.get(str(target).rstrip(".").lower())
         if not p:
             return result("unknown", "peer_not_found", target=target)
-        if p.get("online") or p.get("self"):
-            relay = p.get("relay")
-            return result("online", "tailscale_relay", relay=relay) if relay else result("online", "tailscale_direct")
-        return result("down", "offline")
+        if p.get("self"):
+            return result("online", "tailscale_self")
+        if not p.get("online"):
+            return result("down", "offline")
+        if p.get("direct"):
+            return result("online", "tailscale_direct")
+        return result("online", "tailscale_relay", relay=p.get("relay") or "DERP")
 
 
 async def poll_tailscale(node: Node, m, ctx: PollContext) -> dict:
