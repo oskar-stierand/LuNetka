@@ -51,6 +51,9 @@ map is drawn from `config.example.yaml`, plus two extra Tailscale devices.
   - `tailscale` — reads `tailscale status --json`: online + direct-vs-relay
   - `home_assistant` — any HA entity's state via the REST API
   - `truenas` — TrueNAS CE / SCALE system API reachability + version
+- **History** — every check's state and latency go to `data/history.sqlite`
+  (raw for 7 days, hourly for 90); the device detail shows a sparkline and
+  availability for 24 h / 7 d / 30 d.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
 - **Single container**, `docker compose up`.
@@ -168,7 +171,8 @@ perfect for the internet uplink, dumb switches, APs, etc.
 data/config.yaml ─► store (migrate + validate) ─► poll loop ─► checks (ping/http/tailscale/ha/truenas)
 data/secrets.yaml ─┤          │                       │ every refresh_seconds
 data/auth.yaml ────┘          ├─ GET /api/config      │  {state, issues, config, view}
-                              ├─ GET /api/status ◄────┘  {state, reason code, params}
+                              ├─ GET /api/status ◄────┤  {state, reason code, params}
+                              ├─ GET /api/history/{id} ◄── data/history.sqlite (SQLite, written each cycle)
                               └─ /api/admin/*  (session cookie) — save / import / export config,
                                                  test checks, credentials, LAN + Tailscale discovery
                                        ▲

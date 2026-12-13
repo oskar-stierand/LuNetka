@@ -37,6 +37,21 @@
     "edit_login": "Logg inn for å redigere",
     "tailscale_ip": "Tailscale-adresse"
   },
+  "history": {
+    "title": "Historikk",
+    "range": "Periode",
+    "range_24h": "24 t",
+    "range_7d": "7 d",
+    "range_30d": "30 d",
+    "availability": "Tilgjengelighet",
+    "availability_hint": "Andel kontroller der enheten var tilkoblet (ukjente resultater telles ikke)",
+    "chart": "Forsinkelse og status i valgt periode",
+    "latency": "snitt {avg} ms · maks {max} ms",
+    "no_latency": "Forsinkelse måles ikke",
+    "no_data": "Ingen data ennå. Historikken registreres fra de neste kontrollene.",
+    "error": "Historikken er ikke tilgjengelig.",
+    "mixed": "delvis nede"
+  },
   "monitor": {
     "none": "ikke overvåket",
     "ping": "Ping",

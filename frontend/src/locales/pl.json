@@ -37,6 +37,21 @@
     "edit_login": "Zaloguj się, aby edytować",
     "tailscale_ip": "Adres Tailscale"
   },
+  "history": {
+    "title": "Historia",
+    "range": "Okres",
+    "range_24h": "24 h",
+    "range_7d": "7 dni",
+    "range_30d": "30 dni",
+    "availability": "Dostępność",
+    "availability_hint": "Odsetek sprawdzeń, w których urządzenie było online (nieznane wyniki się nie liczą)",
+    "chart": "Opóźnienie i stan w wybranym okresie",
+    "latency": "śr. {avg} ms · maks. {max} ms",
+    "no_latency": "Opóźnienie nie jest mierzone",
+    "no_data": "Brak danych. Historia jest zapisywana od kolejnych sprawdzeń.",
+    "error": "Historia jest niedostępna.",
+    "mixed": "częściowo niedostępne"
+  },
   "monitor": {
     "none": "bez monitorowania",
     "ping": "Ping",

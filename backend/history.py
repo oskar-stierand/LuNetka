@@ -1,0 +1,248 @@
+"""Status history: every node's state and latency per poll cycle, in SQLite.
+
+    <DATA_DIR>/history.sqlite
+
+Two tables, both keyed by an integer per node id (`nodes` maps id → integer):
+
+- `samples`: one row per node per poll cycle (state + latency), kept for
+  RAW_DAYS (7 days). Used for the 24 h view and its exact uptime.
+- `hourly`: per node per hour the counts of online / down / unknown samples and
+  the latency sum, count and maximum, kept for HOURLY_DAYS (90 days). Updated
+  on every write (an upsert), so there is no separate downsampling job and the
+  7 d / 30 d views never scan raw samples.
+
+Writes run on one background thread (a single-worker executor) so the poll loop
+never waits for the disk; readers open their own connection (WAL mode lets them
+run beside the writer). Old rows are pruned about once an hour.
+
+Nodes are identified by their id. Renaming a node (its name) keeps its history;
+changing its id starts a new one. A deleted node's rows are not served (the API
+only answers for nodes in the current config) and age out with the retention.
+"static" nodes (no monitor) are not recorded: they have no state to measure.
+
+Availability (uptime %) = online / (online + down). "unknown" samples (e.g. an
+integration that is not configured) are left out, so they neither help nor hurt.
+"""
+from __future__ import annotations
+
+import logging
+import sqlite3
+import threading
+import time
+from concurrent.futures import Future, ThreadPoolExecutor
+from pathlib import Path
+
+log = logging.getLogger("luneta.history")
+
+RAW_DAYS = 7
+HOURLY_DAYS = 90
+PRUNE_EVERY = 3600
+STATES = {"online": 1, "down": 0, "unknown": 2}  # what is recorded; "static" is skipped
+STATE_NAMES = {v: k for k, v in STATES.items()}
+
+# range → (length in seconds, bucket size in seconds, source table)
+RANGES: dict[str, tuple[int, int, str]] = {
+    "24h": (86400, 720, "samples"),         # 120 points of 12 min
+    "7d": (7 * 86400, 3600, "hourly"),      # 168 points of 1 h
+    "30d": (30 * 86400, 6 * 3600, "hourly"),  # 120 points of 6 h
+}
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS nodes (id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS samples (
+    node INTEGER NOT NULL, ts INTEGER NOT NULL, state INTEGER NOT NULL, latency REAL,
+    PRIMARY KEY (node, ts)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS hourly (
+    node INTEGER NOT NULL, hour INTEGER NOT NULL,
+    up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, unknown INTEGER NOT NULL DEFAULT 0,
+    lat_sum REAL NOT NULL DEFAULT 0, lat_n INTEGER NOT NULL DEFAULT 0, lat_max REAL,
+    PRIMARY KEY (node, hour)) WITHOUT ROWID;
+"""
+
+UPSERT_HOURLY = """
+INSERT INTO hourly (node, hour, up, down, unknown, lat_sum, lat_n, lat_max)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT (node, hour) DO UPDATE SET
+    up = up + excluded.up, down = down + excluded.down, unknown = unknown + excluded.unknown,
+    lat_sum = lat_sum + excluded.lat_sum, lat_n = lat_n + excluded.lat_n,
+    lat_max = CASE WHEN lat_max IS NULL THEN excluded.lat_max
+                   WHEN excluded.lat_max IS NULL THEN lat_max
+                   ELSE max(lat_max, excluded.lat_max) END
+"""
+
+
+def uptime(up: int, down: int) -> float | None:
+    """Availability in percent (2 decimals), None without any online/down sample."""
+    total = up + down
+    return round(100 * up / total, 2) if total else None
+
+
+class History:
+    def __init__(self, data_dir: Path, raw_days: int = RAW_DAYS, hourly_days: int = HOURLY_DAYS):
+        self.path = Path(data_dir) / "history.sqlite"
+        self.raw_days = raw_days
+        self.hourly_days = hourly_days
+        self._executor: ThreadPoolExecutor | None = None
+        self._conn: sqlite3.Connection | None = None  # the writer's, used only on its thread
+        self._node_ids: dict[str, int] = {}
+        self._last_prune = 0.0
+        self._pending: Future | None = None
+        self._lock = threading.Lock()
+        self.failed = False  # set after a write error (logged once), cleared by the next success
+
+    # ------------------------------------------------------------ connections
+    def _connect(self) -> sqlite3.Connection:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(self.path, timeout=10)
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        return conn
+
+    def _writer(self) -> sqlite3.Connection:
+        if self._conn is None:
+            conn = self._connect()
+            if conn.execute("PRAGMA page_count").fetchone()[0] == 0:
+                conn.execute("PRAGMA auto_vacuum=INCREMENTAL")  # only takes effect on a new file
+            conn.executescript(SCHEMA)
+            self._conn = conn
+        return self._conn
+
+    # ------------------------------------------------------------ writing
+    def record(self, status: dict[str, dict], ts: float | None = None) -> None:
+        """Queue one poll cycle's statuses for writing; returns at once (called from the poll loop)."""
+        ts = time.time() if ts is None else ts
+        rows = [(nid, STATES[s["state"]], s.get("latency_ms"))
+                for nid, s in status.items() if s.get("state") in STATES]
+        if not rows:
+            return
+        with self._lock:
+            if self._executor is None:
+                self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="history")
+            self._pending = self._executor.submit(self._write_safe, rows, ts)
+
+    def flush(self) -> None:
+        """Wait for queued writes (tests, shutdown)."""
+        with self._lock:
+            pending = self._pending
+        if pending is not None:
+            pending.result()
+
+    def close(self) -> None:
+        with self._lock:
+            executor, self._executor = self._executor, None
+        if executor is not None:
+            executor.submit(self._close_writer)
+            executor.shutdown(wait=True)
+
+    def _close_writer(self) -> None:
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
+
+    def _write_safe(self, rows, ts) -> None:
+        try:
+            self.write(rows, ts)
+            self.failed = False
+        except Exception:
+            if not self.failed:
+                log.exception("writing history to %s failed", self.path)
+            self.failed = True
+
+    def _node_id(self, conn: sqlite3.Connection, key: str) -> int:
+        nid = self._node_ids.get(key)
+        if nid is None:
+            conn.execute("INSERT OR IGNORE INTO nodes (key) VALUES (?)", (key,))
+            nid = conn.execute("SELECT id FROM nodes WHERE key = ?", (key,)).fetchone()[0]
+            self._node_ids[key] = nid
+        return nid
+
+    def write(self, rows: list[tuple[str, int, float | None]], ts: float) -> None:
+        """Store one cycle: rows of (node id, state code, latency ms). Runs on the writer thread."""
+        conn = self._writer()
+        t = int(ts)
+        hour = t - t % 3600
+        with conn:
+            samples, hourly = [], []
+            for key, state, lat in rows:
+                nid = self._node_id(conn, key)
+                lat = float(lat) if lat is not None else None
+                samples.append((nid, t, state, lat))
+                hourly.append((nid, hour, int(state == 1), int(state == 0), int(state == 2),
+                               lat or 0.0, int(lat is not None), lat))
+            conn.executemany("INSERT OR REPLACE INTO samples VALUES (?, ?, ?, ?)", samples)
+            conn.executemany(UPSERT_HOURLY, hourly)
+        if ts - self._last_prune >= PRUNE_EVERY:
+            self.prune(ts)
+
+    def prune(self, now: float | None = None) -> None:
+        """Drop raw samples older than raw_days and hourly rows older than hourly_days."""
+        now = time.time() if now is None else now
+        conn = self._writer()
+        with conn:
+            conn.execute("DELETE FROM samples WHERE ts < ?", (int(now - self.raw_days * 86400),))
+            conn.execute("DELETE FROM hourly WHERE hour < ?", (int(now - self.hourly_days * 86400),))
+            conn.execute("DELETE FROM nodes WHERE id NOT IN (SELECT node FROM hourly) "
+                         "AND id NOT IN (SELECT node FROM samples)")
+        self._node_ids.clear()
+        conn.execute("PRAGMA incremental_vacuum")
+        self._last_prune = now
+
+    # ------------------------------------------------------------ reading
+    def query(self, key: str, range_: str = "24h", now: float | None = None) -> dict:
+        """Series and availability of one node for the API (numbers and codes only)."""
+        now = int(time.time() if now is None else now)
+        length, bucket, table = RANGES[range_]
+        end = now - now % bucket + bucket  # the last bucket holds "now"
+        start = end - length
+        out: dict = {"range": range_, "start": start, "end": end, "bucket_s": bucket, "points": [],
+                     "uptime": {r: None for r in RANGES}, "latency": {"avg": None, "max": None}}
+        if not self.path.exists():
+            return out
+        conn = self._connect()
+        try:
+            row = conn.execute("SELECT id FROM nodes WHERE key = ?", (key,)).fetchone()
+            if row is None:
+                return out
+            nid = row[0]
+            if table == "samples":
+                sql = """SELECT (ts - :start) / :bucket AS b,
+                            sum(state = 1), sum(state = 0), sum(state = 2),
+                            avg(latency), max(latency)
+                         FROM samples WHERE node = :nid AND ts >= :start AND ts < :end
+                         GROUP BY b ORDER BY b"""
+            else:
+                sql = """SELECT (hour - :start) / :bucket AS b,
+                            sum(up), sum(down), sum(unknown),
+                            CASE WHEN sum(lat_n) > 0 THEN sum(lat_sum) / sum(lat_n) END, max(lat_max)
+                         FROM hourly WHERE node = :nid AND hour >= :start AND hour < :end
+                         GROUP BY b ORDER BY b"""
+            lat_sum = lat_n = 0.0
+            lat_max = None
+            for b, up, down, unknown, avg, mx in conn.execute(
+                    sql, {"start": start, "end": end, "bucket": bucket, "nid": nid}):
+                out["points"].append({"t": start + b * bucket, "up": up, "down": down, "unknown": unknown,
+                                      "lat": _r(avg), "lat_max": _r(mx)})
+                if avg is not None:
+                    n = up + down + unknown  # weight by samples (close enough for the summary)
+                    lat_sum += avg * n
+                    lat_n += n
+                if mx is not None:
+                    lat_max = mx if lat_max is None else max(lat_max, mx)
+            out["latency"] = {"avg": _r(lat_sum / lat_n) if lat_n else None, "max": _r(lat_max)}
+            # availability for every range, independent of the one shown
+            up, down = conn.execute(
+                "SELECT coalesce(sum(state = 1), 0), coalesce(sum(state = 0), 0) FROM samples "
+                "WHERE node = ? AND ts > ?", (nid, now - 86400)).fetchone()
+            out["uptime"]["24h"] = uptime(up, down)
+            for r in ("7d", "30d"):  # whole hours that start inside the range
+                up, down = conn.execute(
+                    "SELECT coalesce(sum(up), 0), coalesce(sum(down), 0) FROM hourly "
+                    "WHERE node = ? AND hour >= ?", (nid, now - RANGES[r][0])).fetchone()
+                out["uptime"][r] = uptime(up, down)
+        finally:
+            conn.close()
+        return out
+
+
+def _r(v: float | None) -> float | None:
+    return round(v, 1) if v is not None else None

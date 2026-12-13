@@ -37,6 +37,21 @@
     "edit_login": "Log in to edit",
     "tailscale_ip": "Tailscale address"
   },
+  "history": {
+    "title": "History",
+    "range": "Period",
+    "range_24h": "24 h",
+    "range_7d": "7 d",
+    "range_30d": "30 d",
+    "availability": "Availability",
+    "availability_hint": "Share of checks that found the device online (unknown results are not counted)",
+    "chart": "Latency and state over the selected period",
+    "latency": "avg {avg} ms · max {max} ms",
+    "no_latency": "No latency measured",
+    "no_data": "No data yet. History is recorded from the next checks.",
+    "error": "History is not available.",
+    "mixed": "partly down"
+  },
   "monitor": {
     "none": "not monitored",
     "ping": "Ping",

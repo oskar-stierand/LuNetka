@@ -37,6 +37,21 @@
     "edit_login": "登录后编辑",
     "tailscale_ip": "Tailscale 地址"
   },
+  "history": {
+    "title": "历史",
+    "range": "时段",
+    "range_24h": "24 小时",
+    "range_7d": "7 天",
+    "range_30d": "30 天",
+    "availability": "可用性",
+    "availability_hint": "检测到设备在线的检查所占比例（未知结果不计入）",
+    "chart": "所选时段内的延迟和状态",
+    "latency": "平均 {avg} ms · 最高 {max} ms",
+    "no_latency": "未测量延迟",
+    "no_data": "暂无数据。将从下一次检查开始记录历史。",
+    "error": "历史不可用。",
+    "mixed": "部分离线"
+  },
   "monitor": {
     "none": "未监控",
     "ping": "Ping",

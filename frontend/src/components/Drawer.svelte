@@ -1,6 +1,7 @@
 <script>
   import { t } from '../lib/i18n.svelte.js';
   import { statusText } from '../lib/status.js';
+  import NodeHistory from './NodeHistory.svelte';
 
   let { node = null, status = null, onclose, onedit, canEdit = false } = $props();
 
@@ -39,6 +40,7 @@
     {#each Object.entries(node.fields || {}) as [k, v] (k)}
       <div class="row"><span class="k">{k}</span><span class="v mono">{v}</span></div>
     {/each}
+    {#if node.monitor}<NodeHistory nodeId={node.id} />{/if}
     {#if onedit}
       <button class="btn secondary small edit" type="button" onclick={() => onedit(node.id)}>
         ✎ {canEdit ? t('drawer.edit') : t('drawer.edit_login')}</button>

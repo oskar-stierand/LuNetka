@@ -37,6 +37,21 @@
     "edit_login": "編集するにはログイン",
     "tailscale_ip": "Tailscale アドレス"
   },
+  "history": {
+    "title": "履歴",
+    "range": "期間",
+    "range_24h": "24時間",
+    "range_7d": "7日",
+    "range_30d": "30日",
+    "availability": "可用性",
+    "availability_hint": "デバイスがオンラインだったチェックの割合（不明な結果は数えません）",
+    "chart": "選択した期間の遅延と状態",
+    "latency": "平均 {avg} ms · 最大 {max} ms",
+    "no_latency": "遅延は測定されていません",
+    "no_data": "まだデータがありません。次のチェックから履歴が記録されます。",
+    "error": "履歴を利用できません。",
+    "mixed": "一部ダウン"
+  },
   "monitor": {
     "none": "監視なし",
     "ping": "Ping",

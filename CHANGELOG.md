@@ -47,17 +47,18 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/layout.py` | `build_view(cfg)`: derives levels of each site's tree and the edges for the frontend |
 | `backend/store.py` | `DATA_DIR` storage: `config.yaml`, `secrets.yaml` (mode 600), atomic writes + `.bak`; env fallback for secrets |
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
+| `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d), written off the event loop; series + availability for `/api/history/{id}` |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
-| `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
+| `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`) tested with `node --test` |
-| `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, i18n coverage |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`) tested with `node --test` |
+| `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
 - The backend never sends human-readable text. It sends **codes**
@@ -74,7 +75,75 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:11: Roadmap phase for a macOS app (this commit)
+## 2026-12-13 21:30: Status history, sparklines and availability (phase 5) (this commit)
+
+**What changed**
+- New `backend/history.py`: every poll cycle stores each node's state and
+  latency in `<DATA_DIR>/history.sqlite` (standard-library `sqlite3`, WAL).
+  Two tables keyed by a small integer per node id: `samples` (one row per node
+  per cycle, kept 7 days) and `hourly` (online / down / unknown counts,
+  latency sum, count and maximum per node per hour, kept 90 days). Pruning
+  runs about once an hour on the writer thread, followed by an incremental
+  vacuum, so the file does not grow forever.
+- `Runtime` gets `self.history`; `poll_once` has one new line,
+  `self.history.record(status, self.last_poll)`, which only queues the write
+  on a single background thread. The app's shutdown closes it.
+- New public endpoint `GET /api/history/{node_id}?range=24h|7d|30d`: buckets
+  (`t`, `up`, `down`, `unknown`, `lat`, `lat_max`), `start`/`end`/`bucket_s`,
+  average and maximum latency, and availability for all three ranges.
+  404 for a node that is not in the current config, 400 for another range.
+  Numbers only, no UI text.
+- Node detail drawer: new `NodeHistory.svelte` (shown for devices with a
+  check): 24 h / 7 d / 30 d switch, availability for each range, an inline
+  SVG sparkline of latency over a state strip (green online, red down,
+  faded red partly down, amber unknown), and a hover readout with time, state
+  and latency. Refreshes every minute while open. Pure geometry in
+  `frontend/src/lib/history.js`. New `history.*` strings in all 12 locales.
+- README: history in the feature list and the architecture sketch.
+- `ROADMAP.md`: phase 5 storage, sparklines and "Mapa i na mobilu" ticked.
+
+**Why**
+- Hourly aggregates are updated on every write (an upsert) instead of by a
+  separate downsampling job: the cost per cycle is the same small
+  transaction, the 7 d / 30 d views and their availability never scan raw
+  samples, and there is no job to miss after a restart.
+- Integer node keys and `WITHOUT ROWID` tables keep rows small (about 12 bytes
+  per sample in a test: 12 devices, 30 days of synthetic data = 1.7 MB). With
+  the default 30 s refresh, 50 devices make about 1 M raw rows for 7 days.
+- One writer thread (not `asyncio.to_thread` per cycle) keeps writes in order
+  and lets the writer keep one connection; readers open their own (WAL lets
+  them run beside it). A failing disk is logged once and never stops polling.
+- Availability = online / (online + down). "unknown" (for example an
+  integration that is not configured) is left out, so it neither helps nor
+  hurts. Static nodes (no check) are not recorded.
+- Rename keeps history (it is keyed by id); a new id starts a new history; a
+  deleted node is not served and its rows age out with the retention. The
+  endpoint is public like `/api/status`, because the map is public.
+- The 24 h view comes from raw samples (12 min buckets); 7 d from hourly rows
+  (1 h buckets); 30 d from hourly rows (6 h buckets). About 120 to 170 points
+  each, enough for a 290 px sparkline.
+- "Mapa i na mobilu": checked at 375 px — no horizontal overflow
+  (`scrollWidth` = 375), the map, header and drawer (with the new history) fit.
+  The `min-width: 1560px` in the roadmap text is gone from the code.
+
+**Verified**
+- `pytest` (new `tests/test_history.py`: recording, hourly aggregation,
+  static skipped, 24 h / 7 d / 30 d series, uptime math, retention and
+  pruning, write errors, the API after a real poll, 404/400), `npm test`
+  (new `tests/history.test.js`: bucket state, sparkline path with gaps,
+  bars, hover lookup, percent format), `npm run check:i18n`, `npm run build`.
+- In a browser against a scratch data directory with 30 days of synthetic
+  history plus live polling: drawer at 1300 px and 375 px, range switch,
+  hover readout, Czech number format.
+
+**Known limitations**
+- 7 d / 30 d availability counts whole hours starting inside the range, so
+  the window can be up to an hour shorter than exact.
+- Retention (7 / 90 days) is fixed in code, not configurable in Settings.
+- `/metrics` for Prometheus and the SNMP poller were not done (still
+  unticked).
+
+## 2026-12-13 21:11: Roadmap phase for a macOS app (`10e1acf`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.
