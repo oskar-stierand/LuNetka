@@ -74,7 +74,26 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:11: Roadmap phase for a macOS app (this commit)
+## 2026-12-13 21:30: Hover lights the whole path to the top (this commit)
+
+**What changed**
+- Hovering a device now lights its direct links plus every device and line on
+  the way up its tree to the top (usually the internet uplink). Before, only
+  direct neighbours lit up, so the Internet node two hops away stayed dimmed.
+- New pure helper `litPath` in `frontend/src/lib/path.js` (walks the parent
+  chain, guarded against cycles), used by `TopologyMap.svelte` for node and
+  line classes. Tests in `frontend/tests/path.test.js`.
+
+**Why**
+- The user wants the hover to show the full path the traffic takes. Siblings
+  under the same router stay dimmed: traffic does not pass through them.
+
+**Verified**
+- npm test 32 passed; build OK.
+- On the user's live map (read-only hover): MacBook Pro lights Internet,
+  Archer AX10, itself and Tailscale; everything else is dimmed.
+
+## 2026-12-13 21:11: Roadmap phase for a macOS app (`10e1acf`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.

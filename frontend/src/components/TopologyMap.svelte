@@ -4,6 +4,7 @@
   import { statusText } from '../lib/status.js';
   import { t } from '../lib/i18n.svelte.js';
   import { arcOffsets, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
+  import { litPath } from '../lib/path.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -83,15 +84,9 @@
   });
   const edgeKey = $derived(edges.map((e) => `${e.a}|${e.b}`).join(','));
 
-  const neighbours = $derived.by(() => {
-    if (!hovered) return null;
-    const set = new Set([hovered]);
-    for (const e of edges) {
-      if (e.a === hovered) set.add(e.b);
-      if (e.b === hovered) set.add(e.a);
-    }
-    return set;
-  });
+  // hovered device: its own links plus the way up to the top of its tree
+  const lit = $derived(hovered ? litPath(hovered, edges, (id) => nodes[id]?.parent) : null);
+  const neighbours = $derived(lit?.nodes ?? null);
 
   // Position of a card in the map as laid out, ignoring its own lift (offset*
   // ignore transforms/translate), so arranging is stable between measurements.
@@ -249,7 +244,7 @@
   const isOff = (e) => status?.[e.a]?.state === 'down' || status?.[e.b]?.state === 'down'
     || (e.vpn && status?.[e.b]?.tailscale?.state === 'down');
   const edgeClass = (e) =>
-    !neighbours ? '' : e.a === hovered || e.b === hovered ? 'hl' : 'dim';
+    !lit ? '' : lit.edges.has(`${e.a}|${e.b}`) ? 'hl' : 'dim';
 </script>
 
 {#snippet tree(site)}
