@@ -55,7 +55,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `ids.js`) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, i18n coverage |
 
 **Principles that hold throughout:**
@@ -73,7 +73,44 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (this commit)
+## 2026-12-13 11:33: Map: link labels in the gaps, animated data flow (this commit)
+
+**What:**
+- `frontend/src/lib/flow.js` (new, pure, tested in `tests/flow.test.js`):
+  - `labelPoint(p, q)`: where a line's label goes. With one card above the
+    other, the middle of the vertical gap between them, on the line; side by
+    side, the middle of the visible part between the cards; overlapping cards,
+    the plain midpoint.
+  - `speedMbit(label)`: link speed from its label ("1Gbit", "100 Mbit",
+    "1 Gbitt", "2,5 Gb/s"). A unit with "bit"/"bps" is required, so the Wi-Fi
+    band label "5g" is not read as 5 Gbit.
+  - `flowSeconds(edge)`: one dash period of the animation, on a log scale of the
+    speed (1 Gbit 0.45 s, 100 Mbit 1.3 s, clamped 0.35–2.4 s); without a speed:
+    Wi-Fi 0.8 s, Tailscale 1 s, internet 0.6 s, cable 0.9 s.
+  - `isActive(edge, status)`: both ends online/static; a Tailscale overlay line
+    follows the device's VPN state.
+- `TopologyMap.svelte`: labels use `labelPoint` (the compact-layout adjustment
+  for wrapped rows stays). Every active line gets a `g.flow` with two dotted
+  paths 1.6 px either side of it, one drawn each way, animated by
+  `stroke-dashoffset` with `--dur` from `flowSeconds`; hover dimming applies to
+  them too. Hidden with `prefers-reduced-motion`.
+
+**Why:** user feedback on the live map. Labels sat on the top edge of the
+cards in the row below: the midpoint of the card centres lands there, and
+slanted lines from a router run behind neighbouring cards, so "middle of the
+visible segment" alone was not enough. The map felt static; the flow shows
+which links carry traffic (only active ones), both directions, and faster links
+visibly flow faster. CSS dash animation was chosen over SMIL or JS animation:
+cheap, no per-frame script, re-measured lines just get new paths.
+
+**Verified:** `npm test` 26 passed; build; on the user's running map: 13 active
+links → 26 running animations, links to down devices (Samsung TV, offline
+tailnet PCs) have none, labels sit in the row gaps.
+
+**Known limitations:** the flow is decorative, not measured traffic (LuNeta has
+no throughput data). Dots on blue cable lines are subtle.
+
+## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (`7bafe40`)
 
 Feedback from the first real use (native run on the MacBook, the user's own
 config with sites Doma, Chalupa and Tailscale).

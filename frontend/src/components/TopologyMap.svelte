@@ -3,6 +3,7 @@
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
   import { t } from '../lib/i18n.svelte.js';
+  import { flowSeconds, isActive, labelPoint } from '../lib/flow.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -60,15 +61,14 @@
       const r = el.getBoundingClientRect();
       const x = r.left - mr.left;
       const y = r.top - mr.top;
-      return { cx: x + r.width / 2, cy: y + r.height / 2, top: y, bottom: y + r.height };
+      return { cx: x + r.width / 2, cy: y + r.height / 2, w: r.width, h: r.height, top: y, bottom: y + r.height };
     };
     lines = edges
       .filter((e) => cardEls[e.a] && cardEls[e.b])
       .map((e) => {
         const p = box(cardEls[e.a]);
         const q = box(cardEls[e.b]);
-        let lx = (p.cx + q.cx) / 2;
-        let ly = (p.cy + q.cy) / 2;
+        let { lx, ly } = labelPoint(p, q);
         // When a row of children wraps, the midpoint of a line to the second
         // row lands behind a card of the first row. Put the label in the gap
         // just above the child instead, on the line itself.
@@ -81,7 +81,11 @@
             lx = hi.cx + ((lo.cx - hi.cx) * (y - hi.cy)) / (lo.cy - hi.cy);
           }
         }
-        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly };
+        // two lanes for the flow animation, one each way, 1.6 px either side
+        const len = Math.hypot(q.cx - p.cx, q.cy - p.cy) || 1;
+        const nx = (-(q.cy - p.cy) / len) * 1.6;
+        const ny = ((q.cx - p.cx) / len) * 1.6;
+        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly, nx, ny };
       });
     if (compact) tick().then(spreadLabels);
   }
@@ -190,6 +194,13 @@
       {#each lines as e (e.a + '|' + e.b)}
         <path class="edge {e.kind} {edgeClass(e)}" d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
       {/each}
+      <!-- data flowing both ways on active links; faster links flow faster -->
+      {#each lines.filter((e) => isActive(e, status)) as e (e.a + '|' + e.b)}
+        <g class="flow {e.kind} {edgeClass(e)}" style="--dur:{flowSeconds(e)}s">
+          <path class="down" d="M{e.x1 + e.nx} {e.y1 + e.ny} L{e.x2 + e.nx} {e.y2 + e.ny}" />
+          <path class="up" d="M{e.x2 - e.nx} {e.y2 - e.ny} L{e.x1 - e.nx} {e.y1 - e.ny}" />
+        </g>
+      {/each}
     </svg>
     <div class="labels" aria-hidden="true">
       {#each lines.filter((e) => e.label) as e (e.a + '|' + e.b)}
@@ -269,6 +280,17 @@
   .edge.internet { stroke: var(--net); stroke-dasharray: 2 5; stroke-width: 3; }
   .edge.tailscale { stroke: var(--ts); stroke-dasharray: 9 6; opacity: 0.55; }
   .edge.dim { opacity: 0.1; } .edge.hl { opacity: 1; stroke-width: 3.4; }
+  .flow path {
+    fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 16;
+    animation: flow var(--dur) linear infinite;
+  }
+  .flow .up { animation-delay: calc(var(--dur) / -2); }
+  .flow.cable path { stroke: #cfe3ff; } .flow.wifi path { stroke: #c4ffe6; }
+  .flow.internet path { stroke: #ffe2b8; } .flow.tailscale path { stroke: #e6ccff; }
+  .flow { opacity: 0.85; transition: opacity 0.15s; }
+  .flow.dim { opacity: 0.08; }
+  @keyframes flow { to { stroke-dashoffset: -16.1; } }
+  @media (prefers-reduced-motion: reduce) { .flow { display: none; } }
 
   .labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
   .elabel {
