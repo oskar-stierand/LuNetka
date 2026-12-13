@@ -34,3 +34,17 @@ def test_reason_and_issue_codes_are_translated():
 def test_languages_match_backend():
     from backend.schema import LANGUAGES
     assert {p.stem for p in LOCALES.glob("*.json")} == set(LANGUAGES)
+
+
+def test_link_speed_codes_are_translated():
+    """Reasons from backend/linkspeed.py and speedtest.py live in reason.*, sources in link.src_*."""
+    sources = {"host_wifi", "host_ethernet", "upnp_wan"}
+    codes = emitted(r'"((?:host|upnp|estimate|speedtest)_\w+)"', "linkspeed.py", "speedtest.py") - sources
+    codes |= {"speedtest_failed"}  # the frontend's own fallback
+    assert {"upnp_rate_unreliable", "estimate_too_fast", "host_link_virtual", "speedtest_cooldown"} <= codes
+    used_sources = sources | {"manual", "browser", "ping_slope", "upnp"}
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())
+        assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"
+        missing = {s for s in used_sources if f"src_{s}" not in msgs["link"]}
+        assert not missing, f"{path.name}: {missing}"

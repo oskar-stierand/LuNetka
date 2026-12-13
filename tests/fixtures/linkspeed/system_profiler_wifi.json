@@ -1,0 +1,17 @@
+{"SPAirPortDataType": [{"spairport_airport_interfaces": [
+  {"_name": "en0",
+   "spairport_current_network_information": {
+     "_name": "<redacted>",
+     "spairport_network_channel": "36 (5GHz, 80MHz)",
+     "spairport_network_country_code": "CZ",
+     "spairport_network_mcs": 8,
+     "spairport_network_phymode": "802.11ax",
+     "spairport_network_rate": 960,
+     "spairport_network_type": "spairport_network_type_station",
+     "spairport_security_mode": "spairport_security_mode_wpa2_personal",
+     "spairport_signal_noise": "-50 dBm / -94 dBm"},
+   "spairport_status_information": "spairport_status_connected",
+   "spairport_supported_phymodes": "802.11 a/b/g/n/ac/ax"},
+  {"_name": "awdl0",
+   "spairport_current_network_information": {"spairport_network_type": "spairport_network_type_station"}}
+]}]}

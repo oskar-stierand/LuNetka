@@ -20,7 +20,23 @@
     "cable": "kabel (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "internett / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "målt {value}",
+    "estimate": "≈ {value}",
+    "title": "Forbindelse til {parent}",
+    "title_plain": "Forbindelse",
+    "manual": "Oppgitt",
+    "negotiated": "Linkhastighet",
+    "measured_title": "Målt",
+    "estimate_title": "Ping-anslag",
+    "traffic": "Trafikk nå",
+    "src_manual": "oppgitt for hånd, går alltid foran",
+    "src_host_wifi": "Wi-Fi på maskinen som kjører LuNeta",
+    "src_host_ethernet": "nettverkskortet på maskinen som kjører LuNeta",
+    "src_upnp_wan": "ruterens internettlinje (UPnP)",
+    "src_browser": "nettlesertest, måler hele veien til LuNeta",
+    "src_ping_slope": "grovt anslag fra ping-tider, bare til sammenligning",
+    "src_upnp": "ruterens tellere (UPnP)"
   },
   "state": {
     "online": "tilkoblet",
@@ -89,7 +105,25 @@
     "alert_not_configured": "Kanalen er ikke fylt ut",
     "alert_unreachable": "Når ikke tjenesten",
     "alert_unauthorized": "Tjenesten avviste påloggingsdataene",
-    "alert_rejected": "Tjenesten avviste meldingen (HTTP {status})"
+    "alert_rejected": "Tjenesten avviste meldingen (HTTP {status})",
+    "host_link_unknown": "linkhastigheten til denne maskinen kunne ikke leses",
+    "host_link_virtual": "LuNeta kjører på et virtuelt nettverksgrensesnitt (f.eks. Docker), og hastigheten er ikke reell",
+    "host_link_unsupported": "lesing av linkhastighet støttes ikke på dette systemet",
+    "host_node_not_found": "maskinen som kjører LuNeta er ikke på kartet",
+    "upnp_not_found": "ingen ruter svarte over UPnP (UPnP er av, eller LuNeta ser ikke ruterens nettverk)",
+    "upnp_no_wan_service": "ruteren svarer over UPnP, men deler ikke internettlinjen sin",
+    "upnp_error": "lesing fra ruteren over UPnP mislyktes",
+    "upnp_rate_unreliable": "ruteren oppgir {down_mbit}/{up_mbit} Mbit internetthastighet, en standardverdi og ikke den ekte; bare trafikken brukes",
+    "upnp_wan_down": "ruteren oppgir internettlinjen som {state}",
+    "upnp_no_counters": "ruteren gir ingen trafikktellere",
+    "estimate_no_reply": "ikke svar på ping av ulik størrelse",
+    "estimate_too_fast": "for raskt til å anslå med ping (over ~400 Mbit, eller Wi-Fi-variasjon skjuler det)",
+    "estimate_noisy": "ping-tidene varierer for mye til et anslag",
+    "speedtest_busy": "En annen test kjører. Prøv igjen om litt.",
+    "speedtest_cooldown": "Vent {seconds} s før neste test.",
+    "speedtest_unknown": "Testen gikk ut. Prøv igjen.",
+    "speedtest_too_large": "Opplastingen var større enn tillatt.",
+    "speedtest_failed": "Testen mislyktes."
   },
   "setup": {
     "title": "Velkommen til LuNeta",
@@ -449,5 +483,17 @@
       "home_assistant": "Home Assistant-varsel",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "Mål forbindelsen",
+    "run": "Mål forbindelse",
+    "running": "Måler…",
+    "phase_down": "Laster ned…",
+    "phase_up": "Laster opp…",
+    "hint": "Noen sekunder nedlasting og opplasting mellom denne nettleseren og LuNeta. Hele veien måles, så resultatet er hastigheten til den tregeste lenken.",
+    "this_device": "Denne nettleseren er {name}; resultatet lagres på forbindelsen dens.",
+    "stored": "Lagret som målt hastighet for {name}.",
+    "local": "Denne nettleseren kjører på samme maskin som LuNeta, så testen måler bare maskinen selv. Resultatet lagres ikke.",
+    "no_node": "Adressen til denne nettleseren hører ikke til noen enhet på kartet, så resultatet lagres ikke."
   }
 }

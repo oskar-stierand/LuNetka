@@ -20,7 +20,23 @@
     "cable": "kabel (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "naměřeno {value}",
+    "estimate": "≈ {value}",
+    "title": "Spojení k {parent}",
+    "title_plain": "Spojení",
+    "manual": "Zadáno",
+    "negotiated": "Rychlost spoje",
+    "measured_title": "Naměřeno",
+    "estimate_title": "Odhad z pingu",
+    "traffic": "Provoz teď",
+    "src_manual": "zadáno ručně, má vždy přednost",
+    "src_host_wifi": "Wi-Fi počítače, na kterém běží LuNeta",
+    "src_host_ethernet": "síťová karta počítače, na kterém běží LuNeta",
+    "src_upnp_wan": "internetová přípojka routeru (UPnP)",
+    "src_browser": "test z prohlížeče, měří celou cestu k LuNetě",
+    "src_ping_slope": "≈ orientační odhad z doby pingu, jen pro porovnání",
+    "src_upnp": "čítače routeru (UPnP)"
   },
   "state": {
     "online": "online",
@@ -89,7 +105,25 @@
     "alert_not_configured": "Kanál není vyplněný",
     "alert_unreachable": "Služba není dostupná",
     "alert_unauthorized": "Služba odmítla přihlašovací údaje",
-    "alert_rejected": "Služba zprávu odmítla (HTTP {status})"
+    "alert_rejected": "Služba zprávu odmítla (HTTP {status})",
+    "host_link_unknown": "rychlost spojení tohoto počítače se nepodařilo zjistit",
+    "host_link_virtual": "LuNeta běží na virtuálním síťovém rozhraní (např. Docker), jeho rychlost není skutečná",
+    "host_link_unsupported": "zjištění rychlosti spojení není na tomto systému podporované",
+    "host_node_not_found": "počítač, na kterém běží LuNeta, není na mapě",
+    "upnp_not_found": "přes UPnP neodpověděl žádný router (UPnP je vypnuté, nebo LuNeta nevidí do sítě routeru)",
+    "upnp_no_wan_service": "router odpovídá přes UPnP, ale údaje o internetové přípojce neposkytuje",
+    "upnp_error": "čtení z routeru přes UPnP selhalo",
+    "upnp_rate_unreliable": "router hlásí rychlost internetu {down_mbit}/{up_mbit} Mbit, což je výchozí hodnota, ne skutečná; používá se jen jeho provoz",
+    "upnp_wan_down": "router hlásí stav internetové přípojky: {state}",
+    "upnp_no_counters": "router neposkytuje čítače provozu",
+    "estimate_no_reply": "žádná odpověď na ping různé velikosti",
+    "estimate_too_fast": "příliš rychlé na odhad z pingu (přes ~400 Mbit, nebo to zakryje kolísání Wi-Fi)",
+    "estimate_noisy": "doba pingu příliš kolísá, odhad nejde udělat",
+    "speedtest_busy": "Právě běží jiné měření. Zkuste to za chvíli.",
+    "speedtest_cooldown": "Před dalším měřením počkejte {seconds} s.",
+    "speedtest_unknown": "Měření vypršelo. Zkuste to znovu.",
+    "speedtest_too_large": "Odesílaná data byla větší, než je povoleno.",
+    "speedtest_failed": "Měření selhalo."
   },
   "setup": {
     "title": "Vítejte v LuNetě",
@@ -449,5 +483,17 @@
       "home_assistant": "Notifikace Home Assistantu",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "Změřit spojení",
+    "run": "Změřit spojení",
+    "running": "Měřím…",
+    "phase_down": "Stahování…",
+    "phase_up": "Odesílání…",
+    "hint": "Pár sekund stahování a odesílání mezi tímto prohlížečem a LuNetou. Měří celou cestu, výsledek je tedy rychlost jejího nejpomalejšího spoje.",
+    "this_device": "Tento prohlížeč je {name}, výsledek se uloží k jeho spojení.",
+    "stored": "Uloženo jako naměřená rychlost zařízení {name}.",
+    "local": "Tento prohlížeč běží na stejném počítači jako LuNeta, test tedy měří jen počítač sám. Výsledek se neukládá.",
+    "no_node": "Adresa tohoto prohlížeče nepatří žádnému zařízení na mapě, výsledek se proto neukládá."
   }
 }

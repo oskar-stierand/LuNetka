@@ -20,7 +20,23 @@
     "cable": "有線 (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "インターネット / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "実測 {value}",
+    "estimate": "≈ {value}",
+    "title": "{parent} への接続",
+    "title_plain": "接続",
+    "manual": "手入力",
+    "negotiated": "リンク速度",
+    "measured_title": "実測",
+    "estimate_title": "pingによる推定",
+    "traffic": "現在のトラフィック",
+    "src_manual": "手入力（常に優先）",
+    "src_host_wifi": "LuNetaを実行しているコンピューターのWi-Fi",
+    "src_host_ethernet": "LuNetaを実行しているコンピューターのネットワークカード",
+    "src_upnp_wan": "ルーターのインターネット回線（UPnP）",
+    "src_browser": "ブラウザーからのテスト。LuNetaまでの経路全体を測定",
+    "src_ping_slope": "pingの応答時間からの大まかな推定（比較用）",
+    "src_upnp": "ルーターのカウンター（UPnP）"
   },
   "state": {
     "online": "オンライン",
@@ -89,7 +105,25 @@
     "alert_not_configured": "チャンネルが未入力です",
     "alert_unreachable": "サービスに接続できません",
     "alert_unauthorized": "サービスが認証情報を拒否しました",
-    "alert_rejected": "サービスがメッセージを拒否しました（HTTP {status}）"
+    "alert_rejected": "サービスがメッセージを拒否しました（HTTP {status}）",
+    "host_link_unknown": "このコンピューターのリンク速度を取得できませんでした",
+    "host_link_virtual": "LuNetaは仮想ネットワークインターフェース（Dockerなど）上で動作しており、その速度は実際の値ではありません",
+    "host_link_unsupported": "このシステムではリンク速度の取得に対応していません",
+    "host_node_not_found": "LuNetaを実行しているコンピューターがマップにありません",
+    "upnp_not_found": "UPnPで応答したルーターがありません（UPnPが無効、またはLuNetaからルーターのネットワークが見えません）",
+    "upnp_no_wan_service": "ルーターはUPnPに応答しますが、インターネット回線の情報を提供しません",
+    "upnp_error": "UPnPでのルーターからの読み取りに失敗しました",
+    "upnp_rate_unreliable": "ルーターはインターネット速度を {down_mbit}/{up_mbit} Mbit と報告していますが、これは既定値で実際の値ではありません。トラフィックのみを使用します",
+    "upnp_wan_down": "ルーターはインターネット回線の状態を {state} と報告しています",
+    "upnp_no_counters": "ルーターはトラフィックカウンターを提供していません",
+    "estimate_no_reply": "さまざまなサイズのpingに応答がありません",
+    "estimate_too_fast": "pingで推定するには速すぎます（約400 Mbit超、またはWi-Fiのゆらぎで判別不能）",
+    "estimate_noisy": "pingの時間のばらつきが大きく推定できません",
+    "speedtest_busy": "別の測定が実行中です。しばらくしてからお試しください。",
+    "speedtest_cooldown": "次の測定まで {seconds} 秒お待ちください。",
+    "speedtest_unknown": "測定の有効期限が切れました。もう一度お試しください。",
+    "speedtest_too_large": "アップロードが許容サイズを超えました。",
+    "speedtest_failed": "測定に失敗しました。"
   },
   "setup": {
     "title": "LuNeta へようこそ",
@@ -449,5 +483,17 @@
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "接続を測定",
+    "run": "接続を測定",
+    "running": "測定中…",
+    "phase_down": "ダウンロード中…",
+    "phase_up": "アップロード中…",
+    "hint": "このブラウザーとLuNetaの間で数秒間ダウンロードとアップロードを行います。経路全体を測るため、結果は最も遅い区間の速度です。",
+    "this_device": "このブラウザーは {name} です。結果はその接続に保存されます。",
+    "stored": "{name} の実測速度として保存しました。",
+    "local": "このブラウザーはLuNetaと同じコンピューターで動いているため、コンピューター自体しか測定できません。結果は保存されません。",
+    "no_node": "このブラウザーのアドレスはマップ上のどのデバイスにも該当しないため、結果は保存されません。"
   }
 }

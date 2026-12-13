@@ -48,6 +48,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/store.py` | `DATA_DIR` storage: `config.yaml`, `secrets.yaml` (mode 600), atomic writes + `.bak`; env fallback for secrets |
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
 | `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d), written off the event loop; series + availability for `/api/history/{id}` |
+| `backend/linkspeed.py` | Link speed per node uplink: host NIC rate (macOS/Linux parsers), router WAN + traffic over UPnP IGD, ping-slope estimate; `<DATA_DIR>/links.json`; attached to `/api/status` as `status[id].link` |
+| `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
@@ -75,7 +77,140 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:58: Changelog for the port/subpath merge (this commit)
+## 2026-12-13 22:04: Merge phase 8 (link speed) into main (this commit)
+
+**What changed**
+- Merged branch `claude/phase-8-link-speed-63d799` (`12bd28d`), built in a
+  parallel session. Only conflict: the top of this changelog (both sides
+  kept). `README.md` and `ROADMAP.md` merged on their own; the roadmap now
+  has phase 8 "Rychlost spojů" and publishing as phase 9.
+
+**Verified**
+- After the merge: pytest 195 passed; npm test 51 passed; check:i18n clean;
+  build OK.
+- On a copy of the user's config (port 8093): the MacBook link label shows
+  "5 GHz · 1.1 Gbit" from the host Wi-Fi, the router drawer shows "Spojení k
+  Internet" with the manual value first and the note that the router's UPnP
+  WAN speed (8.4/4.2 Mbit) is a default and not used; "⏱ Změřit spojení" is
+  in the header.
+
+## 2026-12-13 21:59: Link speed (roadmap phase 8) (`12bd28d`)
+
+**What changed**
+- New `backend/linkspeed.py`. A *link* is a node's uplink (the tree edge
+  parent → node), keyed by the child id. Each link may carry `negotiated`
+  (`mbit`, source `host_wifi` / `host_ethernet` / `upnp_wan`), `measured`
+  (`down_mbit`, `up_mbit`, source `browser`), `estimate` (`mbit` or a reason,
+  source `ping_slope`), `traffic` (`rx_mbit`, `tx_mbit` from router counters,
+  memory only) and `notes` (reason codes), every value with `at`. Stored in
+  `<DATA_DIR>/links.json`; `Runtime.poll_once` attaches them to
+  `/api/status` as `status[id].link` (numbers and codes only). `/api/healthz`
+  gets a `linkspeed` block (which node is the host / router, or why not).
+  Slow work runs in background tasks started from the poll loop, never awaited
+  by it; when a task finishes it re-attaches values to the live status.
+- **This machine's link:** default-route interface → wired speed from
+  `ifconfig` media (macOS) or `/sys/class/net/<if>/speed` (Linux), Wi-Fi tx
+  rate + RSSI from `system_profiler SPAirPortDataType -json` (macOS, ~8 s, so
+  every 5 min) or `iw dev <if> link`. Interfaces without a `device` link (veth
+  in Docker) give `host_link_virtual` instead of a fake 10 Gbit. The host node
+  is the one Tailscale reports as "this device", else the one whose address is
+  this machine's.
+- **Router WAN over UPnP IGD:** M-SEARCH for InternetGatewayDevice (multicast
+  plus unicast to every router address in the config, which also works from a
+  Docker bridge network), WANCommonInterfaceConfig control URL from the
+  description, then read-only SOAP `GetCommonLinkProperties`,
+  `GetTotalBytesReceived/Sent` each poll cycle. Byte counters → traffic, with
+  32-bit wraparound handled. Attached to the uplink of the node with the
+  router's address. No router → note `upnp_not_found` (search again every
+  10 min).
+- **Browser speed test:** public endpoints `GET /api/speedtest/whoami`,
+  `POST /api/speedtest` (token), `GET …/{token}/down` (random bytes),
+  `POST …/{token}/up` (timed by the server), `POST …/{token}/done`.
+  Caps (`backend/speedtest.py`): 2 tests at a time, one start per address per
+  10 s, token TTL 60 s, 1 GB download / 300 MB upload per test, 8 s per
+  download stream, 15 s per upload; POSTs need the `X-LuNeta` header. The
+  result is stored at the node whose address (or Tailscale address, or
+  resolved host name) is the browser's address. A browser on the LuNeta
+  machine itself (loopback, own address, or the host node's other addresses)
+  only measures loopback: shown, not stored.
+- **Ping estimate:** for ICMP-ping-monitored nodes (not the host), every
+  30 min (first run 60 s after start, fresh stored estimates are not redone):
+  5 pings × 7 payload sizes (16–1472 B, no fragmentation), minimum RTT per
+  size, least-squares slope → `2 × 8 / slope` bit/s. Gives `estimate_too_fast`
+  when the whole size range adds < 50 µs (≳ 470 Mbit), `estimate_noisy` when
+  the fit is poor (R² < 0.5), `estimate_no_reply`.
+- Frontend: `lib/linkspeed.js` builds the line label; the map merges values
+  into tree edges (`withLinkLabels`) and re-places labels when their text
+  changes. Drawer: new `LinkInfo.svelte` section "Spojení k …" with the manual
+  value, link rate (source, PHY, RSSI), measured ↓/↑, ping estimate or its
+  reason, router traffic, notes, all with relative times
+  (`Intl.RelativeTimeFormat`). Header: "⏱ Změřit spojení" opens a panel with
+  `SpeedTest.svelte` (also in the drawer of the device that is this browser).
+  `flowSeconds` prefers `edge.speed` (the resolved speed) over parsing the label.
+  All new strings in all 12 locales; new reason codes under `reason.*`.
+- ROADMAP: new "Fáze 8: Rychlost spojů" (4 items done); publishing is now phase 9.
+  README: feature + architecture lines.
+
+**Why / decisions**
+- Precedence: the manual label always wins. Automatic values only add what
+  it does not say: a capacity when the label has no speed ("5 GHz" →
+  "5 GHz · 1.2 Gbit"), the measured download after it ("1 Gbit · naměřeno
+  612 Mbit"), and the ping estimate only when nothing else says anything
+  about speed ("≈ 90 Mbit"). The drawer shows every value with its source so
+  the user can compare.
+- `links.json`, not `config.yaml` (runtime data must not rewrite what the user
+  wrote) and not `history.sqlite` (a handful of latest values per node, no
+  series; a JSON file is enough and easy to inspect/delete).
+- The Archer AX10 (MiniUPnPd 1.8) answers UPnP IGD and its byte counters work,
+  but it reports the WAN rate as 8388608/4194304 bit/s, MiniUPnPd's default.
+  Known default pairs, and any rate lower than traffic actually seen, are
+  marked `upnp_rate_unreliable` and never used as capacity; the traffic still is.
+- Download speed is timed by the browser (only it knows when bytes arrive),
+  but the server accepts no more bytes than it sent for that token; upload
+  speed is timed by the server. Both exclude the first chunk (start-up).
+  A spoofed result on a home LAN only changes a number on the map, so no
+  admin login is required (the feature is for every device's browser).
+- Ping slope instead of packet-pair or iperf: no root, no extra binary, works
+  for any pingable device. It is labelled "≈ orientační odhad, jen pro
+  porovnání" everywhere and never overrides negotiated or measured values.
+
+**Verified**
+- `.venv/bin/pytest`: 190 passed (30 new in `tests/test_linkspeed.py`, 1 in `test_i18n.py`:
+  ifconfig / system_profiler / iw / route / ping parsers on fixtures, host
+  link detection with a fake runner, IGD description + SOAP responses captured
+  from the real Archer AX10, counter wraparound, default-rate detection,
+  ping-slope estimator on synthetic data, speed-test caps (concurrency,
+  cooldown, byte and time limits, other client's token), API end to end incl.
+  CSRF, loopback not stored, `status[id].link`). `test_i18n.py` also checks
+  the new reason codes and sources.
+- Frontend: `npm test` 51 passed (new `tests/linkspeed.test.js`: formatting,
+  precedence, flow speed, edge merging, relative time, upload sizing);
+  `npm run check:i18n` clean; `npm run build` OK.
+- Live on a scratch data dir (copy of the real config, port 8094) on the
+  user's MacBook: host link = Wi-Fi 802.11ax ~1–1.2 Gbit, −50 dBm, attached to
+  "MacBook Pro" via Tailscale self; the Archer AX10 found by multicast and
+  unicast M-SEARCH, traffic ~1–4 Mbit/s, rate flagged unreliable; browser test
+  from the same Mac gave loopback ~38/22 Gbit/s and was correctly not stored;
+  a measured value shows as "1 Gbit · naměřeno 612 Mbit" on the map.
+
+**Known limitations**
+- Ping estimates from a Wi-Fi host are useless in practice (every node came
+  out `estimate_too_fast` / `estimate_noisy`: Wi-Fi power save and jitter are
+  larger than the serialization delay). From a wired host they can tell slow
+  links (≤ ~300 Mbit) apart. Devices that rate-limit or deprioritise ICMP,
+  switches (store-and-forward adds per-hop delay, so the estimate is lower
+  than the slowest link) and Wi-Fi aggregation all distort it.
+- The browser test is attributed by the client address as the server sees it:
+  behind a reverse proxy or Docker port mapping with NAT, the address may be
+  the proxy's (no `X-Forwarded-For` is trusted). It was not run from another
+  device in this session (only from the LuNeta machine itself).
+- UPnP from Docker needs the router to answer unicast M-SEARCH (the AX10 does);
+  routers with UPnP off show `upnp_not_found` on the router's link.
+- On TrueNAS in Docker the host link is `host_link_virtual`; the NAS NIC speed
+  via the TrueNAS API is a later roadmap item, as are SNMP, iperf3 and flow
+  animation driven by real traffic.
+
+## 2026-12-13 21:58: Changelog for the port/subpath merge (`67efc6b`)
 
 **What changed**
 - Records merge commit `0253635`, which brought branch

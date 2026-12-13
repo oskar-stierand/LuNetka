@@ -20,7 +20,23 @@
     "cable": "有线 (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "互联网 / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "实测 {value}",
+    "estimate": "≈ {value}",
+    "title": "到 {parent} 的连接",
+    "title_plain": "连接",
+    "manual": "手动填写",
+    "negotiated": "链路速率",
+    "measured_title": "实测",
+    "estimate_title": "Ping 估算",
+    "traffic": "当前流量",
+    "src_manual": "手动填写，始终优先",
+    "src_host_wifi": "运行 LuNeta 的电脑的 Wi-Fi",
+    "src_host_ethernet": "运行 LuNeta 的电脑的网卡",
+    "src_upnp_wan": "路由器的互联网线路（UPnP）",
+    "src_browser": "浏览器测试，测量到 LuNeta 的整条路径",
+    "src_ping_slope": "根据 ping 时间的粗略估算，仅供比较",
+    "src_upnp": "路由器计数器（UPnP）"
   },
   "state": {
     "online": "在线",
@@ -89,7 +105,25 @@
     "alert_not_configured": "渠道未填写",
     "alert_unreachable": "无法连接到服务",
     "alert_unauthorized": "服务拒绝了凭据",
-    "alert_rejected": "服务拒绝了消息（HTTP {status}）"
+    "alert_rejected": "服务拒绝了消息（HTTP {status}）",
+    "host_link_unknown": "无法读取此电脑的链路速度",
+    "host_link_virtual": "LuNeta 运行在虚拟网络接口上（例如 Docker），其速度不是真实值",
+    "host_link_unsupported": "此系统不支持读取链路速度",
+    "host_node_not_found": "运行 LuNeta 的电脑不在地图上",
+    "upnp_not_found": "没有路由器通过 UPnP 响应（UPnP 已关闭，或 LuNeta 看不到路由器所在网络）",
+    "upnp_no_wan_service": "路由器响应 UPnP，但不提供其互联网线路信息",
+    "upnp_error": "通过 UPnP 读取路由器失败",
+    "upnp_rate_unreliable": "路由器报告的互联网速度为 {down_mbit}/{up_mbit} Mbit，这是默认值而非真实值；只使用其流量",
+    "upnp_wan_down": "路由器报告互联网线路状态为 {state}",
+    "upnp_no_counters": "路由器不提供流量计数器",
+    "estimate_no_reply": "不同大小的 ping 均无响应",
+    "estimate_too_fast": "太快，无法用 ping 估算（超过约 400 Mbit，或被 Wi-Fi 抖动掩盖）",
+    "estimate_noisy": "ping 时间波动太大，无法估算",
+    "speedtest_busy": "另一个测试正在进行。请稍后再试。",
+    "speedtest_cooldown": "请等待 {seconds} 秒后再进行下一次测试。",
+    "speedtest_unknown": "测试已过期。请重试。",
+    "speedtest_too_large": "上传数据超过允许大小。",
+    "speedtest_failed": "测试失败。"
   },
   "setup": {
     "title": "欢迎使用 LuNeta",
@@ -449,5 +483,17 @@
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "测量连接",
+    "run": "测量连接",
+    "running": "正在测量…",
+    "phase_down": "正在下载…",
+    "phase_up": "正在上传…",
+    "hint": "在此浏览器与 LuNeta 之间进行几秒钟的下载和上传。测量的是整条路径，因此结果是其中最慢链路的速度。",
+    "this_device": "此浏览器是 {name}；结果将保存到它的连接。",
+    "stored": "已保存为 {name} 的实测速度。",
+    "local": "此浏览器与 LuNeta 运行在同一台电脑上，测试只能测量电脑本身。结果不会保存。",
+    "no_node": "此浏览器的地址不属于地图上的任何设备，因此结果不会保存。"
   }
 }

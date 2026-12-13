@@ -13,7 +13,7 @@ export function speedMbit(label) {
 /** Seconds for one dash period of the flow: faster links flow faster.
  *  Gigabit ~0.45 s, Wi-Fi (no speed given) in the middle, 100 Mbit ~1.3 s. */
 export function flowSeconds(edge) {
-  const mbit = speedMbit(edge.label);
+  const mbit = edge.speed ?? speedMbit(edge.label); // edge.speed: automatic link speed (linkspeed.js)
   if (mbit != null) {
     // log scale: 1000 → 0.45, 100 → 1.3, 10 → 2.15; clamped
     const s = 1.3 - 0.85 * Math.log10(mbit / 100);

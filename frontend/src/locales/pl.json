@@ -20,7 +20,23 @@
     "cable": "kabel (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "zmierzono {value}",
+    "estimate": "≈ {value}",
+    "title": "Połączenie z {parent}",
+    "title_plain": "Połączenie",
+    "manual": "Wpisano",
+    "negotiated": "Szybkość łącza",
+    "measured_title": "Zmierzono",
+    "estimate_title": "Szacunek z pingu",
+    "traffic": "Ruch teraz",
+    "src_manual": "wpisane ręcznie, zawsze ma pierwszeństwo",
+    "src_host_wifi": "Wi-Fi komputera, na którym działa LuNeta",
+    "src_host_ethernet": "karta sieciowa komputera, na którym działa LuNeta",
+    "src_upnp_wan": "łącze internetowe routera (UPnP)",
+    "src_browser": "test z przeglądarki, mierzy całą drogę do LuNety",
+    "src_ping_slope": "zgrubny szacunek z czasów pingu, tylko do porównania",
+    "src_upnp": "liczniki routera (UPnP)"
   },
   "state": {
     "online": "online",
@@ -89,7 +105,25 @@
     "alert_not_configured": "Kanał nie jest wypełniony",
     "alert_unreachable": "Usługa jest nieosiągalna",
     "alert_unauthorized": "Usługa odrzuciła dane logowania",
-    "alert_rejected": "Usługa odrzuciła wiadomość (HTTP {status})"
+    "alert_rejected": "Usługa odrzuciła wiadomość (HTTP {status})",
+    "host_link_unknown": "nie udało się odczytać szybkości łącza tego komputera",
+    "host_link_virtual": "LuNeta działa na wirtualnym interfejsie sieciowym (np. Docker), którego szybkość nie jest prawdziwa",
+    "host_link_unsupported": "odczyt szybkości łącza nie jest obsługiwany w tym systemie",
+    "host_node_not_found": "komputera, na którym działa LuNeta, nie ma na mapie",
+    "upnp_not_found": "żaden router nie odpowiedział przez UPnP (UPnP wyłączone albo LuNeta nie widzi sieci routera)",
+    "upnp_no_wan_service": "router odpowiada przez UPnP, ale nie udostępnia danych łącza internetowego",
+    "upnp_error": "odczyt z routera przez UPnP nie powiódł się",
+    "upnp_rate_unreliable": "router podaje szybkość internetu {down_mbit}/{up_mbit} Mbit, to wartość domyślna, nie prawdziwa; używany jest tylko jego ruch",
+    "upnp_wan_down": "router podaje stan łącza internetowego: {state}",
+    "upnp_no_counters": "router nie udostępnia liczników ruchu",
+    "estimate_no_reply": "brak odpowiedzi na pingi różnej wielkości",
+    "estimate_too_fast": "za szybkie na szacunek z pingu (ponad ~400 Mbit albo wahania Wi-Fi to ukrywają)",
+    "estimate_noisy": "czasy pingu za bardzo się wahają, by oszacować",
+    "speedtest_busy": "Trwa inny pomiar. Spróbuj za chwilę.",
+    "speedtest_cooldown": "Poczekaj {seconds} s przed kolejnym pomiarem.",
+    "speedtest_unknown": "Pomiar wygasł. Spróbuj ponownie.",
+    "speedtest_too_large": "Wysyłane dane były większe niż dozwolone.",
+    "speedtest_failed": "Pomiar nie powiódł się."
   },
   "setup": {
     "title": "Witaj w LuNeta",
@@ -449,5 +483,17 @@
       "home_assistant": "Powiadomienie Home Assistant",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "Zmierz połączenie",
+    "run": "Zmierz połączenie",
+    "running": "Mierzę…",
+    "phase_down": "Pobieranie…",
+    "phase_up": "Wysyłanie…",
+    "hint": "Kilka sekund pobierania i wysyłania między tą przeglądarką a LuNetą. Mierzy całą drogę, więc wynik to szybkość jej najwolniejszego łącza.",
+    "this_device": "Ta przeglądarka to {name}; wynik zostanie zapisany przy jej połączeniu.",
+    "stored": "Zapisano jako zmierzoną szybkość {name}.",
+    "local": "Ta przeglądarka działa na tym samym komputerze co LuNeta, więc test mierzy tylko sam komputer. Wynik nie jest zapisywany.",
+    "no_node": "Adres tej przeglądarki nie należy do żadnego urządzenia na mapie, więc wynik nie jest zapisywany."
   }
 }

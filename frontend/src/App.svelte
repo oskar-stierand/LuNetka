@@ -11,6 +11,8 @@
   import Wizard from './components/setup/Wizard.svelte';
   import Settings from './components/settings/Settings.svelte';
   import { needsAction } from './lib/tailnet.js';
+  import { whoami } from './lib/speedtest.js';
+  import SpeedTest from './components/SpeedTest.svelte';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -22,6 +24,8 @@
   let live = $state(null);
   let lastUpdate = $state(null);
   let selected = $state(null);
+  let me = $state(null); // /api/speedtest/whoami: which device this browser is
+  let speedOpen = $state(false);
 
   const nodes = $derived(Object.fromEntries((data?.config?.nodes || []).map((n) => [n.id, n])));
   const refresh = $derived(data?.config?.refresh_seconds || 30);
@@ -100,6 +104,12 @@
     }).catch(() => (tsPending = 0));
   });
 
+  const nameOf = (id) => nodes[id]?.name || id;
+
+  $effect(() => {
+    if (screen === 'ready') whoami().then((w) => (me = w)).catch(() => (me = null));
+  });
+
   onMount(() => {
     load();
     const onpop = () => (route = location.hash || '#/');
@@ -128,6 +138,9 @@
 </script>
 
 <Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
+  {#if phase === 'ready' && screen === 'ready'}
+    <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
+  {/if}
   {#if phase === 'ready' && (screen === 'ready' || screen === 'error')}
     {#if auth.logged_in}
       <button class="hbtn" type="button" onclick={() => go('#/settings')}>⚙ {t('settings.title')}</button>
@@ -161,12 +174,23 @@
     <div class="tsbar">{t('map.ts_matches', { count: tsPending })}
       <button class="hbtn" type="button" onclick={() => go('#/settings')}>{t('map.ts_review')}</button></div>
   {/if}
+  {#if speedOpen}
+    <div class="stpanel">
+      <button class="close" type="button" onclick={() => (speedOpen = false)} aria-label={t('drawer.close')}>×</button>
+      <h3>{t('speedtest.title')}</h3>
+      <p class="who">{me?.local ? t('speedtest.local') : me?.node ? t('speedtest.this_device', { name: nameOf(me.node) })
+        : t('speedtest.no_node')}</p>
+      <SpeedTest {nameOf} ondone={loadStatus} />
+    </div>
+  {/if}
   <Legend />
   <TopologyMap view={data.view} {nodes} {status} onselect={(id) => (selected = id)}
     canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
+    parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && me?.node === selected && !me?.local}
+    {nameOf} ondone={loadStatus}
     canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }} />
 {/if}
 
@@ -176,9 +200,16 @@
   .foot { color: var(--muted); font-size: 11.5px; padding: 0 28px 30px; max-width: 980px; line-height: 1.5; }
   .hbtn {
     background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
-    padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer;
+    padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap;
   }
   .hbtn:hover { border-color: var(--accent); }
+  .stpanel {
+    position: relative; margin: 10px 28px 0; padding: 14px 16px; max-width: 420px; background: var(--panel2);
+    border: 1px solid var(--line); border-radius: 10px;
+  }
+  .stpanel h3 { font-size: 13.5px; margin: 0 0 4px; }
+  .stpanel .who { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  .stpanel .close { position: absolute; top: 6px; right: 10px; border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
   .tsbar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 28px; font-size: 12.5px;
     color: var(--ts); background: rgba(179, 107, 255, 0.06); border-bottom: 1px solid rgba(179, 107, 255, 0.25);

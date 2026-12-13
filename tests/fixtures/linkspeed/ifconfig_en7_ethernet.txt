@@ -1,0 +1,6 @@
+en7: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	options=6464<VLAN_MTU,TSO4,TSO6,CHANNEL_IO,PARTIAL_CSUM,ZEROINVERT_CSUM>
+	ether 00:e0:4c:00:00:01
+	inet 192.168.0.160 netmask 0xffffff00 broadcast 192.168.0.255
+	media: autoselect (1000baseT <full-duplex>)
+	status: active
