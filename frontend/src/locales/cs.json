@@ -84,7 +84,12 @@
     "unknown_monitor": "neznámý typ kontroly „{type}“",
     "poll_error": "kontrola selhala: {error}",
     "integration_ok": "připojeno",
-    "integration_unauthorized": "{integration} odmítl přístupové údaje"
+    "integration_unauthorized": "{integration} odmítl přístupové údaje",
+    "alert_sent": "Odesláno",
+    "alert_not_configured": "Kanál není vyplněný",
+    "alert_unreachable": "Služba není dostupná",
+    "alert_unauthorized": "Služba odmítla přihlašovací údaje",
+    "alert_rejected": "Služba zprávu odmítla (HTTP {status})"
   },
   "setup": {
     "title": "Vítejte v LuNetě",
@@ -114,7 +119,8 @@
     "subnet_too_large": "Rozsah je příliš velký. Použijte /22 nebo menší (nejvýš 1022 adres).",
     "scan_running": "Hledání už běží. Počkejte, až doběhne.",
     "scan_failed": "Hledání selhalo.",
-    "field_required": "Zařízení „{node}“: chybí hodnota „{field}“."
+    "field_required": "Zařízení „{node}“: chybí hodnota „{field}“.",
+    "alert_ha_service_missing": "Upozornění přes Home Assistant potřebují notify službu (Nastavení → Upozornění)."
   },
   "common": {
     "back": "Zpět",
@@ -273,6 +279,7 @@
       "links": "Spoje navíc",
       "general": "Obecné",
       "integrations": "Integrace",
+      "alerts": "Upozornění",
       "security": "Heslo"
     },
     "new_device": "Nové zařízení",
@@ -402,5 +409,45 @@
     "merge": "Sloučit",
     "link": "Propojit",
     "ignore": "Není to totéž"
+  },
+  "alerts": {
+    "hint": "LuNeta vám může poslat zprávu, když zařízení přestane odpovídat, a znovu, když zase funguje. Upozorňovat mohou jen zařízení s kontrolou.",
+    "off": "Upozornění jsou vypnutá: není zapnutý žádný kanál.",
+    "rules": "Kdy upozornit",
+    "failures": "Zařízení nahlásit jako nefunkční po (neúspěšných kontrolách po sobě)",
+    "failures_hint": "Při kontrole každých {seconds} s je to zhruba {total} s. Jedna neúspěšná kontrola nikdy neupozorní.",
+    "recovery": "Nahlásit i to, že zařízení zase funguje",
+    "language": "Jazyk zpráv",
+    "language_default": "Stejný jako mapa ({language})",
+    "channels": "Kam posílat",
+    "channels_hint": "Kanál zapněte, vyplňte a vyzkoušejte tlačítkem „Poslat test“.",
+    "ntfy_hint": "Push notifikace zdarma do telefonu přes aplikaci ntfy (ntfy.sh nebo vlastní server). V aplikaci se přihlaste k odběru stejného tématu; zvolte název, který se těžko uhodne.",
+    "ntfy_url": "URL tématu",
+    "ntfy_token": "Přístupový token (nepovinný)",
+    "telegram_hint": "Vytvořte bota přes @BotFather, pošlete mu libovolnou zprávu a zadejte token bota a ID svého chatu.",
+    "bot_token": "Token bota",
+    "chat_id": "ID chatu",
+    "home_assistant_hint": "Použije připojení k Home Assistantu z Integrací a jednu z jeho notify služeb, např. aplikaci v telefonu.",
+    "ha_missing": "Nejdřív nastavte Home Assistant v Integracích.",
+    "ha_service": "Notify služba",
+    "webhook_hint": "Pošle JSON POST (událost, nadpis, zpráva, zařízení) na libovolnou adresu, např. webhook v n8n nebo Home Assistantu.",
+    "webhook_url": "URL webhooku",
+    "webhook_saved": "uloženo ({hint}) — nechte prázdné pro zachování",
+    "send_test": "Poslat test",
+    "clear_token": "Odebrat token",
+    "clear_url": "Odebrat URL",
+    "save_channels": "Uložit kanály",
+    "save_hint": "Adresy a tokeny uloží „Uložit kanály“, vše ostatní Uložit nahoře.",
+    "devices": "Která zařízení upozorňují",
+    "devices_hint": "Zařízení bez kontroly (statická) nikdy neupozorňují.",
+    "no_devices": "Zatím žádné zařízení nemá kontrolu.",
+    "all": "Všechna",
+    "none": "Žádná",
+    "channel": {
+      "ntfy": "ntfy (push notifikace)",
+      "telegram": "Telegram",
+      "home_assistant": "Notifikace Home Assistantu",
+      "webhook": "Webhook"
+    }
   }
 }

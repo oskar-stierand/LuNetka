@@ -84,7 +84,12 @@
     "unknown_monitor": "ismeretlen ellenőrzéstípus: „{type}”",
     "poll_error": "az ellenőrzés sikertelen: {error}",
     "integration_ok": "csatlakoztatva",
-    "integration_unauthorized": "{integration} elutasította a hitelesítő adatokat"
+    "integration_unauthorized": "{integration} elutasította a hitelesítő adatokat",
+    "alert_sent": "Elküldve",
+    "alert_not_configured": "A csatorna nincs kitöltve",
+    "alert_unreachable": "A szolgáltatás nem érhető el",
+    "alert_unauthorized": "A szolgáltatás elutasította a hitelesítő adatokat",
+    "alert_rejected": "A szolgáltatás elutasította az üzenetet (HTTP {status})"
   },
   "setup": {
     "title": "Üdvözöl a LuNeta",
@@ -114,7 +119,8 @@
     "subnet_too_large": "A tartomány túl nagy. Használj /22-t vagy kisebbet (legfeljebb 1022 cím).",
     "scan_running": "Már fut egy keresés. Várd meg, amíg befejeződik.",
     "scan_failed": "A keresés sikertelen volt.",
-    "field_required": "„{node}” eszköz: hiányzik a(z) „{field}” érték."
+    "field_required": "„{node}” eszköz: hiányzik a(z) „{field}” érték.",
+    "alert_ha_service_missing": "A Home Assistanton keresztüli értesítésekhez notify szolgáltatás kell (Beállítások → Értesítések)."
   },
   "common": {
     "back": "Vissza",
@@ -273,6 +279,7 @@
       "links": "Extra kapcsolatok",
       "general": "Általános",
       "integrations": "Integrációk",
+      "alerts": "Értesítések",
       "security": "Jelszó"
     },
     "new_device": "Új eszköz",
@@ -402,5 +409,45 @@
     "merge": "Összevonás",
     "link": "Összekapcsolás",
     "ignore": "Nem ugyanaz"
+  },
+  "alerts": {
+    "hint": "A LuNeta üzenetet küldhet, ha egy eszköz nem válaszol, és újra, amikor visszatér. Csak az ellenőrzéssel rendelkező eszközök küldhetnek értesítést.",
+    "off": "Az értesítések ki vannak kapcsolva: egy csatorna sincs bekapcsolva.",
+    "rules": "Mikor értesítsen",
+    "failures": "Eszköz jelentése nem elérhetőként ennyi egymás utáni sikertelen ellenőrzés után",
+    "failures_hint": "{seconds} másodpercenkénti ellenőrzésnél ez kb. {total} s. Egyetlen sikertelen ellenőrzés soha nem értesít.",
+    "recovery": "Akkor is értesítsen, ha egy eszköz visszatér",
+    "language": "Üzenetek nyelve",
+    "language_default": "Ugyanaz, mint a térképé ({language})",
+    "channels": "Hová küldje",
+    "channels_hint": "Kapcsold be a csatornát, töltsd ki, és próbáld ki a „Teszt küldése” gombbal.",
+    "ntfy_hint": "Ingyenes push értesítések a telefonra az ntfy alkalmazással (ntfy.sh vagy saját szerver). Az alkalmazásban iratkozz fel ugyanarra a témára; nehezen kitalálható nevet válassz.",
+    "ntfy_url": "Téma URL-je",
+    "ntfy_token": "Hozzáférési token (nem kötelező)",
+    "telegram_hint": "Hozz létre egy botot a @BotFather segítségével, küldj neki egy üzenetet, majd add meg a bot tokenjét és a chat-azonosítódat.",
+    "bot_token": "Bot token",
+    "chat_id": "Chat-azonosító",
+    "home_assistant_hint": "Az Integrációkban beállított Home Assistant-kapcsolatot és annak egy notify szolgáltatását használja, pl. a telefonos alkalmazást.",
+    "ha_missing": "Előbb állítsd be a Home Assistantot az Integrációkban.",
+    "ha_service": "Notify szolgáltatás",
+    "webhook_hint": "JSON POST-ot küld (esemény, cím, üzenet, eszközök) bármely URL-re, pl. n8n vagy Home Assistant webhookra.",
+    "webhook_url": "Webhook URL",
+    "webhook_saved": "mentve ({hint}) — hagyd üresen a megtartáshoz",
+    "send_test": "Teszt küldése",
+    "clear_token": "Token eltávolítása",
+    "clear_url": "URL eltávolítása",
+    "save_channels": "Csatornák mentése",
+    "save_hint": "A címeket és tokeneket a „Csatornák mentése”, minden mást a fenti Mentés gomb menti.",
+    "devices": "Mely eszközök értesítenek",
+    "devices_hint": "Az ellenőrzés nélküli (statikus) eszközök soha nem értesítenek.",
+    "no_devices": "Még egy eszköznek sincs ellenőrzése.",
+    "all": "Mind",
+    "none": "Egyik sem",
+    "channel": {
+      "ntfy": "ntfy (push értesítések)",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant értesítés",
+      "webhook": "Webhook"
+    }
   }
 }

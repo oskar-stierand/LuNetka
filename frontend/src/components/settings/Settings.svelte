@@ -9,11 +9,13 @@
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
   import Discover from './Discover.svelte';
+  import AlertsForm from './AlertsForm.svelte';
+  import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
   import { applyMatch, matchKey, needsAction } from '../../lib/tailnet.js';
 
   let { intent = null, onsaved, onclose, onloggedout } = $props();
 
-  const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'security'];
+  const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'alerts', 'security'];
   let tab = $state('devices');
   let draft = $state(null);
   let dirty = $state(false);
@@ -52,6 +54,7 @@
       }
       draft = res.config || { version: 2, title: '', language: 'en', refresh_seconds: 30, sites: [], nodes: [], links: [] };
       draft.links ||= [];
+      draft.alerts = withDefaults(draft.alerts);
       openRequested();
       loadMatches();
       stored = await api.secrets();
@@ -202,6 +205,7 @@
     try {
       const payload = $state.snapshot(draft);
       payload.links = payload.links.map((l) => (l.label ? l : { a: l.a, b: l.b, kind: l.kind }));
+      payload.alerts = cleanAlerts(payload.alerts, payload.nodes);
       await api.saveConfig(payload);
       dirty = false;
       saved = true;
@@ -219,6 +223,7 @@
     const res = await api.adminConfig();
     draft = res.config;
     draft.links ||= [];
+    draft.alerts = withDefaults(draft.alerts);
     dirty = false;
   }
 
@@ -453,6 +458,9 @@
         {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}
         <button class="btn" type="button" onclick={saveSecrets}>{t('settings.save_integrations')}</button>
       </div>
+
+    {:else if tab === 'alerts'}
+      <AlertsForm bind:draft bind:stored onchange={changed} />
 
     {:else if tab === 'security'}
       <h3>{t('settings.change_password')}</h3>

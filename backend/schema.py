@@ -114,6 +114,23 @@ class Node(_Model):
     tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
 
 
+# ---------------------------------------------------------------- alerts
+ALERT_CHANNELS = ("ntfy", "telegram", "home_assistant", "webhook")
+AlertChannel = Literal[ALERT_CHANNELS]  # type: ignore[valid-type]
+
+
+class AlertSettings(_Model):
+    """When and where to send notifications. Channel credentials (ntfy topic URL
+    and token, Telegram bot token, webhook URL) live in secrets.yaml, not here."""
+    channels: list[AlertChannel] = Field(default_factory=list)  # empty = alerts off
+    failures: int = Field(default=3, ge=1, le=20)  # failed checks in a row before "down"
+    recovery: bool = True               # also report when a device is back
+    exclude: list[Id] = Field(default_factory=list)  # monitored devices that never alert
+    language: Language | None = None    # message language; default = Config.language
+    ha_service: str | None = Field(default=None, pattern=r"^(notify\.)?[a-z0-9_]+$")
+    verify_tls: bool = True             # for Home Assistant, ntfy and webhook targets
+
+
 class Config(_Model):
     version: Literal[2] = 2
     title: str = "My network"
@@ -122,6 +139,7 @@ class Config(_Model):
     sites: list[Site] = Field(default_factory=list)
     nodes: list[Node] = Field(default_factory=list)
     links: list[ExtraLink] = Field(default_factory=list)
+    alerts: AlertSettings = Field(default_factory=AlertSettings)
 
     def node_map(self) -> dict[str, Node]:
         return {n.id: n for n in self.nodes}
@@ -222,6 +240,9 @@ def semantic_issues(cfg: Config) -> list[Issue]:
             nid = getattr(ln, end)
             if nid not in nodes:
                 issues.append(Issue("link_node_not_found", f"links.{i}.{end}", node=nid))
+    # unknown ids in alerts.exclude are ignored (a deleted device needs no cleanup)
+    if "home_assistant" in cfg.alerts.channels and not cfg.alerts.ha_service:
+        issues.append(Issue("alert_ha_service_missing", "alerts.ha_service"))
     return issues
 
 

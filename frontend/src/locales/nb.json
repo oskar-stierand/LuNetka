@@ -84,7 +84,12 @@
     "unknown_monitor": "ukjent sjekktype «{type}»",
     "poll_error": "sjekken mislyktes: {error}",
     "integration_ok": "tilkoblet",
-    "integration_unauthorized": "{integration} avviste påloggingsopplysningene"
+    "integration_unauthorized": "{integration} avviste påloggingsopplysningene",
+    "alert_sent": "Sendt",
+    "alert_not_configured": "Kanalen er ikke fylt ut",
+    "alert_unreachable": "Når ikke tjenesten",
+    "alert_unauthorized": "Tjenesten avviste påloggingsdataene",
+    "alert_rejected": "Tjenesten avviste meldingen (HTTP {status})"
   },
   "setup": {
     "title": "Velkommen til LuNeta",
@@ -114,7 +119,8 @@
     "subnet_too_large": "Området er for stort. Bruk /22 eller mindre (høyst 1022 adresser).",
     "scan_running": "Et søk pågår allerede. Vent til det er ferdig.",
     "scan_failed": "Søket mislyktes.",
-    "field_required": "Enheten «{node}»: verdien «{field}» mangler."
+    "field_required": "Enheten «{node}»: verdien «{field}» mangler.",
+    "alert_ha_service_missing": "Varsler via Home Assistant trenger en notify-tjeneste (Innstillinger → Varsler)."
   },
   "common": {
     "back": "Tilbake",
@@ -273,6 +279,7 @@
       "links": "Ekstra tilkoblinger",
       "general": "Generelt",
       "integrations": "Integrasjoner",
+      "alerts": "Varsler",
       "security": "Passord"
     },
     "new_device": "Ny enhet",
@@ -402,5 +409,45 @@
     "merge": "Slå sammen",
     "link": "Koble",
     "ignore": "Ikke den samme"
+  },
+  "alerts": {
+    "hint": "LuNeta kan sende deg en melding når en enhet slutter å svare, og igjen når den er tilbake. Bare enheter med en sjekk kan varsle.",
+    "off": "Varsler er av: ingen kanal er slått på.",
+    "rules": "Når varsle",
+    "failures": "Meld en enhet som nede etter (mislykkede sjekker på rad)",
+    "failures_hint": "Med en sjekk hvert {seconds}. sekund blir det omtrent {total} s. Én mislykket sjekk varsler aldri.",
+    "recovery": "Meld også når en enhet er tilbake",
+    "language": "Språk i meldingene",
+    "language_default": "Samme som kartet ({language})",
+    "channels": "Hvor sende",
+    "channels_hint": "Slå på en kanal, fyll den ut og prøv den med «Send test».",
+    "ntfy_hint": "Gratis push-varsler til telefonen via ntfy-appen (ntfy.sh eller egen server). Abonner på samme emne i appen; velg et navn som er vanskelig å gjette.",
+    "ntfy_url": "Emne-URL",
+    "ntfy_token": "Tilgangstoken (valgfritt)",
+    "telegram_hint": "Lag en bot med @BotFather, send den en melding, og skriv inn bot-tokenet og chat-ID-en din.",
+    "bot_token": "Bot-token",
+    "chat_id": "Chat-ID",
+    "home_assistant_hint": "Bruker Home Assistant-tilkoblingen fra Integrasjoner og en av dens notify-tjenester, f.eks. companion-appen på telefonen.",
+    "ha_missing": "Sett opp Home Assistant under Integrasjoner først.",
+    "ha_service": "Notify-tjeneste",
+    "webhook_hint": "Sender en JSON-POST (hendelse, tittel, melding, enheter) til en hvilken som helst URL, f.eks. en n8n- eller Home Assistant-webhook.",
+    "webhook_url": "Webhook-URL",
+    "webhook_saved": "lagret ({hint}) — la stå tomt for å beholde",
+    "send_test": "Send test",
+    "clear_token": "Fjern token",
+    "clear_url": "Fjern URL",
+    "save_channels": "Lagre kanaler",
+    "save_hint": "Adresser og tokener lagres med «Lagre kanaler», alt annet med Lagre øverst.",
+    "devices": "Hvilke enheter varsler",
+    "devices_hint": "Enheter uten sjekk (statiske) varsler aldri.",
+    "no_devices": "Ingen enhet har en sjekk ennå.",
+    "all": "Alle",
+    "none": "Ingen",
+    "channel": {
+      "ntfy": "ntfy (push-varsler)",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant-varsel",
+      "webhook": "Webhook"
+    }
   }
 }

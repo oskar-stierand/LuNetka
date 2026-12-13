@@ -84,7 +84,12 @@
     "unknown_monitor": "unbekannter Prüftyp „{type}“",
     "poll_error": "Prüfung fehlgeschlagen: {error}",
     "integration_ok": "verbunden",
-    "integration_unauthorized": "{integration} hat die Zugangsdaten abgelehnt"
+    "integration_unauthorized": "{integration} hat die Zugangsdaten abgelehnt",
+    "alert_sent": "Gesendet",
+    "alert_not_configured": "Kanal ist nicht ausgefüllt",
+    "alert_unreachable": "Dienst nicht erreichbar",
+    "alert_unauthorized": "Der Dienst hat die Zugangsdaten abgelehnt",
+    "alert_rejected": "Der Dienst hat die Nachricht abgelehnt (HTTP {status})"
   },
   "setup": {
     "title": "Willkommen bei LuNeta",
@@ -114,7 +119,8 @@
     "subnet_too_large": "Der Bereich ist zu groß. Verwende /22 oder kleiner (höchstens 1022 Adressen).",
     "scan_running": "Eine Suche läuft bereits. Warte, bis sie fertig ist.",
     "scan_failed": "Die Suche ist fehlgeschlagen.",
-    "field_required": "Gerät „{node}“: der Wert „{field}“ fehlt."
+    "field_required": "Gerät „{node}“: der Wert „{field}“ fehlt.",
+    "alert_ha_service_missing": "Benachrichtigungen über Home Assistant brauchen einen notify-Dienst (Einstellungen → Benachrichtigungen)."
   },
   "common": {
     "back": "Zurück",
@@ -273,6 +279,7 @@
       "links": "Zusätzliche Verbindungen",
       "general": "Allgemein",
       "integrations": "Integrationen",
+      "alerts": "Benachrichtigungen",
       "security": "Passwort"
     },
     "new_device": "Neues Gerät",
@@ -402,5 +409,45 @@
     "merge": "Zusammenführen",
     "link": "Verbinden",
     "ignore": "Nicht dasselbe"
+  },
+  "alerts": {
+    "hint": "LuNeta kann dir eine Nachricht schicken, wenn ein Gerät nicht mehr antwortet, und wieder, wenn es zurück ist. Nur Geräte mit einer Prüfung können melden.",
+    "off": "Benachrichtigungen sind aus: kein Kanal ist eingeschaltet.",
+    "rules": "Wann melden",
+    "failures": "Gerät als ausgefallen melden nach (fehlgeschlagenen Prüfungen in Folge)",
+    "failures_hint": "Bei einer Prüfung alle {seconds} s sind das etwa {total} s. Eine einzelne fehlgeschlagene Prüfung meldet nie.",
+    "recovery": "Auch melden, wenn ein Gerät wieder da ist",
+    "language": "Sprache der Nachrichten",
+    "language_default": "Wie die Karte ({language})",
+    "channels": "Wohin senden",
+    "channels_hint": "Kanal einschalten, ausfüllen und mit „Test senden“ ausprobieren.",
+    "ntfy_hint": "Kostenlose Push-Benachrichtigungen aufs Handy über die ntfy-App (ntfy.sh oder eigener Server). Abonniere in der App dasselbe Thema; wähle einen schwer zu erratenden Namen.",
+    "ntfy_url": "Themen-URL",
+    "ntfy_token": "Zugriffstoken (optional)",
+    "telegram_hint": "Erstelle einen Bot mit @BotFather, schick ihm eine Nachricht und gib dann das Bot-Token und deine Chat-ID ein.",
+    "bot_token": "Bot-Token",
+    "chat_id": "Chat-ID",
+    "home_assistant_hint": "Nutzt die Home-Assistant-Verbindung aus den Integrationen und einen ihrer notify-Dienste, z. B. die Companion-App auf dem Handy.",
+    "ha_missing": "Richte zuerst Home Assistant unter Integrationen ein.",
+    "ha_service": "notify-Dienst",
+    "webhook_hint": "Sendet einen JSON-POST (Ereignis, Titel, Nachricht, Geräte) an eine beliebige URL, z. B. einen n8n- oder Home-Assistant-Webhook.",
+    "webhook_url": "Webhook-URL",
+    "webhook_saved": "gespeichert ({hint}) — leer lassen zum Behalten",
+    "send_test": "Test senden",
+    "clear_token": "Token entfernen",
+    "clear_url": "URL entfernen",
+    "save_channels": "Kanäle speichern",
+    "save_hint": "Adressen und Tokens speichert „Kanäle speichern“, alles andere Speichern oben.",
+    "devices": "Welche Geräte melden",
+    "devices_hint": "Geräte ohne Prüfung (statisch) melden nie.",
+    "no_devices": "Noch kein Gerät hat eine Prüfung.",
+    "all": "Alle",
+    "none": "Keine",
+    "channel": {
+      "ntfy": "ntfy (Push-Benachrichtigungen)",
+      "telegram": "Telegram",
+      "home_assistant": "Home-Assistant-Benachrichtigung",
+      "webhook": "Webhook"
+    }
   }
 }

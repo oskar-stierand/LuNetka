@@ -84,7 +84,12 @@
     "unknown_monitor": "nieznany typ sprawdzania „{type}”",
     "poll_error": "sprawdzanie nie powiodło się: {error}",
     "integration_ok": "połączono",
-    "integration_unauthorized": "{integration} odrzucił dane logowania"
+    "integration_unauthorized": "{integration} odrzucił dane logowania",
+    "alert_sent": "Wysłano",
+    "alert_not_configured": "Kanał nie jest wypełniony",
+    "alert_unreachable": "Usługa jest nieosiągalna",
+    "alert_unauthorized": "Usługa odrzuciła dane logowania",
+    "alert_rejected": "Usługa odrzuciła wiadomość (HTTP {status})"
   },
   "setup": {
     "title": "Witaj w LuNeta",
@@ -114,7 +119,8 @@
     "subnet_too_large": "Zakres jest za duży. Użyj /22 lub mniejszego (najwyżej 1022 adresy).",
     "scan_running": "Wyszukiwanie już trwa. Poczekaj, aż się zakończy.",
     "scan_failed": "Wyszukiwanie nie powiodło się.",
-    "field_required": "Urządzenie „{node}”: brak wartości „{field}”."
+    "field_required": "Urządzenie „{node}”: brak wartości „{field}”.",
+    "alert_ha_service_missing": "Powiadomienia przez Home Assistant wymagają usługi notify (Ustawienia → Powiadomienia)."
   },
   "common": {
     "back": "Wstecz",
@@ -273,6 +279,7 @@
       "links": "Dodatkowe połączenia",
       "general": "Ogólne",
       "integrations": "Integracje",
+      "alerts": "Powiadomienia",
       "security": "Hasło"
     },
     "new_device": "Nowe urządzenie",
@@ -402,5 +409,45 @@
     "merge": "Scal",
     "link": "Połącz",
     "ignore": "To nie to samo"
+  },
+  "alerts": {
+    "hint": "LuNeta może wysłać wiadomość, gdy urządzenie przestanie odpowiadać, i ponownie, gdy wróci. Powiadamiać mogą tylko urządzenia ze sprawdzaniem.",
+    "off": "Powiadomienia są wyłączone: żaden kanał nie jest włączony.",
+    "rules": "Kiedy powiadamiać",
+    "failures": "Zgłoś urządzenie jako niedziałające po (nieudanych sprawdzeniach z rzędu)",
+    "failures_hint": "Przy sprawdzaniu co {seconds} s to około {total} s. Pojedyncze nieudane sprawdzenie nigdy nie powiadamia.",
+    "recovery": "Powiadom też, gdy urządzenie wróci",
+    "language": "Język wiadomości",
+    "language_default": "Taki jak mapa ({language})",
+    "channels": "Dokąd wysyłać",
+    "channels_hint": "Włącz kanał, wypełnij go i wypróbuj przyciskiem „Wyślij test”.",
+    "ntfy_hint": "Darmowe powiadomienia push na telefon przez aplikację ntfy (ntfy.sh lub własny serwer). Zasubskrybuj ten sam temat w aplikacji; wybierz nazwę trudną do odgadnięcia.",
+    "ntfy_url": "URL tematu",
+    "ntfy_token": "Token dostępu (opcjonalny)",
+    "telegram_hint": "Utwórz bota przez @BotFather, wyślij mu dowolną wiadomość, a potem wpisz token bota i swój identyfikator czatu.",
+    "bot_token": "Token bota",
+    "chat_id": "ID czatu",
+    "home_assistant_hint": "Używa połączenia z Home Assistant z Integracji i jednej z jego usług notify, np. aplikacji w telefonie.",
+    "ha_missing": "Najpierw skonfiguruj Home Assistant w Integracjach.",
+    "ha_service": "Usługa notify",
+    "webhook_hint": "Wysyła JSON POST (zdarzenie, tytuł, wiadomość, urządzenia) na dowolny adres, np. webhook n8n lub Home Assistant.",
+    "webhook_url": "URL webhooka",
+    "webhook_saved": "zapisano ({hint}) — zostaw puste, aby zachować",
+    "send_test": "Wyślij test",
+    "clear_token": "Usuń token",
+    "clear_url": "Usuń URL",
+    "save_channels": "Zapisz kanały",
+    "save_hint": "Adresy i tokeny zapisuje „Zapisz kanały”, wszystko inne Zapisz u góry.",
+    "devices": "Które urządzenia powiadamiają",
+    "devices_hint": "Urządzenia bez sprawdzania (statyczne) nigdy nie powiadamiają.",
+    "no_devices": "Żadne urządzenie nie ma jeszcze sprawdzania.",
+    "all": "Wszystkie",
+    "none": "Żadne",
+    "channel": {
+      "ntfy": "ntfy (powiadomienia push)",
+      "telegram": "Telegram",
+      "home_assistant": "Powiadomienie Home Assistant",
+      "webhook": "Webhook"
+    }
   }
 }

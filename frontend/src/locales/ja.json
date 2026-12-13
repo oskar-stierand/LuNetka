@@ -84,7 +84,12 @@
     "unknown_monitor": "不明な確認方法「{type}」",
     "poll_error": "確認に失敗しました: {error}",
     "integration_ok": "接続済み",
-    "integration_unauthorized": "{integration} が認証情報を拒否しました"
+    "integration_unauthorized": "{integration} が認証情報を拒否しました",
+    "alert_sent": "送信しました",
+    "alert_not_configured": "チャンネルが未入力です",
+    "alert_unreachable": "サービスに接続できません",
+    "alert_unauthorized": "サービスが認証情報を拒否しました",
+    "alert_rejected": "サービスがメッセージを拒否しました（HTTP {status}）"
   },
   "setup": {
     "title": "LuNeta へようこそ",
@@ -114,7 +119,8 @@
     "subnet_too_large": "範囲が大きすぎます。/22 以下にしてください (最大 1022 アドレス)。",
     "scan_running": "すでに検索中です。終了するまでお待ちください。",
     "scan_failed": "検索に失敗しました。",
-    "field_required": "デバイス「{node}」: 「{field}」の値がありません。"
+    "field_required": "デバイス「{node}」: 「{field}」の値がありません。",
+    "alert_ha_service_missing": "Home Assistant 経由の通知には notify サービスが必要です（設定 → 通知）。"
   },
   "common": {
     "back": "戻る",
@@ -273,6 +279,7 @@
       "links": "追加の接続",
       "general": "一般",
       "integrations": "連携",
+      "alerts": "通知",
       "security": "パスワード"
     },
     "new_device": "新しいデバイス",
@@ -402,5 +409,45 @@
     "merge": "統合",
     "link": "接続",
     "ignore": "別物"
+  },
+  "alerts": {
+    "hint": "デバイスが応答しなくなったとき、そして復旧したときに LuNeta からメッセージを送れます。通知できるのはチェックが設定されたデバイスだけです。",
+    "off": "通知はオフです：有効なチャンネルがありません。",
+    "rules": "通知するタイミング",
+    "failures": "連続して失敗したチェックの回数（この回数でダウンと判定）",
+    "failures_hint": "{seconds} 秒ごとのチェックなら約 {total} 秒です。1 回の失敗では通知しません。",
+    "recovery": "デバイスが復旧したときも通知する",
+    "language": "メッセージの言語",
+    "language_default": "マップと同じ（{language}）",
+    "channels": "送信先",
+    "channels_hint": "チャンネルを有効にして入力し、「テスト送信」で確認してください。",
+    "ntfy_hint": "ntfy アプリ（ntfy.sh または自前のサーバー）で無料のプッシュ通知をスマートフォンに送ります。アプリで同じトピックを購読してください。推測されにくい名前を選びましょう。",
+    "ntfy_url": "トピックの URL",
+    "ntfy_token": "アクセストークン（任意）",
+    "telegram_hint": "@BotFather でボットを作り、何かメッセージを送ってから、ボットのトークンとチャット ID を入力してください。",
+    "bot_token": "ボットのトークン",
+    "chat_id": "チャット ID",
+    "home_assistant_hint": "「連携」の Home Assistant 接続と、その notify サービス（例：スマートフォンのコンパニオンアプリ）を使います。",
+    "ha_missing": "先に「連携」で Home Assistant を設定してください。",
+    "ha_service": "notify サービス",
+    "webhook_hint": "任意の URL に JSON の POST（イベント、タイトル、メッセージ、デバイス）を送ります。例：n8n や Home Assistant の Webhook。",
+    "webhook_url": "Webhook の URL",
+    "webhook_saved": "保存済み（{hint}）— 空欄のままなら変更しません",
+    "send_test": "テスト送信",
+    "clear_token": "トークンを削除",
+    "clear_url": "URL を削除",
+    "save_channels": "チャンネルを保存",
+    "save_hint": "アドレスとトークンは「チャンネルを保存」で、それ以外は上部の保存ボタンで保存されます。",
+    "devices": "通知するデバイス",
+    "devices_hint": "チェックのない（静的な）デバイスは通知しません。",
+    "no_devices": "チェックが設定されたデバイスはまだありません。",
+    "all": "すべて",
+    "none": "なし",
+    "channel": {
+      "ntfy": "ntfy（プッシュ通知）",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant 通知",
+      "webhook": "Webhook"
+    }
   }
 }

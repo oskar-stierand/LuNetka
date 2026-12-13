@@ -16,6 +16,7 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/check       run one check now (the "Test" button)
     GET/PUT /api/admin/secrets     integration credentials (tokens never returned)
     POST    /api/admin/integrations/test
+    POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
 
 Environment:
@@ -32,20 +33,22 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 import yaml
 
-from . import discovery, pollers, tailnet
+from . import alerts, discovery, pollers, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
 from .migrate import migrate
-from .schema import ConfigError, Issue, parse_config
+from .schema import ALERT_CHANNELS, AlertSettings, Config, ConfigError, Issue, parse_config
 from .store import LoadResult, Secrets, Store, dump_config
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,6 +89,7 @@ class Runtime:
         self.last_poll: float | None = None
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
+        self.alerts = alerts.Alerts(store)
         self._wake: asyncio.Event | None = None
 
     def reload(self) -> None:
@@ -113,6 +117,7 @@ class Runtime:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
         self.status = status
+        await self.alerts.observe(cfg, status)
         self.last_poll = time.time()
         self.history.record(status, self.last_poll)
 
@@ -435,8 +440,35 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         return {"available": True, "devices": discovery.tailscale_devices(ts)}
 
     def secrets_view(s: Secrets) -> dict:
+        al = s.alerts
+        ntfy, tg, wh = al.get("ntfy") or {}, al.get("telegram") or {}, al.get("webhook") or {}
+        hook = urlsplit(wh.get("url") or "")
         return {"home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
-                "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)}}
+                "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
+                # the ntfy topic URL and the Telegram chat id are shown (the user needs them
+                # to subscribe); tokens and the webhook URL (often a credential itself) are not
+                "alerts": {"ntfy": {"url": ntfy.get("url"), "token_set": bool(ntfy.get("token"))},
+                           "telegram": {"chat_id": tg.get("chat_id"), "bot_token_set": bool(tg.get("bot_token"))},
+                           "webhook": {"url_set": bool(wh.get("url")),
+                                       "url_hint": f"{hook.scheme}://{hook.netloc}/…" if hook.netloc else None}}}
+
+    ALERT_SECRET_FIELDS = {"ntfy": ("url", "token"), "telegram": ("bot_token", "chat_id"), "webhook": ("url",)}
+
+    def merge_alert_secrets(cur: dict, data: dict) -> dict:
+        """Same rule as the other secrets: missing/null keeps, "" clears."""
+        out = {k: dict(v) for k, v in cur.items()}
+        for ch, fields in ALERT_SECRET_FIELDS.items():
+            given = data.get(ch) if isinstance(data.get(ch), dict) else {}
+            for f in fields:
+                value = given.get(f)
+                if value is None:
+                    continue
+                value = str(value).strip()
+                if value:
+                    out.setdefault(ch, {})[f] = value
+                else:
+                    out.get(ch, {}).pop(f, None)
+        return {k: v for k, v in out.items() if v}
 
     @app.get("/api/admin/secrets", dependencies=[Depends(admin)])
     def admin_get_secrets():
@@ -451,6 +483,8 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
                             ("truenas_url", tn.get("url")), ("truenas_key", tn.get("api_key"))):
             if value is not None:
                 setattr(cur, attr, str(value).strip() or None)
+        if isinstance(data.get("alerts"), dict):
+            cur.alerts = merge_alert_secrets(cur.alerts, data["alerts"])
         store.save_secrets(cur)
         return secrets_view(store.load_secrets())
 
@@ -463,6 +497,26 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         url = data.get("url") or (s.ha_url if kind == "home_assistant" else s.truenas_url)
         cred = data.get("token") or (s.ha_token if kind == "home_assistant" else s.truenas_key)
         return await test_integration(kind, url, cred, bool(data.get("verify_tls", True)))
+
+    @app.post("/api/admin/alerts/test", dependencies=[Depends(admin)])
+    async def admin_test_alert(data: dict = Body(...)):
+        """Send a test message to one channel. `alerts` (the unsaved settings from the
+        form) and `secrets` (values typed but not saved yet) override the stored ones."""
+        channel = data.get("channel")
+        if channel not in ALERT_CHANNELS:
+            raise HTTPException(400, "unknown channel")
+        cfg = runtime.loaded.config or Config()
+        if isinstance(data.get("alerts"), dict):
+            try:
+                cfg = cfg.model_copy(update={"alerts": AlertSettings.model_validate(data["alerts"])})
+            except ValidationError:
+                return _issues_response([Issue("invalid_field", "alerts", message="alerts")])
+        secrets = store.load_secrets()
+        if isinstance(data.get("secrets"), dict):
+            typed = {ch: {k: v for k, v in (vals or {}).items() if v} for ch, vals in data["secrets"].items()
+                     if ch in ALERT_SECRET_FIELDS and isinstance(vals, dict)}
+            secrets.alerts = merge_alert_secrets(secrets.alerts, typed)
+        return await runtime.alerts.test(cfg, channel, secrets)
 
     @app.get("/api/admin/integrations/home_assistant/entities", dependencies=[Depends(admin)])
     async def admin_ha_entities(verify_tls: bool = True):

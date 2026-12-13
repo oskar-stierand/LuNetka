@@ -92,10 +92,10 @@ Repo je zatím soukromé.
 
 ## Fáze 4: Upozornění
 
-- [ ] Hlídání změny stavu s tolerancí (výpadek až po N neúspěšných měřeních
+- [x] Hlídání změny stavu s tolerancí (výpadek až po N neúspěšných měřeních
       po sobě)
-- [ ] Kanály: ntfy, Telegram, notifikace Home Assistantu, obecný webhook
-- [ ] Nastavení upozornění v UI
+- [x] Kanály: ntfy, Telegram, notifikace Home Assistantu, obecný webhook
+- [x] Nastavení upozornění v UI
 
 ## Fáze 5: Historie
 

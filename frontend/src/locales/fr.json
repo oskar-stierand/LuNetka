@@ -84,7 +84,12 @@
     "unknown_monitor": "type de vérification inconnu « {type} »",
     "poll_error": "échec de la vérification : {error}",
     "integration_ok": "connecté",
-    "integration_unauthorized": "{integration} a refusé les identifiants"
+    "integration_unauthorized": "{integration} a refusé les identifiants",
+    "alert_sent": "Envoyé",
+    "alert_not_configured": "Le canal n’est pas rempli",
+    "alert_unreachable": "Service injoignable",
+    "alert_unauthorized": "Le service a refusé les identifiants",
+    "alert_rejected": "Le service a refusé le message (HTTP {status})"
   },
   "setup": {
     "title": "Bienvenue dans LuNeta",
@@ -114,7 +119,8 @@
     "subnet_too_large": "La plage est trop grande. Utilisez /22 ou moins (1022 adresses au maximum).",
     "scan_running": "Une recherche est déjà en cours. Attendez qu’elle se termine.",
     "scan_failed": "La recherche a échoué.",
-    "field_required": "Appareil « {node} » : la valeur « {field} » est manquante."
+    "field_required": "Appareil « {node} » : la valeur « {field} » est manquante.",
+    "alert_ha_service_missing": "Les alertes via Home Assistant nécessitent un service notify (Paramètres → Alertes)."
   },
   "common": {
     "back": "Retour",
@@ -273,6 +279,7 @@
       "links": "Liaisons supplémentaires",
       "general": "Général",
       "integrations": "Intégrations",
+      "alerts": "Alertes",
       "security": "Mot de passe"
     },
     "new_device": "Nouvel appareil",
@@ -402,5 +409,45 @@
     "merge": "Fusionner",
     "link": "Relier",
     "ignore": "Pas le même"
+  },
+  "alerts": {
+    "hint": "LuNeta peut vous envoyer un message quand un appareil ne répond plus, puis quand il est de retour. Seuls les appareils avec une vérification peuvent alerter.",
+    "off": "Les alertes sont désactivées : aucun canal n’est activé.",
+    "rules": "Quand alerter",
+    "failures": "Signaler un appareil en panne après (vérifications échouées d’affilée)",
+    "failures_hint": "Avec une vérification toutes les {seconds} s, cela fait environ {total} s. Une seule vérification échouée n’alerte jamais.",
+    "recovery": "Signaler aussi le retour d’un appareil",
+    "language": "Langue des messages",
+    "language_default": "Comme la carte ({language})",
+    "channels": "Où envoyer",
+    "channels_hint": "Activez un canal, remplissez-le et essayez-le avec « Envoyer un test ».",
+    "ntfy_hint": "Notifications push gratuites sur votre téléphone via l’app ntfy (ntfy.sh ou votre propre serveur). Abonnez-vous au même sujet dans l’app ; choisissez un nom difficile à deviner.",
+    "ntfy_url": "URL du sujet",
+    "ntfy_token": "Jeton d’accès (facultatif)",
+    "telegram_hint": "Créez un bot avec @BotFather, envoyez-lui un message, puis saisissez le jeton du bot et votre ID de chat.",
+    "bot_token": "Jeton du bot",
+    "chat_id": "ID de chat",
+    "home_assistant_hint": "Utilise la connexion Home Assistant des Intégrations et l’un de ses services notify, p. ex. l’app compagnon de votre téléphone.",
+    "ha_missing": "Configurez d’abord Home Assistant dans Intégrations.",
+    "ha_service": "Service notify",
+    "webhook_hint": "Envoie un POST JSON (événement, titre, message, appareils) à n’importe quelle URL, p. ex. un webhook n8n ou Home Assistant.",
+    "webhook_url": "URL du webhook",
+    "webhook_saved": "enregistré ({hint}) — laisser vide pour conserver",
+    "send_test": "Envoyer un test",
+    "clear_token": "Retirer le jeton",
+    "clear_url": "Retirer l’URL",
+    "save_channels": "Enregistrer les canaux",
+    "save_hint": "Les adresses et jetons sont enregistrés avec « Enregistrer les canaux », le reste avec Enregistrer en haut.",
+    "devices": "Quels appareils alertent",
+    "devices_hint": "Les appareils sans vérification (statiques) n’alertent jamais.",
+    "no_devices": "Aucun appareil n’a encore de vérification.",
+    "all": "Tous",
+    "none": "Aucun",
+    "channel": {
+      "ntfy": "ntfy (notifications push)",
+      "telegram": "Telegram",
+      "home_assistant": "Notification Home Assistant",
+      "webhook": "Webhook"
+    }
   }
 }
