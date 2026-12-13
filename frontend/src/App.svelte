@@ -127,7 +127,7 @@
   });
 </script>
 
-<Header title={data?.config?.title || 'LuNeta'} polling={screen === 'ready'} {live} {time}>
+<Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
   {#if phase === 'ready' && (screen === 'ready' || screen === 'error')}
     {#if auth.logged_in}
       <button class="hbtn" type="button" onclick={() => go('#/settings')}>⚙ {t('settings.title')}</button>
@@ -163,7 +163,8 @@
   {/if}
   <Legend />
   <TopologyMap view={data.view} {nodes} {status} onselect={(id) => (selected = id)}
-    canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))} />
+    canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))}
+    onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }} />

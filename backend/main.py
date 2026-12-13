@@ -299,6 +299,27 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         runtime.reload()
         return {"ok": True, "yaml": dump_config(cfg)}
 
+    @app.put("/api/admin/sites/{site_id}/width", dependencies=[Depends(admin)])
+    def admin_site_width(site_id: str, width: int | None = Body(None, embed=True)):
+        """Width of a location's box on the map (dragged on the map); null = automatic."""
+        cfg = runtime.loaded.config
+        if cfg is None or not any(x.id == site_id for x in cfg.sites):
+            raise HTTPException(404, "site not found")
+        data = cfg.model_dump(mode="json", exclude_none=True)
+        for x in data["sites"]:
+            if x["id"] == site_id:
+                if width:
+                    x["width"] = max(200, min(4000, int(width)))
+                else:
+                    x.pop("width", None)
+        try:
+            new = parse_config(data)
+            store.save(new)
+        except ConfigError as e:
+            return _issues_response(e.issues)
+        runtime.reload()
+        return {"ok": True}
+
     @app.post("/api/admin/check", dependencies=[Depends(admin)])
     async def admin_check(node: dict = Body(..., embed=True)):
         try:

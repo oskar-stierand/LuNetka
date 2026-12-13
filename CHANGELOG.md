@@ -49,6 +49,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
+| `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
@@ -73,7 +74,56 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 12:03: Device type for streaming boxes (Apple TV…) (this commit)
+## 2026-12-13 12:20: Logo and header, resizable locations, labels without overlaps (this commit)
+
+**What:**
+- **Logo** (`components/Logo.svelte`, `public/favicon.svg`, linked in
+  `index.html`): a crescent moon (Luna) with three linked network nodes in its
+  bite, gradient blue → violet (the map's cable and Tailscale colours). Also the
+  browser tab icon (there was none, `/favicon.ico` was a 404).
+- **Header** (`Header.svelte`): a three-column grid. Left: logo, wordmark
+  "Lu**Neta**" ("Neta" in the gradient) and the claim (`app.claim`, "live network
+  topology and monitoring" / "živá mapa a monitoring sítě"; replaces the unused
+  `app.tagline`). Centre: the network's name (`config.title`, now the `h1`).
+  Right: live state, Settings, language. Phone (≤ 760 px): brand and controls
+  on the first row, the name centred below; claim and time hidden.
+- **Resizable locations**: new optional `Site.width` (px, 200–4000). A grip on
+  the right edge of each location (logged-in only, desktop only) changes the
+  width by dragging (×2 of the pointer move, as the boxes are centred, so the
+  edge follows the pointer), arrow keys (Shift = bigger steps), double-click =
+  automatic. With a width the rows wrap into a grid (`.tree.fixed .level`).
+  Saved on release through `PUT /api/admin/sites/{id}/width {width|null}`
+  (clamped, validated, written like a config save); the view carries `width`.
+  Lines are re-measured when a width changes (cards that only move do not
+  trigger the ResizeObserver). On phones the width is ignored.
+- **Labels without overlaps** (`flow.placeLabel`, `TopologyMap.placeLabels`,
+  replaces the compact-only `spreadLabels`): after each measurement every label
+  keeps its preferred point if it does not cover a card, a location heading or a
+  label placed before it; otherwise it slides along its own line to the nearest
+  free spot; on a line too short for that it shifts sideways. Tree links are
+  placed first, lines between trees (Tailscale) after, as they have more room.
+  In wrapped rows the label of a link to the second row goes just above the
+  child (as in the compact layout).
+
+**Why:** user feedback on the dashboard. The "Doma" location was too wide;
+locations should be narrowed and their devices flow into a grid. The dashboard
+needed a brand (logo top left, claim) with the network name in the middle. After
+narrowing, the Tailscale IP labels of the home devices piled up on the bottom
+edge of the location, over cards and the "Tailscale" heading. The width lives
+in the config (not localStorage) so every viewer sees the same layout.
+
+**Verified:** pytest 129 passed (site width API: auth, saved, clamped, reset,
+unknown site); `npm test` 28 passed (`placeLabel`: free spot, slide along the
+line, sideways fallback); check:i18n; build. On a copy of the user's config:
+dragging Doma to 814 px wraps it into 4 + 3, the width survives a reload, lines
+in Chalupa follow. On the user's map at 1600 px and 375 px: 18 labels, none over
+another label, a card or a heading. Phone header checked at 375 px.
+
+**Known limitations:** the grip only changes the width; the order of locations
+and the height are automatic. Label placement is greedy: in a very crowded spot
+with no free place a label keeps its preferred point.
+
+## 2026-12-13 12:03: Device type for streaming boxes (Apple TV…) (`0800f85`)
 
 **What:** new node type `streamer` ("Streaming box (Apple TV…)" /
 "Multimediální box (Apple TV…)") after `tv`, in the device form and the wizard.

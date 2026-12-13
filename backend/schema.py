@@ -96,6 +96,7 @@ class Site(_Model):
     id: Id
     name: str
     position: Literal["top", "bottom"] = "top"
+    width: int | None = Field(default=None, ge=200, le=4000)  # px on the map; omitted = as wide as its rows
 
 
 class Node(_Model):

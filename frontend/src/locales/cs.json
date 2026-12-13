@@ -1,13 +1,13 @@
 {
   "app": {
-    "tagline": "živá mapa sítě",
     "loading": "Načítám…",
     "connecting": "připojuji…",
     "live": "živě",
     "offline": "offline — server nedostupný",
     "footer": "Stavy se obnovují každých {seconds} s. Najetím myší na zařízení zvýrazníte jeho spojení, kliknutím otevřete detail.",
     "api_error": "Nedaří se spojit se serverem LuNeta.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "claim": "živá mapa a monitoring sítě"
   },
   "language": {
     "label": "Jazyk"
@@ -375,7 +375,9 @@
     "add_site": "Přidat lokalitu",
     "site_empty": "Zatím bez zařízení.",
     "ts_matches": "{count} zařízení na mapě je i v Tailscale.",
-    "ts_review": "Zkontrolovat"
+    "ts_review": "Zkontrolovat",
+    "resize": "Šířka lokality",
+    "resize_hint": "Tažením změníte šířku (zařízení se zalomí do mřížky). Dvojklik: automatická šířka."
   },
   "tsmatch": {
     "title": "Tato zařízení jsou i v Tailscale",

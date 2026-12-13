@@ -47,3 +47,23 @@ test('labelPoint sits in the gap between the cards', () => {
   // overlapping cards fall back to the midpoint
   assert.deepEqual(labelPoint({ cx: 0, cy: 0, w: 100, h: 100 }, { cx: 10, cy: 0, w: 100, h: 100 }), { lx: 5, ly: 0 });
 });
+
+import { placeLabel } from '../src/lib/flow.js';
+
+test('placeLabel keeps a free spot and slides off cards and other labels', () => {
+  const seg = { x1: 0, y1: 0, x2: 0, y2: 200 };
+  const size = { w: 40, h: 16 };
+  assert.deepEqual(placeLabel(seg, { lx: 0, ly: 100 }, size, []), { lx: 0, ly: 100 });
+  // a label already at y=100 → moves along the line, still on x=0, no overlap
+  const taken = [{ l: -23, r: 23, t: 89, b: 111 }];
+  const p = placeLabel(seg, { lx: 0, ly: 100 }, size, taken);
+  assert.equal(p.lx, 0);
+  assert.ok(Math.abs(p.ly - 100) >= 22, `moved to ${p.ly}`);
+  // short line in a narrow gap: shifts sideways next to the other label
+  const gap = [{ l: -200, r: 200, t: -10, b: 88 }, { l: -200, r: 200, t: 112, b: 300 }, { l: -23, r: 23, t: 92, b: 108 }];
+  const side = placeLabel(seg, { lx: 0, ly: 100 }, size, gap);
+  assert.equal(side.ly, 100);
+  assert.ok(Math.abs(side.lx) >= 46, `shifted to ${side.lx}`);
+  // nothing free at all → keeps the preferred point
+  assert.deepEqual(placeLabel(seg, { lx: 0, ly: 100 }, size, [{ l: -500, r: 500, t: -10, b: 210 }]), { lx: 0, ly: 100 });
+});

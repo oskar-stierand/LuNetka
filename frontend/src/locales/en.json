@@ -1,13 +1,13 @@
 {
   "app": {
-    "tagline": "live network topology",
     "loading": "Loading…",
     "connecting": "connecting…",
     "live": "live",
     "offline": "offline — API unreachable",
     "footer": "Statuses refresh every {seconds} s. Hover a device to highlight its connections, click it for details.",
     "api_error": "Cannot reach the LuNeta server.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "claim": "live network topology and monitoring"
   },
   "language": {
     "label": "Language"
@@ -375,7 +375,9 @@
     "add_site": "Add location",
     "site_empty": "No devices yet.",
     "ts_matches": "{count} devices on the map are also in Tailscale.",
-    "ts_review": "Review"
+    "ts_review": "Review",
+    "resize": "Width of this location",
+    "resize_hint": "Drag to change the width (devices wrap into a grid). Double-click: automatic width."
   },
   "tsmatch": {
     "title": "These devices are also in Tailscale",

@@ -27,7 +27,8 @@ def build_view(cfg: Config) -> dict:
                 kids = [c for c in children.get(pid, []) if site_of[c] == s.id and c not in placed]
                 nxt.extend(sorted(kids, key=order.__getitem__))
             row = nxt
-        sites.append({"id": s.id, "name": s.name, "position": s.position, "levels": levels})
+        sites.append({"id": s.id, "name": s.name, "position": s.position, "levels": levels,
+                      **({"width": s.width} if s.width else {})})
 
     edges = []
     for n in cfg.nodes:

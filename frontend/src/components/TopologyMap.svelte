@@ -3,7 +3,7 @@
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
   import { t } from '../lib/i18n.svelte.js';
-  import { flowSeconds, isActive, labelPoint } from '../lib/flow.js';
+  import { flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -11,7 +11,49 @@
    * status: {id: status} from /api/status
    */
   // onsite(kind, siteId): 'site' | 'add' | 'find' | 'newsite' (shown only when canEdit)
-  let { view, nodes, status, onselect, onsite = null, canEdit = false } = $props();
+  let { view, nodes, status, onselect, onsite = null, onwidth = null, canEdit = false } = $props();
+
+  // Width of a location's box: dragged by its right edge (logged-in only),
+  // saved through `onwidth(siteId, px | null)`. With a width the rows wrap into
+  // a grid. `widths` holds the live value while dragging / until the reload.
+  let widths = $state({});
+  const widthOf = (site) => (site.id in widths ? widths[site.id] : site.width) || null;
+  const MIN_W = 220;
+  let drag = null;
+
+  function gripDown(ev, site) {
+    const el = ev.currentTarget.closest('.tree');
+    drag = { id: site.id, x: ev.clientX, w: el.offsetWidth, moved: false };
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  }
+  function gripMove(ev) {
+    if (!drag) return;
+    // the boxes are centred, so the edge moves half as much as the width grows
+    const w = Math.round(Math.min(4000, Math.max(MIN_W, drag.w + 2 * (ev.clientX - drag.x))));
+    if (Math.abs(ev.clientX - drag.x) > 2) drag.moved = true;
+    if (drag.moved) widths = { ...widths, [drag.id]: w };
+  }
+  function gripUp() {
+    if (!drag) return;
+    const { id, moved } = drag;
+    drag = null;
+    if (moved) onwidth?.(id, widths[id]);
+  }
+  function gripReset(site) {
+    widths = { ...widths, [site.id]: null };
+    onwidth?.(site.id, null);
+  }
+  function gripKey(ev, site) {
+    const step = ev.shiftKey ? 100 : 20;
+    const cur = widthOf(site) || ev.currentTarget.closest('.tree').offsetWidth;
+    if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') {
+      const w = Math.max(MIN_W, cur + (ev.key === 'ArrowRight' ? step : -step));
+      widths = { ...widths, [site.id]: w };
+      onwidth?.(site.id, w);
+      ev.preventDefault();
+    }
+  }
 
   let mapEl;
   const cardEls = {};
@@ -72,8 +114,9 @@
         // When a row of children wraps, the midpoint of a line to the second
         // row lands behind a card of the first row. Put the label in the gap
         // just above the child instead, on the line itself.
-        const sameTree = cardEls[e.a].closest('.tree') === cardEls[e.b].closest('.tree');
-        if (compact && sameTree) {
+        const treeEl = cardEls[e.a].closest('.tree');
+        const sameTree = treeEl === cardEls[e.b].closest('.tree');
+        if ((compact || treeEl?.classList.contains('fixed')) && sameTree) {
           const [hi, lo] = p.cy <= q.cy ? [p, q] : [q, p];
           const y = lo.top - 18;
           if (y > hi.bottom && lo.cy !== hi.cy) {
@@ -83,28 +126,38 @@
         }
         return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly };
       });
-    if (compact) tick().then(spreadLabels);
+    tick().then(placeLabels);
   }
 
-  // Sibling labels in the same narrow gap can touch; push overlapping pairs
-  // apart sideways (compact layout only; desktop labels keep the midpoint).
-  function spreadLabels() {
+  // Labels must not cover each other, a card or a location heading: each one
+  // keeps its preferred point if free, otherwise slides along its own line to
+  // the nearest free spot (see placeLabel). Tree links first, then the long
+  // lines between trees (Tailscale), which have more room to move.
+  function placeLabels() {
     if (!mapEl) return;
     const els = mapEl.querySelectorAll('.elabel');
     const labelled = lines.filter((e) => e.label);
     if (els.length !== labelled.length) return;
-    const items = labelled.map((e, i) => ({ e, w: els[i].offsetWidth, h: els[i].offsetHeight }));
-    for (let i = 0; i < items.length; i++) {
-      for (let j = i + 1; j < items.length; j++) {
-        const [a, b] = items[i].e.lx <= items[j].e.lx ? [items[i], items[j]] : [items[j], items[i]];
-        if (Math.abs(a.e.ly - b.e.ly) >= (a.h + b.h) / 2) continue;
-        const overlap = (a.w + b.w) / 2 + 4 - (b.e.lx - a.e.lx);
-        if (overlap > 0) {
-          a.e.lx -= overlap / 2;
-          b.e.lx += overlap / 2;
-        }
-      }
+    const mr = mapEl.getBoundingClientRect();
+    const rel = (el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top };
+    };
+    const obstacles = [
+      ...Object.values(cardEls).filter(Boolean).map(rel),
+      ...[...mapEl.querySelectorAll('.thead')].map(rel),
+    ];
+    const tree = (id) => cardEls[id]?.closest('.tree');
+    const order = labelled.map((e, i) => ({ e, i, cross: tree(e.a) !== tree(e.b) }))
+      .sort((a, b) => a.cross - b.cross);
+    const placed = new Map();
+    for (const { e, i } of order) {
+      const size = { w: els[i].offsetWidth, h: els[i].offsetHeight };
+      const at = placeLabel(e, { lx: e.lx, ly: e.ly }, size, obstacles);
+      placed.set(e, at);
+      obstacles.push({ l: at.lx - size.w / 2, r: at.lx + size.w / 2, t: at.ly - size.h / 2, b: at.ly + size.h / 2 });
     }
+    lines = lines.map((e) => (placed.has(e) ? { ...e, ...placed.get(e) } : e));
   }
 
   // Lines follow the cards: watch the map and every card, because a card can
@@ -112,7 +165,7 @@
   let ro;
 
   $effect(() => {
-    view; edgeKey; // re-measure whenever the topology or the Tailscale layer changes
+    view; edgeKey; widths; // re-measure on topology, Tailscale layer or box width changes
     tick().then(() => {
       if (ro) {
         ro.disconnect();
@@ -138,7 +191,16 @@
 </script>
 
 {#snippet tree(site)}
-  <section class="tree" class:bottom={site.position === 'bottom'} aria-label={site.name}>
+  {@const w = widthOf(site)}
+  <section class="tree" class:bottom={site.position === 'bottom'} class:fixed={!!w}
+    style:width={w ? `${w}px` : null} aria-label={site.name}>
+    {#if canEdit && onwidth}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="grip" role="separator" aria-orientation="vertical" tabindex="0"
+        aria-label={t('map.resize')} title={t('map.resize_hint')}
+        onpointerdown={(ev) => gripDown(ev, site)} onpointermove={gripMove} onpointerup={gripUp}
+        onpointercancel={gripUp} ondblclick={() => gripReset(site)} onkeydown={(ev) => gripKey(ev, site)}></div>
+    {/if}
     <div class="thead">
       <h2 class="tlabel">{site.name}</h2>
       {#if canEdit && onsite}
@@ -249,6 +311,20 @@
   }
   .newsite:hover { border-color: var(--accent); color: var(--text); }
   .level { display: flex; justify-content: center; gap: 18px; flex-wrap: nowrap; }
+  /* a location with a set width: its rows wrap into a grid */
+  .tree { position: relative; box-sizing: border-box; }
+  .tree.fixed { min-width: 0; max-width: 100%; }
+  .tree.fixed .level { align-self: stretch; flex-wrap: wrap; row-gap: 38px; }
+  .grip {
+    position: absolute; top: 14px; bottom: 14px; right: -6px; width: 12px; cursor: ew-resize; z-index: 3;
+    border-radius: 6px; touch-action: none; outline: none;
+  }
+  .grip::after {
+    content: ''; position: absolute; left: 5px; top: 50%; width: 2px; height: 36px; margin-top: -18px;
+    border-radius: 2px; background: var(--line); opacity: 0; transition: opacity 0.15s, background 0.15s;
+  }
+  .tree:hover .grip::after { opacity: 1; }
+  .grip:hover::after, .grip:focus-visible::after, .grip:active::after { background: var(--accent); opacity: 1; }
 
   .node {
     position: relative; width: 176px; text-align: left; font: inherit; color: var(--text);
@@ -314,7 +390,8 @@
     .map { width: auto; padding: 18px 10px 30px; }
     .scene { align-items: stretch; gap: 32px; }
     .top { flex-direction: column; align-items: stretch; gap: 24px; }
-    .tree { padding: 16px 12px 22px; gap: 38px; }
+    .tree { padding: 16px 12px 22px; gap: 38px; width: auto !important; }
+    .grip { display: none; }
     .tree.bottom { min-width: 0; }
     .level { align-self: stretch; flex-wrap: wrap; gap: 38px 10px; }
     .node { width: calc(50% - 5px); max-width: 176px; min-width: 140px; padding-left: 40px; }

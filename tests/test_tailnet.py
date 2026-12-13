@@ -185,3 +185,18 @@ def test_ha_entities_api(tmp_path, monkeypatch):
         r = c.get(url).json()
         assert r["available"] and [e["id"] for e in r["entities"]] == ["binary_sensor.a", "switch.b"]
         assert r["entities"][1] == {"id": "switch.b", "name": "B", "state": "on"}
+
+
+def test_site_width_api(tmp_path):
+    with make(tmp_path, config().model_dump(mode="json", exclude_none=True)) as c:
+        url = "/api/admin/sites/home/width"
+        assert c.put(url, json={"width": 640}, headers=H).status_code == 401
+        setup_admin(c)
+        assert c.put(url, json={"width": 640}, headers=H).json() == {"ok": True}
+        view = c.get("/api/config").json()["view"]
+        assert next(s for s in view["sites"] if s["id"] == "home")["width"] == 640
+        assert c.put(url, json={"width": 50}, headers=H).status_code == 200  # clamped to 200
+        assert next(s for s in c.get("/api/config").json()["config"]["sites"] if s["id"] == "home")["width"] == 200
+        c.put(url, json={"width": None}, headers=H)
+        assert "width" not in next(s for s in c.get("/api/config").json()["view"]["sites"] if s["id"] == "home")
+        assert c.put("/api/admin/sites/nope/width", json={"width": 300}, headers=H).status_code == 404

@@ -56,3 +56,38 @@ export function labelPoint(p, q) {
   const t = t1 < t2 ? (t1 + t2) / 2 : 0.5; // overlapping cards: plain midpoint
   return { lx: p.cx + dx * t, ly: p.cy + dy * t };
 }
+
+const overlaps = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+
+/**
+ * Final spot for one label: its preferred point if that is free, otherwise the
+ * nearest free point along its own line (so it still labels that line), and
+ * as a last resort the nearest free point sideways from the preferred one.
+ * Free = not over a card, a location heading or a label placed before it.
+ * seg {x1,y1,x2,y2}, at {lx,ly}, size {w,h}, obstacles [{l,t,r,b}]; returns {lx,ly}.
+ */
+export function placeLabel(seg, at, size, obstacles, pad = 3) {
+  const rect = (x, y) => ({ l: x - size.w / 2 - pad, r: x + size.w / 2 + pad, t: y - size.h / 2 - pad, b: y + size.h / 2 + pad });
+  const free = (x, y) => !obstacles.some((o) => overlaps(rect(x, y), o));
+  if (free(at.lx, at.ly)) return at;
+  const dx = seg.x2 - seg.x1;
+  const dy = seg.y2 - seg.y1;
+  const len = Math.hypot(dx, dy);
+  if (!len) return at;
+  // where the preferred point sits on the line, then try outwards from it
+  const t0 = Math.min(1, Math.max(0, ((at.lx - seg.x1) * dx + (at.ly - seg.y1) * dy) / (len * len)));
+  const step = Math.max(4 / len, 0.01);
+  for (let k = 1; k * step <= 1; k++) {
+    for (const t of [t0 - k * step, t0 + k * step]) {
+      if (t < 0.03 || t > 0.97) continue;
+      const x = seg.x1 + dx * t;
+      const y = seg.y1 + dy * t;
+      if (free(x, y)) return { lx: x, ly: y };
+    }
+  }
+  // short line with no room (e.g. a narrow gap between rows): shift sideways
+  for (let k = 1; k * 4 <= size.w * 1.5; k++) {
+    for (const x of [at.lx - k * 4, at.lx + k * 4]) if (free(x, at.ly)) return { lx: x, ly: at.ly };
+  }
+  return at; // nowhere free: keep the preferred point
+}
