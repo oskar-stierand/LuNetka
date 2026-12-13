@@ -66,7 +66,7 @@ cd LuNeta
 docker compose up -d
 ```
 
-Open **http://localhost:8080** — the setup wizard starts. To start from the
+Open **http://localhost:8467** — the setup wizard starts. To start from the
 example instead:
 
 ```bash
@@ -81,16 +81,102 @@ variables from `.env` (see `.env.example`) still work as a fallback.
 **Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
 you will be asked to create a new one. The map and its configuration stay.
 
+### Port
+
+LuNeta listens on **8467** by default (8080 is taken by half of all homelab
+apps). Change it with the `LUNETA_PORT` environment variable, and the bind
+address with `LUNETA_HOST` (default `0.0.0.0`). Both the server and the
+container healthcheck follow it.
+
+- **Bridge network** (the default compose file): the port inside the
+  container stays as it is; change the host side of `ports:`
+  (e.g. `"9123:8467"`), or set `LUNETA_PORT` and change both sides.
+- **Host network** (`network_mode: host`, needed for the LAN search): there
+  is no port mapping, LuNeta listens directly on the host, so set
+  `LUNETA_PORT` under `environment:`.
+- **Upgrading from a version that used 8080** and want to keep your
+  bookmarks? Set `LUNETA_PORT: "8080"` (and `ports: ["8080:8080"]` in bridge
+  mode).
+
+### Behind a reverse proxy (also under a subpath)
+
+LuNeta works at the root of its own (sub)domain and under a subpath such as
+`https://home.example.com/luneta/` with **no extra configuration**: the UI
+loads its files and calls the API with relative URLs and routes with `#/…`,
+and the backend never redirects. The proxy only has to **strip the prefix**
+before passing the request on (LuNeta then sees `/api/...`, not
+`/luneta/api/...`). `/luneta` without the trailing slash is fixed up in the
+browser.
+
+Caddy:
+
+```
+home.example.com {
+    handle_path /luneta/* {
+        reverse_proxy 192.168.1.10:8467
+    }
+    redir /luneta /luneta/
+}
+```
+
+Nginx (also usable as a Custom Location in **Nginx Proxy Manager**: location
+`/luneta/`, and in its advanced tab the `proxy_pass` line below):
+
+```nginx
+location /luneta/ {
+    proxy_pass http://192.168.1.10:8467/;   # the trailing slash strips /luneta
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+Traefik (Docker labels):
+
+```yaml
+labels:
+  - traefik.http.routers.luneta.rule=Host(`home.example.com`) && PathPrefix(`/luneta`)
+  - traefik.http.routers.luneta.middlewares=luneta-strip
+  - traefik.http.middlewares.luneta-strip.stripprefix.prefixes=/luneta
+  - traefik.http.services.luneta.loadbalancer.server.port=8467
+```
+
+**Tailscale Serve** (HTTPS inside your tailnet, on the machine running LuNeta):
+
+```bash
+tailscale serve --bg --set-path /luneta http://127.0.0.1:8467
+```
+
+then open `https://<machine>.<tailnet>.ts.net/luneta/`. Tailscale Serve strips
+the path itself. (Without `--set-path` LuNeta is served at the root.)
+
+**TrueNAS:** TrueNAS apps are reached on their own port
+(`http://truenas:8467/`) and do not serve subpaths themselves. For a subpath
+put a reverse-proxy app (Nginx Proxy Manager, Caddy, Traefik) or Tailscale
+Serve in front of LuNeta, as above.
+
+Notes: the login cookie is `HttpOnly`, `SameSite=Strict` and uses path `/`,
+so two LuNeta instances under different subpaths of the same host share one
+login cookie name (log in to one at a time, or give each its own host name).
+The cookie gets the `Secure` flag when LuNeta sees HTTPS; behind a TLS proxy
+that means trusting the proxy's `X-Forwarded-Proto`, which uvicorn does for
+proxies listed in `FORWARDED_ALLOW_IPS` (e.g. `FORWARDED_ALLOW_IPS=192.168.1.5`;
+default only `127.0.0.1`, which covers Tailscale Serve on the same machine).
+
 ### Development (without Docker)
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/uvicorn backend.main:app --reload --port 8080   # backend, data in ./data
+.venv/bin/uvicorn backend.main:app --reload --port 8467   # backend, data in ./data
 cd frontend && npm install && npm run dev                 # UI on http://localhost:5173
 ```
 
 `npm run build` puts the UI into `frontend/dist`, which the backend then
-serves on :8080. Tests: `.venv/bin/pytest` and `npm test`; translations:
+serves on the same port. Any port works for uvicorn; if it is not 8467, tell
+the Vite dev server where the backend is, e.g.
+`LUNETA_API=http://127.0.0.1:8080 npm run dev`.
+
+Tests: `.venv/bin/pytest` and `npm test`; translations:
 `npm run check:i18n`.
 
 ## Configuration

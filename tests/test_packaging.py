@@ -1,0 +1,68 @@
+"""Packaging invariants: the listen port comes from LUNETA_PORT, and the built
+frontend uses relative URLs so it works behind a reverse proxy under a subpath."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from backend.main import FRONTEND_DIST, create_app
+from backend.store import Store
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_PORT = "8467"
+
+
+def _dockerfile() -> str:
+    return (ROOT / "Dockerfile").read_text()
+
+
+def test_dockerfile_port_comes_from_env():
+    df = _dockerfile()
+    assert f"LUNETA_PORT={DEFAULT_PORT}" in df
+    assert f"EXPOSE {DEFAULT_PORT}" in df
+    cmd = [line for line in df.splitlines() if line.startswith("CMD ")]
+    assert len(cmd) == 1
+    # shell form with exec: variables expand and uvicorn stays PID 1
+    assert cmd[0].startswith("CMD exec uvicorn ")
+    assert '--port "$LUNETA_PORT"' in cmd[0] and '--host "$LUNETA_HOST"' in cmd[0]
+    health = df.split("HEALTHCHECK", 1)[1]
+    assert "${LUNETA_PORT}/api/healthz" in health.split("\n\n", 1)[0]
+    code = "\n".join(l for l in df.splitlines() if not l.lstrip().startswith("#"))
+    assert "8080" not in code
+
+
+def test_compose_and_vite_use_the_new_default():
+    compose = (ROOT / "docker-compose.yml").read_text()
+    assert f'"{DEFAULT_PORT}:{DEFAULT_PORT}"' in compose
+    vite = (ROOT / "frontend" / "vite.config.js").read_text()
+    assert f"127.0.0.1:{DEFAULT_PORT}" in vite
+    assert re.search(r"base:\s*'\./'", vite), "assets must be relative for subpath proxies"
+
+
+def test_api_client_uses_relative_urls():
+    api = (ROOT / "frontend" / "src" / "lib" / "api.js").read_text()
+    assert "path.replace(/^\\//, '')" in api
+    assert "exportUrl: 'api/" in api
+
+
+@pytest.mark.skipif(not (FRONTEND_DIST / "index.html").is_file(), reason="frontend not built")
+def test_built_index_has_no_absolute_urls():
+    html = (FRONTEND_DIST / "index.html").read_text()
+    assert not re.search(r'(src|href)="/', html), html
+    assert './assets/' in html
+
+
+def test_app_works_with_a_stripped_prefix(tmp_path):
+    """A proxy at /luneta strips the prefix; the backend sees plain /api paths and
+    must not emit absolute redirects or prefix-dependent cookies."""
+    app = create_app(Store(tmp_path), start_polling=False)
+    with TestClient(app) as c:
+        headers = {"X-Forwarded-Prefix": "/luneta", "X-LuNeta": "1"}
+        r = c.post("/api/setup/password", json={"password": "proxytest-1"}, headers=headers)
+        assert r.status_code == 200
+        cookie = r.headers["set-cookie"].lower()
+        assert "path=/" in cookie and "samesite=strict" in cookie and "httponly" in cookie
+        assert c.get("/api/auth", headers=headers).json()["logged_in"] is True

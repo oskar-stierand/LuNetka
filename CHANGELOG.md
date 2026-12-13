@@ -75,7 +75,79 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:36: Merge phase 4 (alerts) into main (this commit)
+## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (this commit)
+
+**What changed**
+- `Dockerfile`: the listen port and bind address come from `LUNETA_PORT`
+  (default **8467**) and `LUNETA_HOST` (default `0.0.0.0`). `CMD` is now shell
+  form, `exec uvicorn ... --host "$LUNETA_HOST" --port "$LUNETA_PORT"` (`exec`
+  keeps uvicorn as PID 1 so it gets SIGTERM directly); the `HEALTHCHECK` curls
+  `127.0.0.1:${LUNETA_PORT}`; `EXPOSE 8467`. No entrypoint script, no new
+  packages.
+- `docker-compose.yml`: `8467:8467` and `LUNETA_PORT` in `environment:`; the
+  host-network comment says the port is set with `LUNETA_PORT` there.
+- `frontend/vite.config.js`: `base: './'`, so every URL in the built
+  `index.html` (script, CSS, favicon) is relative. Dev proxy default
+  (`LUNETA_API`) is now `http://127.0.0.1:8467`.
+- `frontend/index.html`: a one-line inline script adds the trailing slash when
+  the page is opened as `/luneta` (otherwise relative URLs resolve against `/`).
+- README: new "Port" and "Behind a reverse proxy (also under a subpath)"
+  sections (Caddy, Nginx / Nginx Proxy Manager, Traefik, Tailscale Serve
+  `--set-path /luneta`, a TrueNAS note, cookie/`FORWARDED_ALLOW_IPS` notes);
+  quick start and development use 8467 and explain `LUNETA_API`.
+- ROADMAP phase 3: the "port" install parameter just sets `LUNETA_PORT`; port
+  and subpath items ticked.
+- New `tests/test_packaging.py`: Dockerfile/compose/vite use the env port and
+  the new default, the API client uses relative URLs, a built `index.html` has
+  no absolute `src`/`href`, and login works with a stripped prefix (cookie
+  path `/`, `SameSite=Strict`, `HttpOnly`).
+
+**Why / decisions**
+- Discovery needs `network_mode: host`, where Docker port mapping does not
+  exist, so the port must be configurable inside the image or LuNeta collides
+  with whatever else owns 8080 on the NAS.
+- Why 8467: 8080 is the default of qBittorrent, many web UIs and every
+  "alt HTTP" setup. 8467 has no IANA registration (checked 2026-12-13) and is
+  not the default of common homelab apps (Home Assistant 8123, Portainer
+  9000/9443, Proxmox 8006, Jellyfin 8096/8920, Plex 32400, Grafana 3000,
+  Prometheus 9090, Syncthing 8384, Uptime Kuma 3001, *arr 7878/8989/9696/8686,
+  Synology 5000/5001, Maltrail 8338, n8n 5678, Homarr 7575, Netdata 19999).
+  It is below the Linux ephemeral range (32768+) and outside the 30000+ ports
+  TrueNAS catalog apps get by default. Alternatives: 8585 (unregistered but a
+  common "another web UI" pick), 6868 and 4747 (IANA-registered), the
+  phone-keypad "LUNE" 5863 (registered, and in the VNC 5800–5900 neighbourhood).
+- Existing users keep their address with `LUNETA_PORT=8080`. The user's own
+  local `uvicorn --port 8080` is unaffected (an explicit `--port` wins).
+- Subpath: relative URLs instead of a configurable base path / FastAPI
+  `root_path`, so one build works at the root and under any prefix with no
+  setting. The backend needs nothing: API paths, the cookie (path `/`), the
+  `X-LuNeta` header, the export download (`api/admin/config/export`) and hash
+  routes were already prefix-agnostic. The only breakage was Vite's default
+  `base: '/'`, which wrote `/assets/...` and `/favicon.svg` into `index.html`
+  (blank page under a subpath).
+
+**Verified**
+- End to end in the built-in browser through a throwaway stdlib proxy on
+  :8096 that strips `/luneta` (LuNeta on :8095, a copy of the config in a
+  scratch directory): `/luneta` → `/luneta/` redirect, map, first-run admin
+  password, Settings, saving a change (title), config export (200,
+  `Content-Disposition` attachment), device detail with history, reload on
+  `#/settings`, logout. All 17 requests went under `/luneta/` and returned 200.
+- The Dockerfile `CMD` line and healthcheck run through `sh` with
+  `LUNETA_PORT=8095`: uvicorn listened on 8095 as the exec'd process, the
+  healthcheck passed, and failed (exit 1) for a wrong port.
+- pytest 164 passed (5 new); npm test 43 passed; check:i18n clean in all
+  locales; build OK.
+
+**Not verified / limitations**
+- The Docker image was not built (Docker daemon not running here), so
+  `LUNETA_PORT` was not checked inside a real container; CI builds the image.
+- Caddy / Nginx Proxy Manager / Traefik / Tailscale Serve snippets are written
+  from their docs, not run; nor on the user's TrueNAS.
+- Two LuNeta instances under different subpaths of one host share the cookie
+  name (path `/`).
+
+## 2026-12-13 21:36: Merge phase 4 (alerts) into main (`e62850d`)
 
 **What changed**
 - Merged branch `claude/phase-4-alerts-659993` (`e622286`), built in a
