@@ -75,7 +75,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (this commit)
+## 2026-12-13 21:58: Changelog for the port/subpath merge (this commit)
+
+**What changed**
+- Records merge commit `0253635`, which brought branch
+  `claude/port-and-subpath-80bf82` (`5454be0`, built in a parallel session)
+  into main without conflicts: `LUNETA_PORT` / `LUNETA_HOST`, default port
+  8467 instead of 8080 for Docker, relative asset URLs so LuNeta works under a
+  subpath behind a reverse proxy. The merge commit itself was pushed without
+  its changelog entry because the script that writes it failed; this commit
+  adds it.
+
+**Verified**
+- After the merge: pytest 164 passed; npm test 43 passed; check:i18n clean;
+  build OK. The built `index.html` uses only relative URLs.
+- `test_built_index_has_no_absolute_urls` reads `frontend/dist`, so it fails
+  until the frontend is rebuilt after pulling this change.
+
+## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (`5454be0`)
 
 **What changed**
 - `Dockerfile`: the listen port and bind address come from `LUNETA_PORT`
