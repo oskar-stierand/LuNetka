@@ -74,7 +74,79 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:11: Roadmap phase for a macOS app (this commit)
+## 2026-12-13 21:33: Alerts (roadmap phase 4) (this commit)
+
+**What changed**
+- New `backend/alerts.py`: a `Tracker` state machine, message rendering and four
+  channels (ntfy, Telegram, Home Assistant notify service, generic JSON webhook).
+  `Runtime.poll_once` calls it with one line, `await self.alerts.observe(cfg, status)`,
+  right after `self.status = status`; sending runs in background tasks so a slow
+  channel never delays polling, and any error is logged, never raised.
+- Config v2 gets an optional `alerts` section (`AlertSettings` in `schema.py`):
+  `channels` (empty = off), `failures` (default 3, 1–20), `recovery` (default on),
+  `exclude` (device ids that never alert), `language`, `ha_service`, `verify_tls`.
+  Old configs load unchanged and `dump_config` leaves the section out while it
+  has default values. New issue code `alert_ha_service_missing`.
+- `secrets.yaml` gets an `alerts` key: ntfy topic URL + optional token, Telegram
+  bot token + chat id, webhook URL. `GET /api/admin/secrets` shows the ntfy URL and
+  the chat id (the user needs them), only "is set" for tokens, and only the origin
+  of the webhook URL (Discord/Slack-style webhook URLs are credentials themselves).
+  `PUT` keeps the existing rule: missing/null keeps a value, "" clears it.
+- `POST /api/admin/alerts/test` sends a test message to one channel, using the
+  unsaved form values (settings and typed secrets) over the stored ones. Results
+  are status-like codes: `alert_sent`, `alert_not_configured`, `alert_unreachable`,
+  `alert_unauthorized`, `alert_rejected`.
+- Settings has a new **Alerts** tab (`AlertsForm.svelte`, helpers in
+  `lib/alerts.js`): rules, message language, one box per channel with a
+  "Send test" button, and checkboxes for which monitored devices alert. All
+  strings in all 12 locales. `TestButton` got an optional `label`.
+
+**Why / decisions**
+- Tolerance: a device is down only after N failed checks in a row; one good check
+  resets the counter (so flapping does not alert). `unknown` results (integration
+  not configured, Tailscale CLI missing, poll error) are "no information": they
+  neither count nor reset, so an HA outage does not turn into device alerts.
+- No alert storm: the first time a device is seen (startup, new device, or its
+  monitor/address/Tailscale name changed in a config save) its state is only a
+  baseline. A device already down at that point stays silent, and so does its
+  recovery (its outage was never announced). Unchanged devices keep their counters
+  across config saves, so saving Settings does not reset a pending alert.
+- Everything that changed in one poll cycle goes out as at most two messages per
+  channel ("3 devices are down: …"), so a dead switch is one push, not ten.
+- Message text: the backend still sends only codes to the browser, but a push
+  must be text. Chosen: the backend renders it from a small per-language table
+  (`alerts.TEXTS`, 7 strings × 12 languages) in `alerts.language`, defaulting to the
+  map's default language. Rejected: reading the frontend locale JSON (the Docker
+  image ships only `frontend/dist`), and sending codes to channels (phones cannot
+  translate). `tests/test_alerts.py` checks every language has every template with
+  the same placeholders. Durations are compact and language-neutral (`3 h 5 min`).
+- ntfy is published as JSON to the server root (not with `Title` headers), so
+  non-ASCII titles work. HA reuses the Integrations URL/token; only the notify
+  service name is new (`notify.` prefix optional).
+- Which devices alert is an `exclude` list, so newly added devices alert by default;
+  unknown ids are ignored (and dropped by the UI on save) instead of being a
+  validation error, so deleting a device needs no extra step.
+
+**Verified**
+- `.venv/bin/pytest` (152 passed, 23 new in `tests/test_alerts.py`: tolerance,
+  flapping, unknown, startup baseline, recovery on/off, excluded/static devices,
+  config change, grouping and duration, languages, schema, channel payloads and
+  errors with `httpx.MockTransport`, secrets masking/merging, test endpoint).
+- Frontend: `npm test` (new `tests/alerts.test.js`), `npm run check:i18n`, `npm run build`.
+- End to end on a scratch data dir (port 8091) with a local fake HTTP receiver
+  standing in for ntfy and the webhook: no message at startup, one "down" after
+  2 failed checks, one "back online" after recovery, Czech text.
+
+**Known limitations**
+- Alert state lives in memory: after a restart every device starts from a new
+  baseline (a device that went down just before a restart is not announced).
+- No repeat reminders, quiet hours or per-channel device selection.
+- A failed delivery is logged (and kept in `Alerts.last`) but not retried or shown
+  in the UI.
+- The Telegram/ntfy/HA/webhook payloads were checked against mocks and their
+  documented APIs, not against the real services.
+
+## 2026-12-13 21:11: Roadmap phase for a macOS app (`10e1acf`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.

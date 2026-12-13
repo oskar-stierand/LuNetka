@@ -69,7 +69,12 @@
     "unknown_monitor": "tipo de comprobación desconocido «{type}»",
     "poll_error": "la comprobación falló: {error}",
     "integration_ok": "conectado",
-    "integration_unauthorized": "{integration} rechazó las credenciales"
+    "integration_unauthorized": "{integration} rechazó las credenciales",
+    "alert_sent": "Enviado",
+    "alert_not_configured": "El canal no está completado",
+    "alert_unreachable": "No se puede contactar con el servicio",
+    "alert_unauthorized": "El servicio rechazó las credenciales",
+    "alert_rejected": "El servicio rechazó el mensaje (HTTP {status})"
   },
   "setup": {
     "title": "Bienvenido a LuNeta",
@@ -99,7 +104,8 @@
     "subnet_too_large": "El rango es demasiado grande. Usa /22 o menos (como máximo 1022 direcciones).",
     "scan_running": "Ya hay una búsqueda en curso. Espera a que termine.",
     "scan_failed": "La búsqueda falló.",
-    "field_required": "Dispositivo «{node}»: falta el valor «{field}»."
+    "field_required": "Dispositivo «{node}»: falta el valor «{field}».",
+    "alert_ha_service_missing": "Las alertas por Home Assistant necesitan un servicio notify (Ajustes → Alertas)."
   },
   "common": {
     "back": "Atrás",
@@ -258,6 +264,7 @@
       "links": "Conexiones extra",
       "general": "General",
       "integrations": "Integraciones",
+      "alerts": "Alertas",
       "security": "Contraseña"
     },
     "new_device": "Nuevo dispositivo",
@@ -387,5 +394,45 @@
     "merge": "Fusionar",
     "link": "Conectar",
     "ignore": "No es lo mismo"
+  },
+  "alerts": {
+    "hint": "LuNeta puede enviarte un mensaje cuando un dispositivo deja de responder y otro cuando vuelve. Solo alertan los dispositivos con comprobación.",
+    "off": "Las alertas están desactivadas: no hay ningún canal activado.",
+    "rules": "Cuándo avisar",
+    "failures": "Marcar un dispositivo como caído tras (comprobaciones fallidas seguidas)",
+    "failures_hint": "Con una comprobación cada {seconds} s son unos {total} s. Una sola comprobación fallida nunca avisa.",
+    "recovery": "Avisar también cuando un dispositivo vuelve",
+    "language": "Idioma de los mensajes",
+    "language_default": "El mismo que el mapa ({language})",
+    "channels": "Dónde enviar",
+    "channels_hint": "Activa un canal, rellénalo y pruébalo con «Enviar prueba».",
+    "ntfy_hint": "Notificaciones push gratuitas en el móvil con la app ntfy (ntfy.sh o tu propio servidor). Suscríbete al mismo tema en la app; elige un nombre difícil de adivinar.",
+    "ntfy_url": "URL del tema",
+    "ntfy_token": "Token de acceso (opcional)",
+    "telegram_hint": "Crea un bot con @BotFather, envíale cualquier mensaje y luego introduce el token del bot y tu ID de chat.",
+    "bot_token": "Token del bot",
+    "chat_id": "ID de chat",
+    "home_assistant_hint": "Usa la conexión de Home Assistant de Integraciones y uno de sus servicios notify, p. ej. la app del móvil.",
+    "ha_missing": "Configura primero Home Assistant en Integraciones.",
+    "ha_service": "Servicio notify",
+    "webhook_hint": "Envía un POST JSON (evento, título, mensaje, dispositivos) a cualquier URL, p. ej. un webhook de n8n o Home Assistant.",
+    "webhook_url": "URL del webhook",
+    "webhook_saved": "guardado ({hint}) — déjalo vacío para conservarlo",
+    "send_test": "Enviar prueba",
+    "clear_token": "Quitar token",
+    "clear_url": "Quitar URL",
+    "save_channels": "Guardar canales",
+    "save_hint": "Las direcciones y tokens se guardan con «Guardar canales»; todo lo demás con Guardar arriba.",
+    "devices": "Qué dispositivos avisan",
+    "devices_hint": "Los dispositivos sin comprobación (estáticos) nunca avisan.",
+    "no_devices": "Ningún dispositivo tiene comprobación todavía.",
+    "all": "Todos",
+    "none": "Ninguno",
+    "channel": {
+      "ntfy": "ntfy (notificaciones push)",
+      "telegram": "Telegram",
+      "home_assistant": "Notificación de Home Assistant",
+      "webhook": "Webhook"
+    }
   }
 }

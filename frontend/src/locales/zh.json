@@ -69,7 +69,12 @@
     "unknown_monitor": "未知的检测类型“{type}”",
     "poll_error": "检测失败：{error}",
     "integration_ok": "已连接",
-    "integration_unauthorized": "{integration} 拒绝了凭据"
+    "integration_unauthorized": "{integration} 拒绝了凭据",
+    "alert_sent": "已发送",
+    "alert_not_configured": "渠道未填写",
+    "alert_unreachable": "无法连接到服务",
+    "alert_unauthorized": "服务拒绝了凭据",
+    "alert_rejected": "服务拒绝了消息（HTTP {status}）"
   },
   "setup": {
     "title": "欢迎使用 LuNeta",
@@ -99,7 +104,8 @@
     "subnet_too_large": "范围过大。请使用 /22 或更小（最多 1022 个地址）。",
     "scan_running": "已有搜索正在进行，请等待其完成。",
     "scan_failed": "搜索失败。",
-    "field_required": "设备“{node}”：缺少“{field}”的值。"
+    "field_required": "设备“{node}”：缺少“{field}”的值。",
+    "alert_ha_service_missing": "通过 Home Assistant 告警需要一个 notify 服务（设置 → 告警）。"
   },
   "common": {
     "back": "返回",
@@ -258,6 +264,7 @@
       "links": "额外连接",
       "general": "常规",
       "integrations": "集成",
+      "alerts": "告警",
       "security": "密码"
     },
     "new_device": "新设备",
@@ -387,5 +394,45 @@
     "merge": "合并",
     "link": "连接",
     "ignore": "不是同一台"
+  },
+  "alerts": {
+    "hint": "当设备停止响应以及恢复时，LuNeta 可以给你发送消息。只有设置了检查的设备才会告警。",
+    "off": "告警已关闭：没有启用任何渠道。",
+    "rules": "何时告警",
+    "failures": "连续检查失败多少次后判定设备离线",
+    "failures_hint": "每 {seconds} 秒检查一次，大约是 {total} 秒。单次检查失败不会告警。",
+    "recovery": "设备恢复时也通知",
+    "language": "消息语言",
+    "language_default": "与地图相同（{language}）",
+    "channels": "发送到",
+    "channels_hint": "启用一个渠道并填写，然后用“发送测试”试一试。",
+    "ntfy_hint": "通过 ntfy 应用（ntfy.sh 或自建服务器）免费推送到手机。在应用中订阅同一个主题；请选一个难以猜到的名称。",
+    "ntfy_url": "主题 URL",
+    "ntfy_token": "访问令牌（可选）",
+    "telegram_hint": "用 @BotFather 创建机器人，给它发一条消息，然后填写机器人令牌和你的聊天 ID。",
+    "bot_token": "机器人令牌",
+    "chat_id": "聊天 ID",
+    "home_assistant_hint": "使用“集成”中的 Home Assistant 连接及其某个 notify 服务，例如手机上的配套应用。",
+    "ha_missing": "请先在“集成”中设置 Home Assistant。",
+    "ha_service": "notify 服务",
+    "webhook_hint": "向任意 URL 发送 JSON POST（事件、标题、消息、设备），例如 n8n 或 Home Assistant 的 Webhook。",
+    "webhook_url": "Webhook URL",
+    "webhook_saved": "已保存（{hint}）— 留空则保留",
+    "send_test": "发送测试",
+    "clear_token": "删除令牌",
+    "clear_url": "删除 URL",
+    "save_channels": "保存渠道",
+    "save_hint": "地址和令牌用“保存渠道”保存，其余内容用顶部的保存按钮保存。",
+    "devices": "哪些设备告警",
+    "devices_hint": "没有检查的（静态）设备不会告警。",
+    "no_devices": "还没有设备设置检查。",
+    "all": "全部",
+    "none": "无",
+    "channel": {
+      "ntfy": "ntfy（推送通知）",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant 通知",
+      "webhook": "Webhook"
+    }
   }
 }

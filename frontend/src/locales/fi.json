@@ -69,7 +69,12 @@
     "unknown_monitor": "tuntematon tarkistustyyppi ”{type}”",
     "poll_error": "tarkistus epäonnistui: {error}",
     "integration_ok": "yhdistetty",
-    "integration_unauthorized": "{integration} hylkäsi tunnukset"
+    "integration_unauthorized": "{integration} hylkäsi tunnukset",
+    "alert_sent": "Lähetetty",
+    "alert_not_configured": "Kanavaa ei ole täytetty",
+    "alert_unreachable": "Palveluun ei saada yhteyttä",
+    "alert_unauthorized": "Palvelu hylkäsi tunnistetiedot",
+    "alert_rejected": "Palvelu hylkäsi viestin (HTTP {status})"
   },
   "setup": {
     "title": "Tervetuloa LuNetaan",
@@ -99,7 +104,8 @@
     "subnet_too_large": "Alue on liian suuri. Käytä /22 tai pienempää (enintään 1022 osoitetta).",
     "scan_running": "Haku on jo käynnissä. Odota, että se päättyy.",
     "scan_failed": "Haku epäonnistui.",
-    "field_required": "Laite ”{node}”: arvo ”{field}” puuttuu."
+    "field_required": "Laite ”{node}”: arvo ”{field}” puuttuu.",
+    "alert_ha_service_missing": "Hälytykset Home Assistantin kautta tarvitsevat notify-palvelun (Asetukset → Hälytykset)."
   },
   "common": {
     "back": "Takaisin",
@@ -258,6 +264,7 @@
       "links": "Lisäyhteydet",
       "general": "Yleiset",
       "integrations": "Integraatiot",
+      "alerts": "Hälytykset",
       "security": "Salasana"
     },
     "new_device": "Uusi laite",
@@ -387,5 +394,45 @@
     "merge": "Yhdistä",
     "link": "Kytke",
     "ignore": "Ei sama"
+  },
+  "alerts": {
+    "hint": "LuNeta voi lähettää viestin, kun laite lakkaa vastaamasta, ja uudelleen, kun se palaa. Vain laitteet, joilla on tarkistus, voivat hälyttää.",
+    "off": "Hälytykset ovat pois päältä: yhtään kanavaa ei ole päällä.",
+    "rules": "Milloin hälyttää",
+    "failures": "Ilmoita laite poissa olevaksi (peräkkäisten epäonnistuneiden tarkistusten jälkeen)",
+    "failures_hint": "Kun tarkistus tehdään {seconds} s välein, se on noin {total} s. Yksittäinen epäonnistunut tarkistus ei koskaan hälytä.",
+    "recovery": "Ilmoita myös, kun laite palaa",
+    "language": "Viestien kieli",
+    "language_default": "Sama kuin kartalla ({language})",
+    "channels": "Minne lähettää",
+    "channels_hint": "Ota kanava käyttöön, täytä se ja kokeile painikkeella ”Lähetä testi”.",
+    "ntfy_hint": "Ilmaiset push-ilmoitukset puhelimeen ntfy-sovelluksella (ntfy.sh tai oma palvelin). Tilaa sama aihe sovelluksessa; valitse vaikeasti arvattava nimi.",
+    "ntfy_url": "Aiheen URL",
+    "ntfy_token": "Käyttöoikeustunnus (valinnainen)",
+    "telegram_hint": "Luo botti @BotFatherilla, lähetä sille viesti ja syötä sitten botin tunnus ja chat-ID:si.",
+    "bot_token": "Botin tunnus",
+    "chat_id": "Chat-ID",
+    "home_assistant_hint": "Käyttää Integraatioiden Home Assistant -yhteyttä ja yhtä sen notify-palveluista, esim. puhelimen sovellusta.",
+    "ha_missing": "Määritä ensin Home Assistant Integraatioissa.",
+    "ha_service": "Notify-palvelu",
+    "webhook_hint": "Lähettää JSON POST -pyynnön (tapahtuma, otsikko, viesti, laitteet) mihin tahansa URL-osoitteeseen, esim. n8n- tai Home Assistant -webhookiin.",
+    "webhook_url": "Webhookin URL",
+    "webhook_saved": "tallennettu ({hint}) — jätä tyhjäksi säilyttääksesi",
+    "send_test": "Lähetä testi",
+    "clear_token": "Poista tunnus",
+    "clear_url": "Poista URL",
+    "save_channels": "Tallenna kanavat",
+    "save_hint": "Osoitteet ja tunnukset tallentaa ”Tallenna kanavat”, kaiken muun Tallenna ylhäällä.",
+    "devices": "Mitkä laitteet hälyttävät",
+    "devices_hint": "Laitteet ilman tarkistusta (staattiset) eivät koskaan hälytä.",
+    "no_devices": "Millään laitteella ei ole vielä tarkistusta.",
+    "all": "Kaikki",
+    "none": "Ei mitään",
+    "channel": {
+      "ntfy": "ntfy (push-ilmoitukset)",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant -ilmoitus",
+      "webhook": "Webhook"
+    }
   }
 }

@@ -40,6 +40,9 @@ class Secrets:
     ha_token: str | None = None
     truenas_url: str | None = None
     truenas_key: str | None = None
+    # alert channels: {"ntfy": {"url", "token"}, "telegram": {"bot_token", "chat_id"},
+    # "webhook": {"url"}}; see backend/alerts.py
+    alerts: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def _atomic_write(path: Path, text: str, mode: int | None = None) -> None:
@@ -118,8 +121,11 @@ class Store:
             data = yaml.safe_load(self.secrets_path.read_text(encoding="utf-8")) or {}
         ha = data.get("home_assistant") or {}
         tn = data.get("truenas") or {}
+        al = data.get("alerts") or {}
+        alerts = {k: {kk: str(vv) for kk, vv in v.items() if vv}
+                  for k, v in al.items() if isinstance(v, dict)} if isinstance(al, dict) else {}
         return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
-                       truenas_url=tn.get("url"), truenas_key=tn.get("api_key"))
+                       truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts)
 
     def load_secrets(self) -> Secrets:
         """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
@@ -130,12 +136,14 @@ class Store:
             ha_token=f.ha_token or env("HA_TOKEN") or None,
             truenas_url=f.truenas_url or env("TRUENAS_URL") or None,
             truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
+            alerts=f.alerts,
         )
 
     def save_secrets(self, s: Secrets) -> None:
         data = {
             "home_assistant": {"url": s.ha_url, "token": s.ha_token},
             "truenas": {"url": s.truenas_url, "api_key": s.truenas_key},
+            "alerts": {k: {kk: vv for kk, vv in v.items() if vv} for k, v in s.alerts.items()},
         }
         data = {k: {kk: vv for kk, vv in v.items() if vv} for k, v in data.items()}
         data = {k: v for k, v in data.items() if v}

@@ -5,7 +5,7 @@
   import CheckResult from './CheckResult.svelte';
 
   /** run: async () => status object. Default: check `node` via /api/admin/check. */
-  let { node = null, run = null, disabled = false } = $props();
+  let { node = null, run = null, disabled = false, label = null } = $props();
 
   let busy = $state(false);
   let result = $state(null);
@@ -33,7 +33,7 @@
 </script>
 
 <span class="test">
-  <button class="btn secondary small" type="button" onclick={go} disabled={disabled || busy}>{t('common.test')}</button>
+  <button class="btn secondary small" type="button" onclick={go} disabled={disabled || busy}>{label || t('common.test')}</button>
   <CheckResult {result} {busy} busyText={t('common.testing')} />
   {#if error}<span class="err">{error}</span>{/if}
 </span>

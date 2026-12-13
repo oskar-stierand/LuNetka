@@ -41,6 +41,7 @@ export const api = {
   secrets: () => request('GET', '/api/admin/secrets'),
   saveSecrets: (data) => request('PUT', '/api/admin/secrets', data),
   testIntegration: (data) => request('POST', '/api/admin/integrations/test', data),
+  testAlert: (data) => request('POST', '/api/admin/alerts/test', data),
   changePassword: (current, next) => request('POST', '/api/admin/password', { current, new: next }),
   subnets: (addresses = []) =>
     request('GET', `/api/admin/discover/subnets?${addresses.filter(Boolean).map((a) => `address=${encodeURIComponent(a)}`).join('&')}`),

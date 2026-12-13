@@ -69,7 +69,12 @@
     "unknown_monitor": "unknown check type “{type}”",
     "poll_error": "check failed: {error}",
     "integration_ok": "connected",
-    "integration_unauthorized": "{integration} rejected the credentials"
+    "integration_unauthorized": "{integration} rejected the credentials",
+    "alert_sent": "Sent",
+    "alert_not_configured": "Channel is not filled in",
+    "alert_unreachable": "Can’t reach the service",
+    "alert_unauthorized": "The service refused the credentials",
+    "alert_rejected": "The service refused the message (HTTP {status})"
   },
   "setup": {
     "title": "Welcome to LuNeta",
@@ -99,7 +104,8 @@
     "subnet_too_large": "This range is too large. Use /22 or smaller (at most 1022 addresses).",
     "scan_running": "A scan is already running. Wait for it to finish.",
     "scan_failed": "The scan failed.",
-    "field_required": "Device “{node}”: the value “{field}” is missing."
+    "field_required": "Device “{node}”: the value “{field}” is missing.",
+    "alert_ha_service_missing": "Alerts via Home Assistant need a notify service (Settings → Alerts)."
   },
   "common": {
     "back": "Back",
@@ -258,6 +264,7 @@
       "links": "Extra links",
       "general": "General",
       "integrations": "Integrations",
+      "alerts": "Alerts",
       "security": "Password"
     },
     "new_device": "New device",
@@ -387,5 +394,45 @@
     "merge": "Merge",
     "link": "Connect",
     "ignore": "Not the same"
+  },
+  "alerts": {
+    "hint": "LuNeta can send you a message when a device stops responding and again when it is back. Only devices with a check can alert.",
+    "off": "Alerts are off: no channel is turned on.",
+    "rules": "When to alert",
+    "failures": "Report a device as down after (failed checks in a row)",
+    "failures_hint": "With a check every {seconds} s that is about {total} s. A single failed check never alerts.",
+    "recovery": "Also report when a device is back",
+    "language": "Message language",
+    "language_default": "Same as the map ({language})",
+    "channels": "Where to send",
+    "channels_hint": "Turn a channel on, fill it in and try it with “Send test”.",
+    "ntfy_hint": "Free push notifications to your phone through the ntfy app (ntfy.sh or your own server). Subscribe to the same topic in the app; pick a topic name that is hard to guess.",
+    "ntfy_url": "Topic URL",
+    "ntfy_token": "Access token (optional)",
+    "telegram_hint": "Create a bot with @BotFather, send it any message, then enter the bot’s token and your chat ID.",
+    "bot_token": "Bot token",
+    "chat_id": "Chat ID",
+    "home_assistant_hint": "Uses the Home Assistant connection from Integrations and one of its notify services, e.g. the companion app on your phone.",
+    "ha_missing": "Set up Home Assistant under Integrations first.",
+    "ha_service": "Notify service",
+    "webhook_hint": "Sends a JSON POST (event, title, message, devices) to any URL, e.g. an n8n or Home Assistant webhook.",
+    "webhook_url": "Webhook URL",
+    "webhook_saved": "saved ({hint}) — leave empty to keep",
+    "send_test": "Send test",
+    "clear_token": "Remove token",
+    "clear_url": "Remove URL",
+    "save_channels": "Save channels",
+    "save_hint": "Addresses and tokens are saved with “Save channels”; everything else with Save at the top.",
+    "devices": "Which devices alert",
+    "devices_hint": "Devices without a check (static) never alert.",
+    "no_devices": "No device has a check yet.",
+    "all": "All",
+    "none": "None",
+    "channel": {
+      "ntfy": "ntfy (push notifications)",
+      "telegram": "Telegram",
+      "home_assistant": "Home Assistant notification",
+      "webhook": "Webhook"
+    }
   }
 }
