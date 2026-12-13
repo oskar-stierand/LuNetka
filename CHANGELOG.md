@@ -74,7 +74,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 20:44: Roadmap phase for an AI assistant (this commit)
+## 2026-12-13 21:11: Roadmap phase for a macOS app (this commit)
+
+**What changed**
+- `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.
+  The phase covers a menu-bar app with a bundled backend, data in
+  `~/Library/Application Support/LuNeta`, macOS local-network permission,
+  the Tailscale CLI from Tailscale.app, a choice of who can see the map, and
+  a signed, notarized `.dmg` with automatic updates.
+
+**Why**
+- The user wants LuNeta to be installable without GitHub, a terminal or
+  Docker, not only on TrueNAS. Docker and the TrueNAS app stay.
+- Signing and notarization need the Apple Developer Program (99 USD a year);
+  without them macOS warns about or blocks the app.
+- Left open: a Swift wrapper (more native) or pure Python (less code in a
+  second language). It can be decided when the phase starts.
+
+**Verified**
+- Documentation only; no code changed.
+
+## 2026-12-13 20:44: Roadmap phase for an AI assistant (`f0f5b1d`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 6, AI assistant. Publishing moves to phase 7.

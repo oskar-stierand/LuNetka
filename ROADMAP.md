@@ -139,7 +139,32 @@ Rozhodnutí:
 - Odpovědi AI jsou volný text, tedy vědomá výjimka z pravidla „backend posílá
   kódy“.
 
-## Fáze 7: Zveřejnění
+## Fáze 7: Aplikace pro macOS
+
+Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu LuNetu
+do Aplikací a spustím ji. Docker image a TrueNAS aplikace zůstávají.
+
+- [ ] Aplikace v menu baru (ikona LuNety): stav sítě na první pohled,
+      „Otevřít mapu“, „Spouštět po přihlášení“, ukončení. Mapa se otevře
+      v okně aplikace nebo v prohlížeči.
+- [ ] Backend uvnitř aplikace: přibalený Python s LuNetou (bez nutnosti
+      instalovat Python), spuštěný jako proces na pozadí na volném portu.
+- [ ] Data v `~/Library/Application Support/LuNeta` (konfigurace, tajné
+      klíče, později historie). Import ze stávající složky `data/`.
+- [ ] Oprávnění macOS: přístup k místní síti (hledání zařízení, ping)
+      s vysvětlujícím textem; ověřit, že ping funguje bez roota.
+- [ ] Tailscale: najít CLI v aplikaci Tailscale.app (cesta už je ošetřená).
+- [ ] Volba, jestli mapa poslouchá jen na tomto Macu, nebo i v místní síti
+      (aby ji viděli ostatní doma).
+- [ ] Distribuce: podepsané a notarizované `.dmg` (vyžaduje Apple Developer
+      Program, 99 USD ročně), automatické aktualizace (Sparkle), případně
+      Homebrew cask.
+
+Rozhodnutí k vyřešení: obal ve Swiftu (menu bar, WKWebView) nad přibaleným
+Pythonem, nebo čistě Python (py2app / PyInstaller + rumps). Swift dá
+nativnější aplikaci, Python méně kódu ve druhém jazyce.
+
+## Fáze 8: Zveřejnění
 
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
       osobní údaje (Tailscale IP, jména) z historie gitu
