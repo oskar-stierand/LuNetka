@@ -88,7 +88,15 @@ Repo je zatím soukromé.
       připojení socketu)
 - [ ] `/api/healthz` hlásí i stáří posledního měření (odhalí zaseknuté měření)
 - [ ] Minimální instalační parametry: port, úložiště pro `/data`, přepínač
-      „síť hostitele“; vše ostatní se nastaví v průvodci
+      „síť hostitele“; vše ostatní se nastaví v průvodci. Port už image umí:
+      proměnná `LUNETA_PORT` (výchozí 8467), parametr „port“ ji jen nastaví,
+      protože se sítí hostitele mapování portů neexistuje
+- [x] Port nastavitelný přes `LUNETA_PORT` (a `LUNETA_HOST`), výchozí 8467
+      místo přeplněného 8080
+- [x] Funguje za reverzní proxy v podsložce (`https://proxy/luneta/`) bez
+      dalšího nastavení; návod pro Caddy, Nginx (Proxy Manager), Traefik a
+      Tailscale Serve v README. TrueNAS aplikace podsložky samy neobsluhují,
+      podsložka tam znamená proxy aplikaci nebo Tailscale Serve před LuNetou
 
 ## Fáze 4: Upozornění
 

@@ -3,7 +3,10 @@ services:
     build: .
     container_name: luneta
     ports:
-      - "8080:8080"
+      - "8467:8467"           # host:container; to use another host port change the left side
+    environment:
+      LUNETA_PORT: "8467"     # port LuNeta listens on inside the container (with
+                              # network_mode: host this is the port on the NAS itself)
     volumes:
       # config.yaml + secrets.yaml (written by the setup UI; you can also copy
       # config.example.yaml to ./data/config.yaml and edit it by hand)
@@ -22,7 +25,9 @@ services:
     # The `tailscale` CLI must be able to reach tailscaled from inside the
     # container. Easiest: run on the host network and share the host's socket
     # (Linux host with Tailscale installed). Replace `ports:` and `volumes:`
-    # above with:
+    # above with the block below. With host networking there is no port
+    # mapping: LuNeta listens directly on LUNETA_PORT of the host (set it
+    # under `environment:`, e.g. "8080" to keep the old address).
     #
     # network_mode: host
     # volumes:

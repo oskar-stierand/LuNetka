@@ -24,10 +24,17 @@ COPY config.example.yaml ./
 
 # No config is baked in: on first start LuNeta shows the setup screen.
 # config.yaml and secrets.yaml live in the /data volume.
-ENV DATA_DIR=/data
+# LUNETA_PORT / LUNETA_HOST: where LuNeta listens. With `network_mode: host`
+# (needed for LAN discovery) Docker port mapping does not apply, so the port
+# must be set here. The default 8467 is deliberately not the crowded 8080.
+ENV DATA_DIR=/data \
+    LUNETA_PORT=8467 \
+    LUNETA_HOST=0.0.0.0
 VOLUME /data
-EXPOSE 8080
+EXPOSE 8467
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s \
-  CMD curl -fsS http://localhost:8080/api/healthz || exit 1
+  CMD curl -fsS "http://127.0.0.1:${LUNETA_PORT}/api/healthz" || exit 1
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8080"]
+# Shell form so the variables are expanded; `exec` keeps uvicorn as PID 1
+# (it gets SIGTERM directly and shuts down cleanly).
+CMD exec uvicorn backend.main:app --host "$LUNETA_HOST" --port "$LUNETA_PORT"
