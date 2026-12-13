@@ -37,6 +37,21 @@
     "edit_login": "Accedi per modificare",
     "tailscale_ip": "Indirizzo Tailscale"
   },
+  "history": {
+    "title": "Cronologia",
+    "range": "Periodo",
+    "range_24h": "24 h",
+    "range_7d": "7 g",
+    "range_30d": "30 g",
+    "availability": "Disponibilità",
+    "availability_hint": "Quota di controlli in cui il dispositivo era online (i risultati sconosciuti non contano)",
+    "chart": "Latenza e stato nel periodo scelto",
+    "latency": "media {avg} ms · max {max} ms",
+    "no_latency": "Latenza non misurata",
+    "no_data": "Ancora nessun dato. La cronologia viene registrata dai prossimi controlli.",
+    "error": "La cronologia non è disponibile.",
+    "mixed": "in parte non raggiungibile"
+  },
   "monitor": {
     "none": "non monitorato",
     "ping": "Ping",

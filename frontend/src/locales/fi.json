@@ -37,6 +37,21 @@
     "edit_login": "Kirjaudu sisään muokataksesi",
     "tailscale_ip": "Tailscale-osoite"
   },
+  "history": {
+    "title": "Historia",
+    "range": "Jakso",
+    "range_24h": "24 h",
+    "range_7d": "7 pv",
+    "range_30d": "30 pv",
+    "availability": "Saatavuus",
+    "availability_hint": "Osuus tarkistuksista, joissa laite oli verkossa (tuntemattomia tuloksia ei lasketa)",
+    "chart": "Viive ja tila valitulla jaksolla",
+    "latency": "ka. {avg} ms · enint. {max} ms",
+    "no_latency": "Viivettä ei mitata",
+    "no_data": "Ei vielä tietoja. Historiaa tallennetaan seuraavista tarkistuksista alkaen.",
+    "error": "Historia ei ole saatavilla.",
+    "mixed": "osittain alhaalla"
+  },
   "monitor": {
     "none": "ei valvota",
     "ping": "Ping",

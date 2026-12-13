@@ -37,6 +37,21 @@
     "edit_login": "Jelentkezz be a szerkesztéshez",
     "tailscale_ip": "Tailscale-cím"
   },
+  "history": {
+    "title": "Előzmények",
+    "range": "Időszak",
+    "range_24h": "24 ó",
+    "range_7d": "7 nap",
+    "range_30d": "30 nap",
+    "availability": "Elérhetőség",
+    "availability_hint": "Azon ellenőrzések aránya, amikor az eszköz online volt (az ismeretlen eredmények nem számítanak)",
+    "chart": "Késleltetés és állapot a választott időszakban",
+    "latency": "átl. {avg} ms · max. {max} ms",
+    "no_latency": "Nincs mért késleltetés",
+    "no_data": "Még nincs adat. Az előzmények a következő ellenőrzésektől rögzülnek.",
+    "error": "Az előzmények nem érhetők el.",
+    "mixed": "részben elérhetetlen"
+  },
   "monitor": {
     "none": "nincs figyelve",
     "ping": "Ping",

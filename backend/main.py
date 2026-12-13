@@ -6,6 +6,7 @@ built frontend (frontend/dist).
 
 Public (read-only, for the map):
     GET  /api/config  /api/status  /api/healthz  /api/auth
+    GET  /api/history/{node_id}?range=24h|7d|30d
 Setup (only while no admin password exists):
     POST /api/setup/password
 Session:
@@ -18,7 +19,7 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/password    change the admin password
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml and auth.yaml live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml and history.sqlite live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
 """
 from __future__ import annotations
@@ -41,6 +42,7 @@ import yaml
 
 from . import discovery, pollers, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
+from .history import RANGES, History
 from .layout import build_view
 from .migrate import migrate
 from .schema import ConfigError, Issue, parse_config
@@ -83,6 +85,7 @@ class Runtime:
         self.status: dict[str, dict] = {}
         self.last_poll: float | None = None
         self.tailscale = pollers.TailscaleCache()
+        self.history = History(store.data_dir)
         self._wake: asyncio.Event | None = None
 
     def reload(self) -> None:
@@ -111,6 +114,7 @@ class Runtime:
                 status[node_id]["tailscale"] = vpn
         self.status = status
         self.last_poll = time.time()
+        self.history.record(status, self.last_poll)
 
     async def run(self) -> None:
         self._wake = asyncio.Event()
@@ -198,6 +202,7 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+        runtime.history.close()
 
     app = FastAPI(title="LuNeta", lifespan=lifespan)
     app.state.runtime = runtime
@@ -236,6 +241,16 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
     @app.get("/api/status")
     def api_status():
         return JSONResponse(runtime.status)
+
+    @app.get("/api/history/{node_id}")
+    def api_history(node_id: str, range: str = "24h"):
+        """State and latency series of one node plus availability for 24h / 7d / 30d."""
+        cfg = runtime.loaded.config
+        if cfg is None or not any(n.id == node_id for n in cfg.nodes):
+            raise HTTPException(404, "node not found")
+        if range not in RANGES:
+            raise HTTPException(400, "unknown range")
+        return {"node": node_id, **runtime.history.query(node_id, range)}
 
     @app.get("/api/healthz")
     def healthz():

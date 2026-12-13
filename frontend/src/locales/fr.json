@@ -37,6 +37,21 @@
     "edit_login": "Se connecter pour modifier",
     "tailscale_ip": "Adresse Tailscale"
   },
+  "history": {
+    "title": "Historique",
+    "range": "Période",
+    "range_24h": "24 h",
+    "range_7d": "7 j",
+    "range_30d": "30 j",
+    "availability": "Disponibilité",
+    "availability_hint": "Part des vérifications où l’appareil était en ligne (les résultats inconnus ne comptent pas)",
+    "chart": "Latence et état sur la période choisie",
+    "latency": "moy. {avg} ms · max {max} ms",
+    "no_latency": "Latence non mesurée",
+    "no_data": "Pas encore de données. L’historique est enregistré à partir des prochaines vérifications.",
+    "error": "L’historique n’est pas disponible.",
+    "mixed": "en partie hors ligne"
+  },
   "monitor": {
     "none": "non surveillé",
     "ping": "Ping",

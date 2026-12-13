@@ -31,6 +31,7 @@ async function request(method, path, body) {
 export const api = {
   config: () => request('GET', '/api/config'),
   status: () => request('GET', '/api/status'),
+  history: (id, range) => request('GET', `/api/history/${encodeURIComponent(id)}?range=${encodeURIComponent(range)}`),
   auth: () => request('GET', '/api/auth'),
   setupPassword: (password) => request('POST', '/api/setup/password', { password }),
   login: (password) => request('POST', '/api/login', { password }),

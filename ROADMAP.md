@@ -99,9 +99,9 @@ Repo je zatím soukromé.
 
 ## Fáze 5: Historie
 
-- [ ] Ukládání stavu a latence do SQLite v `/data`
-- [ ] Sparklines a procento dostupnosti v detailu uzlu
-- [ ] Mapa i na mobilu (dnes napevno `min-width: 1560px` a dva sloupce nahoře)
+- [x] Ukládání stavu a latence do SQLite v `/data`
+- [x] Sparklines a procento dostupnosti v detailu uzlu
+- [x] Mapa i na mobilu (dnes napevno `min-width: 1560px` a dva sloupce nahoře)
 - [ ] Volitelně `/metrics` pro Prometheus, SNMP poller pro porty switche
 
 ## Fáze 6: AI asistent
