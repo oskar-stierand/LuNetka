@@ -83,7 +83,7 @@ def test_parse_description_ignores_entities():
     ("192.168.0.8", [3389, 445], {}, None, "desktop"),
     ("192.168.0.9", [22], {}, None, "server"),
     ("192.168.0.10", [], {}, "truenas.local", "nas"),
-    ("192.168.0.11", [], {"friendlyName": "[TV] Samsung"}, None, "other"),
+    ("192.168.0.11", [], {"friendlyName": "[TV] Samsung"}, None, "tv"),
 ])
 def test_guess_type(ip, ports, ssdp, host, expected):
     assert d.guess_type(ip, ports, ssdp, host, "192.168.0.1") == expected
@@ -247,3 +247,15 @@ def test_import_rejects(tmp_path, text, code):
         r = c.post("/api/admin/config/import", json={"yaml": text, "apply": True}, headers=H)
         assert r.status_code == 422 and r.json()["issues"][0]["code"] == code
         assert not (tmp_path / "config.yaml.bak").exists()  # nothing was saved
+
+
+@pytest.mark.parametrize("ports,ssdp,host,expected", [
+    ([8001, 8080], {}, None, "tv"),
+    ([], {"deviceType": "urn:schemas-upnp-org:device:MediaRenderer:1", "friendlyName": "[TV] Samsung LED40"}, None, "tv"),
+    ([62078], {}, "apple-tv.local", "phone"),  # hostname alone without "apple tv" text stays a phone guess
+    ([], {"modelName": "Apple TV"}, None, "tv"),
+    ([], {"friendlyName": "Living room", "manufacturer": "LG", "server": "WebOS/4.1"}, None, "tv"),
+    ([], {"modelName": "Pixel", "server": "Android"}, None, "phone"),
+])
+def test_guess_tv(ports, ssdp, host, expected):
+    assert d.guess_type("192.168.0.50", ports, ssdp, host, "192.168.0.1") == expected

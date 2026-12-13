@@ -70,3 +70,14 @@ test('defaultParent takes a 5G modem when there is no router', () => {
   const nodes = [{ id: 'net', type: 'internet', site: 'c' }, { id: 'm', type: 'modem5g', parent: 'net' }, { id: 'sw', type: 'switch', parent: 'm', hub: true }];
   assert.equal(defaultParent(nodes, 'c'), 'm');
 });
+
+import { monitorProblem } from '../src/lib/editing.js';
+
+test('monitorProblem: HA needs an entity, HTTP a URL', () => {
+  assert.equal(monitorProblem(null), null);
+  assert.equal(monitorProblem({ type: 'home_assistant', entity: ' ' }), 'settings.entity_required');
+  assert.equal(monitorProblem({ type: 'home_assistant', entity: 'binary_sensor.x' }), null);
+  assert.equal(monitorProblem({ type: 'http', url: 'http://' }), 'settings.url_required');
+  assert.equal(monitorProblem({ type: 'http', url: 'https://nas.local:8443/x' }), null);
+  assert.equal(monitorProblem({ type: 'ping' }), null);
+});

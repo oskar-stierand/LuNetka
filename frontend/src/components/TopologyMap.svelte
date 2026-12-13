@@ -81,11 +81,7 @@
             lx = hi.cx + ((lo.cx - hi.cx) * (y - hi.cy)) / (lo.cy - hi.cy);
           }
         }
-        // two lanes for the flow animation, one each way, 1.6 px either side
-        const len = Math.hypot(q.cx - p.cx, q.cy - p.cy) || 1;
-        const nx = (-(q.cy - p.cy) / len) * 1.6;
-        const ny = ((q.cx - p.cx) / len) * 1.6;
-        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly, nx, ny };
+        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly };
       });
     if (compact) tick().then(spreadLabels);
   }
@@ -134,6 +130,9 @@
     return () => ro.disconnect();
   });
 
+  // a line to an unreachable device is passive, like the device itself
+  const isOff = (e) => status?.[e.a]?.state === 'down' || status?.[e.b]?.state === 'down'
+    || (e.vpn && status?.[e.b]?.tailscale?.state === 'down');
   const edgeClass = (e) =>
     !neighbours ? '' : e.a === hovered || e.b === hovered ? 'hl' : 'dim';
 </script>
@@ -166,6 +165,7 @@
             class:ts-node={n.type === 'tailscale'}
             class:dim={neighbours && !neighbours.has(id)}
             class:hl={hovered === id}
+            class:off={s?.state === 'down'}
             bind:this={cardEls[id]}
             onmouseenter={() => (hovered = id)}
             onmouseleave={() => (hovered = null)}
@@ -192,13 +192,14 @@
   <div class="map" bind:this={mapEl}>
     <svg class="edges" width={size.w} height={size.h} viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
       {#each lines as e (e.a + '|' + e.b)}
-        <path class="edge {e.kind} {edgeClass(e)}" d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
+        <path class="edge {e.kind} {edgeClass(e)}" class:off={isOff(e)} d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
       {/each}
-      <!-- data flowing both ways on active links; faster links flow faster -->
+      <!-- data flowing inside active links: downlink (parent → device) yellow,
+           uplink ochre; faster links flow faster -->
       {#each lines.filter((e) => isActive(e, status)) as e (e.a + '|' + e.b)}
-        <g class="flow {e.kind} {edgeClass(e)}" style="--dur:{flowSeconds(e)}s">
-          <path class="down" d="M{e.x1 + e.nx} {e.y1 + e.ny} L{e.x2 + e.nx} {e.y2 + e.ny}" />
-          <path class="up" d="M{e.x2 - e.nx} {e.y2 - e.ny} L{e.x1 - e.nx} {e.y1 - e.ny}" />
+        <g class="flow {edgeClass(e)}" style="--dur:{flowSeconds(e)}s">
+          <path class="down" d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
+          <path class="up" d="M{e.x2} {e.y2} L{e.x1} {e.y1}" />
         </g>
       {/each}
     </svg>
@@ -268,6 +269,12 @@
   .sdot.online { background: var(--green); } .sdot.down { background: var(--red); }
   .sdot.unknown { background: var(--amber); } .sdot.static { background: var(--blue); }
   .node.dim { opacity: 0.3; }
+  /* unreachable: a passive, "disabled" look; full again on hover/focus (still clickable) */
+  .node.off { background: var(--bg); border-color: rgba(255, 255, 255, 0.07); box-shadow: none; }
+  .node.off > :not(.sdot) { opacity: 0.45; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s; }
+  .node.off .sdot { opacity: 0.7; }
+  .node.off:hover, .node.off:focus-visible, .node.off.hl { background: var(--panel); border-color: var(--accent); }
+  .node.off:hover > *, .node.off:focus-visible > *, .node.off.hl > * { opacity: 1; filter: none; }
   .node.hl { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74, 168, 255, 0.28); }
   .node.hub { border-color: rgba(74, 168, 255, 0.4); }
   .node.ts-node { border-style: dashed; border-color: rgba(179, 107, 255, 0.55); background: rgba(179, 107, 255, 0.08); }
@@ -279,17 +286,17 @@
   .edge.wifi { stroke: var(--wifi); stroke-dasharray: 7 5; }
   .edge.internet { stroke: var(--net); stroke-dasharray: 2 5; stroke-width: 3; }
   .edge.tailscale { stroke: var(--ts); stroke-dasharray: 9 6; opacity: 0.55; }
+  .edge.off { opacity: 0.22; }
   .edge.dim { opacity: 0.1; } .edge.hl { opacity: 1; stroke-width: 3.4; }
   .flow path {
-    fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 16;
+    fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 3 13;
     animation: flow var(--dur) linear infinite;
   }
-  .flow .up { animation-delay: calc(var(--dur) / -2); }
-  .flow.cable path { stroke: #cfe3ff; } .flow.wifi path { stroke: #c4ffe6; }
-  .flow.internet path { stroke: #ffe2b8; } .flow.tailscale path { stroke: #e6ccff; }
+  .flow .down { stroke: #ffd84a; }
+  .flow .up { stroke: #c98a2e; animation-delay: calc(var(--dur) / -2); }
   .flow { opacity: 0.85; transition: opacity 0.15s; }
   .flow.dim { opacity: 0.08; }
-  @keyframes flow { to { stroke-dashoffset: -16.1; } }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
   @media (prefers-reduced-motion: reduce) { .flow { display: none; } }
 
   .labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }

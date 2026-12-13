@@ -428,6 +428,32 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         cred = data.get("token") or (s.ha_token if kind == "home_assistant" else s.truenas_key)
         return await test_integration(kind, url, cred, bool(data.get("verify_tls", True)))
 
+    @app.get("/api/admin/integrations/home_assistant/entities", dependencies=[Depends(admin)])
+    async def admin_ha_entities(verify_tls: bool = True):
+        """Entities of the connected Home Assistant, for picking a device's entity."""
+        s = store.load_secrets()
+        if not s.ha_url or not s.ha_token:
+            return {"available": False, "reason": "integration_not_configured", "entities": []}
+        try:
+            async with httpx.AsyncClient(verify=verify_tls) as client:
+                r = await client.get(s.ha_url.rstrip("/") + "/api/states", timeout=10,
+                                     headers={"Authorization": f"Bearer {s.ha_token}"})
+        except Exception:
+            return {"available": False, "reason": "integration_unreachable", "entities": []}
+        if r.status_code in (401, 403):
+            return {"available": False, "reason": "integration_unauthorized", "entities": []}
+        if r.status_code != 200:
+            return {"available": False, "reason": "http_status", "status": r.status_code, "entities": []}
+        out = []
+        for e in r.json() if isinstance(r.json(), list) else []:
+            eid = e.get("entity_id")
+            if not eid:
+                continue
+            name = (e.get("attributes") or {}).get("friendly_name") or ""
+            out.append({"id": eid, "name": str(name)[:120], "state": str(e.get("state", ""))[:40]})
+        out.sort(key=lambda x: x["id"])
+        return {"available": True, "entities": out}
+
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,
                        current: str = Body(...), new: str = Body(...)):

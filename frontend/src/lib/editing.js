@@ -14,6 +14,14 @@ export function newMonitor(type) {
   }
 }
 
+/** What a check still needs before it can be saved: a translation key or null. */
+export function monitorProblem(m) {
+  if (!m) return null;
+  if (m.type === 'home_assistant' && !String(m.entity || '').trim()) return 'settings.entity_required';
+  if (m.type === 'http' && !/^https?:\/\/[^/\s]+/i.test(String(m.url || '').trim())) return 'settings.url_required';
+  return null;
+}
+
 const NUMERIC = new Set(['port', 'timeout', 'max_status']);
 
 /** Form values → config values: drop empty strings, convert numbers. */

@@ -1,5 +1,4 @@
 """Configuration model (version 2).
-
 The topology is described by *sites* (one tree each) and *nodes*. Every node
 says where it is plugged in (`parent`) and how (`link`); the tree layout is
 derived from that, so nobody has to arrange rows by hand. `links` holds only
@@ -13,6 +12,8 @@ Both are wrapped by `parse_config()`, which raises `ConfigError`.
 """
 from __future__ import annotations
 
+import contextlib
+
 from typing import Annotated, Any, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -23,7 +24,7 @@ Id = Annotated[str, Field(pattern=ID_PATTERN)]
 LANGUAGES = ("en", "cs")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
-    "pi", "desktop", "laptop", "phone", "tailscale", "other",
+    "pi", "desktop", "laptop", "phone", "tv", "tailscale", "other",
 )
 LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
 
@@ -151,11 +152,22 @@ class ConfigError(Exception):
         super().__init__("; ".join(f"{i['code']} at {i['path']}" for i in issues))
 
 
-def _pydantic_issues(err: ValidationError) -> list[Issue]:
+def _pydantic_issues(err: ValidationError, data: dict | None = None) -> list[Issue]:
     out = []
     for e in err.errors():
-        path = ".".join(str(p) for p in e["loc"])
-        out.append(Issue("invalid_field", path, message=e["msg"]))
+        loc = e["loc"]
+        path = ".".join(str(p) for p in loc)
+        if e["type"] == "missing":
+            # a missing value of a device (e.g. a Home Assistant check without an
+            # entity): name the device and the field, not the pydantic path
+            node = None
+            if len(loc) > 1 and loc[0] == "nodes" and isinstance(loc[1], int):
+                with contextlib.suppress(Exception):
+                    raw = data["nodes"][loc[1]]
+                    node = raw.get("name") or raw.get("id")
+            out.append(Issue("field_required", path, node=node or "?", field=str(loc[-1])))
+        else:
+            out.append(Issue("invalid_field", path, message=e["msg"]))
     return out
 
 
@@ -219,7 +231,7 @@ def parse_config(data: Any) -> Config:
     try:
         cfg = Config.model_validate(data)
     except ValidationError as e:
-        raise ConfigError(_pydantic_issues(e)) from None
+        raise ConfigError(_pydantic_issues(e, data)) from None
     issues = semantic_issues(cfg)
     if issues:
         raise ConfigError(issues)

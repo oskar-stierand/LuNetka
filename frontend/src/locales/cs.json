@@ -98,7 +98,8 @@
     "subnet_not_private": "Prohledat jde jen domácí / privátní síť (např. 192.168.x.x, 10.x.x.x).",
     "subnet_too_large": "Rozsah je příliš velký. Použijte /22 nebo menší (nejvýš 1022 adres).",
     "scan_running": "Hledání už běží. Počkejte, až doběhne.",
-    "scan_failed": "Hledání selhalo."
+    "scan_failed": "Hledání selhalo.",
+    "field_required": "Zařízení „{node}“: chybí hodnota „{field}“."
   },
   "common": {
     "back": "Zpět",
@@ -128,6 +129,7 @@
     "desktop": "Stolní počítač",
     "laptop": "Notebook",
     "phone": "Telefon / tablet",
+    "tv": "Televize / multimédia",
     "tailscale": "Tailscale",
     "other": "Jiné"
   },
@@ -310,7 +312,13 @@
     "add_here": "přidat zařízení sem",
     "site_empty": "Zatím tu nejsou žádná zařízení.",
     "tailscale": "Adresa v Tailscale (nepovinné)",
-    "tailscale_hint": "IP nebo jméno zařízení ve vašem tailnetu. Mapa k němu pak nakreslí čáru z Tailscale a ukáže jeho stav ve VPN. Když je adresa zařízení přímo jeho Tailscale IP, LuNeta to pozná sama."
+    "tailscale_hint": "IP nebo jméno zařízení ve vašem tailnetu. Mapa k němu pak nakreslí čáru z Tailscale a ukáže jeho stav ve VPN. Když je adresa zařízení přímo jeho Tailscale IP, LuNeta to pozná sama.",
+    "entity_required": "Vyberte entitu z Home Assistantu, jejíž stav má LuNeta číst.",
+    "url_required": "Zadejte adresu ke kontrole, např. http://192.168.1.10:8123.",
+    "entity_now": "teď: {state}",
+    "entities_loading": "Načítám entity z Home Assistantu…",
+    "entities_unavailable": "Entity nejde načíst: {reason}. ID entity můžete i tak napsat ručně.",
+    "entities_hint": "Začněte psát: {count} entit z vašeho Home Assistantu."
   },
   "discover": {
     "find": "Najít zařízení v síti",

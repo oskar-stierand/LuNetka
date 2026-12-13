@@ -82,7 +82,7 @@ def test_monitor_needs_target():
 def test_http_monitor_requires_url():
     d = minimal()
     d["nodes"][2]["monitor"] = {"type": "http"}
-    assert codes(d) == ["invalid_field"]
+    assert codes(d) == ["field_required"]  # a missing value names the device and field
 
 
 def test_extra_link_to_unknown_node():

@@ -1,12 +1,20 @@
 <script>
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { cleanMonitor, defaultParent, descendants, siteOf } from '../../lib/editing.js';
+  import { cleanMonitor, defaultParent, descendants, monitorProblem, siteOf } from '../../lib/editing.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
 
   /** node: form copy (with fieldRows); nodes: all draft nodes; sites: draft sites */
   let { node = $bindable(), nodes, sites, onapply, oncancel, ondelete } = $props();
+
+  // a check that cannot work yet (HA without entity, HTTP without URL) blocks "Done"
+  const problem = $derived(monitorProblem(node.monitor));
+  let tried = $state(false);
+  function done() {
+    tried = true;
+    if (!problem) onapply();
+  }
 
   const ALL_TYPES = ['internet', 'modem5g', ...DEVICE_TYPES.filter((x) => x !== 'other'), 'tailscale', 'other'];
   const blocked = $derived(descendants(nodes, node.id));
@@ -73,7 +81,7 @@
     <small>{t('settings.tailscale_hint')}</small></label>
   <label class="check"><input type="checkbox" bind:checked={node.hub} />{t('settings.hub')}</label>
 
-  <MonitorFields bind:monitor={node.monitor} address={node.address} />
+  <MonitorFields bind:monitor={node.monitor} address={node.address} showErrors={tried} />
   {#if node.monitor}<TestButton node={testNode} />{/if}
 
   <h4>{t('settings.fields')}</h4>
@@ -94,8 +102,9 @@
     {/if}
     <span class="spacer"></span>
     <button class="btn secondary" type="button" onclick={oncancel}>{t('common.cancel')}</button>
-    <button class="btn" type="button" onclick={onapply}>{t('common.done')}</button>
+    <button class="btn" type="button" onclick={done}>{t('common.done')}</button>
   </div>
+  {#if tried && problem}<p class="err" role="alert">{t(problem)}</p>{/if}
   {#if hasChildren && ondelete}<p class="hint">{t('settings.delete_has_children')}</p>{/if}
 </div>
 
@@ -103,4 +112,5 @@
   .form { border-color: var(--accent); }
   h4 { font-size: 13px; margin: 18px 0 4px; }
   .frow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }
+  .err { color: var(--red); font-size: 12.5px; margin: 8px 0 0; text-align: right; }
 </style>

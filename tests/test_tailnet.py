@@ -152,3 +152,36 @@ def test_matches_api(tmp_path, monkeypatch):
         next(n for n in cfg["nodes"] if n["id"] == "nas")["tailscale"] = "100.70.10.10"
         assert c.put("/api/admin/config", json=cfg, headers=H).status_code == 200
         assert next(n for n in c.get("/api/config").json()["config"]["nodes"] if n["id"] == "nas")["tailscale"]
+
+
+def test_missing_field_names_the_device():
+    from backend.schema import ConfigError
+    with pytest.raises(ConfigError) as e:
+        parse_config({"version": 2, "sites": [{"id": "s", "name": "S"}],
+                      "nodes": [{"id": "cam", "name": "Kamera", "site": "s", "monitor": {"type": "home_assistant"}}]})
+    assert e.value.issues == [{"code": "field_required", "path": "nodes.0.monitor.home_assistant.entity",
+                               "params": {"node": "Kamera", "field": "entity"}}]
+
+
+def test_ha_entities_api(tmp_path, monkeypatch):
+    import httpx
+
+    class FakeClient:
+        def __init__(self, **kw): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url, **kw):
+            assert url == "http://ha:8123/api/states"
+            return httpx.Response(200, json=[
+                {"entity_id": "switch.b", "state": "on", "attributes": {"friendly_name": "B"}},
+                {"entity_id": "binary_sensor.a", "state": "off", "attributes": {}}])
+
+    with make(tmp_path, config().model_dump(mode="json", exclude_none=True)) as c:
+        setup_admin(c)
+        url = "/api/admin/integrations/home_assistant/entities"
+        assert c.get(url).json() == {"available": False, "reason": "integration_not_configured", "entities": []}
+        c.put("/api/admin/secrets", json={"home_assistant": {"url": "http://ha:8123", "token": "t"}}, headers=H)
+        monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
+        r = c.get(url).json()
+        assert r["available"] and [e["id"] for e in r["entities"]] == ["binary_sensor.a", "switch.b"]
+        assert r["entities"][1] == {"id": "switch.b", "name": "B", "state": "on"}

@@ -73,7 +73,63 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 11:33: Map: link labels in the gaps, animated data flow (this commit)
+## 2026-12-13 11:57: Flow inside the line, passive unreachable devices, HA entity picker, TV type (this commit)
+
+**What:**
+- **Data flow inside the line** (`TopologyMap.svelte`): the two flow lanes
+  1.6 px either side of the line are gone; both directions now run on the line
+  itself, thinner than it (1.5 px vs 2.2 px). Downlink (parent → device, the
+  path drawn from `a` to `b`) is yellow `#ffd84a`, uplink ochre `#c98a2e`,
+  half a period apart so the dots do not overlap.
+- **Unreachable devices look passive** (`.node.off`, `status.state === 'down'`):
+  darker opaque background (lines must not show through), faint border, no
+  shadow, contents greyed and at 45 % (the red status dot stays visible). Full
+  look again on hover/focus/highlight; still clickable to open the detail and
+  edit. Lines to them are faint too (`.edge.off`), and carry no flow anyway.
+- **Check validation in the device form** (`editing.js monitorProblem`,
+  `DeviceForm.svelte`, `MonitorFields.svelte`): "Done" is blocked for a Home
+  Assistant check without an entity and an HTTP check without a URL, with the
+  field marked and a message. Before, the empty entity was dropped by
+  `cleanMonitor` and saving answered the raw pydantic text "Invalid value: Field
+  required (nodes.16.monitor.home_assistant.entity)".
+- **Readable missing-value issue** (`schema._pydantic_issues`): pydantic's
+  `missing` errors become `field_required {node, field}` with the device's name
+  (looked up in the raw data by index) instead of `invalid_field` with the path.
+- **Home Assistant entity picker**: `GET /api/admin/integrations/home_assistant/entities`
+  lists `/api/states` of the connected HA (`{id, name, state}`, sorted) with the
+  stored credentials, or `{available: false, reason}` (`integration_not_configured`,
+  `_unreachable`, `_unauthorized`, `http_status`). The entity field offers them
+  via a `<datalist>` and shows the picked entity's name and current state; when
+  listing fails it says why and the ID can still be typed.
+- **New device type `tv`** ("TV / media player", "Televize / multimédia") with
+  its own icon, in the device form and the wizard. `guess_type` recognises TVs
+  and streaming boxes (DLNA MediaRenderer, "[TV]", Samsung/Tizen, LG webOS, Sony
+  Bravia, Android TV, Apple TV, Chromecast, Roku, Fire TV, or port 8001 — now
+  probed — Samsung's remote API), checked before the phone guesses so
+  "Android TV" is not a phone.
+
+**Why:** user feedback on the live map and settings. The flow lanes beside
+the line looked like the line had widened and white was too harsh; direction
+colours make up/down readable. Unreachable devices drew as much attention as
+working ones. The HA error came from a device added with an HA check but no
+entity: the form must say what is missing before saving, and typing entity IDs
+by heart is impractical, hence the picker. A TV type was requested; the user's
+map has a Samsung TV and an Apple TV that were "other".
+
+**Verified:** pytest 127 passed (new: `field_required` naming the device, HA
+entities API incl. not configured, TV guesses; the old expectations "missing URL
+→ invalid_field" and "[TV] Samsung → other" updated); `npm test` 27 passed
+(`monitorProblem`); check:i18n; build. On the user's running map: yellow/ochre
+dots inside the lines; Samsung TV, OFFICE-PC, GAMING-PC passive and full again on
+hover. On a copy of the config: "Done" with an empty entity stays open with
+the message, the entity field says HA is not configured.
+
+**Known limitations:** the user's LuNeta has no Home Assistant credentials yet
+(Settings → Integrations), so the picker shows "not configured" until they are
+set. Existing devices keep their type; the Samsung TV and Apple TV have to be
+switched to TV by hand.
+
+## 2026-12-13 11:33: Map: link labels in the gaps, animated data flow (`3966ba1`)
 
 **What:**
 - `frontend/src/lib/flow.js` (new, pure, tested in `tests/flow.test.js`):

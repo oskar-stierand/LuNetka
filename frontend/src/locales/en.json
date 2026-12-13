@@ -98,7 +98,8 @@
     "subnet_not_private": "Only home / private networks can be scanned (e.g. 192.168.x.x, 10.x.x.x).",
     "subnet_too_large": "This range is too large. Use /22 or smaller (at most 1022 addresses).",
     "scan_running": "A scan is already running. Wait for it to finish.",
-    "scan_failed": "The scan failed."
+    "scan_failed": "The scan failed.",
+    "field_required": "Device “{node}”: the value “{field}” is missing."
   },
   "common": {
     "back": "Back",
@@ -128,6 +129,7 @@
     "desktop": "Desktop PC",
     "laptop": "Laptop",
     "phone": "Phone / tablet",
+    "tv": "TV / media player",
     "tailscale": "Tailscale",
     "other": "Other"
   },
@@ -310,7 +312,13 @@
     "add_here": "add device here",
     "site_empty": "No devices here yet.",
     "tailscale": "Tailscale address (optional)",
-    "tailscale_hint": "Its IP or name in your tailnet. The map then shows a Tailscale line to it and its VPN state. LuNeta fills this in itself when the device’s address is its Tailscale IP."
+    "tailscale_hint": "Its IP or name in your tailnet. The map then shows a Tailscale line to it and its VPN state. LuNeta fills this in itself when the device’s address is its Tailscale IP.",
+    "entity_required": "Pick the Home Assistant entity whose state LuNeta should read.",
+    "url_required": "Enter the address to check, e.g. http://192.168.1.10:8123.",
+    "entity_now": "now: {state}",
+    "entities_loading": "Loading entities from Home Assistant…",
+    "entities_unavailable": "Can’t list entities: {reason}. You can still type the entity ID.",
+    "entities_hint": "Start typing: {count} entities from your Home Assistant."
   },
   "discover": {
     "find": "Find devices on the network",

@@ -36,7 +36,7 @@ DESCRIPTION_MAX_BYTES = 64 * 1024
 PROBE_PORTS = {
     22: "ssh", 80: "http", 443: "https", 445: "smb", 548: "afp", 554: "rtsp", 631: "ipp",
     1883: "mqtt", 2049: "nfs", 3389: "rdp", 5000: "dsm", 5001: "dsm-https", 8006: "proxmox",
-    8123: "home-assistant", 9100: "printer", 32400: "plex", 62078: "apple-device",
+    8001: "samsung-tv", 8123: "home-assistant", 9100: "printer", 32400: "plex", 62078: "apple-device",
 }
 
 
@@ -266,6 +266,11 @@ def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gate
         return "ap"
     if any(k in text for k in ("truenas", "synology", "qnap", "diskstation")):
         return "nas"
+    # TVs and streaming boxes: DLNA renderers, smart-TV brands, Samsung's remote API port
+    if 8001 in p or any(k in text for k in (
+            "mediarenderer", "[tv]", "smart tv", "smarttv", "android tv", "apple tv", "appletv",
+            "bravia", "webos", "tizen", "chromecast", "roku", "fire tv")):
+        return "tv"
     if 62078 in p:  # Apple lockdown port: iPhone / iPad, sometimes a Mac
         return "laptop" if "mac" in text else "phone"
     if any(k in text for k in ("iphone", "ipad", "android")):

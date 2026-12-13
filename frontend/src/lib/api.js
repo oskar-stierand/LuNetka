@@ -48,6 +48,7 @@ export const api = {
   scanJob: (id) => request('GET', `/api/admin/discover/lan/${encodeURIComponent(id)}`),
   tailscaleDevices: () => request('GET', '/api/admin/discover/tailscale'),
   tailscaleMatches: () => request('GET', '/api/admin/tailscale/matches'),
+  haEntities: (verifyTls = true) => request('GET', `/api/admin/integrations/home_assistant/entities?verify_tls=${verifyTls}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',
 };
