@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,62}$"
 Id = Annotated[str, Field(pattern=ID_PATTERN)]
 
-LANGUAGES = ("en", "cs")
+LANGUAGES = ("en", "cs", "de", "es", "fr", "it", "hu", "nb", "pl", "fi", "ja", "zh")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
     "pi", "desktop", "laptop", "phone", "tv", "streamer", "tailscale", "other",

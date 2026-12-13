@@ -74,7 +74,40 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 12:25: Children arranged in an arc around their parent (this commit)
+## 2026-12-13 12:39: Ten more languages (this commit)
+
+**What changed**
+- New UI languages: German, Spanish, French, Italian, Hungarian, Norwegian
+  (bokmål, `nb`), Polish, Finnish, Japanese and Simplified Chinese. Each is a
+  full translation of `en.json` in `frontend/src/locales/<code>.json`.
+- `i18n.svelte.js` registers them; each language is listed under its own name
+  (Deutsch, 日本語, 中文（简体）…). Browser tags `no` and `nn` map to `nb`.
+- `backend/schema.py` `LANGUAGES` lists all 12 codes, so any of them can be the
+  default language in Settings.
+- `scripts/check-i18n.js` now also reports strings whose `{placeholders}`
+  differ from English, and exits 1 on any difference.
+- `test_unknown_language_rejected` uses `xx`, because `de` is now supported.
+
+**Why**
+- The user asked for the common languages. The i18n layer was already generic
+  (one JSON catalog per language), so adding languages needed no new mechanism.
+- Ten new hand-written catalogs make a broken placeholder (e.g. a translated
+  `{count}`) likely; it would show as raw text, so the check guards it.
+- Norwegian is bokmål, the written standard most people use; Chinese is
+  Simplified (mainland). Traditional Chinese or nynorsk could be added later.
+- Brand names (Tailscale, Home Assistant, TrueNAS, LuNeta) stay untranslated.
+
+**Verified**
+- `check:i18n`: 0 missing, 0 extra, 0 placeholder mismatches in all 11 locales.
+- pytest 129 passed; npm test 29 passed; build OK.
+- In the browser, switching to Japanese and German translates the map and the
+  header layout holds.
+
+**Known limitations**
+- The translations were not reviewed by native speakers; some wording may feel
+  machine-like.
+
+## 2026-12-13 12:25: Children arranged in an arc around their parent (`8743d6e`)
 
 **What:**
 - `flow.arcOffsets(parent, children)` (pure, tested): for three or more

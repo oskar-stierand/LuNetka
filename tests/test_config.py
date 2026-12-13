@@ -49,7 +49,7 @@ def test_unknown_field_rejected():
 
 
 def test_unknown_language_rejected():
-    assert "invalid_field" in codes(minimal(language="de"))
+    assert "invalid_field" in codes(minimal(language="xx"))
 
 
 def test_duplicate_node_id():

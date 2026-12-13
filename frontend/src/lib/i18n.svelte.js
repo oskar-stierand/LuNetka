@@ -7,12 +7,35 @@
 // reports missing or extra keys.
 import en from '../locales/en.json';
 import cs from '../locales/cs.json';
+import de from '../locales/de.json';
+import es from '../locales/es.json';
+import fr from '../locales/fr.json';
+import it from '../locales/it.json';
+import pl from '../locales/pl.json';
+import hu from '../locales/hu.json';
+import fi from '../locales/fi.json';
+import nb from '../locales/nb.json';
+import ja from '../locales/ja.json';
+import zh from '../locales/zh.json';
 
+// Each language under its own name, so people find theirs.
 export const LANGUAGES = [
   { code: 'en', name: 'English', locale: 'en-GB' },
   { code: 'cs', name: 'Čeština', locale: 'cs-CZ' },
+  { code: 'de', name: 'Deutsch', locale: 'de-DE' },
+  { code: 'es', name: 'Español', locale: 'es-ES' },
+  { code: 'fr', name: 'Français', locale: 'fr-FR' },
+  { code: 'it', name: 'Italiano', locale: 'it-IT' },
+  { code: 'hu', name: 'Magyar', locale: 'hu-HU' },
+  { code: 'nb', name: 'Norsk', locale: 'nb-NO' },
+  { code: 'pl', name: 'Polski', locale: 'pl-PL' },
+  { code: 'fi', name: 'Suomi', locale: 'fi-FI' },
+  { code: 'ja', name: '日本語', locale: 'ja-JP' },
+  { code: 'zh', name: '中文（简体）', locale: 'zh-CN' },
 ];
-const MESSAGES = { en, cs };
+const MESSAGES = { en, cs, de, es, fr, it, hu, nb, pl, fi, ja, zh };
+// browser tags that mean a language we have under another code
+const ALIASES = { no: 'nb', nn: 'nb' };
 const STORAGE_KEY = 'luneta.lang';
 const FALLBACK = 'en';
 
@@ -30,7 +53,8 @@ function savedLanguage() {
 
 function browserLanguage() {
   for (const tag of navigator.languages || [navigator.language]) {
-    const code = supported(String(tag || '').slice(0, 2).toLowerCase());
+    const two = String(tag || '').slice(0, 2).toLowerCase();
+    const code = supported(ALIASES[two] || two);
     if (code) return code;
   }
   return null;
