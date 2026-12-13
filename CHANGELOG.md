@@ -74,7 +74,49 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 12:20: Logo and header, resizable locations, labels without overlaps (this commit)
+## 2026-12-13 12:25: Children arranged in an arc around their parent (this commit)
+
+**What:**
+- `flow.arcOffsets(parent, children)` (pure, tested): for three or more
+  children in one row below their parent, a vertical offset per child so they
+  sit on a half-ellipse around the parent's lower half. Vertical radius =
+  max(row distance, min(0.32 × half the row's width, row distance + 150 px)):
+  outer children are lifted towards the parent's height, the middle ones are
+  lowered so a wide row still gets a visible arc.
+- `TopologyMap.arrange()` (called at the start of every `measure()`): per
+  location and row, groups the children by parent and applies the offsets as
+  the cards' CSS `translate`. Lifts never go into another card (12 px margin,
+  siblings already placed included) or above the location's heading; they are
+  reduced in 4 px steps until free. The row gets `margin-bottom` equal to its
+  largest lowering, so the arc stays inside the location box. Positions are read
+  with `offsetLeft/Top` (`layoutBox`), which ignore `translate`, so the
+  arrangement is stable between measurements; `translate` is excluded from the
+  card transition because lines are measured right after it is set. Lines,
+  labels and the flow follow, as they are measured from the DOM.
+- Not applied to a row that wraps (a location narrowed into a grid), on phones,
+  or to parents with fewer than three children.
+
+**Why:** user request: devices plugged into a router or switch should
+surround it in a 180° arc on its lower half when the location is wide enough,
+instead of one long flat row with long shallow lines to the outer devices. A
+first version only lifted the outer children; on a wide row (row distance
+~130 px, row ~1300 px wide) that was a flat line with the outer cards jumping
+up, so the middle is lowered too.
+
+**Verified:** `npm test` 29 passed (`arcOffsets`: symmetric, middle lowered,
+outer lifted, never above the parent, no extra depth on a narrow row, fewer
+than three children flat); pytest 129; check:i18n; build. On a copy of the
+user's config without location widths at 2000 px: Doma's seven devices form the
+arc (Samsung TV and MacBook lifted 8 px, the middle lowered up to 100 px), no
+card over another, no label over a card, every card inside its location. Phone
+(375 px): no offsets, no extra margins.
+
+**Known limitations:** the user's Doma currently has a width that wraps the
+last device into a second row, so it keeps the grid until widened or reset to
+automatic. The arc is per parent and row; very crowded locations get smaller
+lifts where cards would collide.
+
+## 2026-12-13 12:20: Logo and header, resizable locations, labels without overlaps (`79135b3`)
 
 **What:**
 - **Logo** (`components/Logo.svelte`, `public/favicon.svg`, linked in

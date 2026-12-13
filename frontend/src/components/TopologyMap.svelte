@@ -3,7 +3,7 @@
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
   import { t } from '../lib/i18n.svelte.js';
-  import { flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
+  import { arcOffsets, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -93,10 +93,72 @@
     return set;
   });
 
+  // Position of a card in the map as laid out, ignoring its own lift (offset*
+  // ignore transforms/translate), so arranging is stable between measurements.
+  function layoutBox(el) {
+    let x = 0, y = 0, e = el;
+    while (e && e !== mapEl) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2, w: el.offsetWidth };
+  }
+
+  // Children of a router/switch/… wrap around its lower half when they fit in
+  // one row (arcOffsets): outer ones are lifted towards the parent — never into
+  // another card or above the location's heading — and the middle ones are
+  // lowered, with that much extra room added below the row. Wrapped rows and
+  // phones keep the flat grid.
+  function arrange(compact) {
+    const off = {};
+    for (const el of mapEl.querySelectorAll('.level')) el.style.marginBottom = '';
+    if (!compact) {
+      for (const site of view.sites) {
+        const head = mapEl.querySelector(`section.tree[aria-label="${CSS.escape(site.name)}"] .thead`);
+        const top = head ? layoutBox(head).b + 8 : -Infinity;
+        for (let i = 1; i < site.levels.length; i++) {
+          // fresh boxes: rows above may have grown
+          const box = (id) => (cardEls[id] ? layoutBox(cardEls[id]) : null);
+          const eff = (id) => { const b = box(id); const o = off[id] || 0; return b && { ...b, t: b.t + o, b: b.b + o, cy: b.cy + o }; };
+          const groups = {};
+          for (const id of site.levels[i]) {
+            const p = nodes[id]?.parent;
+            if (p && cardEls[p] && cardEls[id]) (groups[p] ||= []).push(id);
+          }
+          let sink = 0;
+          const placed = [];
+          for (const [p, ids] of Object.entries(groups)) {
+            const kids = ids.map(box);
+            if (new Set(kids.map((k) => Math.round(k.t))).size > 1) continue; // wrapped
+            const want = arcOffsets(eff(p), kids);
+            const others = Object.keys(cardEls).filter((id) => !ids.includes(id) && cardEls[id]).map(eff);
+            ids.forEach((id, k) => {
+              let o = want[k];
+              const b = kids[k];
+              const hits = (v) => b.t + v < top || [...others, ...placed].some((x) =>
+                b.l - 12 < x.r && x.l < b.r + 12 && b.t + v - 12 < x.b && x.t < b.b + v + 12);
+              while (o < 0 && hits(o)) o += 4;
+              if (o) off[id] = o;
+              if (o > sink) sink = o;
+              placed.push({ ...b, t: b.t + o, b: b.b + o });
+            });
+          }
+          if (sink) {
+            const level = cardEls[site.levels[i][0]]?.parentElement;
+            if (level) level.style.marginBottom = `${sink}px`;
+          }
+        }
+      }
+    }
+    for (const [id, el] of Object.entries(cardEls)) {
+      if (!el) continue;
+      const v = off[id] ? `0 ${off[id]}px` : '';
+      if (el.style.translate !== v) el.style.translate = v;
+    }
+  }
+
   function measure() {
     if (!mapEl) return;
     const mr = mapEl.getBoundingClientRect();
     const compact = window.matchMedia(COMPACT).matches;
+    arrange(compact);
     // offset*, not scroll*: the svg itself would keep scrollHeight from shrinking
     size = { w: mapEl.offsetWidth, h: mapEl.offsetHeight };
     const box = (el) => {
@@ -329,7 +391,9 @@
   .node {
     position: relative; width: 176px; text-align: left; font: inherit; color: var(--text);
     display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 11px 22px 11px 44px; cursor: pointer; transition: 0.15s;
+    border-radius: var(--radius); padding: 11px 22px 11px 44px; cursor: pointer;
+    /* not `translate` (the arc lift): lines are measured right after it is set */
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s, background 0.15s;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
   .node:hover, .node:focus-visible { border-color: var(--accent); transform: translateY(-1px); outline: none; }

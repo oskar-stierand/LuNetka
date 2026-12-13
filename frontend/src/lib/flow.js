@@ -91,3 +91,24 @@ export function placeLabel(seg, at, size, obstacles, pad = 3) {
   }
   return at; // nowhere free: keep the preferred point
 }
+
+/**
+ * Arc layout: where each child of one parent goes so the children wrap around
+ * the parent's lower half (a half-ellipse) instead of a flat row.
+ * parent {cx, cy}; children [{cx, cy, w}] all on one row below it.
+ * Returns a vertical offset in px per child: negative = lifted (the outer ones,
+ * towards the parent's height), positive = lowered (the middle ones, so the arc
+ * has some depth on a wide row; the row needs that much extra room below).
+ */
+export function arcOffsets(parent, children, { flat = 0.32, maxExtra = 150 } = {}) {
+  if (children.length < 3) return children.map(() => 0);
+  const depth = children[0].cy - parent.cy;
+  if (depth <= 0) return children.map(() => 0);
+  const reach = Math.max(...children.map((c) => Math.abs(c.cx - parent.cx) + c.w / 2));
+  // vertical radius: proportional to the width, at least the row distance
+  const v = Math.max(depth, Math.min(reach * flat, depth + maxExtra));
+  return children.map((c) => {
+    const t = (c.cx - parent.cx) / reach;
+    return Math.round(v * Math.sqrt(Math.max(0, 1 - t * t)) - depth);
+  });
+}

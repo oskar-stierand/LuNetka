@@ -67,3 +67,21 @@ test('placeLabel keeps a free spot and slides off cards and other labels', () =>
   // nothing free at all → keeps the preferred point
   assert.deepEqual(placeLabel(seg, { lx: 0, ly: 100 }, size, [{ l: -500, r: 500, t: -10, b: 210 }]), { lx: 0, ly: 100 });
 });
+
+import { arcOffsets } from '../src/lib/flow.js';
+
+test('arcOffsets: middle lowered, outer lifted, symmetric', () => {
+  const parent = { cx: 500, cy: 0 };
+  const kids = [100, 300, 500, 700, 900].map((cx) => ({ cx, cy: 130, w: 180 }));
+  const off = arcOffsets(parent, kids);
+  assert.ok(off[2] > 0, 'middle goes down');
+  assert.ok(off[0] < 0, 'outer goes up');
+  assert.equal(off[0], off[4]);
+  assert.equal(off[1], off[3]);
+  assert.ok(off[0] < off[1] && off[1] < off[2]);
+  assert.ok(130 + off[0] > 0, 'never above the parent');
+  // narrow row: no extra depth, middle stays
+  const narrow = [400, 500, 600].map((cx) => ({ cx, cy: 130, w: 90 }));
+  assert.equal(arcOffsets(parent, narrow)[1], 0);
+  assert.deepEqual(arcOffsets(parent, kids.slice(0, 2)), [0, 0]);
+});
