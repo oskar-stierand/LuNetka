@@ -2,8 +2,12 @@
   import { t } from '../lib/i18n.svelte.js';
   import { statusText } from '../lib/status.js';
   import NodeHistory from './NodeHistory.svelte';
+  import LinkInfo from './LinkInfo.svelte';
 
-  let { node = null, status = null, onclose, onedit, canEdit = false } = $props();
+  // parent: the node this one is plugged into; mine: this browser is this device
+  // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
+  let { node = null, status = null, parent = null, mine = false, nameOf = (id) => id, ondone = null,
+    onclose, onedit, canEdit = false } = $props();
 
   function onkeydown(e) {
     if (e.key === 'Escape' && node) onclose?.();
@@ -40,6 +44,9 @@
     {#each Object.entries(node.fields || {}) as [k, v] (k)}
       <div class="row"><span class="k">{k}</span><span class="v mono">{v}</span></div>
     {/each}
+    {#if node.parent}
+      <LinkInfo {node} {parent} link={status?.link} {mine} {nameOf} {ondone} />
+    {/if}
     {#if node.monitor}<NodeHistory nodeId={node.id} />{/if}
     {#if onedit}
       <button class="btn secondary small edit" type="button" onclick={() => onedit(node.id)}>

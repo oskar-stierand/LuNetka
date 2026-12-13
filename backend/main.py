@@ -7,6 +7,12 @@ built frontend (frontend/dist).
 Public (read-only, for the map):
     GET  /api/config  /api/status  /api/healthz  /api/auth
     GET  /api/history/{node_id}?range=24h|7d|30d
+Browser speed test (public, capped; see backend/speedtest.py):
+    GET  /api/speedtest/whoami     which node this browser is
+    POST /api/speedtest            start a test → token
+    GET  /api/speedtest/{token}/down?bytes=N   random bytes
+    POST /api/speedtest/{token}/up             upload body, timed by the server
+    POST /api/speedtest/{token}/done           store the result at the client's node
 Setup (only while no admin password exists):
     POST /api/setup/password
 Session:
@@ -20,7 +26,7 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/password    change the admin password
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml and history.sqlite live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite and links.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
 """
 from __future__ import annotations
@@ -37,17 +43,18 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, discovery, pollers, tailnet
+from . import alerts, discovery, linkspeed, pollers, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
 from .migrate import migrate
+from .speedtest import SpeedTestError, SpeedTests, download_mbit
 from .schema import ALERT_CHANNELS, AlertSettings, Config, ConfigError, Issue, parse_config
 from .store import LoadResult, Secrets, Store, dump_config
 
@@ -82,7 +89,7 @@ def _clients() -> tuple[httpx.AsyncClient, httpx.AsyncClient]:
 class Runtime:
     """Holds the loaded config, the latest statuses and runs the poll loop."""
 
-    def __init__(self, store: Store):
+    def __init__(self, store: Store, linkspeed_enabled: bool = True):
         self.store = store
         self.loaded = LoadResult("setup")
         self.status: dict[str, dict] = {}
@@ -90,6 +97,8 @@ class Runtime:
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
+        self.linkspeed = linkspeed.LinkSpeed(store.data_dir, enabled=linkspeed_enabled)
+        self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
         self._wake: asyncio.Event | None = None
 
     def reload(self) -> None:
@@ -116,6 +125,9 @@ class Runtime:
         if use_ts:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
+        # link speeds: background work is only started here, never awaited
+        await self.linkspeed.refresh(cfg, status, ctx.client)
+        self.linkspeed.attach(status)
         self.status = status
         await self.alerts.observe(cfg, status)
         self.last_poll = time.time()
@@ -192,7 +204,8 @@ def _issues_response(issues: list[Issue], status: int = 422) -> JSONResponse:
 
 def create_app(store: Store | None = None, start_polling: bool = True) -> FastAPI:
     store = store or default_store()
-    runtime = Runtime(store)
+    runtime = Runtime(store, linkspeed_enabled=start_polling)
+    speedtests = SpeedTests()
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
     scans: dict[str, discovery.ScanJob] = {}
@@ -207,6 +220,7 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+        await runtime.linkspeed.close()
         runtime.history.close()
 
     app = FastAPI(title="LuNeta", lifespan=lifespan)
@@ -263,7 +277,83 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         age = round(time.time() - runtime.last_poll, 1) if runtime.last_poll else None
         return {"ok": True, "state": runtime.loaded.state,
                 "nodes": len(cfg.nodes) if cfg else 0,
-                "polled": len(runtime.status), "last_poll_age_s": age}
+                "polled": len(runtime.status), "last_poll_age_s": age,
+                "linkspeed": runtime.linkspeed.diag}
+
+    # ------------------------------------------------------------ browser speed test
+    def client_ip(request: Request) -> str:
+        return linkspeed.normalize_ip(request.client.host if request.client else "")
+
+    async def client_node(ip: str) -> tuple[str | None, bool]:
+        cfg = runtime.loaded.config
+        local = linkspeed.is_local_client(ip, runtime.linkspeed.own)
+        if cfg is None:
+            return None, local
+        node = await linkspeed.node_for_ip(cfg, runtime.status, ip, linkspeed.resolve_host)
+        host = linkspeed.find_host_node(cfg, runtime.status, runtime.linkspeed.own)
+        if node is None and local:
+            node = host
+        # e.g. this machine's Tailscale address: still the machine talking to itself
+        return node, local or (node is not None and node == host)
+
+    def speedtest_error(e: SpeedTestError) -> JSONResponse:
+        code = {"speedtest_unknown": 404, "speedtest_too_large": 413}.get(e.code, 429)
+        headers = {"Retry-After": str(e.retry_after)} if e.retry_after else None
+        return JSONResponse({"error": e.code, "retry_after": e.retry_after}, status_code=code, headers=headers)
+
+    @app.get("/api/speedtest/whoami")
+    async def speedtest_whoami(request: Request):
+        ip = client_ip(request)
+        node, local = await client_node(ip)
+        return {"ip": ip, "node": node, "local": local}
+
+    @app.post("/api/speedtest", dependencies=[Depends(csrf)])
+    async def speedtest_start(request: Request):
+        ip = client_ip(request)
+        try:
+            t = speedtests.start(ip)
+        except SpeedTestError as e:
+            return speedtest_error(e)
+        node, local = await client_node(ip)
+        return {"token": t.token, "node": node, "local": local, "down_max": speedtests.down_max,
+                "up_max": speedtests.up_max, "seconds": speedtests.stream_seconds}
+
+    @app.get("/api/speedtest/{token}/down")
+    def speedtest_down(request: Request, token: str, bytes: int = Query(25_000_000, ge=1)):
+        try:
+            t = speedtests.get(token, client_ip(request))
+        except SpeedTestError as e:
+            return speedtest_error(e)
+        return StreamingResponse(speedtests.download(t, bytes), media_type="application/octet-stream",
+                                 headers={"Cache-Control": "no-store", "Content-Encoding": "identity"})
+
+    @app.post("/api/speedtest/{token}/up", dependencies=[Depends(csrf)])
+    async def speedtest_up(request: Request, token: str):
+        try:
+            t = speedtests.get(token, client_ip(request))
+            length = request.headers.get("content-length")
+            return await speedtests.upload(t, request.stream(), int(length) if length and length.isdigit() else None)
+        except SpeedTestError as e:
+            return speedtest_error(e)
+
+    @app.post("/api/speedtest/{token}/done", dependencies=[Depends(csrf)])
+    async def speedtest_done(request: Request, token: str, data: dict = Body(default={})):
+        ip = client_ip(request)
+        try:
+            t = speedtests.finish(token, ip)
+        except SpeedTestError as e:
+            return speedtest_error(e)
+        down = download_mbit(t, data.get("down_bytes", 0), data.get("down_seconds", 0))
+        node, local = await client_node(ip)
+        stored = False
+        # a test from this machine to itself only measures the loopback: shown, not stored
+        if node and not local and (down or t.up_mbit):
+            value = runtime.linkspeed.set_measured(node, down, t.up_mbit)
+            stored = True
+            if node in runtime.status:
+                runtime.status[node]["link"] = runtime.linkspeed.view(node)
+            log.info("speed test from %s (%s): down %s, up %s Mbit/s", ip, node, value["down_mbit"], value["up_mbit"])
+        return {"node": node, "local": local, "stored": stored, "down_mbit": down, "up_mbit": t.up_mbit}
 
     @app.get("/api/auth")
     def api_auth(request: Request):

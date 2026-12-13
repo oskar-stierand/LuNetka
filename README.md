@@ -54,6 +54,12 @@ map is drawn from `config.example.yaml`, plus two extra Tailscale devices.
 - **History** — every check's state and latency go to `data/history.sqlite`
   (raw for 7 days, hourly for 90); the device detail shows a sparkline and
   availability for 24 h / 7 d / 30 d.
+- **Link speed** — a link shows its capacity and measured throughput
+  ("1 Gbit · measured 940 Mbit") without typing it: the negotiated rate of the
+  LuNeta machine's own NIC / Wi-Fi, the router's WAN traffic over UPnP IGD, a
+  "Measure connection" test from any browser, and a rough ping-based estimate
+  as a fallback. A speed typed in the link label always wins. Runtime values
+  live in `data/links.json`.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
 - **Single container**, `docker compose up`.
@@ -173,6 +179,8 @@ data/secrets.yaml ─┤          │                       │ every refresh_se
 data/auth.yaml ────┘          ├─ GET /api/config      │  {state, issues, config, view}
                               ├─ GET /api/status ◄────┤  {state, reason code, params}
                               ├─ GET /api/history/{id} ◄── data/history.sqlite (SQLite, written each cycle)
+                              ├─ /api/speedtest/*  browser speed test (capped) ─► data/links.json
+                              │    (+ host NIC, router UPnP IGD, ping estimate → status[id].link)
                               └─ /api/admin/*  (session cookie) — save / import / export config,
                                                  test checks, credentials, LAN + Tailscale discovery
                                        ▲

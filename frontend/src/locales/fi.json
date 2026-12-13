@@ -20,7 +20,23 @@
     "cable": "kaapeli (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "mitattu {value}",
+    "estimate": "≈ {value}",
+    "title": "Yhteys kohteeseen {parent}",
+    "title_plain": "Yhteys",
+    "manual": "Syötetty",
+    "negotiated": "Linkin nopeus",
+    "measured_title": "Mitattu",
+    "estimate_title": "Ping-arvio",
+    "traffic": "Liikenne nyt",
+    "src_manual": "syötetty käsin, menee aina edelle",
+    "src_host_wifi": "LuNetaa ajavan koneen Wi-Fi",
+    "src_host_ethernet": "LuNetaa ajavan koneen verkkokortti",
+    "src_upnp_wan": "reitittimen internetyhteys (UPnP)",
+    "src_browser": "selaintesti, mittaa koko reitin LuNetaan",
+    "src_ping_slope": "karkea arvio ping-ajoista, vain vertailuun",
+    "src_upnp": "reitittimen laskurit (UPnP)"
   },
   "state": {
     "online": "online",
@@ -89,7 +105,25 @@
     "alert_not_configured": "Kanavaa ei ole täytetty",
     "alert_unreachable": "Palveluun ei saada yhteyttä",
     "alert_unauthorized": "Palvelu hylkäsi tunnistetiedot",
-    "alert_rejected": "Palvelu hylkäsi viestin (HTTP {status})"
+    "alert_rejected": "Palvelu hylkäsi viestin (HTTP {status})",
+    "host_link_unknown": "tämän koneen linkin nopeutta ei saatu luettua",
+    "host_link_virtual": "LuNeta toimii virtuaalisella verkkoliitännällä (esim. Docker), jonka nopeus ei ole todellinen",
+    "host_link_unsupported": "linkin nopeuden lukemista ei tueta tässä järjestelmässä",
+    "host_node_not_found": "LuNetaa ajava kone ei ole kartalla",
+    "upnp_not_found": "mikään reititin ei vastannut UPnP:llä (UPnP on pois päältä, tai LuNeta ei näe reitittimen verkkoa)",
+    "upnp_no_wan_service": "reititin vastaa UPnP:llä, mutta ei kerro internetyhteydestään",
+    "upnp_error": "lukeminen reitittimeltä UPnP:llä epäonnistui",
+    "upnp_rate_unreliable": "reititin ilmoittaa internetin nopeudeksi {down_mbit}/{up_mbit} Mbit, mikä on oletusarvo eikä todellinen; vain sen liikennettä käytetään",
+    "upnp_wan_down": "reititin ilmoittaa internetyhteyden tilaksi {state}",
+    "upnp_no_counters": "reititin ei anna liikennelaskureita",
+    "estimate_no_reply": "ei vastausta erikokoisiin pingeihin",
+    "estimate_too_fast": "liian nopea arvioitavaksi pingillä (yli ~400 Mbit, tai Wi-Fin vaihtelu peittää sen)",
+    "estimate_noisy": "ping-ajat vaihtelevat liikaa arvioon",
+    "speedtest_busy": "Toinen mittaus on käynnissä. Yritä hetken päästä.",
+    "speedtest_cooldown": "Odota {seconds} s ennen seuraavaa mittausta.",
+    "speedtest_unknown": "Mittaus vanheni. Yritä uudelleen.",
+    "speedtest_too_large": "Lähetys oli sallittua suurempi.",
+    "speedtest_failed": "Mittaus epäonnistui."
   },
   "setup": {
     "title": "Tervetuloa LuNetaan",
@@ -449,5 +483,17 @@
       "home_assistant": "Home Assistant -ilmoitus",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "Mittaa yhteys",
+    "run": "Mittaa yhteys",
+    "running": "Mitataan…",
+    "phase_down": "Ladataan…",
+    "phase_up": "Lähetetään…",
+    "hint": "Muutaman sekunnin lataus ja lähetys tämän selaimen ja LuNetan välillä. Koko reitti mitataan, joten tulos on sen hitaimman linkin nopeus.",
+    "this_device": "Tämä selain on {name}; tulos tallennetaan sen yhteydelle.",
+    "stored": "Tallennettu laitteen {name} mitatuksi nopeudeksi.",
+    "local": "Tämä selain toimii samalla koneella kuin LuNeta, joten testi mittaa vain konetta itseään. Tulosta ei tallenneta.",
+    "no_node": "Tämän selaimen osoite ei kuulu millekään kartan laitteelle, joten tulosta ei tallenneta."
   }
 }

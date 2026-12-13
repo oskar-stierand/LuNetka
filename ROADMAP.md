@@ -164,7 +164,36 @@ Rozhodnutí k vyřešení: obal ve Swiftu (menu bar, WKWebView) nad přibaleným
 Pythonem, nebo čistě Python (py2app / PyInstaller + rumps). Swift dá
 nativnější aplikaci, Python méně kódu ve druhém jazyce.
 
-## Fáze 8: Zveřejnění
+## Fáze 8: Rychlost spojů
+
+Rychlost u propojek nemusím psát ručně. LuNeta ji zjistí sama a ukáže dvě
+věci: **kapacitu spoje** (domluvenou rychlost, jako ji ukazují Windows
+u síťovky) a **naměřenou propustnost**. Popisek pak může vypadat jako
+„1 Gbit · naměřeno 940 Mbit“. Ručně zadaná hodnota má vždy přednost,
+automatika jen doplní, co chybí.
+
+- [x] **Spoj LuNety:** domluvená rychlost síťovky počítače, na kterém LuNeta
+      běží (macOS: `ifconfig` / `system_profiler` pro Wi-Fi vč. signálu;
+      Linux: `/sys/class/net`, `iw`). V Dockeru se virtuální rozhraní
+      nepoužije (jeho rychlost není skutečná).
+- [x] **Internetová přípojka přes UPnP IGD:** rychlost WAN a čítače bajtů
+      routeru → aktuální provoz. Ověřeno na Archer AX10: odpovídá a čítače
+      fungují, ale rychlost WAN hlásí výchozích 8/4 Mbit (MiniUPnPd), takže se
+      jako kapacita nepoužije.
+- [x] **„Změřit spojení“ v prohlížeči:** pár sekund stahování a odesílání mezi
+      prohlížečem a LuNetou, výsledek se uloží k zařízení podle adresy
+      prohlížeče (měří celou cestu, tedy nejpomalejší spoj)
+- [x] **Odhad z pingu** (orientační, pro porovnání): z doby odezvy pingu
+      různé velikosti, jen u zařízení hlídaných pingem, jednou za 30 minut.
+      Nikdy nepřebije domluvenou ani naměřenou rychlost. Nad ~400 Mbit a přes
+      Wi-Fi obvykle nic neukáže.
+- [ ] TrueNAS: rychlost síťovek přes API (až budou zadané přístupové údaje)
+- [ ] Spravovatelné switche přes SNMP: rychlost a provoz portů (navazuje na
+      fázi 5)
+- [ ] Volitelně iperf3 k zařízením, na kterých běží server
+- [ ] Animace toku podle skutečného provozu (kde jsou čítače)
+
+## Fáze 9: Zveřejnění
 
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
       osobní údaje (Tailscale IP, jména) z historie gitu

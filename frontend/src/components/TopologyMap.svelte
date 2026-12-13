@@ -5,6 +5,7 @@
   import { t } from '../lib/i18n.svelte.js';
   import { arcOffsets, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
   import { litPath } from '../lib/path.js';
+  import { withLinkLabels } from '../lib/linkspeed.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -80,9 +81,13 @@
         vpn.push({ a: via, b: id, kind: 'tailscale', label: s.tailscale.ip || '', vpn: true });
       }
     }
-    return vpn.length ? [...view.edges, ...vpn] : view.edges;
+    // automatic link speeds (status[child].link) fill in what the manual label leaves out
+    const tree = withLinkLabels(view.edges, status, (e) => nodes[e.b]?.parent === e.a, t);
+    return vpn.length ? [...tree, ...vpn] : tree;
   });
   const edgeKey = $derived(edges.map((e) => `${e.a}|${e.b}`).join(','));
+  // label texts change when a speed arrives: the labels have to be placed again
+  const labelKey = $derived(edges.map((e) => e.label || '').join('|'));
 
   // hovered device: its own links plus the way up to the top of its tree
   const lit = $derived(hovered ? litPath(hovered, edges, (id) => nodes[id]?.parent) : null);
@@ -222,7 +227,7 @@
   let ro;
 
   $effect(() => {
-    view; edgeKey; widths; // re-measure on topology, Tailscale layer or box width changes
+    view; edgeKey; labelKey; widths; // re-measure on topology, Tailscale layer, label or box width changes
     tick().then(() => {
       if (ro) {
         ro.disconnect();

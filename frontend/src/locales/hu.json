@@ -20,7 +20,23 @@
     "cable": "kábel (RJ45)",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
-    "tailscale": "Tailscale"
+    "tailscale": "Tailscale",
+    "measured": "mért {value}",
+    "estimate": "≈ {value}",
+    "title": "Kapcsolat ide: {parent}",
+    "title_plain": "Kapcsolat",
+    "manual": "Megadva",
+    "negotiated": "Kapcsolati sebesség",
+    "measured_title": "Mért",
+    "estimate_title": "Ping-becslés",
+    "traffic": "Forgalom most",
+    "src_manual": "kézzel megadva, mindig elsőbbséget élvez",
+    "src_host_wifi": "a LuNetát futtató gép Wi-Fi-je",
+    "src_host_ethernet": "a LuNetát futtató gép hálózati kártyája",
+    "src_upnp_wan": "a router internetkapcsolata (UPnP)",
+    "src_browser": "böngészős teszt, a teljes utat méri a LuNetáig",
+    "src_ping_slope": "durva becslés a ping-időkből, csak összehasonlításra",
+    "src_upnp": "a router számlálói (UPnP)"
   },
   "state": {
     "online": "online",
@@ -89,7 +105,25 @@
     "alert_not_configured": "A csatorna nincs kitöltve",
     "alert_unreachable": "A szolgáltatás nem érhető el",
     "alert_unauthorized": "A szolgáltatás elutasította a hitelesítő adatokat",
-    "alert_rejected": "A szolgáltatás elutasította az üzenetet (HTTP {status})"
+    "alert_rejected": "A szolgáltatás elutasította az üzenetet (HTTP {status})",
+    "host_link_unknown": "nem sikerült kiolvasni a gép kapcsolati sebességét",
+    "host_link_virtual": "a LuNeta virtuális hálózati interfészen fut (pl. Docker), amelynek sebessége nem valós",
+    "host_link_unsupported": "a kapcsolati sebesség kiolvasása ezen a rendszeren nem támogatott",
+    "host_node_not_found": "a LuNetát futtató gép nincs a térképen",
+    "upnp_not_found": "egy router sem válaszolt UPnP-n (az UPnP ki van kapcsolva, vagy a LuNeta nem látja a router hálózatát)",
+    "upnp_no_wan_service": "a router válaszol UPnP-n, de nem adja meg az internetkapcsolatát",
+    "upnp_error": "a router UPnP-n keresztüli olvasása sikertelen",
+    "upnp_rate_unreliable": "a router {down_mbit}/{up_mbit} Mbit internetsebességet jelez, ami alapértelmezett, nem valós érték; csak a forgalmát használjuk",
+    "upnp_wan_down": "a router szerint az internetkapcsolat állapota: {state}",
+    "upnp_no_counters": "a router nem ad forgalomszámlálókat",
+    "estimate_no_reply": "nincs válasz a különböző méretű pingekre",
+    "estimate_too_fast": "túl gyors a pinges becsléshez (~400 Mbit felett, vagy a Wi-Fi ingadozása elfedi)",
+    "estimate_noisy": "a ping-idők túlságosan ingadoznak a becsléshez",
+    "speedtest_busy": "Éppen fut egy másik mérés. Próbálja újra kicsit később.",
+    "speedtest_cooldown": "Várjon {seconds} mp-et a következő mérés előtt.",
+    "speedtest_unknown": "A mérés lejárt. Próbálja újra.",
+    "speedtest_too_large": "A feltöltés nagyobb volt a megengedettnél.",
+    "speedtest_failed": "A mérés sikertelen."
   },
   "setup": {
     "title": "Üdvözöl a LuNeta",
@@ -449,5 +483,17 @@
       "home_assistant": "Home Assistant értesítés",
       "webhook": "Webhook"
     }
+  },
+  "speedtest": {
+    "title": "Kapcsolat mérése",
+    "run": "Kapcsolat mérése",
+    "running": "Mérés…",
+    "phase_down": "Letöltés…",
+    "phase_up": "Feltöltés…",
+    "hint": "Néhány másodperc letöltés és feltöltés e böngésző és a LuNeta között. A teljes utat méri, így az eredmény a leglassabb szakasz sebessége.",
+    "this_device": "Ez a böngésző: {name}; az eredmény a kapcsolatánál tárolódik.",
+    "stored": "Tárolva {name} mért sebességeként.",
+    "local": "Ez a böngésző ugyanazon a gépen fut, mint a LuNeta, így a teszt csak magát a gépet méri. Az eredmény nem tárolódik.",
+    "no_node": "E böngésző címe egyik eszközhöz sem tartozik a térképen, ezért az eredmény nem tárolódik."
   }
 }
