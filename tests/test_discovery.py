@@ -253,7 +253,8 @@ def test_import_rejects(tmp_path, text, code):
     ([8001, 8080], {}, None, "tv"),
     ([], {"deviceType": "urn:schemas-upnp-org:device:MediaRenderer:1", "friendlyName": "[TV] Samsung LED40"}, None, "tv"),
     ([62078], {}, "apple-tv.local", "phone"),  # hostname alone without "apple tv" text stays a phone guess
-    ([], {"modelName": "Apple TV"}, None, "tv"),
+    ([], {"modelName": "Apple TV"}, None, "streamer"),
+    ([], {"friendlyName": "Chromecast Ultra"}, None, "streamer"),
     ([], {"friendlyName": "Living room", "manufacturer": "LG", "server": "WebOS/4.1"}, None, "tv"),
     ([], {"modelName": "Pixel", "server": "Android"}, None, "phone"),
 ])

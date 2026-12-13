@@ -266,10 +266,12 @@ def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gate
         return "ap"
     if any(k in text for k in ("truenas", "synology", "qnap", "diskstation")):
         return "nas"
-    # TVs and streaming boxes: DLNA renderers, smart-TV brands, Samsung's remote API port
+    # streaming boxes first (an Apple TV is not a TV set), then TVs: DLNA
+    # renderers, smart-TV brands, Samsung's remote API port
+    if any(k in text for k in ("apple tv", "appletv", "chromecast", "roku", "fire tv", "firetv", "shield")):
+        return "streamer"
     if 8001 in p or any(k in text for k in (
-            "mediarenderer", "[tv]", "smart tv", "smarttv", "android tv", "apple tv", "appletv",
-            "bravia", "webos", "tizen", "chromecast", "roku", "fire tv")):
+            "mediarenderer", "[tv]", "smart tv", "smarttv", "android tv", "bravia", "webos", "tizen")):
         return "tv"
     if 62078 in p:  # Apple lockdown port: iPhone / iPad, sometimes a Mac
         return "laptop" if "mac" in text else "phone"

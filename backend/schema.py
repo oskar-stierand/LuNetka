@@ -24,7 +24,7 @@ Id = Annotated[str, Field(pattern=ID_PATTERN)]
 LANGUAGES = ("en", "cs")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
-    "pi", "desktop", "laptop", "phone", "tv", "tailscale", "other",
+    "pi", "desktop", "laptop", "phone", "tv", "streamer", "tailscale", "other",
 )
 LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
 

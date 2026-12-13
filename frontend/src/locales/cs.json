@@ -130,6 +130,7 @@
     "laptop": "Notebook",
     "phone": "Telefon / tablet",
     "tv": "Televize / multimédia",
+    "streamer": "Multimediální box (Apple TV…)",
     "tailscale": "Tailscale",
     "other": "Jiné"
   },

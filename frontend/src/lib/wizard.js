@@ -4,7 +4,7 @@
 import { key, uniqueId } from './ids.js';
 
 export const INTERNET_KINDS = ['fiber', 'cable', 'dsl', 'mobile', 'satellite', 'other'];
-export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'tv', 'hub', 'ap', 'switch', 'router', 'other'];
+export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'tv', 'streamer', 'hub', 'ap', 'switch', 'router', 'other'];
 
 export function newDevice(via = 'router') {
   return { key: key(), name: '', type: 'server', address: '', via, link: via === 'ap' ? 'wifi' : 'cable' };

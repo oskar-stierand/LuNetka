@@ -73,7 +73,28 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 11:57: Flow inside the line, passive unreachable devices, HA entity picker, TV type (this commit)
+## 2026-12-13 12:03: Device type for streaming boxes (Apple TV…) (this commit)
+
+**What:** new node type `streamer` ("Streaming box (Apple TV…)" /
+"Multimediální box (Apple TV…)") after `tv`, in the device form and the wizard.
+Icon: a low rounded box with "tv" on it, the shape of the Apple TV box.
+`guess_type` now checks streaming boxes before TVs: Apple TV, Chromecast, Roku,
+Fire TV and Nvidia Shield → `streamer`; TV sets (DLNA renderer, Samsung/Tizen,
+LG webOS, Bravia, Android TV, port 8001) stay `tv`.
+
+**Why:** the user asked for an Apple TV icon next to the TV one. An Apple TV
+is not a TV set, so it gets its own type rather than a special case by name.
+The Apple logo was deliberately not used: it is Apple's trademark and its
+guidelines do not allow it in third-party apps; the device shape plus "tv"
+reads as Apple TV without it.
+
+**Verified:** pytest 128 passed (Apple TV and Chromecast → streamer); `npm test`
+27; check:i18n; build; icon checked visually next to the TV and desktop icons.
+
+**Known limitations:** existing devices keep their type; the user's Apple TV
+has to be switched by hand.
+
+## 2026-12-13 11:57: Flow inside the line, passive unreachable devices, HA entity picker, TV type (`9b872ee`)
 
 **What:**
 - **Data flow inside the line** (`TopologyMap.svelte`): the two flow lanes

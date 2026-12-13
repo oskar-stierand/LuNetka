@@ -130,6 +130,7 @@
     "laptop": "Laptop",
     "phone": "Phone / tablet",
     "tv": "TV / media player",
+    "streamer": "Streaming box (Apple TV…)",
     "tailscale": "Tailscale",
     "other": "Other"
   },
