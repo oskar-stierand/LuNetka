@@ -74,7 +74,28 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 12:39: Ten more languages (this commit)
+## 2026-12-13 20:44: Roadmap phase for an AI assistant (this commit)
+
+**What changed**
+- `ROADMAP.md` has a new phase 6, AI assistant. Publishing moves to phase 7.
+  The phase plans four steps: a read-only assistant, configuration changes
+  proposed as unsaved changes for the user to confirm, a network review on
+  request, and summaries over time (after the alerts and history phases).
+
+**Why**
+- The user wants an assistant for configuration, optimisation and monitoring.
+  LuNeta already holds the data it needs, so the plan builds on that.
+- Decisions recorded with it: the tool loop runs in the LuNeta backend, so
+  every change can wait for confirmation; it is off until the user enters an
+  API key; whoever's key it is pays (a Claude Console account, not a claude.ai
+  subscription); device names from discovery are untrusted input (prompt
+  injection); AI answers are free text, a deliberate exception to "the backend
+  sends codes".
+
+**Verified**
+- Documentation only; no code changed.
+
+## 2026-12-13 12:39: Ten more languages (`146d4a0`)
 
 **What changed**
 - New UI languages: German, Spanish, French, Italian, Hungarian, Norwegian

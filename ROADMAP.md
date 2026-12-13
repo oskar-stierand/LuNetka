@@ -104,7 +104,42 @@ Repo je zatím soukromé.
 - [ ] Mapa i na mobilu (dnes napevno `min-width: 1560px` a dva sloupce nahoře)
 - [ ] Volitelně `/metrics` pro Prometheus, SNMP poller pro porty switche
 
-## Fáze 6: Zveřejnění
+## Fáze 6: AI asistent
+
+Volitelný asistent nad daty, která LuNeta už má (konfigurace, živé stavy,
+Tailscale, výsledky hledání, entity HA). Vypnutý, dokud ho uživatel sám
+nezapne a nezadá klíč k API.
+
+- [ ] Asistent jen pro čtení: panel s chatem vedle mapy, tlačítko „Zeptej se
+      AI“ v detailu zařízení. Nástroje: `get_config`, `get_status`,
+      `get_tailscale_peers`, `ping(node)`. Odpovídá v jazyce UI.
+- [ ] Návrhy změn konfigurace: AI nic neukládá, změnu připraví jako neuložené
+      změny v Nastavení a uživatel ji potvrdí. Také návrh typů a zapojení
+      z výsledků hledání a srozumitelné vysvětlení chyb konfigurace.
+- [ ] Rozbor sítě na vyžádání: jediná místa selhání, zařízení na Wi-Fi, která
+      patří na kabel, Tailscale přes relay (NAT, blokovaný UDP), nehlídaná
+      zařízení.
+- [ ] Sledování v čase (až po fázích 4 a 5): týdenní shrnutí a vysvětlení
+      opakovaných výpadků. Problémy hledají pravidla, AI je jen vysvětluje.
+
+Rozhodnutí:
+
+- Backend (`backend/assistant.py`) s Anthropic Python SDK. Smyčku volání
+  nástrojů řídí LuNeta sama, aby šlo u každé změny čekat na potvrzení.
+- Model: Claude Opus 5.5 pro chat a konfiguraci, Claude Haiku 5.5 pro
+  pravidelná shrnutí. Konfiguraci posílat jako cachovaný prefix.
+- Klíč k API v Integracích, jen na serveru, stejně jako token HA. Platí ten,
+  čí klíč je zadaný (vlastní účet v Claude Console, předplacený kredit).
+  Předplatné claude.ai se nepočítá. Po zveřejnění si každý zadá svůj klíč,
+  autor LuNety nic neplatí.
+- Soukromí: v UI jasně říct, co se odesílá (topologie, IP, jména zařízení).
+- Prompt injection: jména z hledání (SSDP, hostname) si nastaví kdokoli
+  v síti. Předávat je modelu jako data, žádné libovolné příkazy, jen pevné
+  nástroje, každou změnu potvrzuje člověk.
+- Odpovědi AI jsou volný text, tedy vědomá výjimka z pravidla „backend posílá
+  kódy“.
+
+## Fáze 7: Zveřejnění
 
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
       osobní údaje (Tailscale IP, jména) z historie gitu
