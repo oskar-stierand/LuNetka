@@ -79,7 +79,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 22:44: Open-port scan in the device drawer (this commit)
+## 2026-12-14 22:46: Version 0.5.0 (this commit, tag `v0.5.0`)
+
+**What changed**
+- Version 0.5.0 (`frontend/package.json` and lock; the image gets it from the
+  tag through `LUNETA_VERSION`). Examples of a fixed tag in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
+  say `:0.5.0`.
+
+**What 0.5.0 contains since 0.4.0**
+- Open-port scan in the device drawer, with service details, the last scan
+  remembered and a prefilled check (`a30b7c6`).
+- The TrueNAS YAML pulls the image on every app start (`b1514e8`).
+
+**Why**
+- The user wants to try the port scan on their TrueNAS. Minor version: a new
+  feature, the config format is unchanged (`ports.json` is new runtime data).
+
+**Verified**
+- pytest 264 passed, npm test 69 passed, check:i18n clean, build OK.
+
+## 2026-12-14 22:44: Open-port scan in the device drawer (`a30b7c6`)
 
 **What changed**
 - New `backend/portscan.py`: an open-port scan of one device.
