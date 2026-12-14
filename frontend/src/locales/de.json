@@ -189,7 +189,13 @@
     "scan_failed": "Die Suche ist fehlgeschlagen.",
     "field_required": "Gerät „{node}“: der Wert „{field}“ fehlt.",
     "alert_ha_service_missing": "Benachrichtigungen über Home Assistant brauchen einen notify-Dienst (Einstellungen → Benachrichtigungen).",
-    "feature_needs_address": "{node}: {feature} braucht die Adresse des Geräts"
+    "feature_needs_address": "{node}: {feature} braucht die Adresse des Geräts",
+    "port_scan_no_address": "Das Gerät hat keine Adresse zum Scannen.",
+    "port_scan_unresolved": "Die Adresse des Geräts konnte nicht aufgelöst werden.",
+    "port_scan_not_private": "Nur Adressen im eigenen Netz oder Tailnet können gescannt werden.",
+    "port_scan_running": "Ein anderer Port-Scan läuft; bitte warten, bis er fertig ist.",
+    "port_scan_mode": "Unbekannter Scan-Modus.",
+    "port_scan_failed": "Der Port-Scan ist fehlgeschlagen."
   },
   "common": {
     "back": "Zurück",
@@ -576,6 +582,31 @@
     "stored": "Als gemessene Geschwindigkeit von {name} gespeichert.",
     "local": "Dieser Browser läuft auf dem Rechner, auf dem LuNeta läuft; der Test misst nur den Rechner selbst. Das Ergebnis wird nicht gespeichert.",
     "no_node": "Die Adresse dieses Browsers gehört zu keinem Gerät auf der Karte, daher wird das Ergebnis nicht gespeichert."
+  },
+  "ports": {
+    "title": "Offene Ports",
+    "scan_common": "Gängige Ports scannen",
+    "scan_full": "Alle Ports",
+    "full_hint": "Alle 65.535 Ports; dauert 1–2 Minuten",
+    "note": "Das Gerät bemerkt den Scan; ein Router oder eine Firewall kann ihn als Angriff protokollieren.",
+    "scanning": "Suche offene Ports… {done} / {total}",
+    "identifying": "Ermittle, was dort läuft… {done} / {total}",
+    "stop": "Stopp",
+    "cancelled": "Der Scan wurde gestoppt.",
+    "none": "Keine offenen Ports gefunden.",
+    "never": "Noch nicht gescannt.",
+    "summary": "{count} offen · {when}",
+    "mode_common": "gängige Ports",
+    "mode_full": "alle Ports",
+    "new": "neu",
+    "closed": "Seit dem letzten Scan geschlossen: {ports}",
+    "open": "Öffnen",
+    "monitor": "Überwachen",
+    "monitor_hint": "Öffnet den Geräte-Editor mit einer vorausgefüllten Prüfung dieses Dienstes. Sie ersetzt die aktuelle Prüfung; erst beim Speichern ändert sich etwas.",
+    "cert_self_signed": "selbstsigniert",
+    "cert_until": "gültig bis {date}",
+    "cert_expired": "abgelaufen am {date}",
+    "cert_soon": "läuft bald ab"
   },
   "assistant": {
     "open": "KI",

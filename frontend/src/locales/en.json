@@ -189,7 +189,13 @@
     "scan_failed": "The scan failed.",
     "field_required": "Device “{node}”: the value “{field}” is missing.",
     "alert_ha_service_missing": "Alerts via Home Assistant need a notify service (Settings → Alerts).",
-    "feature_needs_address": "{node}: {feature} needs the device's address"
+    "feature_needs_address": "{node}: {feature} needs the device's address",
+    "port_scan_no_address": "The device has no address to scan.",
+    "port_scan_unresolved": "The device's address could not be resolved.",
+    "port_scan_not_private": "Only addresses in your own network or tailnet can be scanned.",
+    "port_scan_running": "Another port scan is running; wait until it finishes.",
+    "port_scan_mode": "Unknown scan mode.",
+    "port_scan_failed": "The port scan failed."
   },
   "common": {
     "back": "Back",
@@ -576,6 +582,31 @@
     "stored": "Stored as the measured speed of {name}.",
     "local": "This browser runs on the computer that runs LuNeta, so the test only measures the computer itself. The result is not stored.",
     "no_node": "This browser's address does not belong to any device on the map, so the result is not stored."
+  },
+  "ports": {
+    "title": "Open ports",
+    "scan_common": "Scan common ports",
+    "scan_full": "All ports",
+    "full_hint": "All 65,535 ports; takes 1–2 minutes",
+    "note": "The device can see the scan; a router or firewall may log it as an attack.",
+    "scanning": "Looking for open ports… {done} / {total}",
+    "identifying": "Finding out what runs there… {done} / {total}",
+    "stop": "Stop",
+    "cancelled": "The scan was stopped.",
+    "none": "No open ports found.",
+    "never": "Not scanned yet.",
+    "summary": "{count} open · {when}",
+    "mode_common": "common ports",
+    "mode_full": "all ports",
+    "new": "new",
+    "closed": "Closed since the previous scan: {ports}",
+    "open": "Open",
+    "monitor": "Watch",
+    "monitor_hint": "Opens the device editor with a check for this service filled in. It replaces the current check; nothing changes until you save.",
+    "cert_self_signed": "self-signed",
+    "cert_until": "valid until {date}",
+    "cert_expired": "expired {date}",
+    "cert_soon": "expires soon"
   },
   "assistant": {
     "open": "AI",

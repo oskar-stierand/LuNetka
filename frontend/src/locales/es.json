@@ -189,7 +189,13 @@
     "scan_failed": "La búsqueda falló.",
     "field_required": "Dispositivo «{node}»: falta el valor «{field}».",
     "alert_ha_service_missing": "Las alertas por Home Assistant necesitan un servicio notify (Ajustes → Alertas).",
-    "feature_needs_address": "{node}: {feature} necesita la dirección del dispositivo"
+    "feature_needs_address": "{node}: {feature} necesita la dirección del dispositivo",
+    "port_scan_no_address": "El dispositivo no tiene dirección que escanear.",
+    "port_scan_unresolved": "No se pudo resolver la dirección del dispositivo.",
+    "port_scan_not_private": "Solo se pueden escanear direcciones de tu red o tailnet.",
+    "port_scan_running": "Ya hay otro escaneo de puertos; espera a que termine.",
+    "port_scan_mode": "Modo de escaneo desconocido.",
+    "port_scan_failed": "El escaneo de puertos falló."
   },
   "common": {
     "back": "Atrás",
@@ -576,6 +582,31 @@
     "stored": "Guardado como velocidad medida de {name}.",
     "local": "Este navegador corre en el mismo ordenador que LuNeta, así que la prueba solo mide el propio ordenador. El resultado no se guarda.",
     "no_node": "La dirección de este navegador no pertenece a ningún dispositivo del mapa, así que el resultado no se guarda."
+  },
+  "ports": {
+    "title": "Puertos abiertos",
+    "scan_common": "Escanear puertos comunes",
+    "scan_full": "Todos los puertos",
+    "full_hint": "Los 65.535 puertos; tarda 1–2 minutos",
+    "note": "El dispositivo ve el escaneo; un router o cortafuegos puede registrarlo como ataque.",
+    "scanning": "Buscando puertos abiertos… {done} / {total}",
+    "identifying": "Averiguando qué se ejecuta… {done} / {total}",
+    "stop": "Detener",
+    "cancelled": "El escaneo se detuvo.",
+    "none": "No se encontraron puertos abiertos.",
+    "never": "Aún sin escanear.",
+    "summary": "{count} abiertos · {when}",
+    "mode_common": "puertos comunes",
+    "mode_full": "todos los puertos",
+    "new": "nuevo",
+    "closed": "Cerrados desde el escaneo anterior: {ports}",
+    "open": "Abrir",
+    "monitor": "Vigilar",
+    "monitor_hint": "Abre el editor del dispositivo con una comprobación de este servicio ya rellenada. Sustituye la actual; nada cambia hasta que guardes.",
+    "cert_self_signed": "autofirmado",
+    "cert_until": "válido hasta {date}",
+    "cert_expired": "caducó el {date}",
+    "cert_soon": "caduca pronto"
   },
   "assistant": {
     "open": "IA",

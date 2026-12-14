@@ -189,7 +189,13 @@
     "scan_failed": "La recherche a échoué.",
     "field_required": "Appareil « {node} » : la valeur « {field} » est manquante.",
     "alert_ha_service_missing": "Les alertes via Home Assistant nécessitent un service notify (Paramètres → Alertes).",
-    "feature_needs_address": "{node} : {feature} nécessite l'adresse de l'appareil"
+    "feature_needs_address": "{node} : {feature} nécessite l'adresse de l'appareil",
+    "port_scan_no_address": "L'appareil n'a pas d'adresse à analyser.",
+    "port_scan_unresolved": "L'adresse de l'appareil n'a pas pu être résolue.",
+    "port_scan_not_private": "Seules les adresses de votre réseau ou tailnet peuvent être analysées.",
+    "port_scan_running": "Une autre analyse de ports est en cours ; attendez qu'elle se termine.",
+    "port_scan_mode": "Mode d'analyse inconnu.",
+    "port_scan_failed": "L'analyse des ports a échoué."
   },
   "common": {
     "back": "Retour",
@@ -576,6 +582,31 @@
     "stored": "Enregistré comme débit mesuré de {name}.",
     "local": "Ce navigateur tourne sur l'ordinateur qui exécute LuNeta : le test ne mesure que l'ordinateur lui-même. Le résultat n'est pas enregistré.",
     "no_node": "L'adresse de ce navigateur n'appartient à aucun appareil de la carte : le résultat n'est pas enregistré."
+  },
+  "ports": {
+    "title": "Ports ouverts",
+    "scan_common": "Analyser les ports courants",
+    "scan_full": "Tous les ports",
+    "full_hint": "Les 65 535 ports ; prend 1 à 2 minutes",
+    "note": "L'appareil voit l'analyse ; un routeur ou un pare-feu peut l'enregistrer comme une attaque.",
+    "scanning": "Recherche des ports ouverts… {done} / {total}",
+    "identifying": "Identification des services… {done} / {total}",
+    "stop": "Arrêter",
+    "cancelled": "L'analyse a été arrêtée.",
+    "none": "Aucun port ouvert trouvé.",
+    "never": "Pas encore analysé.",
+    "summary": "{count} ouverts · {when}",
+    "mode_common": "ports courants",
+    "mode_full": "tous les ports",
+    "new": "nouveau",
+    "closed": "Fermés depuis l'analyse précédente : {ports}",
+    "open": "Ouvrir",
+    "monitor": "Surveiller",
+    "monitor_hint": "Ouvre l'éditeur de l'appareil avec une vérification de ce service préremplie. Elle remplace la vérification actuelle ; rien ne change avant l'enregistrement.",
+    "cert_self_signed": "auto-signé",
+    "cert_until": "valide jusqu'au {date}",
+    "cert_expired": "expiré le {date}",
+    "cert_soon": "expire bientôt"
   },
   "assistant": {
     "open": "IA",

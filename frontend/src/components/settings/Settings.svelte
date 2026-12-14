@@ -14,7 +14,8 @@
   import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
   import { applyMatch, matchKey, needsAction } from '../../lib/tailnet.js';
 
-  let { intent = null, onsaved, onclose, onloggedout } = $props();
+  // prefill: a check to put into the opened device's form (from the port scan; not saved until the user saves)
+  let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout } = $props();
 
   const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'alerts', 'security'];
   let tab = $state('devices');
@@ -80,6 +81,10 @@
       if (!n) return;
       tab = 'devices';
       edit(n);
+      if (prefill) {
+        editing.monitor = { ...newMonitor(prefill.type), ...prefill };
+        onprefilled?.();
+      }
       await tick();
       document.querySelector('.box.form')?.scrollIntoView({ block: 'center' });
     } else if (kind === 'add' && site) {

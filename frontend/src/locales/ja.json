@@ -189,7 +189,13 @@
     "scan_failed": "検索に失敗しました。",
     "field_required": "デバイス「{node}」: 「{field}」の値がありません。",
     "alert_ha_service_missing": "Home Assistant 経由の通知には notify サービスが必要です（設定 → 通知）。",
-    "feature_needs_address": "{node}: {feature} にはデバイスのアドレスが必要です"
+    "feature_needs_address": "{node}: {feature} にはデバイスのアドレスが必要です",
+    "port_scan_no_address": "スキャンできるアドレスがこの機器にありません。",
+    "port_scan_unresolved": "機器のアドレスを解決できませんでした。",
+    "port_scan_not_private": "スキャンできるのは自分のネットワークまたは tailnet のアドレスだけです。",
+    "port_scan_running": "別のポートスキャンが実行中です。終わるまでお待ちください。",
+    "port_scan_mode": "不明なスキャンモードです。",
+    "port_scan_failed": "ポートスキャンに失敗しました。"
   },
   "common": {
     "back": "戻る",
@@ -576,6 +582,31 @@
     "stored": "{name} の実測速度として保存しました。",
     "local": "このブラウザーはLuNetaと同じコンピューターで動いているため、コンピューター自体しか測定できません。結果は保存されません。",
     "no_node": "このブラウザーのアドレスはマップ上のどのデバイスにも該当しないため、結果は保存されません。"
+  },
+  "ports": {
+    "title": "開いているポート",
+    "scan_common": "よく使うポートをスキャン",
+    "scan_full": "全ポート",
+    "full_hint": "全65,535ポート、1〜2分かかります",
+    "note": "スキャンは対象機器から見えます。ルーターやファイアウォールが攻撃として記録することがあります。",
+    "scanning": "開いているポートを探しています… {done} / {total}",
+    "identifying": "動いているサービスを調べています… {done} / {total}",
+    "stop": "停止",
+    "cancelled": "スキャンを停止しました。",
+    "none": "開いているポートはありません。",
+    "never": "まだスキャンしていません。",
+    "summary": "{count} 個が開放 · {when}",
+    "mode_common": "よく使うポート",
+    "mode_full": "全ポート",
+    "new": "新規",
+    "closed": "前回のスキャン以降に閉じたポート: {ports}",
+    "open": "開く",
+    "monitor": "監視",
+    "monitor_hint": "このサービスのチェックを入力した状態で機器の編集を開きます。現在のチェックは置き換えられます。保存するまで何も変わりません。",
+    "cert_self_signed": "自己署名",
+    "cert_until": "{date} まで有効",
+    "cert_expired": "{date} に期限切れ",
+    "cert_soon": "まもなく期限切れ"
   },
   "assistant": {
     "open": "AI",

@@ -189,7 +189,13 @@
     "scan_failed": "Hledání selhalo.",
     "field_required": "Zařízení „{node}“: chybí hodnota „{field}“.",
     "alert_ha_service_missing": "Upozornění přes Home Assistant potřebují notify službu (Nastavení → Upozornění).",
-    "feature_needs_address": "{node}: {feature} potřebuje adresu zařízení"
+    "feature_needs_address": "{node}: {feature} potřebuje adresu zařízení",
+    "port_scan_no_address": "Zařízení nemá adresu, kterou by šlo prohledat.",
+    "port_scan_unresolved": "Adresu zařízení se nepodařilo přeložit.",
+    "port_scan_not_private": "Prohledat jde jen adresy ve vaší síti nebo tailnetu.",
+    "port_scan_running": "Už běží jiný sken portů; počkejte, až skončí.",
+    "port_scan_mode": "Neznámý režim skenu.",
+    "port_scan_failed": "Sken portů selhal."
   },
   "common": {
     "back": "Zpět",
@@ -576,6 +582,31 @@
     "stored": "Uloženo jako naměřená rychlost zařízení {name}.",
     "local": "Tento prohlížeč běží na stejném počítači jako LuNeta, test tedy měří jen počítač sám. Výsledek se neukládá.",
     "no_node": "Adresa tohoto prohlížeče nepatří žádnému zařízení na mapě, výsledek se proto neukládá."
+  },
+  "ports": {
+    "title": "Otevřené porty",
+    "scan_common": "Prohledat běžné porty",
+    "scan_full": "Všechny porty",
+    "full_hint": "Všech 65 535 portů; trvá 1–2 minuty",
+    "note": "Sken je na zařízení vidět; router nebo firewall ho může zapsat jako útok.",
+    "scanning": "Hledám otevřené porty… {done} / {total}",
+    "identifying": "Zjišťuji, co na nich běží… {done} / {total}",
+    "stop": "Zastavit",
+    "cancelled": "Sken byl zastaven.",
+    "none": "Žádné otevřené porty.",
+    "never": "Zatím neprohledáno.",
+    "summary": "{count} otevřených · {when}",
+    "mode_common": "běžné porty",
+    "mode_full": "všechny porty",
+    "new": "nový",
+    "closed": "Od minulého skenu zavřené: {ports}",
+    "open": "Otevřít",
+    "monitor": "Hlídat",
+    "monitor_hint": "Otevře úpravu zařízení s předvyplněnou kontrolou této služby. Nahradí současnou kontrolu; nic se nezmění, dokud neuložíte.",
+    "cert_self_signed": "podepsaný sám sebou",
+    "cert_until": "platný do {date}",
+    "cert_expired": "vypršel {date}",
+    "cert_soon": "brzy vyprší"
   },
   "assistant": {
     "open": "AI",
