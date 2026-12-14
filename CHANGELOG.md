@@ -78,7 +78,38 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:44: Delete a location with its devices (typed confirmation) (this commit)
+## 2026-12-14 21:57: Version 0.4.0 (this commit, tag `v0.4.0`)
+
+**What changed**
+- Version 0.4.0 (`frontend/package.json` and lock; the image gets it from the
+  tag through `LUNETA_VERSION`). Examples of a fixed tag in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
+  say `:0.4.0`.
+- ROADMAP phase 10: "verify the scan on a real network" ticked.
+
+**What 0.4.0 contains since 0.3.1**
+- Smart first start: wizard with three ways (scan the network / import a
+  backup / add by hand), a proposed map from the scan, offline MAC vendors
+  (`48a0223`).
+- Fixes after the first real scan: a network already on the map, only
+  always-on devices preselected, fitting checks, readable names, Apple types
+  (`fa63be7`).
+- Delete a location with its devices after typing its name (`ed2b270`).
+- The host link retries until the host node is known (`3e50cde`).
+
+**Why**
+- The user tested `:edge` on their TrueNAS (deleting a location with devices
+  and the fixed scan) and asked for a new release.
+- Minor version (0.4.0, not 0.3.2): new features, config format unchanged.
+
+**Verified**
+- pytest 234 passed, npm test 65 passed, check:i18n clean, build OK.
+
+**Known limitations**
+- Phase 10 still lacks pairing tailnet devices with found devices inside the
+  wizard. Phase 9 (TrueNAS catalog, app icon) is still open.
+
+## 2026-12-14 21:44: Delete a location with its devices (typed confirmation) (`ed2b270`)
 
 **What changed**
 - Settings → Locations: a location with devices now has "Delete with devices

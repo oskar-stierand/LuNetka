@@ -236,7 +236,8 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
 - [ ] Další krok průvodce po skenu: „Máte Tailscale?“ (krok už je; chybí
       spárování zařízení z tailnetu s nalezenými zařízeními přímo v průvodci,
       zatím to dělá až nabídka „Tato zařízení jsou i v Tailscale“ v Nastavení)
-- [ ] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`)
+- [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
+      první pokus odhalil chyby, opravené v 0.4.0)
 
 ## Fáze 9: Zveřejnění
 

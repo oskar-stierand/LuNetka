@@ -137,7 +137,7 @@ the paths below replace `tank` with the name of your pool.
 **Updates.** The YAML uses the `latest` tag, so a new version arrives when
 TrueNAS pulls the image again: when it offers an update for the app take it
 (*Apps* → `luneta` → *Update*). Your data stays in the dataset. To stay on
-one version, write it instead of `latest` (e.g. `:0.3.1`) and change it in
+one version, write it instead of `latest` (e.g. `:0.4.0`) and change it in
 *Edit* when you want to upgrade. `http://<your-nas>:8467/api/healthz` shows
 the running version.
 
