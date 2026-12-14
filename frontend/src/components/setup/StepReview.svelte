@@ -2,7 +2,8 @@
   import { t } from '../../lib/i18n.svelte.js';
   import { NODE_ICONS } from '../../lib/icons.js';
 
-  let { config } = $props();
+  // compact: only the trees (the per-location preview in the wizard)
+  let { config, compact = false } = $props();
 
   const children = $derived.by(() => {
     const m = {};
@@ -24,14 +25,14 @@
   </li>
 {/snippet}
 
-<p class="title">{config.title}</p>
+{#if !compact}<p class="title">{config.title}</p>{/if}
 {#each config.sites as s (s.id)}
   <div class="box">
     <h3>{s.name}</h3>
     <ul class="tree">{#each roots(s.id) as n (n.id)}{@render branch(n)}{/each}</ul>
   </div>
 {/each}
-<p class="hint">{t('wizard.review.monitored', { count: config.nodes.filter((n) => n.monitor).length, total: config.nodes.length })}</p>
+{#if !compact}<p class="hint">{t('wizard.review.monitored', { count: config.nodes.filter((n) => n.monitor).length, total: config.nodes.length })}</p>{/if}
 
 <style>
   .title { font-weight: 650; font-size: 15px; margin: 0 0 12px; }

@@ -320,6 +320,32 @@
       "router": "Router",
       "switch": "Switch",
       "ap": "Access point Wi-Fi"
+    },
+    "start": {
+      "title": "Come vuoi iniziare?",
+      "lead": "Potrai sempre aggiungere, spostare e rinominare i dispositivi in seguito.",
+      "scan": "Trova i dispositivi nella mia rete",
+      "scan_hint": "LuNeta cerca nella rete, riconosce il router e propone la mappa: tutto collegato al router. Tu devi solo rinominare e riordinare.",
+      "import": "Carica un backup",
+      "import_hint": "Hai un file di configurazione di LuNeta ({path}). La mappa è subito pronta.",
+      "manual": "Aggiungi i dispositivi a mano",
+      "manual_hint": "Passo dopo passo: internet, router e ciò che vi è collegato.",
+      "recommended": "consigliato"
+    },
+    "import": {
+      "title": "Carica un backup",
+      "lead": "Scegli il file YAML scaricato da LuNeta. Viene controllato prima di salvare qualsiasi cosa.",
+      "secrets": "Password e chiavi API non sono nel backup: inseriscile di nuovo in {integrations}.",
+      "need_file": "Scegli prima un file di backup.",
+      "apply": "Usa questo backup"
+    },
+    "scan": {
+      "title": "Trova dispositivi",
+      "lead": "LuNeta sta cercando in questa rete. Tutto ciò che trova è selezionato; deseleziona ciò che non vuoi sulla mappa e premi «Usa sulla mappa».",
+      "lead_other": "La ricerca funziona solo in una rete che LuNeta vede (quella in cui è in esecuzione, o raggiungibile via VPN). Inserisci l’intervallo di quella rete, oppure salta la ricerca e aggiungi i dispositivi qui sotto.",
+      "use": "Usa sulla mappa ({count})",
+      "preview": "Mappa proposta",
+      "preview_hint": "Per ora tutto è collegato al router. Cambia «{via}» di un dispositivo qui sopra se si trova dietro uno switch o un access point."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "questo dispositivo",
     "offline": "offline",
     "reload": "Ricarica",
-    "new_site_tailscale": "Per loro verrà creata una nuova sede “Tailscale”."
+    "new_site_tailscale": "Per loro verrà creata una nuova sede “Tailscale”.",
+    "private_mac": "indirizzo Wi-Fi casuale (telefono o portatile)",
+    "site_scan_hint": "«{site}» è vuoto: LuNeta propone l’intera mappa dalla ricerca, con il router in alto e tutto il resto collegato a esso.",
+    "add_as_site": "Crea la mappa ({count})"
   },
   "backup": {
     "title": "Backup e importazione",

@@ -6,6 +6,7 @@ and dependency-free; nothing needs root):
   2. ARP cache — also catches hosts that answer ARP but block ping
   3. UPnP/SSDP — friendly name, manufacturer, model
   4. per host: reverse DNS and a few TCP ports, used to guess the device type
+  5. MAC vendor from the offline IEEE table (`oui.py`), also for the type guess
 No data leaves the local network (no MAC-vendor web lookups).
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import pollers
+from . import oui, pollers
 
 MIN_PREFIX = 22            # largest subnet we scan: /22 = 1022 hosts
 PING_CONCURRENCY = 64
@@ -253,13 +254,30 @@ def short_hostname(name: str | None) -> str | None:
     return None if re.fullmatch(r"[\d-]+", first) else first
 
 
-def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gateway: str | None) -> str:
-    """Best guess for the device type; the user can always change it."""
+def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gateway: str | None,
+               mac: str | None = None) -> str:
+    """Best guess for the device type; the user can always change it. The MAC
+    vendor decides only for vendors that make one kind of thing (Synology →
+    NAS) or when nothing else gave a hint; a random MAC means a phone/laptop."""
+    vendor = oui.vendor(mac)
     text = " ".join([ssdp.get("deviceType", ""), ssdp.get("manufacturer", ""), ssdp.get("modelName", ""),
                      ssdp.get("friendlyName", ""), ssdp.get("server", ""), hostname or ""]).lower()
     p = set(ports)
     if ip == gateway or "internetgatewaydevice" in text:
         return "router"
+    by_vendor = oui.vendor_type(vendor)
+    if by_vendor in ("nas", "pi", "ap"):
+        return by_vendor
+    guess = _guess_from_services(text, p)
+    if guess == "other":
+        if by_vendor:
+            return by_vendor
+        if oui.is_private(mac):
+            return "phone"
+    return guess
+
+
+def _guess_from_services(text: str, p: set[int]) -> str:
     if 8123 in p or "homeassistant" in text or "home assistant" in text:
         return "pi"
     if "accesspoint" in text or "unifi" in text:
@@ -293,13 +311,17 @@ def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gate
     return "other"
 
 
-def suggest_name(ip: str, ssdp: dict, hostname: str | None) -> str:
+def suggest_name(ip: str, ssdp: dict, hostname: str | None, vendor: str | None = None) -> str:
     if ssdp.get("friendlyName"):
         return ssdp["friendlyName"][:60]
     if short_hostname(hostname):
         return short_hostname(hostname)
     model = " ".join(x for x in (ssdp.get("manufacturer"), ssdp.get("modelName")) if x)
-    return model[:60] or ip
+    if model:
+        return model[:60]
+    if vendor:  # "Ubiquiti .23": tells two devices of one vendor apart
+        return f"{vendor[:24].strip()} .{ip.rsplit('.', 1)[-1]}"
+    return ip
 
 
 # ---------------------------------------------------------------- scan job
@@ -364,14 +386,18 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
             else:
                 ports, hostname = await asyncio.gather(open_ports(ip, port_sem), reverse_dns(ip))
             info = upnp.get(ip, {})
+            mac = arp_table.get(ip)
+            vendor = oui.vendor(mac)
             job.done += 1
             return {
                 "ip": ip,
-                "mac": arp_table.get(ip),
+                "mac": mac,
+                "vendor": vendor,
+                "private_mac": oui.is_private(mac),
                 "hostname": hostname,
-                "name": suggest_name(ip, info, hostname),
-                "type": guess_type(ip, ports, info, hostname, job.gateway),
-                "manufacturer": info.get("manufacturer"),
+                "name": suggest_name(ip, info, hostname, vendor),
+                "type": guess_type(ip, ports, info, hostname, job.gateway, mac),
+                "manufacturer": info.get("manufacturer") or vendor,
                 "model": " ".join(x for x in (info.get("modelName"), info.get("modelNumber")) if x) or None,
                 "ports": ports,
                 "latency_ms": alive[ip]["latency_ms"],

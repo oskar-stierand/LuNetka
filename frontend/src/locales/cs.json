@@ -320,6 +320,32 @@
       "router": "Router",
       "switch": "Switch",
       "ap": "Wi-Fi přístupový bod"
+    },
+    "start": {
+      "title": "Jak chcete začít?",
+      "lead": "Zařízení můžete kdykoli později přidat, přesunout i přejmenovat.",
+      "scan": "Najít zařízení v mé síti",
+      "scan_hint": "LuNeta prohledá síť, pozná router a navrhne mapu: vše připojené k routeru. Vy už jen přejmenujete a přeskládáte.",
+      "import": "Nahrát zálohu",
+      "import_hint": "Máte konfigurační soubor z LuNety ({path}). Mapa je hned hotová.",
+      "manual": "Přidat zařízení ručně",
+      "manual_hint": "Krok za krokem: internet, router a co je k němu připojené.",
+      "recommended": "doporučeno"
+    },
+    "import": {
+      "title": "Nahrát zálohu",
+      "lead": "Vyberte soubor YAML stažený z LuNety. Než se cokoli uloží, zkontroluje se.",
+      "secrets": "Hesla a API klíče v záloze nejsou: zadejte je znovu v {integrations}.",
+      "need_file": "Nejdřív vyberte soubor se zálohou.",
+      "apply": "Použít tuto zálohu"
+    },
+    "scan": {
+      "title": "Najít zařízení",
+      "lead": "LuNeta teď prohledává tuto síť. Všechno nalezené je zaškrtnuté; odškrtněte, co na mapě nechcete, a klikněte na „Použít na mapě“.",
+      "lead_other": "Hledat jde jen v síti, kterou LuNeta vidí (ve které běží, nebo dostupné přes VPN). Zadejte rozsah té sítě, nebo hledání přeskočte a přidejte zařízení níže.",
+      "use": "Použít na mapě ({count})",
+      "preview": "Návrh mapy",
+      "preview_hint": "Zatím je vše připojené k routeru. Pokud je zařízení za switchem nebo přístupovým bodem, změňte mu výše „{via}“."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "toto zařízení",
     "offline": "offline",
     "reload": "Načíst znovu",
-    "new_site_tailscale": "Vytvoří se pro ně nová lokalita „Tailscale“."
+    "new_site_tailscale": "Vytvoří se pro ně nová lokalita „Tailscale“.",
+    "private_mac": "náhodná Wi-Fi adresa (telefon nebo notebook)",
+    "site_scan_hint": "„{site}“ je prázdné: LuNeta z hledání navrhne celou mapu, nahoře router a vše ostatní připojené k němu.",
+    "add_as_site": "Vytvořit mapu ({count})"
   },
   "backup": {
     "title": "Záloha a import",

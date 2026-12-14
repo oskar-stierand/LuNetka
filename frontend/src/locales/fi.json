@@ -320,6 +320,32 @@
       "router": "Reititin",
       "switch": "Kytkin",
       "ap": "Wi-Fi-tukiasema"
+    },
+    "start": {
+      "title": "Miten haluat aloittaa?",
+      "lead": "Voit aina myöhemmin lisätä, siirtää ja nimetä laitteita uudelleen.",
+      "scan": "Etsi laitteet verkostani",
+      "scan_hint": "LuNeta hakee verkostasi, tunnistaa reitittimen ja ehdottaa kartan: kaikki reitittimeen kytkettynä. Sinä vain nimeät ja järjestät.",
+      "import": "Lataa varmuuskopio",
+      "import_hint": "Sinulla on LuNetan asetustiedosto ({path}). Kartta on heti valmis.",
+      "manual": "Lisää laitteet käsin",
+      "manual_hint": "Vaihe vaiheelta: internet, reititin ja siihen kytketyt laitteet.",
+      "recommended": "suositeltu"
+    },
+    "import": {
+      "title": "Lataa varmuuskopio",
+      "lead": "Valitse LuNetasta ladattu YAML-tiedosto. Se tarkistetaan ennen kuin mitään tallennetaan.",
+      "secrets": "Salasanat ja API-avaimet eivät ole varmuuskopiossa: anna ne uudelleen kohdassa {integrations}.",
+      "need_file": "Valitse ensin varmuuskopiotiedosto.",
+      "apply": "Käytä tätä varmuuskopiota"
+    },
+    "scan": {
+      "title": "Etsi laitteet",
+      "lead": "LuNeta hakee nyt tästä verkosta. Kaikki löydetyt on valittu; poista valinta niistä, joita et halua kartalle, ja paina ”Käytä kartalla”.",
+      "lead_other": "Haku toimii vain verkossa, jonka LuNeta näkee (jossa se toimii tai joka on VPN:n kautta saatavilla). Anna sen verkon osoitealue tai ohita haku ja lisää laitteet alla.",
+      "use": "Käytä kartalla ({count})",
+      "preview": "Ehdotettu kartta",
+      "preview_hint": "Toistaiseksi kaikki on kytketty reitittimeen. Muuta laitteen ”{via}” yllä, jos se on kytkimen tai tukiaseman takana."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "tämä laite",
     "offline": "offline",
     "reload": "Lataa uudelleen",
-    "new_site_tailscale": "Niille luodaan uusi sijainti ”Tailscale”."
+    "new_site_tailscale": "Niille luodaan uusi sijainti ”Tailscale”.",
+    "private_mac": "satunnainen Wi-Fi-osoite (puhelin tai kannettava)",
+    "site_scan_hint": "”{site}” on tyhjä: LuNeta ehdottaa haun perusteella koko kartan, ylimpänä reititin ja kaikki muu siihen kytkettynä.",
+    "add_as_site": "Luo kartta ({count})"
   },
   "backup": {
     "title": "Varmuuskopio ja tuonti",

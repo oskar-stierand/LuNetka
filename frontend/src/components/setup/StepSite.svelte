@@ -3,9 +3,11 @@
   import { DEVICE_TYPES, INTERNET_KINDS, newDevice } from '../../lib/wizard.js';
   import TestButton from '../TestButton.svelte';
   import LanScan from '../discover/LanScan.svelte';
-  import { knownAddresses, linkFor } from '../../lib/discover.js';
+  import { applyScanToSite, knownAddresses } from '../../lib/discover.js';
 
-  let { site = $bindable() } = $props();
+  // scanFirst: the "find devices" path: the search comes first and its result
+  // becomes the proposed map; autostart: search right away (only where LuNeta is)
+  let { site = $bindable(), scanFirst = false, autostart = false } = $props();
 
   const QUICK = [
     { type: 'nas', name: 'NAS' },
@@ -33,21 +35,21 @@
   let scanning = $state(false);
   const known = $derived(knownAddresses([site.router, site.switch, site.ap, ...site.devices]));
 
+  // the router fills the router fields; everything else is connected to it
+  // (the user moves devices under a switch / access point afterwards)
   function addFound(items) {
-    for (const f of items) {
-      // the router itself is already on the map: fill in its address/name instead
-      if (f.type === 'router' && !site.router.address.trim()) {
-        site.router.address = f.ip;
-        if (!site.router.name.trim()) site.router.name = f.name;
-        continue;
-      }
-      const via = linkFor(f.type) === 'wifi' && site.ap.enabled ? 'ap' : site.switch.enabled ? 'switch' : 'router';
-      site.devices.push({ ...newDevice(via), name: f.name, type: f.type, address: f.ip, link: linkFor(f.type) });
-    }
+    applyScanToSite(site, items, site.router.address, newDevice);
   }
 
   const ping = (address, name) => ({ name: name || 'test', address, monitor: { type: 'ping' } });
 </script>
+
+{#if scanFirst}
+  <h3>{t('wizard.scan.title')}</h3>
+  <p class="hint">{t(autostart ? 'wizard.scan.lead' : 'wizard.scan.lead_other')}</p>
+  <div class="box"><LanScan seeds={[site.router.address]} gateway={site.router.address.trim()} {known} onadd={addFound}
+    {autostart} preselect addLabel="wizard.scan.use" /></div>
+{/if}
 
 <h3>{t('wizard.site.internet')}</h3>
 <div class="choices" role="radiogroup" aria-label={t('wizard.site.internet')}>
@@ -95,9 +97,11 @@
 
 <h3>{t('wizard.site.devices')}</h3>
 <p class="hint">{t('wizard.site.devices_hint')}</p>
+{#if !scanFirst}
 <button class="btn secondary small find" type="button" onclick={() => (scanning = !scanning)}>
   {scanning ? t('discover.hide') : `🔍 ${t('discover.find')}`}</button>
-{#if scanning}
+{/if}
+{#if scanning && !scanFirst}
   <div class="box"><LanScan seeds={[site.router.address]} gateway={site.router.address.trim()} {known} onadd={addFound} /></div>
 {/if}
 {#each site.devices as d, i (d.key)}

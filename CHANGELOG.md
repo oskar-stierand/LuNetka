@@ -78,7 +78,77 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:04: New README screenshot from the TrueNAS install (this commit)
+## 2026-12-14 21:22: Smart first start: scan → proposed map, backup import, MAC vendors (this commit)
+
+**What changed**
+- ROADMAP: new **phase 10 "Smart first start"**, required before the
+  TrueNAS catalog release (phase 9's catalog PR now waits for it).
+- Wizard: after language and password a new step **"How do you want to
+  start?"** with three paths:
+  1. *Find devices on my network* (default, recommended): each location step
+     starts with the LAN search, which runs by itself for the first location
+     and ticks every device found; "Use on the map" turns it into a proposal
+     (router from the gateway / IGD / `.1`, the first switch and AP into the
+     site's switch / AP places, everything else connected to the router,
+     Wi-Fi for phones, laptops and random MACs), shown right away as a tree
+     ("Proposed map"). The form below stays editable.
+  2. *Load a backup*: the YAML from Settings → General, checked with the
+     existing import API (summary, older format note), then applied; the
+     wizard ends there. Secrets are not in a backup, the step says so.
+  3. *Add devices by hand*: the previous flow.
+- **MAC vendors offline:** `backend/oui.tsv.gz` (IEEE MA-L registry, 40 688
+  prefixes, 339 KiB, names shortened) and `backend/oui.py`;
+  `scripts/update_oui.py` rebuilds it. The scan result has `vendor` and
+  `private_mac`; `guess_type` uses the vendor for one-product vendors
+  (Synology/QNAP/… → NAS, Raspberry Pi → Pi, Ubiquiti → AP) and as a fallback
+  (Sonos/Roku → streamer), and a random MAC as "phone"; names fall back to
+  "Vendor .23" instead of a bare IP. The list shows "random Wi-Fi address".
+- **New location the same way:** an empty location (Settings → Locations
+  "🔍 Find devices", or the map's 🔍 on it, e.g. right after "+ Add
+  location") gets "Create the map": internet → router → devices from the
+  scan (`scanSiteNodes`). Non-empty locations keep "Connect to".
+- `LanScan` got `autostart`, `preselect` and `addLabel`; `StepReview` a
+  `compact` mode; `discover.js` `linkForFound`, `pickRouter`,
+  `scanSiteNodes`, `applyScanToSite`; new texts in all 12 locales (links
+  to Settings paths and the "Connected to" label are filled in from the
+  existing translations, so they always match the UI).
+
+**Why**
+- From the user's first install on TrueNAS: adding devices one by one is
+  slow; with a backup the wizard should not be needed at all; and a scan
+  already knows enough to propose the tree (the router is the gateway, so
+  everything else is behind it). The user then only renames and rearranges.
+- Vendor data offline: nothing leaves the network (a principle since phase
+  2). The IEEE file is the source of truth; the user approved downloading it.
+  IEEE answers 418 to browser-like requests, plain clients work.
+- Autostart only for the first location: LuNeta can only search the network
+  it sits in (or one reachable over VPN); scanning automatically for the
+  second location would propose the first location's devices again.
+- Switch/AP into the site's places: otherwise a found AP was just another
+  device and nothing could be moved under it in the wizard (seen in testing).
+
+**Verified**
+- pytest 233 passed (new `tests/test_oui.py`: table, lookup, random MACs,
+  vendor types, guess and names); npm test 58 passed (proposal helpers);
+  check:i18n clean; build OK.
+- In the built-in browser on a scratch instance (port 8471, fresh data dir)
+  with a simulated home LAN (real IEEE prefixes, real type guessing; the
+  office network was deliberately not scanned): start choice → find devices
+  → 9 found and ticked (TP-Link router, Raspberry Pi, Ubiquiti, random MACs as
+  phones, Sonos, Samsung TV) → proposal tree with the Ubiquiti AP in the AP
+  place → review → saved map drawn. Settings: a new empty location offered
+  "Create the map" with the empty-location hint.
+
+**Known limitations**
+- Not yet tried on a real network (needs the `:edge` image on the NAS) and
+  the backup path was not clicked through in the browser (same API as
+  Settings → General, which is tested).
+- Switches are usually unmanaged and invisible to a scan; the proposal puts
+  everything under the router until the user moves it.
+- The wizard does not yet pair tailnet devices with found ones (Settings
+  offers it afterwards).
+
+## 2026-12-14 21:04: New README screenshot from the TrueNAS install (`10b999b`)
 
 **What changed**
 - `docs/map-preview.webp` replaced by the user's screenshot of LuNeta running

@@ -320,6 +320,32 @@
       "router": "Ruter",
       "switch": "Svitsj",
       "ap": "Wi-Fi-tilgangspunkt"
+    },
+    "start": {
+      "title": "Hvordan vil du begynne?",
+      "lead": "Du kan alltid legge til, flytte og gi enheter nytt navn senere.",
+      "scan": "Finn enheter i nettverket mitt",
+      "scan_hint": "LuNeta søker i nettverket, kjenner igjen ruteren og foreslår kartet: alt koblet til ruteren. Du gir bare nye navn og flytter om.",
+      "import": "Last inn en sikkerhetskopi",
+      "import_hint": "Du har en konfigurasjonsfil fra LuNeta ({path}). Kartet er klart med en gang.",
+      "manual": "Legg til enheter for hånd",
+      "manual_hint": "Steg for steg: internett, ruter og det som er koblet til den.",
+      "recommended": "anbefalt"
+    },
+    "import": {
+      "title": "Last inn en sikkerhetskopi",
+      "lead": "Velg YAML-filen du lastet ned fra LuNeta. Den kontrolleres før noe lagres.",
+      "secrets": "Passord og API-nøkler er ikke i sikkerhetskopien: skriv dem inn igjen under {integrations}.",
+      "need_file": "Velg en sikkerhetskopi først.",
+      "apply": "Bruk denne sikkerhetskopien"
+    },
+    "scan": {
+      "title": "Finn enheter",
+      "lead": "LuNeta søker nå i dette nettverket. Alt som blir funnet er krysset av; fjern krysset for det du ikke vil ha på kartet og trykk «Bruk på kartet».",
+      "lead_other": "Søk fungerer bare i et nettverk LuNeta ser (det den kjører i, eller et som nås via VPN). Skriv inn det nettverkets område, eller hopp over søket og legg til enheter nedenfor.",
+      "use": "Bruk på kartet ({count})",
+      "preview": "Foreslått kart",
+      "preview_hint": "Foreløpig er alt koblet til ruteren. Endre «{via}» for en enhet over hvis den står bak en svitsj eller et tilgangspunkt."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "denne enheten",
     "offline": "frakoblet",
     "reload": "Last inn på nytt",
-    "new_site_tailscale": "Et nytt sted «Tailscale» blir opprettet for dem."
+    "new_site_tailscale": "Et nytt sted «Tailscale» blir opprettet for dem.",
+    "private_mac": "tilfeldig Wi-Fi-adresse (telefon eller bærbar)",
+    "site_scan_hint": "«{site}» er tom: LuNeta foreslår hele kartet fra søket, med ruteren øverst og alt annet koblet til den.",
+    "add_as_site": "Lag kartet ({count})"
   },
   "backup": {
     "title": "Sikkerhetskopi og import",

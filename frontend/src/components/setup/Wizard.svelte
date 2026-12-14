@@ -24,16 +24,22 @@
   let index = $state(0);
   let problems = $state([]);
   let busy = $state(false);
+  // how to start: 'scan' (find devices, proposed map), 'import' (a backup), 'manual'
+  let mode = $state('scan');
+  let backup = $state(null); // {text, name, summary} | {name, issues}
 
   const namedSites = $derived(answers.sites.filter((s) => s.name.trim()));
   const steps = $derived([
     { id: 'welcome' },
     ...(needsPassword ? [{ id: 'password' }] : []),
-    { id: 'sites' },
-    ...namedSites.map((site) => ({ id: 'site', site })),
-    { id: 'tailscale' },
-    { id: 'integrations' },
-    { id: 'review' },
+    { id: 'start' },
+    ...(mode === 'import' ? [{ id: 'import' }] : [
+      { id: 'sites' },
+      ...namedSites.map((site) => ({ id: 'site', site })),
+      { id: 'tailscale' },
+      { id: 'integrations' },
+      { id: 'review' },
+    ]),
   ]);
   const step = $derived(steps[Math.min(index, steps.length - 1)]);
 
@@ -48,6 +54,42 @@
     internetKind: Object.fromEntries(INTERNET_KINDS.map((k) => [k, t(`wizard.internet.kinds.${k}`)])),
   });
   const config = $derived(step.id === 'review' ? buildConfig($state.snapshot(answers), labels) : null);
+  // the proposed map of the location being set up (the "find devices" path)
+  const preview = $derived.by(() => {
+    if (step.id !== 'site' || mode !== 'scan') return null;
+    const site = $state.snapshot(step.site);
+    if (!site.router.address.trim() && !site.devices.length) return null;
+    return buildConfig({ ...$state.snapshot(answers), sites: [site], tailscale: { enabled: false, devices: [] } }, labels);
+  });
+  const MODES = ['scan', 'import', 'manual'];
+
+  async function pickBackup(e) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    problems = [];
+    backup = null;
+    if (!file) return;
+    const text = await file.text();
+    try {
+      const res = await api.importConfig(text, false);
+      backup = { text, name: file.name, summary: res.summary };
+    } catch (err) {
+      backup = { name: file.name, issues: err instanceof ApiError && err.issues.length ? err.issues.map(issueText) : [t('app.api_error')] };
+    }
+  }
+
+  async function finishImport() {
+    if (!backup?.summary) return (problems = [t('wizard.import.need_file')]);
+    busy = true;
+    try {
+      await api.importConfig(backup.text, true);
+      ondone?.();
+    } catch (e) {
+      problems = e instanceof ApiError && e.issues.length ? e.issues.map(issueText) : [t('app.api_error')];
+    } finally {
+      busy = false;
+    }
+  }
 
   function chooseLanguage(code) {
     setLanguage(code);
@@ -132,6 +174,34 @@
         <input class="input" type="password" bind:value={confirm} autocomplete="new-password" /></label>
     {/if}
 
+  {:else if step.id === 'start'}
+    <h2>{t('wizard.start.title')}</h2>
+    <p class="lead">{t('wizard.start.lead')}</p>
+    <div class="modes" role="radiogroup" aria-label={t('wizard.start.title')}>
+      {#each MODES as m (m)}
+        <button type="button" class="mode" class:on={mode === m} role="radio" aria-checked={mode === m} onclick={() => (mode = m)}>
+          <b>{t(`wizard.start.${m}`)}{#if m === 'scan'} <span class="rec">{t('wizard.start.recommended')}</span>{/if}</b>
+          <small>{t(`wizard.start.${m}_hint`, { path: `${t('settings.title')} → ${t('settings.tabs.general')} → ${t('backup.export')}` })}</small>
+        </button>
+      {/each}
+    </div>
+
+  {:else if step.id === 'import'}
+    <h2>{t('wizard.import.title')}</h2>
+    <p class="lead">{t('wizard.import.lead')}</p>
+    <label class="btn secondary file">{t('backup.import')}
+      <input type="file" accept=".yaml,.yml,text/yaml" onchange={pickBackup} hidden /></label>
+    {#if backup?.summary}
+      <div class="box">
+        <p><b>{backup.name}</b></p>
+        <p>{t('backup.summary', backup.summary)}</p>
+        {#if backup.summary.migrated}<p class="hint">{t('backup.migrated')}</p>{/if}
+        <p class="hint">{t('wizard.import.secrets', { integrations: `${t('settings.title')} → ${t('settings.tabs.integrations')}` })}</p>
+      </div>
+    {:else if backup?.issues}
+      <ul class="problems" role="alert"><li><b>{backup.name}</b></li>{#each backup.issues as p, i (i)}<li>{p}</li>{/each}</ul>
+    {/if}
+
   {:else if step.id === 'sites'}
     <h2>{t('wizard.sites.title')}</h2>
     <p class="lead">{t('wizard.sites.lead')}</p>
@@ -150,7 +220,12 @@
     {@const si = answers.sites.indexOf(step.site)}
     <h2>{step.site.name}</h2>
     <p class="lead">{t('wizard.site.lead')}</p>
-    {#key step.site.key}<StepSite bind:site={answers.sites[si]} />{/key}
+    {#key step.site.key}<StepSite bind:site={answers.sites[si]} scanFirst={mode === 'scan'} autostart={si === 0} />{/key}
+    {#if preview}
+      <h3>{t('wizard.scan.preview')}</h3>
+      <p class="hint">{t('wizard.scan.preview_hint', { via: t('wizard.site.via') })}</p>
+      <StepReview config={preview} compact />
+    {/if}
 
   {:else if step.id === 'tailscale'}
     <h2>{t('wizard.tailscale.title')}</h2>
@@ -177,6 +252,8 @@
     <span class="spacer"></span>
     {#if step.id === 'review'}
       <button class="btn" type="button" onclick={finish} disabled={busy}>{t('wizard.review.save')}</button>
+    {:else if step.id === 'import'}
+      <button class="btn" type="button" onclick={finishImport} disabled={busy || !backup?.summary}>{t('wizard.import.apply')}</button>
     {:else}
       <button class="btn" type="button" onclick={next} disabled={busy}>{t('common.next')}</button>
     {/if}
@@ -186,4 +263,11 @@
 <style>
   .progress { color: var(--muted); font-size: 12px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.06em; }
   .site-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .modes { display: flex; flex-direction: column; gap: 10px; }
+  .mode { text-align: left; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 4px; font: inherit; }
+  .mode.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .mode small { color: var(--muted); font-size: 12.5px; }
+  .rec { font-size: 11px; font-weight: 500; color: var(--accent); margin-left: 6px; }
+  .file { display: inline-block; margin-bottom: 12px; }
 </style>

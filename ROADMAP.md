@@ -77,7 +77,7 @@ Repo je zatím soukromé.
       že je potřeba `network_mode: host`.
 - [x] **Import a export YAML** v Nastavení → Obecné: stažení konfigurace,
       nahrání souboru (i staršího formátu) s kontrolou a souhrnem před nahrazením
-- Později: vestavěná offline tabulka výrobců podle MAC, mDNS jména (`.local`)
+- Později: mDNS jména (`.local`); offline tabulka výrobců je ve fázi 10
 
 ## Fáze 3: TrueNAS app
 
@@ -212,12 +212,38 @@ automatika jen doplní, co chybí.
 - [x] Animace toku podle skutečného provozu (kde jsou čítače: UPnP routeru,
       porty switche)
 
+## Fáze 10: Chytrý první start (musí být hotová před vydáním v katalogu TrueNAS)
+
+Poznámky z první instalace na vlastním TrueNASu: přidávat zařízení jedno po
+druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec procházet.
+
+- [x] **Tři cesty na začátku průvodce** (po jazyku a heslu):
+      1. **Najít zařízení v síti** (doporučeno): proskenuje síť a navrhne mapu
+      2. **Nahrát zálohu** konfigurace (YAML z Nastavení → Obecné), se
+         souhrnem a kontrolou jako v Nastavení, a hotovo
+      3. **Přidat ručně**: jednoduchý průvodce krok za krokem (internet →
+         router → co je k němu připojené)
+- [x] **Výrobce podle MAC adresy** offline (vestavěná tabulka IEEE OUI, nic
+      neodchází do internetu): zpřesní odhad typu (TP-Link/Ubiquiti →
+      router/AP, Synology/QNAP → NAS, Raspberry Pi → Pi, Samsung/LG → TV…)
+      a pozná náhodné „soukromé“ MAC adresy telefonů a notebooků (→ Wi-Fi)
+- [x] **Návrh topologie ze skenu:** brána = router (internet nad ním), vše
+      ostatní připojené k routeru, telefony a notebooky přes Wi-Fi, switche
+      a AP jako rozbočovače. Zobrazí se jako strom; zařízení jde odškrtnout,
+      přejmenovat, změnit typ a „připojeno k“. Hotovou mapu pak doladím sám
+- [x] **Nové umístění stejně:** „+ Přidat umístění“ nabídne sken té sítě
+      (běží-li tam LuNeta, nebo přes Tailscale subnet router) a návrh stromu
+- [ ] Další krok průvodce po skenu: „Máte Tailscale?“ (krok už je; chybí
+      spárování zařízení z tailnetu s nalezenými zařízeními přímo v průvodci,
+      zatím to dělá až nabídka „Tato zařízení jsou i v Tailscale“ v Nastavení)
+- [ ] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`)
+
 ## Fáze 9: Zveřejnění
 
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
       osobní údaje (Tailscale IP, jména) z historie gitu
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [ ] Přepnout repo zpět na veřejné
-- [ ] Pull request do community větve katalogu
+- [ ] Pull request do community větve katalogu (až po fázi 10)
       [truenas/apps](https://github.com/truenas/apps) (před podáním ověřit
       aktuální požadavky na schválení)

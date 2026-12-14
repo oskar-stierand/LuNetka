@@ -117,7 +117,7 @@ def test_run_lan_scan_merges_sources():
     by_ip = {r["ip"]: r for r in v["results"]}
     assert list(by_ip) == ["192.168.5.1", "192.168.5.20", "192.168.5.30"]
     assert by_ip["192.168.5.1"] | {"latency_ms": None} == {
-        "ip": "192.168.5.1", "mac": "aa:aa:aa:aa:aa:01", "hostname": None, "name": "Archer AX10",
+        "ip": "192.168.5.1", "mac": "aa:aa:aa:aa:aa:01", "vendor": None, "private_mac": True, "hostname": None, "name": "Archer AX10",
         "type": "router", "manufacturer": "TP-Link", "model": "Archer AX10", "ports": [],
         "latency_ms": None, "answers_ping": True}
     assert by_ip["192.168.5.20"]["type"] == "nas"

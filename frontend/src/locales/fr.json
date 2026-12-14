@@ -320,6 +320,32 @@
       "router": "Routeur",
       "switch": "Switch",
       "ap": "Point d’accès Wi-Fi"
+    },
+    "start": {
+      "title": "Comment voulez-vous commencer ?",
+      "lead": "Vous pourrez toujours ajouter, déplacer et renommer des appareils plus tard.",
+      "scan": "Trouver les appareils de mon réseau",
+      "scan_hint": "LuNeta parcourt votre réseau, reconnaît le routeur et propose la carte : tout relié au routeur. Il ne vous reste qu’à renommer et réorganiser.",
+      "import": "Charger une sauvegarde",
+      "import_hint": "Vous avez un fichier de configuration LuNeta ({path}). La carte est prête aussitôt.",
+      "manual": "Ajouter les appareils à la main",
+      "manual_hint": "Étape par étape : internet, routeur et ce qui y est relié.",
+      "recommended": "recommandé"
+    },
+    "import": {
+      "title": "Charger une sauvegarde",
+      "lead": "Choisissez le fichier YAML téléchargé depuis LuNeta. Il est vérifié avant tout enregistrement.",
+      "secrets": "Les mots de passe et clés API ne sont pas dans la sauvegarde : saisissez-les à nouveau dans {integrations}.",
+      "need_file": "Choisissez d’abord un fichier de sauvegarde.",
+      "apply": "Utiliser cette sauvegarde"
+    },
+    "scan": {
+      "title": "Trouver les appareils",
+      "lead": "LuNeta parcourt ce réseau. Tout ce qui est trouvé est coché ; décochez ce que vous ne voulez pas sur la carte et cliquez sur « Utiliser sur la carte ».",
+      "lead_other": "La recherche ne fonctionne que dans un réseau que LuNeta voit (celui où il tourne, ou accessible par VPN). Saisissez la plage de ce réseau, ou passez la recherche et ajoutez les appareils ci-dessous.",
+      "use": "Utiliser sur la carte ({count})",
+      "preview": "Carte proposée",
+      "preview_hint": "Pour l’instant tout est relié au routeur. Modifiez « {via} » d’un appareil ci-dessus s’il est derrière un switch ou un point d’accès."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "cet appareil",
     "offline": "hors ligne",
     "reload": "Recharger",
-    "new_site_tailscale": "Un nouveau site « Tailscale » sera créé pour eux."
+    "new_site_tailscale": "Un nouveau site « Tailscale » sera créé pour eux.",
+    "private_mac": "adresse Wi-Fi aléatoire (téléphone ou portable)",
+    "site_scan_hint": "« {site} » est vide : LuNeta propose toute sa carte à partir de la recherche, avec le routeur en haut et tout le reste relié à lui.",
+    "add_as_site": "Créer la carte ({count})"
   },
   "backup": {
     "title": "Sauvegarde et import",

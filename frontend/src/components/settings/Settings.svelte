@@ -193,6 +193,15 @@
     changed();
   }
 
+  // scan the network of a location (an empty one gets a proposed tree, see Discover)
+  async function findIn(siteId) {
+    tab = 'devices';
+    finding = false;
+    await tick();
+    findSite = siteId;
+    finding = true;
+  }
+
   function addLink() {
     const [a, b] = draft.nodes;
     if (a && b) draft.links.push({ a: a.id, b: b.id, kind: 'tailscale', label: '' });
@@ -394,6 +403,9 @@
             <option value="top">{t('settings.position_top')}</option>
             <option value="bottom">{t('settings.position_bottom')}</option>
           </select>
+          {#if !draft.nodes.some((n) => siteOf(draft.nodes, n.id) === s.id)}
+            <button class="btn secondary small" type="button" onclick={() => findIn(s.id)}>🔍 {t('discover.find_short')}</button>
+          {/if}
           <button class="btn link" type="button" disabled={draft.nodes.some((n) => n.site === s.id)}
             title={t('settings.site_not_empty')} onclick={() => { draft.sites.splice(i, 1); changed(); }}>{t('common.remove')}</button>
         </div>

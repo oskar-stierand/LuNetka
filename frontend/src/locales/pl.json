@@ -320,6 +320,32 @@
       "router": "Router",
       "switch": "Switch",
       "ap": "Punkt dostępowy Wi-Fi"
+    },
+    "start": {
+      "title": "Jak chcesz zacząć?",
+      "lead": "Urządzenia zawsze możesz później dodać, przenieść i przemianować.",
+      "scan": "Znajdź urządzenia w mojej sieci",
+      "scan_hint": "LuNeta przeszuka sieć, rozpozna router i zaproponuje mapę: wszystko podłączone do routera. Ty tylko zmieniasz nazwy i układ.",
+      "import": "Wczytaj kopię zapasową",
+      "import_hint": "Masz plik konfiguracji z LuNeta ({path}). Mapa jest od razu gotowa.",
+      "manual": "Dodaj urządzenia ręcznie",
+      "manual_hint": "Krok po kroku: internet, router i to, co jest do niego podłączone.",
+      "recommended": "zalecane"
+    },
+    "import": {
+      "title": "Wczytaj kopię zapasową",
+      "lead": "Wybierz plik YAML pobrany z LuNeta. Zostanie sprawdzony, zanim cokolwiek zapiszemy.",
+      "secrets": "Hasła i klucze API nie są w kopii: wpisz je ponownie w {integrations}.",
+      "need_file": "Najpierw wybierz plik kopii zapasowej.",
+      "apply": "Użyj tej kopii"
+    },
+    "scan": {
+      "title": "Znajdź urządzenia",
+      "lead": "LuNeta przeszukuje teraz tę sieć. Wszystko, co znajdzie, jest zaznaczone; odznacz to, czego nie chcesz na mapie, i kliknij „Użyj na mapie”.",
+      "lead_other": "Wyszukiwanie działa tylko w sieci, którą LuNeta widzi (w której działa lub dostępnej przez VPN). Wpisz zakres tej sieci albo pomiń wyszukiwanie i dodaj urządzenia poniżej.",
+      "use": "Użyj na mapie ({count})",
+      "preview": "Proponowana mapa",
+      "preview_hint": "Na razie wszystko jest podłączone do routera. Zmień powyżej „{via}” urządzenia, jeśli stoi za switchem lub punktem dostępowym."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "to urządzenie",
     "offline": "offline",
     "reload": "Odśwież",
-    "new_site_tailscale": "Zostanie dla nich utworzona nowa lokalizacja „Tailscale”."
+    "new_site_tailscale": "Zostanie dla nich utworzona nowa lokalizacja „Tailscale”.",
+    "private_mac": "losowy adres Wi-Fi (telefon lub laptop)",
+    "site_scan_hint": "„{site}” jest puste: LuNeta zaproponuje z wyszukiwania całą mapę, u góry router, a wszystko inne podłączone do niego.",
+    "add_as_site": "Utwórz mapę ({count})"
   },
   "backup": {
     "title": "Kopia zapasowa i import",

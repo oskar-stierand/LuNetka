@@ -320,6 +320,32 @@
       "router": "路由器",
       "switch": "交换机",
       "ap": "Wi-Fi 接入点"
+    },
+    "start": {
+      "title": "您想如何开始？",
+      "lead": "以后随时可以添加、移动和重命名设备。",
+      "scan": "查找我网络中的设备",
+      "scan_hint": "LuNeta 会搜索您的网络、识别路由器并给出地图建议：所有设备都连接到路由器。您只需重命名和调整。",
+      "import": "加载备份",
+      "import_hint": "您有 LuNeta 的配置文件（{path}）。地图立即就绪。",
+      "manual": "手动添加设备",
+      "manual_hint": "逐步填写：互联网、路由器以及连接到它的设备。",
+      "recommended": "推荐"
+    },
+    "import": {
+      "title": "加载备份",
+      "lead": "选择从 LuNeta 下载的 YAML 文件。保存前会先检查。",
+      "secrets": "备份中不包含密码和 API 密钥：请在 {integrations} 中重新输入。",
+      "need_file": "请先选择备份文件。",
+      "apply": "使用此备份"
+    },
+    "scan": {
+      "title": "查找设备",
+      "lead": "LuNeta 正在搜索此网络。找到的设备都已勾选；取消勾选不想放到地图上的设备，然后点击“用于地图”。",
+      "lead_other": "只能在 LuNeta 能看到的网络中搜索（它所在的网络，或通过 VPN 可达的网络）。请输入该网络的范围，或跳过搜索并在下方添加设备。",
+      "use": "用于地图（{count}）",
+      "preview": "建议的地图",
+      "preview_hint": "目前所有设备都连接到路由器。如果某设备位于交换机或接入点之后，请在上方修改它的“{via}”。"
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "本设备",
     "offline": "离线",
     "reload": "重新加载",
-    "new_site_tailscale": "将为它们创建一个新地点“Tailscale”。"
+    "new_site_tailscale": "将为它们创建一个新地点“Tailscale”。",
+    "private_mac": "随机 Wi-Fi 地址（手机或笔记本）",
+    "site_scan_hint": "“{site}”为空：LuNeta 会根据搜索结果给出整张地图，路由器在顶部，其他设备都连接到它。",
+    "add_as_site": "创建地图（{count}）"
   },
   "backup": {
     "title": "备份与导入",

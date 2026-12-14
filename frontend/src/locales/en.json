@@ -320,6 +320,32 @@
       "router": "Router",
       "switch": "Switch",
       "ap": "Wi-Fi access point"
+    },
+    "start": {
+      "title": "How do you want to start?",
+      "lead": "You can always add, move and rename devices later.",
+      "scan": "Find devices on my network",
+      "scan_hint": "LuNeta searches your network, recognises the router and proposes the map: everything connected to the router. You only rename and rearrange.",
+      "import": "Load a backup",
+      "import_hint": "You have a configuration file from LuNeta ({path}). The map is ready at once.",
+      "manual": "Add devices by hand",
+      "manual_hint": "Step by step: internet, router, and what is connected to it.",
+      "recommended": "recommended"
+    },
+    "import": {
+      "title": "Load a backup",
+      "lead": "Pick the YAML file you downloaded from LuNeta. It is checked before anything is saved.",
+      "secrets": "Passwords and API keys are not in the backup: enter them again in {integrations}.",
+      "need_file": "Pick a backup file first.",
+      "apply": "Use this backup"
+    },
+    "scan": {
+      "title": "Find devices",
+      "lead": "LuNeta is searching this network now. Everything it finds is ticked; untick what you do not want on the map and press “Use on the map”.",
+      "lead_other": "Searching works only in a network LuNeta can see (the one it runs in, or one reachable over a VPN). Enter that network’s range, or skip this and add devices below.",
+      "use": "Use on the map ({count})",
+      "preview": "Proposed map",
+      "preview_hint": "Everything is connected to the router for now. Change “{via}” of a device above if it sits behind a switch or access point."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "this device",
     "offline": "offline",
     "reload": "Reload",
-    "new_site_tailscale": "A new “Tailscale” location will be created for them."
+    "new_site_tailscale": "A new “Tailscale” location will be created for them.",
+    "private_mac": "random Wi-Fi address (phone or laptop)",
+    "site_scan_hint": "“{site}” is empty: LuNeta proposes its whole map from the search, with the router at the top and everything else connected to it.",
+    "add_as_site": "Create the map ({count})"
   },
   "backup": {
     "title": "Backup & import",

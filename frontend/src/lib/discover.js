@@ -20,18 +20,82 @@ export const isKnown = (known, ...addresses) => addresses.some((a) => norm(a) &&
 /** Phones and laptops are usually on Wi-Fi, everything else on a cable. */
 export const linkFor = (type) => (type === 'phone' || type === 'laptop' ? 'wifi' : 'cable');
 
+/** Link of a found device: also Wi-Fi when it uses a random ("private") MAC,
+ * which phones and laptops do per Wi-Fi network. */
+export const linkForFound = (f) => (f?.private_mac ? 'wifi' : linkFor(f?.type));
+
+const HUB_TYPES = new Set(['router', 'modem5g', 'switch', 'ap', 'hub']);
+
 /** LAN results → config nodes connected to `parent`, checked by ping. */
 export function lanNodes(found, parent, takenIds) {
   const taken = new Set(takenIds);
   return found.map((f) => {
     const node = {
       id: uniqueId(f.name || f.ip, taken, 'device'), type: f.type || 'other', name: f.name || f.ip,
-      parent, link: { kind: linkFor(f.type) }, address: f.ip, monitor: { type: 'ping' },
+      parent, link: { kind: linkForFound(f) }, address: f.ip, monitor: { type: 'ping' },
     };
+    if (HUB_TYPES.has(node.type)) node.hub = true;
     const meta = [f.manufacturer, f.model].filter(Boolean).join(' ');
     if (meta && meta !== node.name) node.meta = meta;
     return node;
   });
+}
+
+/** The router among scan results: the gateway, else what calls itself a
+ * router (UPnP IGD), else the usual .1 address. */
+export function pickRouter(found, gateway = '') {
+  const gw = norm(gateway);
+  return (gw && found.find((f) => norm(f.ip) === gw))
+    || found.find((f) => f.type === 'router')
+    || found.find((f) => /\.1$/.test(f.ip))
+    || null;
+}
+
+/**
+ * A proposed map of one location from a LAN scan: internet → router → every
+ * other device. The router answers for the whole network, so everything else
+ * is connected to it; switches and access points become hubs the user can
+ * move devices under. Returns the new nodes (ids unique among `takenIds`).
+ */
+export function scanSiteNodes(found, siteId, takenIds, labels, gateway = '') {
+  const taken = new Set(takenIds);
+  const router = pickRouter(found, gateway);
+  const net = { id: uniqueId(`${siteId}-internet`, taken), type: 'internet', name: labels.internet, site: siteId };
+  const r = {
+    id: uniqueId(`${siteId}-router`, taken), type: 'router', name: router?.name || labels.router,
+    parent: net.id, link: { kind: 'internet' }, hub: true,
+    ...(router ? { address: router.ip, monitor: { type: 'ping' } } : {}),
+  };
+  const rest = found.filter((f) => f !== router);
+  return [net, r, ...lanNodes(rest, r.id, taken)];
+}
+
+/**
+ * The same proposal for a wizard site (see wizard.js newSite): the router's
+ * name and address; the first switch and access point found take the site's
+ * switch / AP place (so devices can be moved under them); one device row per
+ * other device, connected to the router. Changes `site` in place; devices
+ * already in it are kept.
+ */
+export function applyScanToSite(site, found, gateway = '', newDevice) {
+  const router = pickRouter(found, gateway || site.router.address);
+  if (router) {
+    if (!site.router.address.trim()) site.router.address = router.ip;
+    if (!site.router.name.trim()) site.router.name = router.name;
+  }
+  const have = new Set([site.router.address, site.switch.address, site.ap.address, ...site.devices.map((d) => d.address)]
+    .map(norm).filter(Boolean));
+  for (const f of found) {
+    if (f === router || have.has(norm(f.ip))) continue;
+    const slot = f.type === 'switch' ? site.switch : f.type === 'ap' ? site.ap : null;
+    if (slot && !slot.enabled) {
+      Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip });
+      continue;
+    }
+    site.devices.push({ ...newDevice('router'), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
+      link: linkForFound(f) });
+  }
+  return site;
 }
 
 /**

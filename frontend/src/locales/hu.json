@@ -320,6 +320,32 @@
       "router": "Router",
       "switch": "Switch",
       "ap": "Wi-Fi hozzáférési pont"
+    },
+    "start": {
+      "title": "Hogyan szeretné kezdeni?",
+      "lead": "Az eszközöket később bármikor hozzáadhatja, áthelyezheti és átnevezheti.",
+      "scan": "Eszközök keresése a hálózatomon",
+      "scan_hint": "A LuNeta átnézi a hálózatot, felismeri a routert és javaslatot tesz a térképre: minden a routerhez csatlakozik. Önnek csak át kell neveznie és rendeznie.",
+      "import": "Biztonsági mentés betöltése",
+      "import_hint": "Van egy LuNeta konfigurációs fájlja ({path}). A térkép azonnal kész.",
+      "manual": "Eszközök kézi hozzáadása",
+      "manual_hint": "Lépésről lépésre: internet, router és ami hozzá csatlakozik.",
+      "recommended": "ajánlott"
+    },
+    "import": {
+      "title": "Biztonsági mentés betöltése",
+      "lead": "Válassza ki a LuNetából letöltött YAML fájlt. Mentés előtt ellenőrizzük.",
+      "secrets": "A jelszavak és API-kulcsok nincsenek a mentésben: adja meg őket újra a {integrations} alatt.",
+      "need_file": "Először válasszon egy mentésfájlt.",
+      "apply": "Ennek a mentésnek a használata"
+    },
+    "scan": {
+      "title": "Eszközök keresése",
+      "lead": "A LuNeta most átnézi ezt a hálózatot. Minden megtalált eszköz be van jelölve; vegye ki a jelölést, amit nem szeretne a térképen, és nyomja meg a „Használat a térképen” gombot.",
+      "lead_other": "A keresés csak olyan hálózatban működik, amelyet a LuNeta lát (amelyben fut, vagy VPN-en elérhető). Adja meg annak a hálózatnak a tartományát, vagy hagyja ki a keresést, és adjon hozzá eszközöket lent.",
+      "use": "Használat a térképen ({count})",
+      "preview": "Javasolt térkép",
+      "preview_hint": "Egyelőre minden a routerhez csatlakozik. Ha egy eszköz switch vagy hozzáférési pont mögött van, módosítsa fent a „{via}” mezőt."
     }
   },
   "settings": {
@@ -440,7 +466,10 @@
     "this_device": "ez az eszköz",
     "offline": "offline",
     "reload": "Újratöltés",
-    "new_site_tailscale": "Számukra új „Tailscale” helyszín jön létre."
+    "new_site_tailscale": "Számukra új „Tailscale” helyszín jön létre.",
+    "private_mac": "véletlenszerű Wi-Fi cím (telefon vagy laptop)",
+    "site_scan_hint": "„{site}” üres: a LuNeta a keresésből javasolja a teljes térképét, felül a routerrel, és minden más ahhoz csatlakozik.",
+    "add_as_site": "Térkép létrehozása ({count})"
   },
   "backup": {
     "title": "Biztonsági mentés és importálás",

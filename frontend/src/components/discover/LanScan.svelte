@@ -9,7 +9,11 @@
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { isKnown } from '../../lib/discover.js';
 
-  let { seeds = [], gateway = '', known = new Set(), onadd } = $props();
+  // autostart: scan the first suggested range right away; preselect: tick every
+  // new device when the scan is done (the wizard's "find devices" path);
+  // addLabel: i18n key of the add button
+  let { seeds = [], gateway = '', known = new Set(), onadd, autostart = false, preselect = false,
+    addLabel = 'discover.add_selected' } = $props();
 
   let suggestions = $state([]);
   let containerNetwork = $state(false);
@@ -29,6 +33,7 @@
     } catch {
       /* suggestions are optional */
     }
+    if (autostart && subnet.trim() && !containerNetwork) start();
   });
   onDestroy(() => clearTimeout(timer));
 
@@ -59,7 +64,7 @@
     } else if (job.state === 'done') {
       rows = job.results.map((r) => {
         const k = isKnown(known, r.ip, r.hostname);
-        return { ...r, known: k, pick: false };
+        return { ...r, known: k, pick: preselect && !k };
       });
     } else {
       error = issueText({ code: job.error || 'scan_failed', params: {} });
@@ -131,6 +136,7 @@
               <small><b>{r.ip}</b>{[
                   r.hostname,
                   [r.manufacturer, r.model].filter(Boolean).join(' '),
+                  r.private_mac ? t('discover.private_mac') : '',
                   r.ports.length ? `${t('discover.ports')}: ${r.ports.join(', ')}` : '',
                   r.answers_ping ? '' : t('discover.no_ping'),
                 ].filter(Boolean).map((x) => ` · ${x}`).join('')}{#if r.known}{' · '}<em>{t('discover.known')}</em>{/if}</small>
@@ -142,7 +148,7 @@
         <button class="btn link" type="button" onclick={selectAllNew}>{t('discover.select_all')}</button>
         <span class="spacer"></span>
         {#if addedMsg}<span class="ok-msg">✓ {addedMsg}</span>{/if}
-        <button class="btn" type="button" onclick={add} disabled={!picked.length}>{t('discover.add_selected', { count: picked.length })}</button>
+        <button class="btn" type="button" onclick={add} disabled={!picked.length}>{t(addLabel, { count: picked.length })}</button>
       </div>
     {/if}
   {/if}

@@ -2,7 +2,7 @@
   // Settings → Devices → "Find devices": LAN scan or Tailscale list, added to the draft.
   import { t } from '../../lib/i18n.svelte.js';
   import { defaultParent, siteOf } from '../../lib/editing.js';
-  import { knownAddresses, lanNodes, tailscaleAdditions } from '../../lib/discover.js';
+  import { knownAddresses, lanNodes, scanSiteNodes, tailscaleAdditions } from '../../lib/discover.js';
   import LanScan from '../discover/LanScan.svelte';
   import TailscaleList from '../discover/TailscaleList.svelte';
 
@@ -11,6 +11,9 @@
   let { draft = $bindable(), site = null, onchange } = $props();
 
   const tsSite = site && draft.nodes.some((n) => n.type === 'tailscale' && siteOf(draft.nodes, n.id) === site);
+  // a location with nothing in it yet: the scan proposes its whole tree
+  // (internet → router → devices) instead of adding devices under a parent
+  const emptySite = site && !draft.nodes.some((n) => siteOf(draft.nodes, n.id) === site);
   let source = $state(tsSite ? 'tailscale' : 'lan');
   // things devices usually hang off; the current choice is always listed
   const HUB_TYPES = ['router', 'modem5g', 'switch', 'ap', 'hub'];
@@ -24,6 +27,12 @@
   });
   const siteName = (id) => draft.sites.find((s) => s.id === siteOf(draft.nodes, id))?.name || '';
   const hasTailnet = $derived(draft.nodes.some((n) => n.type === 'tailscale'));
+
+  function addSiteTree(items) {
+    draft.nodes.push(...scanSiteNodes(items, site, draft.nodes.map((n) => n.id),
+      { internet: t('wizard.defaults.internet'), router: t('wizard.defaults.router') }));
+    onchange?.();
+  }
 
   function addLan(items) {
     draft.nodes.push(...lanNodes(items, parent, draft.nodes.map((n) => n.id)));
@@ -46,7 +55,10 @@
       onclick={() => (source = 'tailscale')}>{t('discover.tailscale')}</button>
   </div>
 
-  {#if source === 'lan'}
+  {#if source === 'lan' && emptySite}
+    <p class="hint">{t('discover.site_scan_hint', { site: draft.sites.find((x) => x.id === site)?.name || '' })}</p>
+    <LanScan {known} onadd={addSiteTree} preselect addLabel="discover.add_as_site" />
+  {:else if source === 'lan'}
     <label class="field"><span>{t('discover.connect_to')}</span>
       <select class="input" bind:value={parent}>
         {#each hubs.length ? hubs : draft.nodes as n (n.id)}
