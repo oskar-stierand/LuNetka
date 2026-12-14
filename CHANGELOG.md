@@ -80,6 +80,35 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
+## 2026-12-14 23:10: Version 0.6.0 (this commit, tag `v0.6.0`)
+
+**What changed**
+- Version 0.6.0 (`frontend/package.json` and lock; the image gets it from the
+  tag through `LUNETA_VERSION`). Examples of a fixed tag in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
+  say `:0.6.0`.
+- Before it, `main` (open-port scan, 0.5.0, 0.5.1) was merged into the
+  assistant branch (`f5365db`). Conflicts were only "both added something":
+  routes and imports in `main.py`, the drawer (port scan and the "Zeptej se
+  AI" button both stay), `App.svelte`, README, CHANGELOG and the locales
+  (taken from main, then the assistant strings added again).
+
+**What 0.6.0 contains since 0.5.1**
+- The read-only AI assistant (`80c7a22`): left chat panel, "Zeptej se AI" in
+  the device detail, model picker with Claude Haiku 5.5 as the default, own
+  Claude API key in Integrations.
+
+**Why**
+- The user asked to merge the assistant into main with a version bump.
+  Minor version: a new feature; the config format is unchanged (the
+  assistant settings live in `secrets.yaml`). The Docker image gets one new
+  dependency, `anthropic`.
+
+**Verified**
+- After the merge: pytest 284 passed, npm test 73 passed, check:i18n clean,
+  build OK.
+- Not verified: a real Anthropic API call, and the image on the NAS.
+
 ## 2026-12-14 23:00: AI assistant, read-only (phase 6, step 1) (`80c7a22`)
 
 **What changed**
