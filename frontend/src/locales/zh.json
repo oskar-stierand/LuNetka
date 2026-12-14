@@ -174,7 +174,13 @@
     "scan_failed": "搜索失败。",
     "field_required": "设备“{node}”：缺少“{field}”的值。",
     "alert_ha_service_missing": "通过 Home Assistant 告警需要一个 notify 服务（设置 → 告警）。",
-    "feature_needs_address": "{node}：{feature} 需要设备地址"
+    "feature_needs_address": "{node}：{feature} 需要设备地址",
+    "port_scan_no_address": "该设备没有可扫描的地址。",
+    "port_scan_unresolved": "无法解析设备地址。",
+    "port_scan_not_private": "只能扫描你自己的网络或 tailnet 中的地址。",
+    "port_scan_running": "另一个端口扫描正在运行；请等待其完成。",
+    "port_scan_mode": "未知的扫描模式。",
+    "port_scan_failed": "端口扫描失败。"
   },
   "common": {
     "back": "返回",
@@ -561,5 +567,30 @@
     "stored": "已保存为 {name} 的实测速度。",
     "local": "此浏览器与 LuNeta 运行在同一台电脑上，测试只能测量电脑本身。结果不会保存。",
     "no_node": "此浏览器的地址不属于地图上的任何设备，因此结果不会保存。"
+  },
+  "ports": {
+    "title": "开放端口",
+    "scan_common": "扫描常用端口",
+    "scan_full": "全部端口",
+    "full_hint": "全部 65,535 个端口，需要 1–2 分钟",
+    "note": "设备能察觉到扫描；路由器或防火墙可能将其记录为攻击。",
+    "scanning": "正在查找开放端口… {done} / {total}",
+    "identifying": "正在识别运行的服务… {done} / {total}",
+    "stop": "停止",
+    "cancelled": "扫描已停止。",
+    "none": "未发现开放端口。",
+    "never": "尚未扫描。",
+    "summary": "{count} 个开放 · {when}",
+    "mode_common": "常用端口",
+    "mode_full": "全部端口",
+    "new": "新",
+    "closed": "自上次扫描以来关闭的端口：{ports}",
+    "open": "打开",
+    "monitor": "监控",
+    "monitor_hint": "打开设备编辑器并预填此服务的检查。它会替换当前的检查；保存之前不会有任何更改。",
+    "cert_self_signed": "自签名",
+    "cert_until": "有效期至 {date}",
+    "cert_expired": "已于 {date} 过期",
+    "cert_soon": "即将过期"
   }
 }

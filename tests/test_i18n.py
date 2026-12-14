@@ -22,10 +22,13 @@ def test_reason_and_issue_codes_are_translated():
     issues |= emitted(r'SubnetError\("(\w+)"\)', "discovery.py")
     issues |= emitted(r'job\.error(?:, job\.detail)? = "error", "(\w+)"', "discovery.py")
     issues |= emitted(r'ValueError\("(\w+)"\)', "auth.py")
+    issues |= emitted(r'TargetError\("(\w+)"\)', "portscan.py")
+    issues |= emitted(r'job\.error = "error", "(\w+)"', "portscan.py")
     assert {"reachable", "tailscale_relay", "poll_error", "integration_ok"} <= reasons
     assert {"this_host", "via_tailscale", "away_from_site"} <= reasons
     assert {"parent_cycle", "yaml_error", "password_too_short", "subnet_too_large", "scan_running",
-            "scan_failed", "alert_ha_service_missing"} <= issues
+            "scan_failed", "alert_ha_service_missing", "port_scan_not_private", "port_scan_failed",
+            "port_scan_running", "port_scan_mode"} <= issues
     assert {"alert_sent", "alert_rejected"} <= reasons
     for path in LOCALES.glob("*.json"):
         msgs = json.loads(path.read_text())

@@ -174,7 +174,13 @@
     "scan_failed": "Søket mislyktes.",
     "field_required": "Enheten «{node}»: verdien «{field}» mangler.",
     "alert_ha_service_missing": "Varsler via Home Assistant trenger en notify-tjeneste (Innstillinger → Varsler).",
-    "feature_needs_address": "{node}: {feature} trenger enhetens adresse"
+    "feature_needs_address": "{node}: {feature} trenger enhetens adresse",
+    "port_scan_no_address": "Enheten har ingen adresse å skanne.",
+    "port_scan_unresolved": "Enhetens adresse kunne ikke slås opp.",
+    "port_scan_not_private": "Bare adresser i ditt eget nettverk eller tailnet kan skannes.",
+    "port_scan_running": "En annen portskanning pågår; vent til den er ferdig.",
+    "port_scan_mode": "Ukjent skannemodus.",
+    "port_scan_failed": "Portskanningen mislyktes."
   },
   "common": {
     "back": "Tilbake",
@@ -561,5 +567,30 @@
     "stored": "Lagret som målt hastighet for {name}.",
     "local": "Denne nettleseren kjører på samme maskin som LuNeta, så testen måler bare maskinen selv. Resultatet lagres ikke.",
     "no_node": "Adressen til denne nettleseren hører ikke til noen enhet på kartet, så resultatet lagres ikke."
+  },
+  "ports": {
+    "title": "Åpne porter",
+    "scan_common": "Skann vanlige porter",
+    "scan_full": "Alle porter",
+    "full_hint": "Alle 65 535 porter; tar 1–2 minutter",
+    "note": "Enheten ser skanningen; en ruter eller brannmur kan logge den som et angrep.",
+    "scanning": "Leter etter åpne porter… {done} / {total}",
+    "identifying": "Finner ut hva som kjører der… {done} / {total}",
+    "stop": "Stopp",
+    "cancelled": "Skanningen ble stoppet.",
+    "none": "Fant ingen åpne porter.",
+    "never": "Ikke skannet ennå.",
+    "summary": "{count} åpne · {when}",
+    "mode_common": "vanlige porter",
+    "mode_full": "alle porter",
+    "new": "ny",
+    "closed": "Lukket siden forrige skanning: {ports}",
+    "open": "Åpne",
+    "monitor": "Overvåk",
+    "monitor_hint": "Åpner enhetsredigeringen med en sjekk av denne tjenesten fylt ut. Den erstatter gjeldende sjekk; ingenting endres før du lagrer.",
+    "cert_self_signed": "selvsignert",
+    "cert_until": "gyldig til {date}",
+    "cert_expired": "utløp {date}",
+    "cert_soon": "utløper snart"
   }
 }

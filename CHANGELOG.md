@@ -52,6 +52,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
+| `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
@@ -60,7 +61,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -78,7 +79,103 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (this commit)
+## 2026-12-14 22:44: Open-port scan in the device drawer (this commit)
+
+**What changed**
+- New `backend/portscan.py`: an open-port scan of one device.
+  - Two modes: `common` (~100 well-known ports) and `full` (1–65535, the
+    common ports first).
+  - Pure asyncio TCP connect with a worker pool. Concurrency is capped at
+    256 and at half the open-file limit (macOS shells allow only 256 files).
+    The connect timeout is 0.8 s for common, 0.5 s for full.
+  - For each open port it records:
+    - the service name;
+    - the greeting a service sends by itself (SSH version, FTP or SMTP banner);
+    - for web servers the status, `Server` header, page title, redirect and
+      login realm. One redirect on the same origin is followed, so TrueNAS
+      `/` → `/ui/` works. Stock titles such as "302 Found" are dropped;
+    - the TLS certificate: subject, issuer, expiry, days left, self-signed.
+      It is decoded with the standard library (`ssl._ssl._test_decode_cert`),
+      so there is no `cryptography` dependency.
+  - Known apps are recognised and sent as codes (Home Assistant, TrueNAS,
+    Proxmox, Synology, Plex, Jellyfin, Pi-hole, AdGuard, Portainer, UniFi,
+    MikroTik, OpenWrt, FRITZ!Box …). The title, headers and certificate are
+    checked before the page body, and the port alone is the last hint.
+- API (admin):
+  - `POST /api/admin/ports/{node}` with `{mode}` starts a scan;
+  - `GET` returns the running scan or the last stored one;
+  - `DELETE` stops the scan.
+- The target is the node's `address`, or its `tailscale` address. Every IP a
+  name resolves to must be private, loopback, link-local or in the tailnet
+  (100.64/10). Only one scan runs at a time.
+- New issue codes: `port_scan_no_address`, `port_scan_unresolved`,
+  `port_scan_not_private`, `port_scan_running`, `port_scan_mode`,
+  `port_scan_failed`.
+- The last finished scan per device is stored in `<DATA_DIR>/ports.json`
+  (written atomically, devices no longer on the map are pruned). A new scan
+  of the same address lists new ports and ports closed since then. A
+  `common` scan only reports a port as closed if that port was in its list.
+- Frontend:
+  - `PortScan.svelte` in the drawer (logged-in admin, device with an
+    address): two buttons, a progress bar, Stop, the list of ports with app
+    name, title, server, banner and certificate line, an "Open ↗" link for
+    web UIs, a "new" tag and the closed ports;
+  - "Hlídat" opens the device editor with a prefilled check (the new
+    `prefill` prop of Settings): HTTP for web UIs, a TCP port check
+    otherwise. A 401/403 login page counts as up, and TLS verification is off
+    for self-signed or expired certificates. Nothing is saved until the user
+    saves;
+  - helpers in `lib/ports.js` (app names, URL, check suggestion, lines,
+    certificate warning, progress);
+  - translations in all 12 locales.
+- ROADMAP: new phase 11 (open ports).
+
+**Why**
+- The user asked for an open-port scanner in the device drawer, plus
+  anything useful about each port. They chose scope A+B+C from the proposal:
+  the scan with service details, memory with changes, and the one-click
+  check. Scheduled scans with an alert on a newly opened port (D) are in the
+  roadmap for later, because they need background work and new settings.
+- Why no nmap: it is not in the image, and it would add a large dependency
+  and need root for SYN scans. A TCP connect scan is enough for a home
+  network and needs no privileges.
+- Why plain HTTP is tried first on unknown ports: a TLS handshake to a
+  plain server waits for its timeout. TLS is tried afterwards when plain
+  HTTP fails or the server answers "400 … HTTPS". Ports that are expected to
+  use TLS get TLS first.
+- Why the "Hlídat" check is only prefilled: a device has one check, so
+  saving it right away would replace the current one without warning.
+
+**Verified**
+- pytest: 264 passed. The new tests cover:
+  - target rules;
+  - probes against local test servers (SSH-like banner, HTTP title, login
+    realm, same-origin redirect);
+  - scan with diff, errors and cancel;
+  - storage and pruning;
+  - the API: login, 404, bad mode, public and missing address, one scan at a
+    time, stop, persistence across a restart;
+  - decoding a real root CA certificate from certifi.
+- npm test: 69 passed. check:i18n is clean and the build is OK.
+- Browser on a test server (port 8094, a copy of the config):
+  - The common scan of the TrueNAS took about 9 s and found 80, 139, 443, 445
+    and 5357. Port 443 was recognised as TrueNAS from the iXsystems
+    certificate (self-signed, valid until 2028-01-07).
+  - "Hlídat" on 443 opened the editor with an HTTP check of
+    `https://192.168.0.210/` and certificate verification off.
+  - A full scan of a test node at 127.0.0.1 took 6.9 s and found 12 ports.
+  - Stop worked and kept the previous result.
+
+**Known limitations**
+- TCP only; UDP services (DNS, mDNS, SNMP) are not found.
+- Single-page apps that set their title from JavaScript (the TrueNAS UI on
+  port 80) cannot be named from the HTML. Port 80 there only shows the
+  redirect to `/ui/`.
+- Hosts that drop packets instead of refusing them make a full scan slower,
+  up to about 2 minutes.
+- The scan is visible to the target; the UI says so.
+
+## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (`b1514e8`)
 
 **What changed**
 - `deploy/truenas-custom-app.yaml`: `pull_policy: always` under `image:`.

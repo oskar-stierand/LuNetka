@@ -25,9 +25,12 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
+    POST    /api/admin/ports/{node_id}   start an open-port scan of the device {mode: common|full}
+    GET     /api/admin/ports/{node_id}   the running scan or the last stored one (ports.json)
+    DELETE  /api/admin/ports/{node_id}   stop the running scan
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite and links.json live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json and ports.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
 """
 from __future__ import annotations
@@ -50,7 +53,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, discovery, linkspeed, pollers, presence, tailnet
+from . import alerts, discovery, linkspeed, pollers, portscan, presence, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -216,6 +219,9 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
     throttle = LoginThrottle()
     scans: dict[str, discovery.ScanJob] = {}
     scan_tasks: set[asyncio.Task] = set()
+    port_store = portscan.PortStore(store.data_dir)
+    port_jobs: dict[str, portscan.PortScanJob] = {}   # node id → latest scan started since the app started
+    port_tasks: dict[str, asyncio.Task] = {}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -226,6 +232,8 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+        for t in list(port_tasks.values()):
+            t.cancel()
         await runtime.linkspeed.close()
         runtime.history.close()
 
@@ -664,6 +672,61 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         if node_id in runtime.status:
             runtime.status[node_id]["link"] = runtime.linkspeed.view(node_id)
         return res
+
+    # ------------------------------------------------------------ open-port scan
+    def port_node(node_id: str):
+        cfg = runtime.loaded.config
+        node = cfg.node_map().get(node_id) if cfg else None
+        if node is None:
+            raise HTTPException(404, "node not found")
+        return cfg, node
+
+    @app.post("/api/admin/ports/{node_id}", dependencies=[Depends(admin)])
+    async def admin_port_scan(node_id: str, body: dict = Body(default={})):
+        cfg, node = port_node(node_id)
+        mode = body.get("mode", "common")
+        if mode not in portscan.MODES:
+            return _issues_response([Issue("port_scan_mode")])
+        if any(j.state == "running" for j in port_jobs.values()):
+            return _issues_response([Issue("port_scan_running")], 409)
+        try:
+            target = await portscan.resolve_target(node.address or node.tailscale)
+        except portscan.TargetError as e:
+            return _issues_response([Issue(str(e))])
+        job = portscan.PortScanJob(node_id, target, mode)
+        port_jobs[node_id] = job
+        keep = {n.id for n in cfg.nodes}
+
+        async def run():
+            await portscan.run_scan(job, previous=port_store.get(node_id))
+            if job.state == "done":
+                port_store.save(job, keep)
+
+        port_tasks[node_id] = asyncio.create_task(run())
+        port_tasks[node_id].add_done_callback(lambda _t: port_tasks.pop(node_id, None))
+        return job.view()
+
+    @app.get("/api/admin/ports/{node_id}", dependencies=[Depends(admin)])
+    async def admin_port_result(node_id: str):
+        port_node(node_id)
+        job = port_jobs.get(node_id)
+        last = port_store.get(node_id)
+        if job:  # always newer than the stored scan (stored ones come from finished jobs)
+            view = job.view()
+            if job.state != "done" and last:
+                view["last"] = last  # a stopped / failed scan keeps showing the previous result
+            return view
+        return {**last, "state": "done", "phase": "done"} if last else {"node": node_id, "state": "none"}
+
+    @app.delete("/api/admin/ports/{node_id}", dependencies=[Depends(admin)])
+    async def admin_port_cancel(node_id: str):
+        port_node(node_id)
+        task = port_tasks.get(node_id)
+        if task:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        return await admin_port_result(node_id)
 
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,

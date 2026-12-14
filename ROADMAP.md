@@ -239,6 +239,31 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
 - [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
       první pokus odhalil chyby, opravené v 0.4.0)
 
+## Fáze 11: Otevřené porty
+
+V detailu zařízení zjistit, které porty má otevřené a co na nich běží
+(jen pro přihlášeného správce).
+
+- [x] **Sken portů z detailu zařízení:** „Prohledat běžné porty“ (~100
+      nejčastějších, pár sekund) nebo „Všechny porty“ (1–65535), s průběhem
+      a tlačítkem Zastavit. Vlastní asyncio TCP connect sken bez nmapu,
+      omezený počet spojení, jen jeden sken naráz, jen adresy z vlastní sítě
+      a tailnetu.
+- [x] **Co na portu běží:** název služby, úvodní hláška (verze SSH, FTP…),
+      u webů hlavička Server, titulek stránky (i po přesměrování na stejném
+      serveru), přesměrování a přihlašovací „realm“, TLS certifikát (pro koho,
+      kdo vydal, do kdy, podepsaný sám sebou) a rozpoznání známých aplikací
+      (Home Assistant, TrueNAS, Proxmox, Synology, Plex, Jellyfin, Pi-hole,
+      AdGuard, Portainer, UniFi, routery…). Webová rozhraní jsou odkazy.
+- [x] **Paměť a změny:** poslední sken každého zařízení v
+      `<DATA_DIR>/ports.json`; nový sken označí nové porty a vypíše zavřené.
+- [x] **„Hlídat“:** otevře úpravu zařízení s předvyplněnou kontrolou služby
+      (HTTP u webu, TCP port u ostatního); uloží se až po uložení.
+- [ ] Později: pravidelný sken vybraných zařízení a upozornění na nově
+      otevřený port.
+- [ ] Později možná: UDP služby (DNS, mDNS, SNMP), rozpoznání aplikace podle
+      favicony, převzetí aplikace z portu, který jen přesměrovává na jiný.
+
 ## Fáze 9: Zveřejnění
 
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit

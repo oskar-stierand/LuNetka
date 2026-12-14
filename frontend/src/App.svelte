@@ -19,6 +19,7 @@
   let phase = $state('loading'); // loading | api_error | ready (data loaded)
   let data = $state(null); // /api/config
   let auth = $state(null); // /api/auth
+  let prefill = $state(null); // a check to fill into the device editor (from the port scan)
   let route = $state(location.hash || '#/'); // #/  #/settings  #/settings/<device id>  #/login
   let status = $state({});
   let live = $state(null);
@@ -165,7 +166,7 @@
   <Login mode="create" min={auth.min_password} ondone={refreshAuth} oncancel={() => go('#/')} />
 {:else if screen === 'settings'}
   {#key route}
-    <Settings {intent} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
+    <Settings {intent} {prefill} onprefilled={() => (prefill = null)} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
   {/key}
 {:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
@@ -191,7 +192,8 @@
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && me?.node === selected && !me?.local}
     {nameOf} ondone={loadStatus}
-    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }} />
+    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }}
+    onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }} />
 {/if}
 
 <style>

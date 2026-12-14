@@ -174,7 +174,13 @@
     "scan_failed": "Wyszukiwanie nie powiodło się.",
     "field_required": "Urządzenie „{node}”: brak wartości „{field}”.",
     "alert_ha_service_missing": "Powiadomienia przez Home Assistant wymagają usługi notify (Ustawienia → Powiadomienia).",
-    "feature_needs_address": "{node}: {feature} wymaga adresu urządzenia"
+    "feature_needs_address": "{node}: {feature} wymaga adresu urządzenia",
+    "port_scan_no_address": "Urządzenie nie ma adresu do skanowania.",
+    "port_scan_unresolved": "Nie udało się rozwiązać adresu urządzenia.",
+    "port_scan_not_private": "Skanować można tylko adresy we własnej sieci lub tailnecie.",
+    "port_scan_running": "Trwa już inne skanowanie portów; poczekaj na jego koniec.",
+    "port_scan_mode": "Nieznany tryb skanowania.",
+    "port_scan_failed": "Skanowanie portów nie powiodło się."
   },
   "common": {
     "back": "Wstecz",
@@ -561,5 +567,30 @@
     "stored": "Zapisano jako zmierzoną szybkość {name}.",
     "local": "Ta przeglądarka działa na tym samym komputerze co LuNeta, więc test mierzy tylko sam komputer. Wynik nie jest zapisywany.",
     "no_node": "Adres tej przeglądarki nie należy do żadnego urządzenia na mapie, więc wynik nie jest zapisywany."
+  },
+  "ports": {
+    "title": "Otwarte porty",
+    "scan_common": "Skanuj popularne porty",
+    "scan_full": "Wszystkie porty",
+    "full_hint": "Wszystkie 65 535 portów; trwa 1–2 minuty",
+    "note": "Urządzenie widzi skanowanie; router lub zapora mogą zapisać je jako atak.",
+    "scanning": "Szukam otwartych portów… {done} / {total}",
+    "identifying": "Sprawdzam, co na nich działa… {done} / {total}",
+    "stop": "Zatrzymaj",
+    "cancelled": "Skanowanie zatrzymano.",
+    "none": "Nie znaleziono otwartych portów.",
+    "never": "Jeszcze nie skanowano.",
+    "summary": "{count} otwartych · {when}",
+    "mode_common": "popularne porty",
+    "mode_full": "wszystkie porty",
+    "new": "nowy",
+    "closed": "Zamknięte od poprzedniego skanowania: {ports}",
+    "open": "Otwórz",
+    "monitor": "Monitoruj",
+    "monitor_hint": "Otwiera edycję urządzenia z wypełnionym sprawdzaniem tej usługi. Zastępuje obecne sprawdzanie; nic się nie zmieni, dopóki nie zapiszesz.",
+    "cert_self_signed": "samopodpisany",
+    "cert_until": "ważny do {date}",
+    "cert_expired": "wygasł {date}",
+    "cert_soon": "wkrótce wygaśnie"
   }
 }

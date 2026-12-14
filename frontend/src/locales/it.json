@@ -174,7 +174,13 @@
     "scan_failed": "La ricerca non è riuscita.",
     "field_required": "Dispositivo “{node}”: manca il valore “{field}”.",
     "alert_ha_service_missing": "Gli avvisi tramite Home Assistant richiedono un servizio notify (Impostazioni → Avvisi).",
-    "feature_needs_address": "{node}: {feature} richiede l'indirizzo del dispositivo"
+    "feature_needs_address": "{node}: {feature} richiede l'indirizzo del dispositivo",
+    "port_scan_no_address": "Il dispositivo non ha un indirizzo da scansionare.",
+    "port_scan_unresolved": "Impossibile risolvere l'indirizzo del dispositivo.",
+    "port_scan_not_private": "Si possono scansionare solo indirizzi della tua rete o tailnet.",
+    "port_scan_running": "È già in corso un'altra scansione delle porte; attendi che finisca.",
+    "port_scan_mode": "Modalità di scansione sconosciuta.",
+    "port_scan_failed": "La scansione delle porte non è riuscita."
   },
   "common": {
     "back": "Indietro",
@@ -561,5 +567,30 @@
     "stored": "Salvato come velocità misurata di {name}.",
     "local": "Questo browser gira sullo stesso computer di LuNeta, quindi il test misura solo il computer stesso. Il risultato non viene salvato.",
     "no_node": "L'indirizzo di questo browser non appartiene a nessun dispositivo della mappa, quindi il risultato non viene salvato."
+  },
+  "ports": {
+    "title": "Porte aperte",
+    "scan_common": "Scansiona porte comuni",
+    "scan_full": "Tutte le porte",
+    "full_hint": "Tutte le 65.535 porte; richiede 1–2 minuti",
+    "note": "Il dispositivo vede la scansione; un router o un firewall può registrarla come attacco.",
+    "scanning": "Ricerca porte aperte… {done} / {total}",
+    "identifying": "Scopro cosa vi è in esecuzione… {done} / {total}",
+    "stop": "Ferma",
+    "cancelled": "La scansione è stata fermata.",
+    "none": "Nessuna porta aperta trovata.",
+    "never": "Non ancora scansionato.",
+    "summary": "{count} aperte · {when}",
+    "mode_common": "porte comuni",
+    "mode_full": "tutte le porte",
+    "new": "nuova",
+    "closed": "Chiuse dalla scansione precedente: {ports}",
+    "open": "Apri",
+    "monitor": "Monitora",
+    "monitor_hint": "Apre l'editor del dispositivo con un controllo di questo servizio già compilato. Sostituisce quello attuale; nulla cambia finché non salvi.",
+    "cert_self_signed": "autofirmato",
+    "cert_until": "valido fino al {date}",
+    "cert_expired": "scaduto il {date}",
+    "cert_soon": "scade presto"
   }
 }

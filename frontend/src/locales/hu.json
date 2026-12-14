@@ -174,7 +174,13 @@
     "scan_failed": "A keresés sikertelen volt.",
     "field_required": "„{node}” eszköz: hiányzik a(z) „{field}” érték.",
     "alert_ha_service_missing": "A Home Assistanton keresztüli értesítésekhez notify szolgáltatás kell (Beállítások → Értesítések).",
-    "feature_needs_address": "{node}: a(z) {feature} funkcióhoz kell az eszköz címe"
+    "feature_needs_address": "{node}: a(z) {feature} funkcióhoz kell az eszköz címe",
+    "port_scan_no_address": "Az eszköznek nincs vizsgálható címe.",
+    "port_scan_unresolved": "Az eszköz címét nem sikerült feloldani.",
+    "port_scan_not_private": "Csak a saját hálózat vagy tailnet címei vizsgálhatók.",
+    "port_scan_running": "Már fut egy másik portvizsgálat; várja meg a végét.",
+    "port_scan_mode": "Ismeretlen vizsgálati mód.",
+    "port_scan_failed": "A portvizsgálat nem sikerült."
   },
   "common": {
     "back": "Vissza",
@@ -561,5 +567,30 @@
     "stored": "Tárolva {name} mért sebességeként.",
     "local": "Ez a böngésző ugyanazon a gépen fut, mint a LuNeta, így a teszt csak magát a gépet méri. Az eredmény nem tárolódik.",
     "no_node": "E böngésző címe egyik eszközhöz sem tartozik a térképen, ezért az eredmény nem tárolódik."
+  },
+  "ports": {
+    "title": "Nyitott portok",
+    "scan_common": "Gyakori portok vizsgálata",
+    "scan_full": "Összes port",
+    "full_hint": "Mind a 65 535 port; 1–2 percig tart",
+    "note": "Az eszköz látja a vizsgálatot; egy router vagy tűzfal támadásként naplózhatja.",
+    "scanning": "Nyitott portok keresése… {done} / {total}",
+    "identifying": "Mi fut rajtuk… {done} / {total}",
+    "stop": "Leállítás",
+    "cancelled": "A vizsgálat leállt.",
+    "none": "Nincs nyitott port.",
+    "never": "Még nem volt vizsgálva.",
+    "summary": "{count} nyitott · {when}",
+    "mode_common": "gyakori portok",
+    "mode_full": "összes port",
+    "new": "új",
+    "closed": "Az előző vizsgálat óta bezárt: {ports}",
+    "open": "Megnyitás",
+    "monitor": "Figyelés",
+    "monitor_hint": "Megnyitja az eszköz szerkesztőjét a szolgáltatás előre kitöltött ellenőrzésével. Lecseréli a jelenlegit; mentésig semmi sem változik.",
+    "cert_self_signed": "önaláírt",
+    "cert_until": "érvényes: {date}-ig",
+    "cert_expired": "lejárt: {date}",
+    "cert_soon": "hamarosan lejár"
   }
 }

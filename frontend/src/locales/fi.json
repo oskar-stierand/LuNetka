@@ -174,7 +174,13 @@
     "scan_failed": "Haku epäonnistui.",
     "field_required": "Laite ”{node}”: arvo ”{field}” puuttuu.",
     "alert_ha_service_missing": "Hälytykset Home Assistantin kautta tarvitsevat notify-palvelun (Asetukset → Hälytykset).",
-    "feature_needs_address": "{node}: {feature} tarvitsee laitteen osoitteen"
+    "feature_needs_address": "{node}: {feature} tarvitsee laitteen osoitteen",
+    "port_scan_no_address": "Laitteella ei ole osoitetta skannattavaksi.",
+    "port_scan_unresolved": "Laitteen osoitetta ei voitu selvittää.",
+    "port_scan_not_private": "Vain oman verkon tai tailnetin osoitteita voi skannata.",
+    "port_scan_running": "Toinen porttiskannaus on käynnissä; odota sen päättymistä.",
+    "port_scan_mode": "Tuntematon skannaustila.",
+    "port_scan_failed": "Porttiskannaus epäonnistui."
   },
   "common": {
     "back": "Takaisin",
@@ -561,5 +567,30 @@
     "stored": "Tallennettu laitteen {name} mitatuksi nopeudeksi.",
     "local": "Tämä selain toimii samalla koneella kuin LuNeta, joten testi mittaa vain konetta itseään. Tulosta ei tallenneta.",
     "no_node": "Tämän selaimen osoite ei kuulu millekään kartan laitteelle, joten tulosta ei tallenneta."
+  },
+  "ports": {
+    "title": "Avoimet portit",
+    "scan_common": "Skannaa yleiset portit",
+    "scan_full": "Kaikki portit",
+    "full_hint": "Kaikki 65 535 porttia; kestää 1–2 minuuttia",
+    "note": "Laite näkee skannauksen; reititin tai palomuuri voi kirjata sen hyökkäykseksi.",
+    "scanning": "Etsitään avoimia portteja… {done} / {total}",
+    "identifying": "Selvitetään, mitä niissä toimii… {done} / {total}",
+    "stop": "Pysäytä",
+    "cancelled": "Skannaus pysäytettiin.",
+    "none": "Avoimia portteja ei löytynyt.",
+    "never": "Ei vielä skannattu.",
+    "summary": "{count} avoinna · {when}",
+    "mode_common": "yleiset portit",
+    "mode_full": "kaikki portit",
+    "new": "uusi",
+    "closed": "Suljettu edellisen skannauksen jälkeen: {ports}",
+    "open": "Avaa",
+    "monitor": "Valvo",
+    "monitor_hint": "Avaa laitteen muokkauksen, jossa tämän palvelun tarkistus on valmiiksi täytetty. Se korvaa nykyisen tarkistuksen; mikään ei muutu ennen tallennusta.",
+    "cert_self_signed": "itse allekirjoitettu",
+    "cert_until": "voimassa {date} asti",
+    "cert_expired": "vanhentui {date}",
+    "cert_soon": "vanhenee pian"
   }
 }
