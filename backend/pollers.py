@@ -135,9 +135,21 @@ async def poll_truenas(node: Node, m, ctx: PollContext) -> dict:
     return result("online", "truenas_up", version=version)
 
 
-# ---------- Tailscale (one `tailscale status --json` per cycle, then lookups) ----------
-# Where the CLI may live: PATH, Linux packages, Homebrew, and the macOS app
-# (which bundles the CLI inside the app without putting it on PATH).
+# ---------- Tailscale (one status read per cycle, then lookups) ----------
+# Two ways to read the status:
+# - tailscaled's LocalAPI over its unix socket (`GET /localapi/v0/status`, the same
+#   JSON as `tailscale status --json`). This is how a container reaches Tailscale
+#   running elsewhere on the host, e.g. the TrueNAS Tailscale app sharing its
+#   socket directory as a host path, mounted into LuNeta at /var/run/tailscale.
+#   No CLI binary is needed in the image, and there is no CLI/daemon version skew.
+# - the `tailscale` CLI. Where it may live: PATH, Linux packages, Homebrew, and
+#   the macOS app (which bundles the CLI inside the app without putting it on PATH).
+SOCKET_PREFIX = "socket:"
+TAILSCALE_SOCKETS = (
+    "/var/run/tailscale/tailscaled.sock",
+    "/run/tailscale/tailscaled.sock",
+)
+TAILSCALE_TIMEOUT = 10.0  # s; a hung daemon must never stall the poll loop
 TAILSCALE_CANDIDATES = (
     "/usr/bin/tailscale",
     "/usr/local/bin/tailscale",
@@ -147,15 +159,22 @@ TAILSCALE_CANDIDATES = (
 
 
 def tailscale_candidates() -> list[str]:
-    """Every way to run the CLI, in order: TAILSCALE_BIN, `tailscale` on PATH,
-    then the known full paths. No duplicates; paths that do not exist are skipped
-    (TAILSCALE_BIN is kept as given, so a wrong value shows up as an error)."""
+    """Every way to read the status, in order: TAILSCALE_SOCKET, the standard
+    tailscaled sockets (as `socket:<path>`), then the CLI: TAILSCALE_BIN,
+    `tailscale` on PATH, the known full paths. No duplicates; paths that do not
+    exist are skipped (the two variables are kept as given)."""
     out: list[str] = []
 
     def add(path: str | None) -> None:
         if path and path not in out:
             out.append(path)
 
+    env_sock = os.environ.get("TAILSCALE_SOCKET")
+    if env_sock:
+        add(SOCKET_PREFIX + env_sock)
+    for c in TAILSCALE_SOCKETS:
+        if os.path.exists(c):
+            add(SOCKET_PREFIX + c)
     add(os.environ.get("TAILSCALE_BIN"))
     add(shutil.which("tailscale"))
     for c in TAILSCALE_CANDIDATES:
@@ -164,22 +183,51 @@ def tailscale_candidates() -> list[str]:
     return out
 
 
+async def _localapi_status(path: str) -> tuple[dict | None, str | None]:
+    """GET /localapi/v0/status over tailscaled's unix socket. The host name must
+    be `local-tailscaled.sock` (tailscaled rejects others). A missing socket
+    raises FileNotFoundError, like a missing CLI."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(path)
+    try:
+        async with httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(uds=path),
+                                     timeout=TAILSCALE_TIMEOUT) as c:
+            r = await c.get("http://local-tailscaled.sock/localapi/v0/status")
+    except Exception as e:
+        return None, (str(e) or type(e).__name__)[:200]
+    if r.status_code != 200:
+        return None, (r.text.strip() or f"HTTP {r.status_code}")[:200]
+    return _status_json(r.content)
+
+
 async def _tailscale_status(exe: str) -> tuple[dict | None, str | None]:
-    """Run `<exe> status --json` → (data, None) on success, (None, error) otherwise.
-    A missing executable raises FileNotFoundError."""
+    """Read the status from `exe`: a `socket:<path>` (LocalAPI) or a CLI to run
+    as `<exe> status --json` → (data, None) on success, (None, error) otherwise.
+    A missing executable or socket raises FileNotFoundError."""
+    if exe.startswith(SOCKET_PREFIX):
+        return await _localapi_status(exe[len(SOCKET_PREFIX):])
     try:
         proc = await asyncio.create_subprocess_exec(
             exe, "status", "--json",
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-        out, err = await proc.communicate()
     except FileNotFoundError:
         raise
     except Exception as e:
         return None, str(e)[:200]
+    try:
+        out, err = await asyncio.wait_for(proc.communicate(), TAILSCALE_TIMEOUT)
+    except asyncio.TimeoutError:
+        proc.kill()
+        await proc.wait()
+        return None, f"no answer in {TAILSCALE_TIMEOUT:.0f} s"
     if proc.returncode != 0:
         return None, (err.decode(errors="ignore").strip() or f"exit code {proc.returncode}")[:200]
+    return _status_json(out)
+
+
+def _status_json(raw: bytes) -> tuple[dict | None, str | None]:
     try:
-        data = json.loads(out.decode())
+        data = json.loads(raw.decode())
     except ValueError as e:
         return None, f"invalid JSON: {e}"[:200]
     if not isinstance(data, dict):

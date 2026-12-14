@@ -62,6 +62,8 @@ from .store import LoadResult, Secrets, Store, dump_config
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 log = logging.getLogger("luneta")
+STALE_FACTOR = 4   # /api/healthz: polling counts as stuck after this many refresh intervals…
+STALE_MIN_S = 120  # …but never sooner (a slow cycle with many timeouts is not stuck)
 
 
 class FrontendFiles(StaticFiles):
@@ -95,6 +97,7 @@ class Runtime:
         self.loaded = LoadResult("setup")
         self.status: dict[str, dict] = {}
         self.last_poll: float | None = None
+        self.started = time.time()
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
@@ -276,12 +279,20 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
 
     @app.get("/api/healthz")
     def healthz():
+        """200 while healthy, 503 when the poll loop is stuck: a config is loaded
+        but no cycle finished for STALE_FACTOR × refresh_seconds (at least
+        STALE_MIN_S), counted from start-up when none finished yet. The Docker
+        HEALTHCHECK (`curl -f`) then marks the container unhealthy."""
         cfg = runtime.loaded.config
-        age = round(time.time() - runtime.last_poll, 1) if runtime.last_poll else None
-        return {"ok": True, "state": runtime.loaded.state,
+        now = time.time()
+        age = round(now - runtime.last_poll, 1) if runtime.last_poll else None
+        limit = max(STALE_MIN_S, STALE_FACTOR * cfg.refresh_seconds) if cfg else None
+        stale = bool(cfg) and now - (runtime.last_poll or runtime.started) > limit
+        body = {"ok": not stale, "version": os.environ.get("LUNETA_VERSION", "dev"), "state": runtime.loaded.state,
                 "nodes": len(cfg.nodes) if cfg else 0,
-                "polled": len(runtime.status), "last_poll_age_s": age,
+                "polled": len(runtime.status), "last_poll_age_s": age, "stale_after_s": limit,
                 "linkspeed": runtime.linkspeed.diag}
+        return JSONResponse(body, status_code=503) if stale else body
 
     # ------------------------------------------------------------ browser speed test
     def client_ip(request: Request) -> str:

@@ -86,11 +86,11 @@ Repo je zatím soukromé.
 - [ ] Vyřešený přístup k Tailscale: na TrueNASu běží jako samostatná aplikace,
       ověřit, jak se LuNeta dostane k socketu `tailscaled` (síť hostitele,
       připojení socketu)
-- [ ] `/api/healthz` hlásí i stáří posledního měření (odhalí zaseknuté měření)
-- [ ] Minimální instalační parametry: port, úložiště pro `/data`, přepínač
-      „síť hostitele“; vše ostatní se nastaví v průvodci. Port už image umí:
-      proměnná `LUNETA_PORT` (výchozí 8467), parametr „port“ ji jen nastaví,
-      protože se sítí hostitele mapování portů neexistuje
+- [x] `/api/healthz` hlásí i stáří posledního měření a při zaseknutém měření
+      (4 × interval, min. 120 s) vrací 503, takže kontejner je „unhealthy“
+- [x] Minimální instalační parametry: port (`LUNETA_PORT`, výchozí 8467),
+      dataset pro `/data`, síť hostitele (výchozí, alternativa s mapováním
+      portu v komentáři YAML); vše ostatní se nastaví v průvodci
 - [x] Port nastavitelný přes `LUNETA_PORT` (a `LUNETA_HOST`), výchozí 8467
       místo přeplněného 8080
 - [x] Funguje za reverzní proxy v podsložce (`https://proxy/luneta/`) bez

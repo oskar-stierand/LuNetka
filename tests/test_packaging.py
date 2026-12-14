@@ -66,3 +66,33 @@ def test_app_works_with_a_stripped_prefix(tmp_path):
         cookie = r.headers["set-cookie"].lower()
         assert "path=/" in cookie and "samesite=strict" in cookie and "httponly" in cookie
         assert c.get("/api/auth", headers=headers).json()["logged_in"] is True
+
+
+def test_truenas_custom_app_yaml():
+    """The YAML pasted into TrueNAS → Install via YAML: the published image, host
+    network, /data on a dataset, and the Tailscale socket where the poller looks."""
+    import yaml
+
+    from backend import pollers
+
+    doc = yaml.safe_load((ROOT / "deploy" / "truenas-custom-app.yaml").read_text())
+    (svc,) = doc["services"].values()
+    assert svc["image"].startswith("ghcr.io/") and svc["image"] == svc["image"].lower()
+    assert svc["network_mode"] == "host" and "ports" not in svc
+    assert svc["environment"]["LUNETA_PORT"] == DEFAULT_PORT
+    targets = {v.split(":")[1] for v in svc["volumes"]}
+    assert "/data" in targets
+    sock_dir = pollers.TAILSCALE_SOCKETS[0].rsplit("/", 1)[0]
+    assert sock_dir in targets
+
+
+def test_release_workflow_publishes_multiarch_after_tests():
+    import yaml
+
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "release.yml").read_text())
+    assert wf["jobs"]["image"]["needs"] == "test"
+    push = next(s for s in wf["jobs"]["image"]["steps"] if s.get("uses", "").startswith("docker/build-push"))
+    assert push["with"]["push"] is True
+    assert {"linux/amd64", "linux/arm64"} <= set(push["with"]["platforms"].split(","))
+    ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text())
+    assert "workflow_call" in ci[True]  # YAML reads the key `on` as True

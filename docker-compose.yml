@@ -1,12 +1,13 @@
 services:
   luneta:
-    build: .
+    image: ghcr.io/oskar-stierand/luneta:latest   # published image; or a fixed version, e.g. :0.3.0
+    build: .                  # used by `docker compose up --build` in a clone of the repo
     container_name: luneta
     ports:
       - "8467:8467"           # host:container; to use another host port change the left side
     environment:
       LUNETA_PORT: "8467"     # port LuNeta listens on inside the container (with
-                              # network_mode: host this is the port on the NAS itself)
+                              # network_mode: host this is the port on the host itself)
     volumes:
       # config.yaml + secrets.yaml (written by the setup UI; you can also copy
       # config.example.yaml to ./data/config.yaml and edit it by hand)
@@ -18,22 +19,21 @@ services:
 
     # --- Finding devices on your LAN (Settings → Find devices) ---
     # In the default bridge network the container only sees Docker's internal
-    # network, so the LAN search finds nothing. Use `network_mode: host`
-    # (see below) if you want it. Checks of known addresses work either way.
-    #
-    # --- Tailscale checks ---
-    # The `tailscale` CLI must be able to reach tailscaled from inside the
-    # container. Easiest: run on the host network and share the host's socket
-    # (Linux host with Tailscale installed). Replace `ports:` and `volumes:`
-    # above with the block below. With host networking there is no port
-    # mapping: LuNeta listens directly on LUNETA_PORT of the host (set it
-    # under `environment:`, e.g. "8080" to keep the old address).
+    # network, so the LAN search finds nothing (and UPnP / NIC speeds are not
+    # measured). Use `network_mode: host` if you want them: remove `ports:`
+    # above and add the line below. There is no port mapping then: LuNeta
+    # listens directly on LUNETA_PORT of the host.
     #
     # network_mode: host
-    # volumes:
-    #   - ./data:/data
-    #   - /var/run/tailscale:/var/run/tailscale
-    #   - /usr/bin/tailscale:/usr/bin/tailscale:ro
     #
-    # Without this, devices checked via Tailscale show "unknown" — ping/http
+    # --- Tailscale status ---
+    # LuNeta reads tailscaled's status over its socket (no CLI needed in the
+    # image). Mount the directory holding `tailscaled.sock` at
+    # /var/run/tailscale, e.g. for Tailscale installed on a Linux host:
+    #
+    #   - /var/run/tailscale:/var/run/tailscale
+    #
+    # (add it under `volumes:`). On TrueNAS use the Tailscale app's
+    # "Tailscale Socket Storage" host path; see README "Install on TrueNAS".
+    # Without it, devices checked via Tailscale show "unknown"; ping/http
     # checks still work.

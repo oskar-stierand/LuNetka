@@ -78,7 +78,73 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 09:02: Correct states when LuNeta runs away from home (this commit)
+## 2026-12-14 09:24: TrueNAS app: GHCR image, Custom App YAML, Tailscale over the socket (this commit)
+
+**What changed**
+- `.github/workflows/release.yml`: builds and pushes
+  `ghcr.io/oskar-stierand/luneta` for linux/amd64 + linux/arm64 after the CI
+  tests pass (`ci.yml` is now also `workflow_call`). Tag `vX.Y.Z` →
+  `X.Y.Z`, `X.Y`, `latest`; push to main (or a manual run) → `edge`. The
+  frontend stage builds on the runner's own platform (`$BUILDPLATFORM`), so
+  only the Python stage is emulated for arm64. `LUNETA_VERSION` build arg →
+  `/api/healthz` `version`. App version 0.3.0.
+- `deploy/truenas-custom-app.yaml` for TrueNAS → Install via YAML: published
+  image, host network, `LUNETA_PORT`, `TZ`, a dataset for `/data`, and the
+  Tailscale app's socket directory at `/var/run/tailscale`. README: "Install
+  on TrueNAS", a step-by-step guide in the TrueNAS UI; Quick start now uses
+  the published image (`docker-compose.yml` has `image:` plus `build: .`).
+- Tailscale status is read from tailscaled's **LocalAPI over its unix
+  socket** (`GET /localapi/v0/status`, host `local-tailscaled.sock`) before
+  any CLI: `TAILSCALE_SOCKET`, then `/var/run/tailscale/tailscaled.sock`,
+  `/run/tailscale/tailscaled.sock`. The CLI path is unchanged as a fallback.
+  Both have a 10 s timeout (the CLI call had none, so a hung daemon could
+  stall the whole poll loop).
+- `/api/healthz` returns **503** when a config is loaded but no poll cycle
+  finished for 4 × `refresh_seconds` (at least 120 s), counted from start-up
+  before the first cycle; it also reports `stale_after_s` and `version`. The
+  Docker HEALTHCHECK (`curl -f`) then marks the container unhealthy, which
+  TrueNAS shows on the app.
+
+**Why**
+- The NAS (TrueNAS 25.10.8, Intel i7-6700) is amd64; arm64 is for
+  Raspberry Pi users. Docker does not run on the Mac, and an image copied
+  from it would be a shortcut nobody else has, so the image comes from CI.
+- The repo is private: the user chose to keep it so and make only the GHCR
+  package public, so TrueNAS (and anyone) pulls without credentials. The
+  alternative was a registry credential in TrueNAS (Apps → Configuration →
+  Container Image Registries) with a `read:packages` token: an extra step no
+  other user would have.
+- TrueNAS runs Tailscale as a separate app (host network, socket on a tmpfs
+  by default). Host networking alone does not help: on Linux the LocalAPI is
+  only a unix socket. The official app has a "Tailscale Socket Storage"
+  option meant exactly for sharing the node with other apps (host path;
+  `TS_SOCKET=/var/run/tailscale/tailscaled.sock`), so the guide uses it.
+  Reading the LocalAPI directly instead of shipping the CLI in the image keeps
+  the image small and avoids CLI/daemon version skew; the JSON is the same as
+  `tailscale status --json`, so `TailscaleCache` did not change.
+- Host network is the default in the YAML: LAN search, UPnP multicast, the
+  NAS's real NIC speed and `presence` (which reads `/proc/net/route`) all
+  need the host's view. In bridge mode `presence` still gives correct states:
+  the container's route table shows only the Docker network, but a site is
+  "away" only when also nothing there answered, and from the NAS the LAN
+  answers through NAT.
+- `last_poll_age_s` alone did not make the healthcheck fail; now it does.
+
+**Verified**
+- pytest 224 passed (new: LocalAPI against a unix-socket stand-in incl. the
+  Host header, missing socket, HTTP error, CLI timeout; healthz stale/fresh/
+  setup; the TrueNAS YAML and the release workflow invariants); npm test 53
+  passed; check:i18n clean; build OK.
+- Not yet verified here: the workflow run on GitHub and the install on the
+  NAS (next entry).
+
+**Known limitations**
+- Anything that can open the shared socket can control the NAS's Tailscale
+  node (TrueNAS says so on the option); LuNeta only reads status.
+- TrueNAS needs an existing host path for the socket, so the guide has the
+  user create a small dataset for it.
+
+## 2026-12-14 09:02: Correct states when LuNeta runs away from home (`286914b`)
 
 **What changed**
 - New `backend/presence.py`, applied in `poll_once` after the Tailscale overlay:

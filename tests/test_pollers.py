@@ -135,6 +135,8 @@ STATUS_JSON = '{"Self": {"HostName": "me", "TailscaleIPs": ["100.1.1.1"]}, "Peer
 def test_tailscale_candidates_order_and_dedup(monkeypatch, tmp_path):
     full = _script(tmp_path / "Tailscale", "exit 0")
     monkeypatch.setenv("TAILSCALE_BIN", "/custom/tailscale")
+    monkeypatch.delenv("TAILSCALE_SOCKET", raising=False)
+    monkeypatch.setattr(pollers, "TAILSCALE_SOCKETS", ())
     monkeypatch.setattr(pollers.shutil, "which", lambda name: full)
     monkeypatch.setattr(pollers, "TAILSCALE_CANDIDATES", ("/nonexistent/tailscale", full))
     assert pollers.tailscale_candidates() == ["/custom/tailscale", full]
@@ -177,3 +179,65 @@ def test_tailscale_all_candidates_fail(monkeypatch, tmp_path):
     monkeypatch.setattr(pollers, "tailscale_candidates", lambda: [])
     asyncio.run(ts.refresh())
     assert ts.error == ("tailscale_cli_missing", {})
+
+
+# ---------- LocalAPI over the tailscaled socket (a container next to the TrueNAS app) ----------
+def _serve_localapi(path, status=200, body=STATUS_JSON):
+    """A minimal tailscaled stand-in on a unix socket; records request heads."""
+    seen = []
+
+    async def handle(reader, writer):
+        head = await reader.readuntil(b"\r\n\r\n")
+        seen.append(head.decode())
+        data = body.encode()
+        writer.write(f"HTTP/1.1 {status} X\r\nContent-Type: application/json\r\n"
+                     f"Content-Length: {len(data)}\r\nConnection: close\r\n\r\n".encode() + data)
+        await writer.drain()
+        writer.close()
+    return seen, asyncio.start_unix_server(handle, path)
+
+
+def test_localapi_socket_is_read_first(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)  # short relative path: unix socket paths are limited to ~100 chars
+    sock = "ts.sock"
+    monkeypatch.setenv("TAILSCALE_SOCKET", sock)
+    monkeypatch.delenv("TAILSCALE_BIN", raising=False)
+    monkeypatch.setattr(pollers.shutil, "which", lambda name: None)
+    monkeypatch.setattr(pollers, "TAILSCALE_CANDIDATES", ())
+    assert pollers.tailscale_candidates() == ["socket:ts.sock"]
+
+    async def go():
+        seen, starting = _serve_localapi(sock)
+        server = await starting
+        async with server:
+            ts = pollers.TailscaleCache()
+            await ts.refresh()
+            return ts, seen
+    ts, seen = asyncio.run(go())
+    assert ts.available and ts.exe == "socket:ts.sock"
+    assert ts.lookup("100.1.1.1")["reason"] == "tailscale_self"
+    assert seen[0].startswith("GET /localapi/v0/status ")
+    assert "host: local-tailscaled.sock" in seen[0].lower()
+
+
+def test_localapi_errors(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    # no socket at all: the same "not available" as a missing CLI
+    monkeypatch.setattr(pollers, "tailscale_candidates", lambda: ["socket:missing.sock"])
+    ts = pollers.TailscaleCache()
+    asyncio.run(ts.refresh())
+    assert ts.error == ("tailscale_cli_missing", {})
+
+    async def go():
+        seen, starting = _serve_localapi("err.sock", status=403, body="access denied")
+        server = await starting
+        async with server:
+            return await pollers._tailscale_status("socket:err.sock")
+    assert asyncio.run(go()) == (None, "access denied")
+
+
+def test_tailscale_cli_timeout(monkeypatch, tmp_path):
+    slow = _script(tmp_path / "slow", "sleep 5")
+    monkeypatch.setattr(pollers, "TAILSCALE_TIMEOUT", 0.2)
+    data, error = asyncio.run(pollers._tailscale_status(slow))
+    assert data is None and "no answer" in error

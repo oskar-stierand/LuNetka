@@ -1,6 +1,7 @@
 import yaml
 from fastapi.testclient import TestClient
 
+from backend import main
 from backend.main import create_app
 from backend.store import Store
 
@@ -57,6 +58,32 @@ def test_status_after_poll(tmp_path):
         st = c.get("/api/status").json()
         assert st["router"]["state"] == "down" and st["net"]["state"] == "static"
         assert c.get("/api/healthz").json()["last_poll_age_s"] is not None
+
+
+def test_healthz_reports_stuck_polling(tmp_path):
+    """A loaded config with no finished cycle for long → 503, so the Docker
+    healthcheck (`curl -f`) marks the container unhealthy."""
+    import time
+
+    with client(tmp_path, minimal()) as c:
+        rt = c.app.state.runtime
+        limit = max(main.STALE_MIN_S, main.STALE_FACTOR * rt.loaded.config.refresh_seconds)
+        r = c.get("/api/healthz")
+        assert r.status_code == 200 and r.json()["ok"] and r.json()["stale_after_s"] == limit
+        rt.started = time.time() - limit - 1           # never polled since start-up
+        assert c.get("/api/healthz").status_code == 503
+        rt.last_poll = time.time() - 5                 # a fresh cycle
+        assert c.get("/api/healthz").status_code == 200
+        rt.last_poll = time.time() - limit - 1         # the loop stopped
+        r = c.get("/api/healthz")
+        assert r.status_code == 503 and r.json()["ok"] is False and r.json()["last_poll_age_s"] > limit
+
+
+def test_healthz_in_setup_is_never_stale(tmp_path):
+    from backend import main as m
+    with TestClient(m.create_app(Store(tmp_path / "data"), start_polling=False)) as c:
+        c.app.state.runtime.started -= 10_000
+        assert c.get("/api/healthz").status_code == 200
 
 
 def test_frontend_cache_headers(tmp_path, monkeypatch):

@@ -48,7 +48,7 @@ map is drawn from `config.example.yaml`, plus two extra Tailscale devices.
 - **Live status** via pluggable checks — no agents on the monitored hosts:
   - `ping` — ICMP, or TCP-connect if you give it a `port`
   - `http` — HTTP(S) health check with latency
-  - `tailscale` — reads `tailscale status --json`: online + direct-vs-relay
+  - `tailscale` — reads tailscaled's status (its socket or the CLI): online + direct-vs-relay
   - `home_assistant` — any HA entity's state via the REST API
   - `truenas` — TrueNAS CE / SCALE system API reachability + version
 - **History** — every check's state and latency go to `data/history.sqlite`
@@ -68,11 +68,17 @@ map is drawn from `config.example.yaml`, plus two extra Tailscale devices.
 
 ## Quick start
 
+With Docker, the published image (`ghcr.io/oskar-stierand/luneta`, for
+amd64 and arm64):
+
 ```bash
-git clone https://github.com/oskar-stierand/LuNeta.git
-cd LuNeta
+mkdir luneta && cd luneta
+curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNeta/main/docker-compose.yml
 docker compose up -d
 ```
+
+(Or in a clone of this repository, `docker compose up -d --build` builds the
+image from source.) On TrueNAS see [Install on TrueNAS](#install-on-truenas).
 
 Open **http://localhost:8467** — the setup wizard starts. To start from the
 example instead:
@@ -88,6 +94,55 @@ variables from `.env` (see `.env.example`) still work as a fallback.
 
 **Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
 you will be asked to create a new one. The map and its configuration stay.
+
+### Install on TrueNAS
+
+For TrueNAS SCALE / Community Edition 24.10 or newer (tested on 25.10). It
+takes about five minutes and everything is done in the TrueNAS web UI. In
+the paths below replace `tank` with the name of your pool.
+
+1. **Make a place for LuNeta's data.** *Datasets* → select your pool →
+   *Add Dataset*. Name it `apps`, Dataset Preset *Apps*, Save (skip if you
+   already have one). Select `apps` → *Add Dataset* → name `luneta`, preset
+   *Apps*, Save. LuNeta keeps its settings, password and history there
+   (`/mnt/tank/apps/luneta`), so they survive updates and reinstalls, and
+   your snapshots cover them.
+2. **Tailscale (only if you use the TrueNAS Tailscale app).** LuNeta reads
+   the tailnet status from the Tailscale app's socket, which the app shares
+   only when you ask it to:
+   - under `apps` add one more dataset, `tailscale-socket` (preset *Apps*);
+   - *Apps* → *Tailscale* → *Edit* → *Storage Configuration* → *Tailscale
+     Socket Storage*: Type **Host Path**, Host Path
+     `/mnt/tank/apps/tailscale-socket` → *Update*.
+
+   Anything that can open this socket can control the NAS's Tailscale node;
+   LuNeta only ever reads its status. You can skip this step: Tailscale
+   devices then show "unknown", everything else works.
+3. **Install LuNeta.** *Apps* → *Discover Apps* → the **⋮** menu (top right)
+   → *Install via YAML*. Name: `luneta`. Paste
+   [`deploy/truenas-custom-app.yaml`](deploy/truenas-custom-app.yaml) and
+   change the lines marked `CHANGE`: your pool in the two paths (delete the
+   `tailscale-socket` line if you skipped step 2), and the port if 8467 is
+   taken on your NAS. *Save*.
+4. **Open it.** When the app is *Running*, go to `http://<your-nas>:8467/`.
+   The setup wizard starts: set the admin password, pick the language and
+   answer a few questions. Optional: to show the NAS's network card speed,
+   add a TrueNAS API key in *Settings → Integrations* (create it in TrueNAS
+   under your user menu → *API Keys*).
+
+**Updates.** The YAML uses the `latest` tag. When a new version is published,
+TrueNAS offers an update for the app (*Apps* → `luneta` → *Update*); your
+data stays in the dataset. To stay on one version, write it instead of
+`latest` (e.g. `:0.3.0`) and change it when you want to upgrade.
+
+**Is it healthy?** The app shows *Healthy* when LuNeta answers and its checks
+are running; if polling gets stuck, `/api/healthz` returns 503 and the app
+turns *Unhealthy*. Logs: *Apps* → `luneta` → *Logs*.
+
+**Why host network?** It lets LuNeta see your LAN like any other device:
+the device search, the router's speed over UPnP, the NAS's real network card
+speed, and knowing which network it is in all need it. The YAML's comments
+show the bridge alternative with a port mapping if you prefer it.
 
 ### Port
 
@@ -235,7 +290,7 @@ are converted automatically when loaded and saved in the new format next time.
 |------|--------|-------|
 | `ping` | optional `target` (default: node `address`), `port`, `timeout` | ICMP (or TCP if `port`) reachability from the host running LuNeta |
 | `http` | `url`, optional `timeout`, `max_status`, `verify_tls` | — |
-| `tailscale` | optional `target` (TS IP or hostname; default: `address`) | the `tailscale` CLI: on PATH, in a standard location, or the macOS app — all are tried in turn and the first that answers is used (`TAILSCALE_BIN` is tried first). In Docker see the compose notes |
+| `tailscale` | optional `target` (TS IP or hostname; default: `address`) | tailscaled's socket (`TAILSCALE_SOCKET`, then `/var/run/tailscale/tailscaled.sock`), or the `tailscale` CLI: `TAILSCALE_BIN`, on PATH, in a standard location, or the macOS app; the first that answers is used. In Docker mount the socket directory (compose notes, TrueNAS guide) |
 | `home_assistant` | `entity`, optional `down_states`, `verify_tls` | Home Assistant URL + token |
 | `truenas` | optional `verify_tls` | TrueNAS URL + API key |
 

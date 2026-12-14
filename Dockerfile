@@ -1,5 +1,7 @@
 # ---- frontend build ----
-FROM node:22-alpine AS frontend
+# Static output, so it is built once on the build machine's own platform even
+# for a multi-arch image (no slow emulated npm).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS frontend
 WORKDIR /src
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
@@ -27,7 +29,10 @@ COPY config.example.yaml ./
 # LUNETA_PORT / LUNETA_HOST: where LuNeta listens. With `network_mode: host`
 # (needed for LAN discovery) Docker port mapping does not apply, so the port
 # must be set here. The default 8467 is deliberately not the crowded 8080.
+# LUNETA_VERSION: set by the release workflow (shown in /api/healthz).
+ARG LUNETA_VERSION=dev
 ENV DATA_DIR=/data \
+    LUNETA_VERSION=$LUNETA_VERSION \
     LUNETA_PORT=8467 \
     LUNETA_HOST=0.0.0.0
 VOLUME /data
