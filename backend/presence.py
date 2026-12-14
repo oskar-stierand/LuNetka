@@ -30,6 +30,7 @@ from .schema import Config
 
 Net = ipaddress.IPv4Network
 FALLBACK_TIMEOUT = 2.0  # s for the ping to a Tailscale IP
+LOOPBACK = ipaddress.IPv4Interface("127.0.0.1/8")
 
 
 # ------------------------------------------------------------ local networks
@@ -78,7 +79,8 @@ async def local_networks() -> list[ipaddress.IPv4Interface] | None:
     if sys.platform.startswith("linux"):
         try:
             with open("/proc/net/route") as f:
-                return networks_from_proc(f.read())
+                # loopback lives in the kernel's "local" table, not in this file
+                return [*networks_from_proc(f.read()), LOOPBACK]
         except OSError:
             return None
     try:

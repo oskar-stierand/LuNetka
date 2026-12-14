@@ -117,3 +117,20 @@ def test_host_found_by_address_without_tailscale():
     st = down_everywhere(ts_mac="tailscale_direct")
     assert presence.host_node(cfg(), st, HOME) == "mac"
     assert presence.host_node(cfg(), st, WORK) is None
+
+
+def test_linux_networks_include_loopback(monkeypatch, tmp_path):
+    """/proc/net/route has no loopback route (it is in the "local" table), but
+    127.0.0.1 is always this machine: a device there is never "away"."""
+    import asyncio
+    import builtins
+
+    route = tmp_path / "route"
+    route.write_text("Iface\tDestination\tGateway\tFlags\tRefCnt\tUse\tMetric\tMask\n"
+                     "eth0\t0000A8C0\t00000000\t0001\t0\t0\t0\t00FFFFFF\n")
+    real_open = builtins.open
+    monkeypatch.setattr(presence.sys, "platform", "linux")
+    monkeypatch.setattr(builtins, "open", lambda p, *a, **k: real_open(route if p == "/proc/net/route" else p, *a, **k))
+    nets = asyncio.run(presence.local_networks())
+    assert ipaddress.ip_address("127.0.0.1") in nets[-1].network
+    assert ipaddress.ip_address("192.168.0.7") in nets[0].network

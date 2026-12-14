@@ -78,7 +78,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 09:24: TrueNAS app: GHCR image, Custom App YAML, Tailscale over the socket (this commit)
+## 2026-12-14 09:31: Loopback counts as a local network on Linux (this commit)
+
+**What changed**
+- `presence.local_networks()` on Linux adds `127.0.0.0/8` to the networks
+  read from `/proc/net/route`.
+
+**Why**
+- CI (ubuntu) failed since `286914b`: `test_status_after_poll` and
+  `test_api_history_after_poll` poll a device at 127.0.0.1 and expect
+  "down", but got "unknown" (`away_from_site`). The loopback route lives in
+  the kernel's `local` table, not in `/proc/net/route`, so on Linux LuNeta
+  thought it was outside the "network" of 127.0.0.1. macOS `ifconfig` lists
+  `lo0`, which is why it passed locally. The failing tests also blocked the
+  first image release (the release workflow runs them first).
+
+**Verified**
+- Reproduced on the Mac by faking Linux (`sys.platform` + a route table
+  without loopback): 2 failed before the fix, passed after. New test
+  `test_linux_networks_include_loopback`. pytest 226 passed.
+
+## 2026-12-14 09:24: TrueNAS app: GHCR image, Custom App YAML, Tailscale over the socket (`9b37d60`)
 
 **What changed**
 - `.github/workflows/release.yml`: builds and pushes
