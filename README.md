@@ -9,7 +9,8 @@ diagram and polls every node live (online / down / unknown) on a schedule.
 Built for the homelab / self-hoster who wants something nicer than a flat list
 of "up/down" hosts — a real topology (routers, switches, APs, the internet
 uplink) with link types and speeds, that also understands a **Tailscale
-overlay** sitting on top of the physical network.
+overlay** sitting on top of the physical network. Click a device to see its
+history, its link speed and which ports it has open and what runs on them.
 
 > Why not Uptime Kuma / LibreNMS / Homarr? Those are great at uptime,
 > SNMP discovery, or dashboards — but none of them give you a hand-shaped,
@@ -45,8 +46,9 @@ TrueNAS in it.
   in your tailnet — tick the ones you want and they are on the map.
 - **Backup & import**: download the configuration as YAML or load one
   (older formats are converted).
-- **English and Czech UI** with a language switcher; more languages are one
-  JSON file each.
+- **12 UI languages** (English, Czech, German, Spanish, French, Italian,
+  Hungarian, Norwegian, Polish, Finnish, Japanese, Chinese) with a language
+  switcher; another language is one JSON file.
 - **Trees that lay themselves out**: every device says where it is plugged in
   (`parent`) and how (`link`) — rows are derived, nothing to arrange by hand.
 - **Live status** via pluggable checks — no agents on the monitored hosts:
@@ -66,6 +68,16 @@ TrueNAS in it.
   NAS NIC through the TrueNAS API, and iperf3 to devices running a server.
   Lines with live traffic counters animate by real traffic. A speed typed in
   the link label always wins. Runtime values live in `data/links.json`.
+- **Open ports** — from a device's detail the admin scans its common ports
+  (a few seconds) or all 1–65535 (a minute or two). For every open port
+  LuNeta shows what it could find out: the service, the version a service
+  announces (SSH, FTP…), the web page title, server and redirect, the TLS
+  certificate (who it is for, issuer, expiry, self-signed) and known apps
+  (Home Assistant, TrueNAS, Proxmox, Synology, Plex, Pi-hole, UniFi, TP-Link
+  and more). Web UIs are links, and **Watch** fills in a check for that
+  service. The last scan is kept in `data/ports.json`, so the next one marks
+  new ports and lists closed ones. A plain TCP connect scan with no nmap and
+  no root, only for private and tailnet addresses, one scan at a time.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
 - **Single container**, `docker compose up`.
@@ -333,7 +345,8 @@ data/auth.yaml ────┘          ├─ GET /api/config      │  {state,
                               ├─ /api/speedtest/*  browser speed test (capped) ─► data/links.json
                               │    (+ host NIC, router UPnP IGD, ping estimate → status[id].link)
                               └─ /api/admin/*  (session cookie) — save / import / export config,
-                                                 test checks, credentials, LAN + Tailscale discovery
+                                                 test checks, credentials, LAN + Tailscale discovery,
+                                                 open-port scan of a device ─► data/ports.json
                                        ▲
               frontend (Svelte, frontend/dist) — draws the trees, translates reason codes
 ```

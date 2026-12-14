@@ -79,7 +79,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 22:55: Port scan fixes after the first real scans; version 0.5.1 (this commit, tag `v0.5.1`)
+## 2026-12-14 23:00: README mentions the port scan and the 12 languages (this commit)
+
+**What changed**
+- The README intro now says the device detail shows open ports.
+- A new feature bullet, "Open ports", describes:
+  - the two scan modes;
+  - what is found for each port;
+  - known apps, links and Watch;
+  - `data/ports.json` with new and closed ports;
+  - the safety limits.
+- The architecture sketch mentions the port scan and `data/ports.json`.
+- The "English and Czech UI" bullet now lists the 12 languages the UI has.
+- The 0.5.1 entry got its commit hash.
+
+**Why**
+- The user asked to check that the changelog on GitHub is complete and
+  that the feature list and the app description mention port scanning. The
+  changelog was complete; the README did not mention the scan at all, and
+  its language bullet was out of date.
+
+**Verified**
+- README text only; no code changed.
+
+## 2026-12-14 22:55: Port scan fixes after the first real scans; version 0.5.1 (`cb598b1`, tag `v0.5.1`)
 
 **What changed**
 - The scanner now recognises TP-Link. The certificate `tplinkwifi.net` and
