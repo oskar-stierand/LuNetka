@@ -849,10 +849,13 @@ class LinkSpeed:
     async def _refresh_host(self, cfg: Config, status: dict[str, dict]) -> None:
         try:
             node = find_host_node(cfg, status, self.own)
-            res = await host_link()
             if not node:
+                # e.g. right after start-up, before Tailscale answered: try again
+                # next cycle instead of in HOST_INTERVAL (finding the node is cheap)
                 self.diag["host"] = {"reason": "host_node_not_found", "params": {}}
+                self._host_at = 0.0
                 return
+            res = await host_link()
             sources = ("host_wifi", "host_ethernet")
             for src in sources:  # one NIC at a time: Wi-Fi and cable never both
                 self.store.drop_source("negotiated", src)

@@ -78,7 +78,45 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 09:40: Version 0.3.1, the first published image (this commit)
+## 2026-12-14 21:00: LuNeta verified on the user's TrueNAS; phase 3 done (this commit)
+
+**What changed**
+- ROADMAP phase 3: every item ticked (GHCR image, verified Custom App YAML,
+  Tailscale over the shared socket, healthz, install parameters).
+- `linkspeed`: when the host node is not known yet, the host link is tried
+  again in the next poll cycle instead of after `HOST_INTERVAL` (5 min); the
+  node is now looked up before the (on macOS slow) NIC read.
+- README "Updates" no longer promises how TrueNAS offers updates of a custom
+  app (not verified yet) and points to `/api/healthz` for the running version.
+
+**Why**
+- On the NAS the first host-link read ran before Tailscale had marked the NAS
+  as "this device", so for 5 minutes the NIC speed said `host_node_not_found`.
+
+**Verified (on the NAS, TrueNAS 25.10.8, installed by the user via
+Install via YAML from `deploy/truenas-custom-app.yaml`)**
+- App `luneta` RUNNING from `ghcr.io/oskar-stierand/luneta:latest`, host
+  network, `/mnt/ssd-data/apps/luneta:/data`,
+  `/mnt/ssd-data/apps/tailscale-socket:/var/run/tailscale`. The package is
+  public; TrueNAS pulled it without credentials.
+- The Tailscale app's socket storage is a host path; `tailscaled.sock`
+  (root, 0666) is in the dataset. Datasets with preset "Apps" need no ACL
+  changes (both containers run as root).
+- `/api/healthz`: 200, version 0.3.1, 17 nodes polled, `last_poll_age_s`
+  15 s. `/api/status`: the NAS is `tailscale_self` (LocalAPI over the socket
+  works), tailnet peers direct/relay, LAN devices reachable, the Chalupa
+  Tapo `away_from_site` as expected; UPnP found the Archer router
+  (192.168.0.1, multicast works on the host network); host NIC `enp2s0`
+  1000 Mbit once the host node was known.
+- pytest 227 passed (new `test_host_refresh_retries_until_the_host_node_is_known`);
+  npm test 53 passed; check:i18n clean; build OK.
+
+**Known limitations**
+- Not verified: how TrueNAS offers an update when a new `latest` image is
+  published (custom apps report `upgrade_available: false`).
+- The app shows no version in TrueNAS ("1.0.0_custom"); use `/api/healthz`.
+
+## 2026-12-14 09:40: Version 0.3.1, the first published image (`aea2f54`)
 
 **What changed**
 - App version 0.3.1; examples in the TrueNAS YAML, compose file and README

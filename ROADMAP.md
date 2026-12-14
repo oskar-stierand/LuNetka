@@ -81,11 +81,16 @@ Repo je zatím soukromé.
 
 ## Fáze 3: TrueNAS app
 
-- [ ] Image publikovaný na GHCR (verzované tagy)
-- [ ] Ověřený YAML pro **Custom App** na vlastním TrueNASu (25.10)
-- [ ] Vyřešený přístup k Tailscale: na TrueNASu běží jako samostatná aplikace,
-      ověřit, jak se LuNeta dostane k socketu `tailscaled` (síť hostitele,
-      připojení socketu)
+- [x] Image publikovaný na GHCR (`ghcr.io/oskar-stierand/luneta`, amd64 +
+      arm64): tag `vX.Y.Z` → `X.Y.Z`, `X.Y`, `latest`; main → `edge`
+      (`.github/workflows/release.yml`, nejdřív testy). Repo soukromé,
+      balíček veřejný
+- [x] Ověřený YAML pro **Custom App** na vlastním TrueNASu (25.10.8):
+      `deploy/truenas-custom-app.yaml`, návod „Install on TrueNAS“ v README
+- [x] Přístup k Tailscale: aplikace Tailscale sdílí socket přes „Tailscale
+      Socket Storage“ → Host Path, LuNeta ho má na `/var/run/tailscale` a čte
+      stav přes LocalAPI (bez CLI v image). Bez sdíleného socketu jsou
+      zařízení přes Tailscale „unknown“, zbytek funguje
 - [x] `/api/healthz` hlásí i stáří posledního měření a při zaseknutém měření
       (4 × interval, min. 120 s) vrací 503, takže kontejner je „unhealthy“
 - [x] Minimální instalační parametry: port (`LUNETA_PORT`, výchozí 8467),

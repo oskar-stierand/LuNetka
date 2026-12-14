@@ -91,6 +91,29 @@ def test_find_host_node():
     assert ls.find_host_node(cfg, {}, {"10.0.0.1"}) is None
 
 
+def test_host_refresh_retries_until_the_host_node_is_known(tmp_path, monkeypatch):
+    """Right after start-up Tailscale may not have answered yet; the next cycle
+    must try again instead of waiting HOST_INTERVAL (seen on TrueNAS)."""
+    cfg = parse_config({"version": 2, "sites": [{"id": "s", "name": "S"}], "nodes": [
+        {"id": "net", "type": "internet", "name": "Net", "site": "s"},
+        {"id": "r", "type": "router", "name": "R", "parent": "net"},
+        {"id": "nas", "type": "nas", "name": "NAS", "parent": "r", "address": "192.168.0.210"},
+    ]})
+    calls = []
+
+    async def fake_link():
+        calls.append(1)
+        return {"mbit": 1000.0, "source": "host_ethernet", "params": {"iface": "enp2s0"}}
+    monkeypatch.setattr(ls, "host_link", fake_link)
+    m = ls.LinkSpeed(tmp_path)
+    m.own = set()
+    m._host_at = 123.0
+    asyncio.run(m._refresh_host(cfg, {}))
+    assert m.diag["host"]["reason"] == "host_node_not_found" and m._host_at == 0.0 and not calls
+    asyncio.run(m._refresh_host(cfg, {"nas": {"tailscale": {"reason": "tailscale_self"}}}))
+    assert m.diag["host"] == {"reason": "ok", "params": {"node": "nas"}} and calls == [1]
+
+
 # ---------------------------------------------------------------- UPnP IGD
 def test_parse_igd_description_archer_ax10():
     loc = "http://192.168.0.1:1900/pvhcq/rootDesc.xml"
