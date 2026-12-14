@@ -133,7 +133,7 @@ the paths below replace `tank` with the name of your pool.
 **Updates.** The YAML uses the `latest` tag. When a new version is published,
 TrueNAS offers an update for the app (*Apps* → `luneta` → *Update*); your
 data stays in the dataset. To stay on one version, write it instead of
-`latest` (e.g. `:0.3.0`) and change it when you want to upgrade.
+`latest` (e.g. `:0.3.1`) and change it when you want to upgrade.
 
 **Is it healthy?** The app shows *Healthy* when LuNeta answers and its checks
 are running; if polling gets stuck, `/api/healthz` returns 503 and the app

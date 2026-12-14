@@ -78,7 +78,22 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 09:31: Loopback counts as a local network on Linux (this commit)
+## 2026-12-14 09:40: Version 0.3.1, the first published image (this commit)
+
+**What changed**
+- App version 0.3.1; examples in the TrueNAS YAML, compose file and README
+  pin `:0.3.1`. Tagged `v0.3.1` → image `0.3.1`, `0.3`, `latest`.
+
+**Why**
+- Tag `v0.3.0` (on `9b37d60`) never produced an image: its tests failed in CI
+  (fixed in `fad551b`). The user chose a new tag over moving a published one,
+  so `v0.3.0` stays as a tag without an image.
+
+**Verified**
+- The release workflow on main (`fad551b`) passed the tests and pushed
+  `ghcr.io/oskar-stierand/luneta:edge` for amd64 and arm64.
+
+## 2026-12-14 09:31: Loopback counts as a local network on Linux (`fad551b`)
 
 **What changed**
 - `presence.local_networks()` on Linux adds `127.0.0.0/8` to the networks

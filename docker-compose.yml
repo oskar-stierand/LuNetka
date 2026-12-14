@@ -1,6 +1,6 @@
 services:
   luneta:
-    image: ghcr.io/oskar-stierand/luneta:latest   # published image; or a fixed version, e.g. :0.3.0
+    image: ghcr.io/oskar-stierand/luneta:latest   # published image; or a fixed version, e.g. :0.3.1
     build: .                  # used by `docker compose up --build` in a clone of the repo
     container_name: luneta
     ports:

@@ -3,7 +3,7 @@
 # lines marked CHANGE. Step-by-step guide: README.md, "Install on TrueNAS".
 services:
   luneta:
-    image: ghcr.io/oskar-stierand/luneta:latest   # or a fixed version, e.g. :0.3.0
+    image: ghcr.io/oskar-stierand/luneta:latest   # or a fixed version, e.g. :0.3.1
     restart: unless-stopped
 
     # Host network: LuNeta sees your LAN directly. Needed for "Find devices",
