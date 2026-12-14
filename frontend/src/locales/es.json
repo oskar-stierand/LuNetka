@@ -396,7 +396,6 @@
     "position": "Posición",
     "position_top": "Arriba (lado a lado)",
     "position_bottom": "Abajo (ancho completo)",
-    "site_not_empty": "Solo se pueden quitar ubicaciones vacías.",
     "links_hint": "Conexiones dibujadas además de los árboles, p. ej. un dispositivo que también es accesible por Tailscale.",
     "add_link": "Añadir conexión",
     "default_language": "Idioma predeterminado",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, solo lectura. Configura la comunidad en Integraciones (por defecto «public») e indica el puerto en cada dispositivo conectado.",
     "iperf3": "Ejecuta un servidor iperf3",
     "iperf3_hint": "Con iperf3 -s en el dispositivo, un usuario con sesión puede medir el enlace desde el detalle del dispositivo.",
-    "clear_snmp": "Quitar comunidad SNMP"
+    "clear_snmp": "Quitar comunidad SNMP",
+    "site_delete": "Eliminar con dispositivos ({count})",
+    "site_delete_title": "¿Eliminar la ubicación «{site}» con todo lo que contiene?",
+    "site_delete_what": "Dispositivos eliminados: {count}. Enlaces extra eliminados: {links}. El cambio se aplica al pulsar Guardar; la configuración anterior se conserva como config.yaml.bak.",
+    "site_delete_type": "Para confirmar, escriba el nombre de la ubicación: {site}",
+    "site_delete_confirm": "Eliminar ubicación y dispositivos ({count})"
   },
   "discover": {
     "find": "Buscar dispositivos en la red",

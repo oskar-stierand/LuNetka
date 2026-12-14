@@ -116,3 +116,25 @@ export function defaultParent(nodes, siteId) {
   return (here.find((n) => n.type === 'router') || here.find((n) => n.type === 'modem5g')
     || here.find((n) => n.hub) || here[0])?.id || '';
 }
+
+/**
+ * A location with everything in it: its nodes (also those hanging below them
+ * through `parent`), the extra links touching them. Returns the counts and a
+ * copy of the config without them. A node of another location whose parent
+ * goes away keeps its own location and loses only the parent.
+ */
+export function removeSite(config, siteId) {
+  const gone = new Set(config.nodes.filter((n) => siteOf(config.nodes, n.id) === siteId).map((n) => n.id));
+  const links = config.links || [];
+  const keptLinks = links.filter((l) => !gone.has(l.a) && !gone.has(l.b));
+  const nodes = config.nodes.filter((n) => !gone.has(n.id)).map((n) => {
+    if (!n.parent || !gone.has(n.parent)) return n;
+    const { parent: _p, ...rest } = n;
+    return rest;
+  });
+  return {
+    config: { ...config, sites: config.sites.filter((s) => s.id !== siteId), nodes, links: keptLinks },
+    nodes: gone.size,
+    links: links.length - keptLinks.length,
+  };
+}

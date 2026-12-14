@@ -396,7 +396,6 @@
     "position": "Position",
     "position_top": "Oben (nebeneinander)",
     "position_bottom": "Unten (volle Breite)",
-    "site_not_empty": "Nur leere Standorte können entfernt werden.",
     "links_hint": "Verbindungen, die zusätzlich zu den Bäumen gezeichnet werden, z. B. ein Gerät, das auch über Tailscale erreichbar ist.",
     "add_link": "Verbindung hinzufügen",
     "default_language": "Standardsprache",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, nur lesend. Community unter Integrationen setzen (Standard „public“), dann bei jedem angeschlossenen Gerät den Port eintragen.",
     "iperf3": "Hier läuft ein iperf3-Server",
     "iperf3_hint": "Läuft iperf3 -s auf dem Gerät, kann ein angemeldeter Benutzer die Verbindung im Gerätedetail messen.",
-    "clear_snmp": "SNMP-Community entfernen"
+    "clear_snmp": "SNMP-Community entfernen",
+    "site_delete": "Mit Geräten löschen ({count})",
+    "site_delete_title": "Den Standort „{site}“ mit allem darin löschen?",
+    "site_delete_what": "Entfernte Geräte: {count}. Entfernte zusätzliche Verbindungen: {links}. Die Änderung gilt nach „Speichern“; die vorherige Konfiguration bleibt als config.yaml.bak erhalten.",
+    "site_delete_type": "Zur Bestätigung den Namen des Standorts eingeben: {site}",
+    "site_delete_confirm": "Standort und Geräte löschen ({count})"
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",

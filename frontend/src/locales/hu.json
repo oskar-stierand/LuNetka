@@ -396,7 +396,6 @@
     "position": "Elhelyezés",
     "position_top": "Felül (egymás mellett)",
     "position_bottom": "Alul (teljes szélesség)",
-    "site_not_empty": "Csak üres helyszín távolítható el.",
     "links_hint": "A fákon felül rajzolt kapcsolatok, pl. egy eszköz, amely Tailscale-en is elérhető.",
     "add_link": "Kapcsolat hozzáadása",
     "default_language": "Alapértelmezett nyelv",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, csak olvasás. A közösséget az Integrációkban állítsa be (alapértelmezés „public”), majd adja meg a portot minden csatlakozó eszköznél.",
     "iperf3": "iperf3 szerver fut rajta",
     "iperf3_hint": "Ha az eszközön fut az iperf3 -s, bejelentkezett felhasználó az eszköz részleteinél mérheti a kapcsolatot.",
-    "clear_snmp": "SNMP-közösség törlése"
+    "clear_snmp": "SNMP-közösség törlése",
+    "site_delete": "Törlés eszközökkel együtt ({count})",
+    "site_delete_title": "Törli a(z) „{site}” helyet mindennel együtt?",
+    "site_delete_what": "Törölt eszközök: {count}. Törölt további kapcsolatok: {links}. A változás a Mentés gombbal lép életbe; az előző konfiguráció config.yaml.bak néven megmarad.",
+    "site_delete_type": "A megerősítéshez írja be a hely nevét: {site}",
+    "site_delete_confirm": "Hely és eszközök törlése ({count})"
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",

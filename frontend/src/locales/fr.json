@@ -396,7 +396,6 @@
     "position": "Position",
     "position_top": "En haut (côte à côte)",
     "position_bottom": "En bas (pleine largeur)",
-    "site_not_empty": "Seuls les sites vides peuvent être supprimés.",
     "links_hint": "Liaisons dessinées en plus des arbres, par ex. un appareil également joignable via Tailscale.",
     "add_link": "Ajouter une liaison",
     "default_language": "Langue par défaut",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, lecture seule. Réglez la communauté dans Intégrations (par défaut « public »), puis saisissez le port sur chaque appareil branché.",
     "iperf3": "Exécute un serveur iperf3",
     "iperf3_hint": "Si iperf3 -s tourne sur l'appareil, un utilisateur connecté peut mesurer la liaison depuis le détail de l'appareil.",
-    "clear_snmp": "Supprimer la communauté SNMP"
+    "clear_snmp": "Supprimer la communauté SNMP",
+    "site_delete": "Supprimer avec les appareils ({count})",
+    "site_delete_title": "Supprimer l’emplacement « {site} » avec tout son contenu ?",
+    "site_delete_what": "Appareils supprimés : {count}. Liens supplémentaires supprimés : {links}. La modification s’applique quand vous cliquez sur Enregistrer ; la configuration précédente est conservée dans config.yaml.bak.",
+    "site_delete_type": "Pour confirmer, saisissez le nom de l’emplacement : {site}",
+    "site_delete_confirm": "Supprimer l’emplacement et les appareils ({count})"
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",

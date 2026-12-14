@@ -396,7 +396,6 @@
     "position": "位置",
     "position_top": "顶部（并排）",
     "position_bottom": "底部（全宽）",
-    "site_not_empty": "只能移除空的地点。",
     "links_hint": "在树之外额外绘制的连接，例如一台也可通过 Tailscale 访问的设备。",
     "add_link": "添加连接",
     "default_language": "默认语言",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c，只读。在“集成”中设置团体名（默认“public”），然后在每台接入的设备上填写端口。",
     "iperf3": "运行 iperf3 服务器",
     "iperf3_hint": "设备上运行 iperf3 -s 时，已登录用户可在设备详情中测量到它的连接。",
-    "clear_snmp": "删除 SNMP 团体名"
+    "clear_snmp": "删除 SNMP 团体名",
+    "site_delete": "连同设备删除（{count}）",
+    "site_delete_title": "删除位置“{site}”及其中的所有内容？",
+    "site_delete_what": "将删除的设备：{count}。将删除的额外连接：{links}。点击“保存”后生效；之前的配置会保留为 config.yaml.bak。",
+    "site_delete_type": "请输入位置名称以确认：{site}",
+    "site_delete_confirm": "删除位置和设备（{count}）"
   },
   "discover": {
     "find": "在网络中查找设备",

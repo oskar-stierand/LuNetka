@@ -396,7 +396,6 @@
     "position": "Pozycja",
     "position_top": "Na górze (obok siebie)",
     "position_bottom": "Na dole (pełna szerokość)",
-    "site_not_empty": "Usuwać można tylko puste lokalizacje.",
     "links_hint": "Połączenia rysowane oprócz drzew, np. urządzenie dostępne także przez Tailscale.",
     "add_link": "Dodaj połączenie",
     "default_language": "Domyślny język",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, tylko odczyt. Ustaw community w Integracjach (domyślnie „public”), a potem wpisz port przy każdym podłączonym urządzeniu.",
     "iperf3": "Działa na nim serwer iperf3",
     "iperf3_hint": "Gdy na urządzeniu działa iperf3 -s, zalogowany użytkownik może zmierzyć połączenie w szczegółach urządzenia.",
-    "clear_snmp": "Usuń community SNMP"
+    "clear_snmp": "Usuń community SNMP",
+    "site_delete": "Usuń z urządzeniami ({count})",
+    "site_delete_title": "Usunąć lokalizację „{site}” ze wszystkim, co w niej jest?",
+    "site_delete_what": "Usunięte urządzenia: {count}. Usunięte dodatkowe połączenia: {links}. Zmiana zacznie obowiązywać po kliknięciu Zapisz; poprzednia konfiguracja zostanie zachowana jako config.yaml.bak.",
+    "site_delete_type": "Aby potwierdzić, wpisz nazwę lokalizacji: {site}",
+    "site_delete_confirm": "Usuń lokalizację i urządzenia ({count})"
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",

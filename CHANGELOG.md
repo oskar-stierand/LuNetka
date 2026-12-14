@@ -78,7 +78,42 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (this commit)
+## 2026-12-14 21:44: Delete a location with its devices (typed confirmation) (this commit)
+
+**What changed**
+- Settings → Locations: a location with devices now has "Delete with devices
+  (N)". It opens a confirmation box that says how many devices and extra
+  links go away. The delete button unlocks only after the user types the
+  location's name (Enter works too). Empty locations keep the plain "Remove".
+- `removeSite(config, siteId)` in `lib/editing.js` removes the location, every
+  node in it (also those below through `parent`) and the extra links that
+  touch them. A node of another location whose parent goes away keeps its own
+  location and loses only the parent. The input is not changed.
+- Texts `settings.site_delete*` in 12 locales; the unused
+  `settings.site_not_empty` was removed.
+
+**Why**
+- The user asked for it after the first real scan left a test location full
+  of devices: until now only empty locations could be removed, so every
+  device had to be deleted one by one first.
+- They asked for a typed word ("yes" / "delete"). Typing the location's name
+  was chosen instead: it works the same in every language and shows which
+  location goes away. As before, nothing is saved until "Save", and the
+  backend keeps `config.yaml.bak`.
+
+**Verified**
+- npm test 65 passed (new `removeSite` test); check:i18n clean; build OK;
+  pytest 234 passed.
+- Browser, scratch instance: "TEST" with 4 devices and a Tailscale link to
+  "Doma": the box said 4 devices and 1 link; the button stayed disabled for
+  "tes" and unlocked for "TEST"; after Save the config held only Doma with
+  its 2 nodes and no links.
+
+**Known limitations**
+- The build warns that the JS bundle is just over 500 kB (12 locales are
+  bundled). It is only a warning; loading languages on demand would fix it.
+
+## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (`1edd4c0`)
 
 **What changed**
 - ROADMAP phase 9: new item for a proper LuNeta icon in TrueNAS Apps (the

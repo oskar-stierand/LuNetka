@@ -396,7 +396,6 @@
     "position": "Umístění",
     "position_top": "Nahoře (vedle sebe)",
     "position_bottom": "Dole (přes celou šířku)",
-    "site_not_empty": "Odebrat jde jen prázdnou lokalitu.",
     "links_hint": "Spoje kreslené navíc ke stromům, třeba zařízení dostupné i přes Tailscale.",
     "add_link": "Přidat spoj",
     "default_language": "Výchozí jazyk",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, jen pro čtení. Komunitu nastavte v Integracích (výchozí „public“) a u každého připojeného zařízení zadejte port.",
     "iperf3": "Běží na něm server iperf3",
     "iperf3_hint": "Když na zařízení běží iperf3 -s, přihlášený uživatel může v detailu zařízení změřit spojení k němu.",
-    "clear_snmp": "Odebrat SNMP komunitu"
+    "clear_snmp": "Odebrat SNMP komunitu",
+    "site_delete": "Smazat i se zařízeními ({count})",
+    "site_delete_title": "Smazat lokalitu „{site}“ se vším, co v ní je?",
+    "site_delete_what": "Smazaná zařízení: {count}. Smazané spoje navíc: {links}. Změna platí po kliknutí na Uložit; předchozí konfigurace zůstane jako config.yaml.bak.",
+    "site_delete_type": "Pro potvrzení napište název lokality: {site}",
+    "site_delete_confirm": "Smazat lokalitu i zařízení ({count})"
   },
   "discover": {
     "find": "Najít zařízení v síti",

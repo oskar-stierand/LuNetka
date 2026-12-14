@@ -396,7 +396,6 @@
     "position": "Sijoitus",
     "position_top": "Ylhäällä (vierekkäin)",
     "position_bottom": "Alhaalla (koko leveys)",
-    "site_not_empty": "Vain tyhjät sijainnit voi poistaa.",
     "links_hint": "Puiden lisäksi piirrettävät yhteydet, esim. laite, joka on tavoitettavissa myös Tailscalen kautta.",
     "add_link": "Lisää yhteys",
     "default_language": "Oletuskieli",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c, vain luku. Aseta yhteisö Integraatioissa (oletus ”public”) ja anna portti jokaiselle siihen kytketylle laitteelle.",
     "iperf3": "Ajaa iperf3-palvelinta",
     "iperf3_hint": "Kun laitteessa toimii iperf3 -s, kirjautunut käyttäjä voi mitata yhteyden laitteen tiedoista.",
-    "clear_snmp": "Poista SNMP-yhteisö"
+    "clear_snmp": "Poista SNMP-yhteisö",
+    "site_delete": "Poista laitteineen ({count})",
+    "site_delete_title": "Poistetaanko sijainti ”{site}” kaikkineen?",
+    "site_delete_what": "Poistettavat laitteet: {count}. Poistettavat lisäyhteydet: {links}. Muutos tulee voimaan, kun painat Tallenna; edellinen asetus säilyy tiedostona config.yaml.bak.",
+    "site_delete_type": "Vahvista kirjoittamalla sijainnin nimi: {site}",
+    "site_delete_confirm": "Poista sijainti ja laitteet ({count})"
   },
   "discover": {
     "find": "Etsi laitteita verkosta",

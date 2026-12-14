@@ -396,7 +396,6 @@
     "position": "配置",
     "position_top": "上 (横並び)",
     "position_bottom": "下 (全幅)",
-    "site_not_empty": "削除できるのは空の拠点だけです。",
     "links_hint": "ツリーとは別に描く接続です。例: Tailscale 経由でも到達できるデバイス。",
     "add_link": "接続を追加",
     "default_language": "既定の言語",
@@ -432,7 +431,12 @@
     "snmp_hint": "SNMP v2c、読み取り専用。統合でコミュニティを設定し（既定は「public」）、接続された各デバイスでポートを入力します。",
     "iperf3": "iperf3サーバーが動作中",
     "iperf3_hint": "デバイスで iperf3 -s が動いていれば、ログイン中のユーザーはデバイス詳細から接続を測定できます。",
-    "clear_snmp": "SNMPコミュニティを削除"
+    "clear_snmp": "SNMPコミュニティを削除",
+    "site_delete": "デバイスごと削除（{count}）",
+    "site_delete_title": "拠点「{site}」を中身ごと削除しますか？",
+    "site_delete_what": "削除されるデバイス：{count}。削除される追加の接続：{links}。「保存」を押すと反映されます。以前の設定は config.yaml.bak に残ります。",
+    "site_delete_type": "確認のため拠点の名前を入力してください：{site}",
+    "site_delete_confirm": "拠点とデバイスを削除（{count}）"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",

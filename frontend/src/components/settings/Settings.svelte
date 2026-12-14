@@ -4,7 +4,7 @@
   import { LANGUAGES, t } from '../../lib/i18n.svelte.js';
   import { issueText } from '../../lib/status.js';
   import { uniqueId } from '../../lib/ids.js';
-  import { applyFormSite, cleanNode, defaultParent, formSite, newMonitor, siteOf } from '../../lib/editing.js';
+  import { applyFormSite, cleanNode, defaultParent, formSite, newMonitor, removeSite, siteOf } from '../../lib/editing.js';
   import { NODE_ICONS } from '../../lib/icons.js';
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
@@ -200,6 +200,20 @@
     await tick();
     findSite = siteId;
     finding = true;
+  }
+
+  // deleting a location with everything in it: the user types its name to confirm
+  let deleting = $state(null); // {id, typed}
+  const deletion = $derived(deleting ? removeSite($state.snapshot(draft), deleting.id) : null);
+  const siteCount = (id) => draft.nodes.filter((n) => siteOf(draft.nodes, n.id) === id).length;
+
+  function confirmDelete() {
+    const res = removeSite($state.snapshot(draft), deleting.id);
+    draft.sites = res.config.sites;
+    draft.nodes = res.config.nodes;
+    draft.links = res.config.links;
+    deleting = null;
+    changed();
   }
 
   function addLink() {
@@ -406,9 +420,27 @@
           {#if !draft.nodes.some((n) => siteOf(draft.nodes, n.id) === s.id)}
             <button class="btn secondary small" type="button" onclick={() => findIn(s.id)}>🔍 {t('discover.find_short')}</button>
           {/if}
-          <button class="btn link" type="button" disabled={draft.nodes.some((n) => n.site === s.id)}
-            title={t('settings.site_not_empty')} onclick={() => { draft.sites.splice(i, 1); changed(); }}>{t('common.remove')}</button>
+          {#if siteCount(s.id)}
+            <button class="btn link del" type="button" onclick={() => (deleting = { id: s.id, typed: '' })}
+              disabled={deleting?.id === s.id}>{t('settings.site_delete', { count: siteCount(s.id) })}</button>
+          {:else}
+            <button class="btn link" type="button" onclick={() => { draft.sites.splice(i, 1); changed(); }}>{t('common.remove')}</button>
+          {/if}
         </div>
+        {#if deleting?.id === s.id && deletion}
+          <div class="box confirm" role="alertdialog" aria-labelledby="del-{s.id}">
+            <p id="del-{s.id}"><b>{t('settings.site_delete_title', { site: s.name })}</b></p>
+            <p>{t('settings.site_delete_what', { count: deletion.nodes, links: deletion.links })}</p>
+            <label class="field"><span>{t('settings.site_delete_type', { site: s.name })}</span>
+              <input class="input" bind:value={deleting.typed} autocomplete="off" spellcheck="false"
+                onkeydown={(e) => e.key === 'Enter' && deleting.typed.trim() === s.name.trim() && confirmDelete()} /></label>
+            <div class="row">
+              <button class="btn secondary small" type="button" onclick={() => (deleting = null)}>{t('common.cancel')}</button>
+              <button class="btn small danger" type="button" disabled={deleting.typed.trim() !== s.name.trim()}
+                onclick={confirmDelete}>{t('settings.site_delete_confirm', { count: deletion.nodes })}</button>
+            </div>
+          </div>
+        {/if}
       {/each}
       <button class="btn secondary small" type="button" onclick={addSite}>+ {t('wizard.sites.add')}</button>
 
@@ -509,6 +541,11 @@
   .item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .item .input { flex: 1; min-width: 0; }
   .item .pos { flex: 0 0 170px; }
+  .del { color: var(--red); }
+  .confirm { border-color: rgba(248, 81, 73, 0.45); margin: 8px 0 12px; }
+  .confirm p { margin: 0 0 8px; }
+  .confirm .row { display: flex; justify-content: flex-end; gap: 8px; }
+  .confirm .danger:disabled { opacity: .45; cursor: not-allowed; }
   .ic { width: 18px; height: 18px; color: var(--muted); flex: none; }
   .ic :global(svg) { width: 100%; height: 100%; display: block; }
   .nm { flex: 1; display: flex; flex-direction: column; font-size: 13px; }

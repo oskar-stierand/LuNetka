@@ -91,3 +91,28 @@ test('cleanNode keeps the switch port and SNMP / iperf3 only with an address', a
   const bare = cleanNode({ id: 'x', name: 'X', parent: 'sw', link: { kind: 'cable', port: '' }, snmp: true });
   assert.ok(!('port' in bare.link) && !bare.snmp);
 });
+
+test('removeSite drops the location, its devices and their links', async () => {
+  const { removeSite } = await import('../src/lib/editing.js');
+  const cfg = {
+    sites: [{ id: 'home', name: 'Home' }, { id: 'test', name: 'TEST' }],
+    nodes: [
+      { id: 'h-net', type: 'internet', site: 'home' },
+      { id: 'h-r', type: 'router', parent: 'h-net' },
+      { id: 't-net', type: 'internet', site: 'test' },
+      { id: 't-r', type: 'router', parent: 't-net' },
+      { id: 't-phone', type: 'phone', parent: 't-r' },
+      { id: 'odd', type: 'nas', site: 'home', parent: 't-r' }, // another location, parent in TEST
+    ],
+    links: [{ a: 'h-r', b: 't-r', kind: 'tailscale' }, { a: 'h-r', b: 'odd', kind: 'cable' }],
+  };
+  const res = removeSite(cfg, 'test');
+  assert.equal(res.nodes, 3);
+  assert.equal(res.links, 1);
+  assert.deepEqual(res.config.sites.map((s) => s.id), ['home']);
+  assert.deepEqual(res.config.nodes.map((n) => n.id), ['h-net', 'h-r', 'odd']);
+  assert.equal(res.config.nodes[2].parent, undefined);
+  assert.equal(res.config.nodes[2].site, 'home');
+  assert.deepEqual(res.config.links, [{ a: 'h-r', b: 'odd', kind: 'cable' }]);
+  assert.equal(cfg.nodes.length, 6); // the input is not changed
+});
