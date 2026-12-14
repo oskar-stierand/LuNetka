@@ -78,7 +78,23 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:00: LuNeta verified on the user's TrueNAS; phase 3 done (this commit)
+## 2026-12-14 21:04: New README screenshot from the TrueNAS install (this commit)
+
+**What changed**
+- `docs/map-preview.webp` replaced by the user's screenshot of LuNeta running
+  on their TrueNAS (two sites, Tailscale group, measured link speeds,
+  `this device`, `away_from_site`); README text under it describes what it
+  shows instead of `config.example.yaml`.
+
+**Why**
+- The user asked for it: the old image was drawn from the example config and
+  showed none of the phase 8 speeds or the presence states.
+
+**Known limitations**
+- The screenshot shows real device names and Tailscale (100.x) addresses of
+  the user's network; the user chose to publish it.
+
+## 2026-12-14 21:00: LuNeta verified on the user's TrueNAS; phase 3 done (`3e50cde`)
 
 **What changed**
 - ROADMAP phase 3: every item ticked (GHCR image, verified Custom App YAML,
