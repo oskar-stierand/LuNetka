@@ -50,7 +50,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, discovery, linkspeed, pollers, tailnet
+from . import alerts, discovery, linkspeed, pollers, presence, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -126,6 +126,8 @@ class Runtime:
         if use_ts:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
+        # a laptop away from home: this machine, Tailscale fallback, sites it is not in
+        await presence.apply(cfg, status, await presence.local_networks())
         # link speeds: background work is only started here, never awaited
         await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)

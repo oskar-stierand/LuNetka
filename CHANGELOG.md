@@ -78,7 +78,55 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 08:50: Merge phase 8 optional part (SNMP, TrueNAS, iperf3, traffic flow) into main (this commit)
+## 2026-12-14 09:02: Correct states when LuNeta runs away from home (this commit)
+
+**What changed**
+- New `backend/presence.py`, applied in `poll_once` after the Tailscale overlay:
+  1. **This machine** (Tailscale "this device", or its address is one of the
+     machine's current addresses) is online (`this_host`), even when its
+     configured home address is not its address now.
+  2. **Tailscale fallback:** a device whose own check failed but that is
+     online in the tailnet is pinged on its Tailscale IP; if it answers it is
+     online (`via_tailscale`, with that latency).
+  3. **Away from a site:** when this machine has no address in any subnet of a
+     site's private addresses and no device of the site answered on its home
+     address, failed checks there become `unknown` (`away_from_site`). Unknown
+     neither raises alerts nor counts as downtime in the history.
+- Local networks come from `ifconfig` (macOS) or `/proc/net/route` (Linux);
+  when they cannot be read, no site is ever treated as away.
+- Three new reason codes in all 12 locales; the map hides the duplicate
+  Tailscale line on the card of this machine.
+
+**Why**
+- Seen from work: the MacBook running LuNeta showed every home device, the
+  router and itself as unreachable, and the TrueNAS as unreachable although
+  it answered over Tailscale. With alerts on, leaving home would have sent a
+  "down" message for every device. The Tailscale state was only shown as a
+  side line and never fed into the device's state.
+- The fallback pings the Tailscale IP instead of trusting Tailscale's "online",
+  which only means the node talks to the coordination server.
+- "Away" needs both conditions: being outside the subnet alone would hide real
+  outages of a site reached over a subnet router; nothing answering alone would
+  hide a real outage at home.
+
+**Verified**
+- pytest 218 passed (8 new in `tests/test_presence.py`, i18n test extended);
+  npm test 53 passed; check:i18n clean; build OK.
+- On a copy of the user's config from the office network (172.16.202.0/22):
+  TrueNAS "reachable via Tailscale · 30.6 ms", MacBook "this device", home
+  devices and the Chalupa Tapo "unknown · LuNeta is not in the … network now",
+  tailnet devices unchanged.
+
+**Known limitations**
+- A site LuNeta never has an address in and whose devices it cannot reach
+  (the Tapo at Chalupa) is always "unknown", also from home.
+- The Tailscale fallback is a ping only: for a device watched by an HTTP or
+  API check it proves the machine is up, not the service.
+- On Linux the host node is found only through Tailscale "this device" (the
+  route table holds networks, not own addresses); a server does not move, so
+  this rarely matters.
+
+## 2026-12-14 08:50: Merge phase 8 optional part (SNMP, TrueNAS, iperf3, traffic flow) into main (`bd6dfba`)
 
 **What changed**
 - Merged `c37412c` from branch `claude/phase-8-link-speed-63d799`. Only

@@ -303,7 +303,7 @@
             <span class="nm">{n.name}</span>
             {#if n.meta}<span class="meta">{n.meta}</span>{/if}
             <span class="live">{statusText(s)}</span>
-            {#if s?.tailscale && n.monitor?.type !== 'tailscale'}
+            {#if s?.tailscale && n.monitor?.type !== 'tailscale' && s.reason !== 'this_host'}
               <span class="vpn"><span class="vdot {s.tailscale.state}"></span>Tailscale · {statusText(s.tailscale)}</span>
             {/if}
             <span class="sdot {s?.state || 'pending'}"></span>
