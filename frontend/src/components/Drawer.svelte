@@ -7,7 +7,7 @@
   // parent: the node this one is plugged into; mine: this browser is this device
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
   let { node = null, status = null, parent = null, mine = false, nameOf = (id) => id, ondone = null,
-    onclose, onedit, canEdit = false } = $props();
+    onclose, onedit, canEdit = false, onask = null } = $props();
 
   function onkeydown(e) {
     if (e.key === 'Escape' && node) onclose?.();
@@ -48,6 +48,9 @@
       <LinkInfo {node} {parent} link={status?.link} {mine} {canEdit} {nameOf} {ondone} />
     {/if}
     {#if node.monitor}<NodeHistory nodeId={node.id} />{/if}
+    {#if onask}
+      <button class="btn secondary small edit" type="button" onclick={() => onask(node.id)}>✦ {t('assistant.ask')}</button>
+    {/if}
     {#if onedit}
       <button class="btn secondary small edit" type="button" onclick={() => onedit(node.id)}>
         ✎ {canEdit ? t('drawer.edit') : t('drawer.edit_login')}</button>

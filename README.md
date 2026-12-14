@@ -66,6 +66,14 @@ TrueNAS in it.
   NAS NIC through the TrueNAS API, and iperf3 to devices running a server.
   Lines with live traffic counters animate by real traffic. A speed typed in
   the link label always wins. Runtime values live in `data/links.json`.
+- **AI assistant (optional, off by default)** — ask about your network in a
+  side panel ("Why is the NAS offline?", "Ask AI" from a device's detail).
+  It can only read: the configuration, live states, the Tailscale devices,
+  and ping a device from the map; it changes nothing. Bring your own Claude
+  API key from console.anthropic.com (Settings → Integrations); Claude Haiku
+  5.5 is the default model (a question costs a fraction of a cent), Sonnet
+  5.5 and Opus 5.5 can be picked. Each question sends the topology, IP
+  addresses and device names to Anthropic.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
 - **Single container**, `docker compose up`.
@@ -321,6 +329,9 @@ perfect for the internet uplink, dumb switches, APs, etc.
   `X-LuNeta` header (CSRF protection). Failed logins are rate-limited.
 - Credentials for integrations never leave the server; the UI only shows
   whether one is set.
+- The AI assistant (if you turn it on) is for the logged-in admin only. Names
+  of devices come from the network, so it treats them as data, has only fixed
+  read-only tools, and its answers are shown as escaped text.
 
 ## Architecture
 

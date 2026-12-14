@@ -123,9 +123,12 @@ Volitelný asistent nad daty, která LuNeta už má (konfigurace, živé stavy,
 Tailscale, výsledky hledání, entity HA). Vypnutý, dokud ho uživatel sám
 nezapne a nezadá klíč k API.
 
-- [ ] Asistent jen pro čtení: panel s chatem vedle mapy, tlačítko „Zeptej se
-      AI“ v detailu zařízení. Nástroje: `get_config`, `get_status`,
-      `get_tailscale_peers`, `ping(node)`. Odpovídá v jazyce UI.
+- [x] Asistent jen pro čtení: panel s chatem vlevo (zrcadlo detailu zařízení
+      vpravo, na počítači mohou být otevřené oba), tlačítko „Zeptej se AI“
+      v detailu zařízení. Nástroje: `get_config`, `get_status`,
+      `get_tailscale_peers`, `ping(node)`. Odpovídá v jazyce UI, text
+      přichází postupně. Na telefonu celá obrazovka a vždy jen jeden panel
+      (z detailu se dá vrátit „← zařízení“). Jen pro přihlášeného správce.
 - [ ] Návrhy změn konfigurace: AI nic neukládá, změnu připraví jako neuložené
       změny v Nastavení a uživatel ji potvrdí. Také návrh typů a zapojení
       z výsledků hledání a srozumitelné vysvětlení chyb konfigurace.
@@ -139,8 +142,9 @@ Rozhodnutí:
 
 - Backend (`backend/assistant.py`) s Anthropic Python SDK. Smyčku volání
   nástrojů řídí LuNeta sama, aby šlo u každé změny čekat na potvrzení.
-- Model: Claude Opus 5.5 pro chat a konfiguraci, Claude Haiku 5.5 pro
-  pravidelná shrnutí. Konfiguraci posílat jako cachovaný prefix.
+- Model si uživatel vybere v Integracích: **výchozí je vždy Claude Haiku 5.5**
+  (nejlevnější), na výběr i Sonnet 5.5 a Opus 5.5. Haiku 5.5 i pro pravidelná
+  shrnutí. Konfiguraci posílat jako cachovaný prefix.
 - Klíč k API v Integracích, jen na serveru, stejně jako token HA. Platí ten,
   čí klíč je zadaný (vlastní účet v Claude Console, předplacený kredit).
   Předplatné claude.ai se nepočítá. Po zveřejnění si každý zadá svůj klíč,

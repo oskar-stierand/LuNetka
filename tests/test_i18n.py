@@ -53,3 +53,13 @@ def test_link_speed_codes_are_translated():
         assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"
         missing = {s for s in used_sources if f"src_{s}" not in msgs["link"]}
         assert not missing, f"{path.name}: {missing}"
+
+
+def test_assistant_codes_are_translated():
+    """assistant_* reasons from backend/assistant.py (shown in the AI panel and the Test button)."""
+    codes = emitted(r'"(assistant_\w+)"', "assistant.py")
+    assert {"assistant_off", "assistant_auth", "assistant_limit", "assistant_expired"} <= codes
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())
+        assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"
+        assert "assistant" in msgs["integration"]

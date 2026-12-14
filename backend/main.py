@@ -25,6 +25,7 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
+    POST    /api/admin/assistant/chat    one AI assistant turn, streamed as NDJSON (backend/assistant.py)
 
 Environment:
     DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite and links.json live (default ./data, /data in Docker)
@@ -34,6 +35,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 import os
 import time
@@ -50,7 +52,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, discovery, linkspeed, pollers, presence, tailnet
+from . import alerts, assistant, discovery, linkspeed, pollers, presence, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -208,9 +210,18 @@ def _issues_response(issues: list[Issue], status: int = 422) -> JSONResponse:
     return JSONResponse({"issues": issues}, status_code=status)
 
 
-def create_app(store: Store | None = None, start_polling: bool = True) -> FastAPI:
+def assistant_settings(s: Secrets) -> assistant.Settings:
+    model = s.assistant_model if s.assistant_model in assistant.MODELS else assistant.DEFAULT_MODEL
+    return assistant.Settings(enabled=s.assistant_enabled, model=model, api_key=s.assistant_key)
+
+
+def create_app(store: Store | None = None, start_polling: bool = True,
+               assistant_client: Any = None) -> FastAPI:
+    """`assistant_client`: a factory api_key → Anthropic client (tests pass a fake)."""
     store = store or default_store()
     runtime = Runtime(store, linkspeed_enabled=start_polling)
+    ai = assistant.Assistant(runtime, lambda: assistant_settings(store.load_secrets()),
+                             client_factory=assistant_client or assistant.default_client_factory)
     speedtests = SpeedTests()
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
@@ -231,6 +242,7 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
 
     app = FastAPI(title="LuNeta", lifespan=lifespan)
     app.state.runtime = runtime
+    app.state.assistant = ai
     app.state.auth = auth
 
     # ------------------------------------------------------------ helpers
@@ -372,7 +384,9 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
     @app.get("/api/auth")
     def api_auth(request: Request):
         return {"password_set": auth.password_set(), "logged_in": logged_in(request),
-                "min_password": MIN_PASSWORD}
+                "min_password": MIN_PASSWORD,
+                # the map shows the "AI" button only when this is true (and the user is logged in)
+                "assistant": assistant_settings(store.load_secrets()).ready}
 
     # ------------------------------------------------------------ setup + session
     @app.post("/api/setup/password", dependencies=[Depends(csrf)])
@@ -550,6 +564,8 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         return {"snmp": {"community_set": bool(s.snmp_community)},
                 "home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
                 "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
+                "assistant": {"enabled": s.assistant_enabled, "api_key_set": bool(s.assistant_key),
+                              "model": assistant_settings(s).model, "models": list(assistant.MODELS)},
                 # the ntfy topic URL and the Telegram chat id are shown (the user needs them
                 # to subscribe); tokens and the webhook URL (often a credential itself) are not
                 "alerts": {"ntfy": {"url": ntfy.get("url"), "token_set": bool(ntfy.get("token"))},
@@ -593,15 +609,27 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         community = (data.get("snmp") or {}).get("community") if isinstance(data.get("snmp"), dict) else None
         if community is not None:
             cur.snmp_community = str(community).strip() or None
+        ai_data = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
+        if ai_data.get("api_key") is not None:
+            cur.assistant_key = str(ai_data["api_key"]).strip() or None
+        if ai_data.get("enabled") is not None:
+            cur.assistant_enabled = ai_data["enabled"] is True
+        if ai_data.get("model") is not None:
+            if ai_data["model"] not in assistant.MODELS:
+                raise HTTPException(400, "unknown model")
+            cur.assistant_model = ai_data["model"]
         store.save_secrets(cur)
         return secrets_view(store.load_secrets())
 
     @app.post("/api/admin/integrations/test", dependencies=[Depends(admin)])
     async def admin_test_integration(data: dict = Body(...)):
         kind = data.get("integration")
+        s = store.load_secrets()
+        if kind == "assistant":  # the key typed in the form wins over the stored one
+            return await ai.test_key(data.get("token") or s.assistant_key,
+                                     data.get("model") or assistant_settings(s).model)
         if kind not in ("home_assistant", "truenas"):
             raise HTTPException(400, "unknown integration")
-        s = store.load_secrets()
         url = data.get("url") or (s.ha_url if kind == "home_assistant" else s.truenas_url)
         cred = data.get("token") or (s.ha_token if kind == "home_assistant" else s.truenas_key)
         return await test_integration(kind, url, cred, bool(data.get("verify_tls", True)))
@@ -664,6 +692,22 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         if node_id in runtime.status:
             runtime.status[node_id]["link"] = runtime.linkspeed.view(node_id)
         return res
+
+    @app.post("/api/admin/assistant/chat", dependencies=[Depends(admin)])
+    async def admin_assistant_chat(data: dict = Body(...)):
+        """One turn of the AI chat. Body: {message, conversation?, node?, language?}.
+        Streams NDJSON events; errors are events too (the HTTP status is always 200)."""
+        def text(key: str) -> str | None:
+            v = data.get(key)
+            return v if isinstance(v, str) and v else None
+
+        async def events():
+            async for ev in ai.chat(text("message") or "", conversation=text("conversation"),
+                                    node=text("node"), language=text("language") or "en"):
+                yield json.dumps(ev, ensure_ascii=False) + "\n"
+
+        return StreamingResponse(events(), media_type="application/x-ndjson",
+                                 headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,

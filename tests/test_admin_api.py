@@ -25,7 +25,8 @@ def setup_admin(c):
 # ------------------------------------------------------------------ setup + login
 def test_first_run_password_flow(tmp_path):
     with make(tmp_path) as c:
-        assert c.get("/api/auth").json() == {"password_set": False, "logged_in": False, "min_password": 8}
+        assert c.get("/api/auth").json() == {"password_set": False, "logged_in": False, "min_password": 8,
+                                          "assistant": False}
         setup_admin(c)
         assert c.get("/api/auth").json()["logged_in"] is True
         # only once
@@ -162,5 +163,6 @@ def test_password_change(tmp_path):
         assert c.post("/api/admin/password", headers=H,
                       json={"current": PW, "new": "new password!"}).status_code == 200
         assert c.get("/api/admin/config").status_code == 200  # this browser got a fresh session
+        c.cookies.clear()  # with httpx2 (pulled in by `anthropic`) set() would add a second cookie
         c.cookies.set("luneta_session", old_cookie)
         assert c.get("/api/admin/config").status_code == 401  # old sessions are gone

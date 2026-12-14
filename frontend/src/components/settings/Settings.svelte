@@ -8,6 +8,7 @@
   import { NODE_ICONS } from '../../lib/icons.js';
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
+  import AssistantForm from './AssistantForm.svelte';
   import Discover from './Discover.svelte';
   import AlertsForm from './AlertsForm.svelte';
   import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
@@ -507,6 +508,7 @@
         {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}
         <button class="btn" type="button" onclick={saveSecrets}>{t('settings.save_integrations')}</button>
       </div>
+      <AssistantForm bind:stored {onsaved} />
 
     {:else if tab === 'alerts'}
       <AlertsForm bind:draft bind:stored onchange={changed} />

@@ -52,6 +52,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
+| `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
@@ -78,7 +79,92 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (this commit)
+## 2026-12-14 23:00: AI assistant, read-only (phase 6, step 1) (this commit)
+
+**What changed**
+- `backend/assistant.py`: a chat about the user's own network. LuNeta runs
+  the tool loop itself on the Anthropic Messages API (streaming, Python SDK
+  `anthropic>=2.21`, new in `requirements.txt`). Four fixed read-only tools:
+  `get_config`, `get_status(node?)`, `get_tailscale_peers` (direct or DERP
+  relay), `ping(node)` (only ids from the config, never an arbitrary host).
+  At most 8 tool rounds per question, 16k output tokens, effort `medium`.
+- `POST /api/admin/assistant/chat` (admin + CSRF): one turn streamed as NDJSON
+  (`conversation`, `text`, `tool`, `done` with tokens and an estimated price,
+  `error` with an `assistant_*` code). Conversations live in memory (20 at
+  most, 2 h), keyed by an id the browser keeps.
+- Settings → Integrations, new box "AI asistent": on/off, model, API key,
+  Test (calls the free models endpoint, so testing costs nothing). Stored in
+  `secrets.yaml` under `assistant:` (never in `config.yaml`, never sent back:
+  only `api_key_set`). `/api/auth` has `assistant: true|false`.
+- Map: "✦ AI" in the header (logged-in admin, assistant on) and "✦ Zeptej
+  se AI" in the device drawer (the only change to `Drawer.svelte`: an
+  `onask` prop and one button). `AssistantPanel.svelte` is the mirror image
+  of the drawer on the left: same colours, shadow and slide-in. Suggested
+  first questions, a removable "O zařízení: NAS" chip, tool steps shown as
+  "pinguji NAS…", a small Markdown subset rendered safely
+  (`lib/assistant.js`), the price of each answer, a Stop button and New chat.
+  The chat is kept in `sessionStorage`; after a server restart the question
+  is re-sent once in a new conversation with a note.
+- Phone header: the buttons wrap onto a second line (`Header.svelte`); the
+  extra button had made the page wider than the screen (it already
+  overflowed by ~6 px before).
+- Strings in all 12 languages (`assistant.*`, `reason.assistant_*`,
+  `integration.assistant`). README: features and security notes.
+
+**Why / decisions**
+- Agreed with the user: step 1 is read-only; config-change proposals come
+  next. The user chose a model picker with **Claude Haiku 5.5 as the
+  default** (cheapest, enough for everyday questions; about $0.0005–0.002 a
+  question); Sonnet 5.5 and Opus 5.5 can be picked. The model is fixed per
+  conversation, a change applies to the next chat.
+- Own tool loop rather than a hosted agent: the next step needs to stop and
+  wait for a human before a change, and the tools must stay fixed.
+- Prompt caching: the system prompt and a config snapshot (sorted JSON) are
+  one cached prefix, frozen for the whole conversation; live data comes
+  through tools. The history is strictly append-only (a language change is a
+  mid-conversation `system` message, an assistant turn with tool calls is
+  stored together with its results), which keeps the cache warm and passes
+  the API's preserved-thinking check.
+- Prompt injection: names, SSDP descriptions and host names can be set by
+  anyone on the network. They reach the model only as JSON inside tags the
+  system prompt marks as data; the device context is a separate JSON block;
+  tool inputs are validated (eager input streaming is on); the panel escapes
+  every answer (no links, images or raw HTML).
+- Sonnet/Opus send the server-side refusal fallback (`fallbacks: "default"`,
+  beta `server-side-fallback-2026-07-01`); Haiku has none.
+- Only a logged-in admin can use it: the map is public and every question
+  costs the key owner money. No `ANTHROPIC_API_KEY` env fallback for the
+  same reason (explicit opt-in only).
+- Phone layout: the panel is a full-screen sheet and only one panel is open
+  at a time; "Zeptej se AI" closes the drawer and the chat shows
+  "← NAS" to go back. Two panels side by side do not fit a phone.
+- AI answers are free text: the deliberate exception to "the backend sends
+  codes" from the roadmap. Errors are still codes.
+- `tests/test_admin_api.py::test_password_change`: `anthropic` pulls in
+  `httpx2`, which Starlette's TestClient then prefers; with it
+  `cookies.set()` adds a second cookie instead of replacing one, so the test
+  now clears the jar first.
+
+**Verified**
+- pytest (251, incl. `tests/test_assistant.py`: loop, append-only history,
+  tools, ping only for config devices, errors → codes, fallback for
+  Opus/Sonnet, secrets round trip without the key, NDJSON endpoint; the
+  Anthropic client is a fake, no real API call), `npm test`,
+  `npm run check:i18n`, `npm run build`.
+- In the browser on a test server (:8095, a copy of the config, a scripted
+  fake Anthropic client): Integrations box (enable, Test, Save), the header
+  button, desktop 1280×800 with both panels open, streaming text, tool step,
+  price, Escape closes only the panel with focus, phone 375×812 (full-screen
+  sheet, back to the device, the header no longer overflows), new chat, and
+  the server-restart path.
+- Not verified: a real Anthropic API call (no key in the test instance).
+
+**Limitations**
+- Conversations are lost on restart (the browser keeps the text, the model
+  starts over). One question at a time per conversation.
+- The price is an estimate (cache reads 5 %, writes 125 % of input).
+
+## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (`b1514e8`)
 
 **What changed**
 - `deploy/truenas-custom-app.yaml`: `pull_policy: always` under `image:`.

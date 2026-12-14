@@ -13,6 +13,7 @@
   import { needsAction } from './lib/tailnet.js';
   import { whoami } from './lib/speedtest.js';
   import SpeedTest from './components/SpeedTest.svelte';
+  import AssistantPanel from './components/AssistantPanel.svelte';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -26,6 +27,28 @@
   let selected = $state(null);
   let me = $state(null); // /api/speedtest/whoami: which device this browser is
   let speedOpen = $state(false);
+  // the AI panel (left): aiNode = device in context; aiBack = phone only, the device
+  // detail it was opened from (one panel at a time there, so the drawer was closed)
+  let aiOpen = $state(false);
+  let aiNode = $state(null);
+  let aiBack = $state(null);
+  const canAsk = $derived(!!(auth?.logged_in && auth?.assistant));
+  const phone = () => window.matchMedia('(max-width: 760px)').matches;
+
+  function openAssistant(nodeId = null) {
+    aiNode = nodeId;
+    aiBack = null;
+    if (phone() && selected) {
+      aiBack = selected;
+      selected = null;
+    }
+    aiOpen = true;
+  }
+
+  function selectNode(id) {
+    if (phone()) aiOpen = false;
+    selected = id;
+  }
 
   const nodes = $derived(Object.fromEntries((data?.config?.nodes || []).map((n) => [n.id, n])));
   const refresh = $derived(data?.config?.refresh_seconds || 30);
@@ -138,6 +161,10 @@
 </script>
 
 <Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
+  {#if phase === 'ready' && screen === 'ready' && canAsk}
+    <button class="hbtn" type="button" aria-expanded={aiOpen}
+      onclick={() => (aiOpen ? (aiOpen = false) : openAssistant(null))}>✦ {t('assistant.open')}</button>
+  {/if}
   {#if phase === 'ready' && screen === 'ready'}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
   {/if}
@@ -184,14 +211,20 @@
     </div>
   {/if}
   <Legend />
-  <TopologyMap view={data.view} {nodes} {status} onselect={(id) => (selected = id)}
+  <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
     canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && me?.node === selected && !me?.local}
     {nameOf} ondone={loadStatus}
-    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }} />
+    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }}
+    onask={canAsk ? openAssistant : null} />
+  {#if canAsk}
+    <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected}
+      onclose={() => { aiOpen = false; aiBack = null; }} onclearnode={() => { aiNode = null; aiBack = null; }}
+      onback={aiBack ? () => { selected = aiBack; aiOpen = false; aiBack = null; } : null} />
+  {/if}
 {/if}
 
 <style>

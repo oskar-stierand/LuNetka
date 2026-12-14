@@ -44,6 +44,10 @@ class Secrets:
     # "webhook": {"url"}}; see backend/alerts.py
     alerts: dict[str, dict[str, str]] = field(default_factory=dict)
     snmp_community: str | None = None   # SNMP v2c read community; None = "public"
+    # AI assistant (backend/assistant.py): off until enabled; the key never leaves the server
+    assistant_enabled: bool = False
+    assistant_model: str | None = None  # None = assistant.DEFAULT_MODEL
+    assistant_key: str | None = None
 
 
 def _atomic_write(path: Path, text: str, mode: int | None = None) -> None:
@@ -126,9 +130,13 @@ class Store:
         alerts = {k: {kk: str(vv) for kk, vv in v.items() if vv}
                   for k, v in al.items() if isinstance(v, dict)} if isinstance(al, dict) else {}
         sn = data.get("snmp") or {}
+        ai = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
         return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
                        truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts,
-                       snmp_community=str(sn["community"]) if isinstance(sn, dict) and sn.get("community") else None)
+                       snmp_community=str(sn["community"]) if isinstance(sn, dict) and sn.get("community") else None,
+                       assistant_enabled=ai.get("enabled") is True,
+                       assistant_model=str(ai["model"]) if ai.get("model") else None,
+                       assistant_key=str(ai["api_key"]) if ai.get("api_key") else None)
 
     def load_secrets(self) -> Secrets:
         """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
@@ -141,6 +149,9 @@ class Store:
             truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
             alerts=f.alerts,
             snmp_community=f.snmp_community or env("SNMP_COMMUNITY") or None,
+            # no environment fallback: the assistant costs money, so only an explicit opt-in counts
+            assistant_enabled=f.assistant_enabled, assistant_model=f.assistant_model,
+            assistant_key=f.assistant_key,
         )
 
     def save_secrets(self, s: Secrets) -> None:
@@ -149,6 +160,7 @@ class Store:
             "truenas": {"url": s.truenas_url, "api_key": s.truenas_key},
             "alerts": {k: {kk: vv for kk, vv in v.items() if vv} for k, v in s.alerts.items()},
             "snmp": {"community": s.snmp_community},
+            "assistant": {"enabled": s.assistant_enabled, "model": s.assistant_model, "api_key": s.assistant_key},
         }
         data = {k: {kk: vv for kk, vv in v.items() if vv} for k, v in data.items()}
         data = {k: v for k, v in data.items() if v}

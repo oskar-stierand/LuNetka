@@ -1,6 +1,8 @@
 // Thin fetch wrapper for the LuNeta API.
 // Mutating requests carry `X-LuNeta: 1` (required by the backend as CSRF protection).
 
+import { ndjsonSplitter } from './assistant.js';
+
 export class ApiError extends Error {
   constructor(status, body) {
     super(body?.error || body?.detail || `HTTP ${status}`);
@@ -28,7 +30,34 @@ async function request(method, path, body) {
   return data;
 }
 
+/**
+ * One AI assistant turn (POST, streamed NDJSON). Calls `onEvent` for every event
+ * ({type: conversation|text|tool|done|error, …}); resolves when the stream ends.
+ * `signal` (AbortController) stops it.
+ */
+async function assistantChat(body, onEvent, signal) {
+  const r = await fetch('api/admin/assistant/chat', {
+    method: 'POST', cache: 'no-store', signal,
+    headers: { 'X-LuNeta': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  if (!r.ok) {
+    let data = null;
+    try { data = await r.json(); } catch { /* not JSON */ }
+    throw new ApiError(r.status, data);
+  }
+  const split = ndjsonSplitter();
+  const reader = r.body.getReader();
+  const decoder = new TextDecoder();
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    split.push(decoder.decode(value, { stream: true })).forEach(onEvent);
+  }
+  split.end().forEach(onEvent);
+}
+
 export const api = {
+  assistantChat,
   config: () => request('GET', '/api/config'),
   status: () => request('GET', '/api/status'),
   history: (id, range) => request('GET', `/api/history/${encodeURIComponent(id)}?range=${encodeURIComponent(range)}`),

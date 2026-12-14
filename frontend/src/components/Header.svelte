@@ -51,9 +51,10 @@
 
   /* phone: brand + controls on the first row, network name centred below */
   @media (max-width: 760px) {
-    header { grid-template-columns: 1fr auto; padding: 10px 14px; gap: 8px 10px; }
+    /* the buttons wrap onto a second line instead of widening the page */
+    header { grid-template-columns: auto minmax(0, 1fr); padding: 10px 14px; gap: 8px 10px; }
     .title { grid-column: 1 / -1; grid-row: 2; max-width: none; font-size: 17px; }
-    .right { gap: 10px; }
+    .right { gap: 6px 10px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
     .snap { display: none; }
     .word small { display: none; }
   }
