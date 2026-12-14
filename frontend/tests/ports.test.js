@@ -12,6 +12,7 @@ test('portUrl', () => {
   assert.equal(portUrl('192.168.1.5', { port: 22, banner: 'SSH-2.0' }), null);
   assert.equal(portUrl('', web), null);
   assert.equal(portUrl('10.0.0.2', { port: 5357, http: { scheme: 'http', status: 501 } }), null);
+  assert.equal(portUrl('192.168.0.1', { port: 1900, http: { scheme: 'http', status: 404 } }), null);
 });
 
 test('monitorFor: http for web UIs, TCP port otherwise', () => {
@@ -29,6 +30,7 @@ test('portLines and appName', () => {
   assert.deepEqual(portLines({ banner: 'SSH-2.0-OpenSSH_9.6' }), ['SSH-2.0-OpenSSH_9.6']);
   assert.deepEqual(portLines({ http: { status: 302, location: '/ui/', server: 'nginx' } }), ['nginx', 'HTTP 302 → /ui/']);
   assert.equal(appName('truenas'), 'TrueNAS');
+  assert.equal(appName('tplink'), 'TP-Link');
   assert.equal(appName('something_new'), 'something_new');
   assert.equal(appName(undefined), '');
 });

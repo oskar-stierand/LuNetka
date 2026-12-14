@@ -79,7 +79,37 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 22:46: Version 0.5.0 (this commit, tag `v0.5.0`)
+## 2026-12-14 22:55: Port scan fixes after the first real scans; version 0.5.1 (this commit, tag `v0.5.1`)
+
+**What changed**
+- The scanner now recognises TP-Link. The certificate `tplinkwifi.net` and
+  the `Server: TP-LINK/…` header both match.
+- Port 1900 keeps the service name `upnp`. Before, it was renamed to `http`
+  because it answers HTTP.
+- No "Open ↗" link for a 404 answer (the UPnP description port).
+- `share_apps`: the plain and the TLS port of one web UI (80/443 and
+  8080/8443) share the recognised app. Single-page UIs such as TrueNAS and
+  TP-Link have no title in their HTML, so often only the certificate on the
+  TLS port names them.
+- Version 0.5.1 (package.json and lock, examples in the compose files and
+  README).
+
+**Why**
+- These come from the user's first scans of 0.5.0 on TrueNAS. On the NAS,
+  port 80 showed no app while 443 was TrueNAS. On the Archer AX10 router,
+  nothing was recognised, and 1900 was shown as "http" with an Open link
+  leading to a 404.
+- Alternative for port 80: match ports whose redirects point to the same
+  path. Rejected because the 80/443 pair is simpler and also covers the
+  router, which does not redirect.
+
+**Verified**
+- pytest 267 passed, npm test 69 passed, check:i18n clean, build OK.
+- Light real check (only ports 80, 443 and 1900):
+  - router: 80 http, 443 https and 1900 upnp are all recognised as TP-Link;
+  - NAS: 80 and 443 are both recognised as TrueNAS.
+
+## 2026-12-14 22:46: Version 0.5.0 (`11dcccf`, tag `v0.5.0`)
 
 **What changed**
 - Version 0.5.0 (`frontend/package.json` and lock; the image gets it from the

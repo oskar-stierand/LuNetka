@@ -11,7 +11,7 @@ export const APP_NAMES = {
   frigate: 'Frigate', octoprint: 'OctoPrint', nextcloud: 'Nextcloud', immich: 'Immich', vaultwarden: 'Vaultwarden',
   uptime_kuma: 'Uptime Kuma', nginx_proxy_manager: 'Nginx Proxy Manager', traefik: 'Traefik', cockpit: 'Cockpit',
   webmin: 'Webmin', syncthing: 'Syncthing', qbittorrent: 'qBittorrent', transmission: 'Transmission',
-  sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', lidarr: 'Lidarr', cups: 'CUPS', luneta: 'LuNeta',
+  tplink: 'TP-Link', sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', lidarr: 'Lidarr', cups: 'CUPS', luneta: 'LuNeta',
 };
 
 export const appName = (code) => (code ? APP_NAMES[code] || code : '');
@@ -21,7 +21,8 @@ const hostPart = (host) => (String(host).includes(':') ? `[${host}]` : host);
 /** Link to a web UI found on the port, or null. `host`: the node's address
  *  (a name like nas.local fits the certificate better than the IP). */
 export function portUrl(host, p) {
-  if (!host || !p?.http || p.http.status >= 500) return null; // a server error is not a UI to open
+  // a server error or "not found" (UPnP on 1900) is not a UI to open
+  if (!host || !p?.http || p.http.status >= 500 || p.http.status === 404) return null;
   const scheme = p.http.scheme || 'http';
   const dflt = (scheme === 'http' && p.port === 80) || (scheme === 'https' && p.port === 443);
   return `${scheme}://${hostPart(host)}${dflt ? '' : `:${p.port}`}/`;

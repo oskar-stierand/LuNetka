@@ -95,6 +95,7 @@ APPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("pfsense", ("pfsense",)),
     ("openwrt", ("openwrt", "luci-static")),
     ("fritzbox", ("fritz!box", "fritzbox")),
+    ("tplink", ("tp-link", "tplink")),  # certificate "tplinkwifi.net", Server "TP-LINK/…"
     ("asuswrt", ("asuswrt", "asus router")),
     ("grafana", ("grafana",)),
     ("prometheus", ("prometheus",)),
@@ -394,7 +395,7 @@ async def identify(ip: str, port: int, client: httpx.AsyncClient) -> dict:
             out["http"], head, body = res
             out["http"]["scheme"] = scheme
             text += " ".join(["", out["http"].get("title", ""), out["http"].get("realm", ""), head])
-            if out["service"] in (None, "upnp"):
+            if out["service"] is None:  # 1900 stays "upnp" even though it speaks HTTP
                 out["service"] = scheme
     app = recognise(port, text, body)
     if app:
@@ -433,6 +434,24 @@ def port_list(mode: str) -> list[int]:
         common = set(COMMON_PORTS)  # the likely ones first, so results show up early
         return list(COMMON_PORTS) + [p for p in range(1, 65536) if p not in common]
     return list(COMMON_PORTS)
+
+
+WEB_PAIRS = ((80, 443), (8080, 8443))
+
+
+def share_apps(ports: list[dict]) -> None:
+    """The plain and the TLS port of one web UI (80/443, 8080/8443) are the same
+    app: a single-page UI (TrueNAS, TP-Link) has no title in its HTML, so often
+    only the certificate on the TLS port names it."""
+    by_port = {p["port"]: p for p in ports}
+    for a, b in WEB_PAIRS:
+        pa, pb = by_port.get(a), by_port.get(b)
+        if not (pa and pb and "http" in pa and "http" in pb):
+            continue
+        app = pa.get("app") or pb.get("app")
+        if app:
+            pa.setdefault("app", app)
+            pb.setdefault("app", app)
 
 
 def diff(previous: dict | None, job: PortScanJob) -> None:
@@ -481,6 +500,7 @@ async def run_scan(job: PortScanJob, ports: list[int] | None = None, previous: d
                 job.done += 1
                 return res
             details = await asyncio.gather(*(one(p) for p in found[:MAX_OPEN]))
+        share_apps(details)
         job.ports = list(details) + [{"port": p, "service": service_name(p)} for p in found[MAX_OPEN:]]
         job.finished = time.time()
         diff(previous, job)

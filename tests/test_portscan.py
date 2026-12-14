@@ -321,3 +321,34 @@ def test_identify_follows_same_origin_redirect():
     out = asyncio.run(go())
     assert out["http"]["status"] == 302 and out["http"]["location"] == "/ui/"
     assert out["http"]["title"] == "TrueNAS - Dashboard" and out["app"] == "truenas"
+
+
+def test_tplink_and_upnp():
+    assert portscan.recognise(443, " tplinkwifi.net ") == "tplink"
+    assert portscan.recognise(1900, "server: TP-LINK/TP-LINK UPnP/1.1 MiniUPnPd/1.8") == "tplink"
+
+
+def test_upnp_port_keeps_its_name(monkeypatch):
+    async def fake_http(client, ip, port, scheme):
+        return {"status": 404, "server": "MiniUPnPd/1.8"}, "server: MiniUPnPd/1.8", ""
+
+    async def no_tls(ip, port):
+        return None
+
+    monkeypatch.setattr(portscan, "http_probe", fake_http)
+    monkeypatch.setattr(portscan, "tls_probe", no_tls)
+    out = asyncio.run(portscan.identify("127.0.0.1", 1900, None))
+    assert out["service"] == "upnp" and out["http"]["status"] == 404
+
+
+def test_share_apps_between_web_pairs():
+    ports = [{"port": 80, "http": {"status": 302}}, {"port": 443, "http": {"status": 302}, "app": "truenas"},
+             {"port": 445}, {"port": 8080, "http": {"status": 200}, "app": "luneta"},
+             {"port": 8443, "http": {"status": 200}, "app": "unifi"}]
+    portscan.share_apps(ports)
+    assert ports[0]["app"] == "truenas"
+    assert "app" not in ports[2]
+    assert (ports[3]["app"], ports[4]["app"]) == ("luneta", "unifi")  # both known: kept
+    only_80 = [{"port": 80}, {"port": 443, "http": {}, "app": "x"}]  # 80 without HTTP: nothing shared
+    portscan.share_apps(only_80)
+    assert "app" not in only_80[0]

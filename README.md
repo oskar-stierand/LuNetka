@@ -140,7 +140,7 @@ app (*Apps* → `luneta` → *Restart*, or *Edit* → *Save*); a NAS reboot does
 same. TrueNAS does not offer *Update* for a Custom App, and without
 `pull_policy: always` it keeps the image it pulled at install for good. Your
 data stays in the dataset. To stay on one version, write it instead of
-`latest` (e.g. `:0.5.0`) and change it in *Edit* when you want to upgrade.
+`latest` (e.g. `:0.5.1`) and change it in *Edit* when you want to upgrade.
 `http://<your-nas>:8467/api/healthz` shows the running version.
 
 **Is it healthy?** The app shows *Healthy* when LuNeta answers and its checks
