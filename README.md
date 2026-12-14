@@ -134,12 +134,14 @@ the paths below replace `tank` with the name of your pool.
    add a TrueNAS API key in *Settings → Integrations* (create it in TrueNAS
    under your user menu → *API Keys*).
 
-**Updates.** The YAML uses the `latest` tag, so a new version arrives when
-TrueNAS pulls the image again: when it offers an update for the app take it
-(*Apps* → `luneta` → *Update*). Your data stays in the dataset. To stay on
-one version, write it instead of `latest` (e.g. `:0.4.0`) and change it in
-*Edit* when you want to upgrade. `http://<your-nas>:8467/api/healthz` shows
-the running version.
+**Updates.** The YAML uses the `latest` tag with `pull_policy: always`: every
+time the app starts, TrueNAS checks for a newer image. To update, restart the
+app (*Apps* → `luneta` → *Restart*, or *Edit* → *Save*); a NAS reboot does the
+same. TrueNAS does not offer *Update* for a Custom App, and without
+`pull_policy: always` it keeps the image it pulled at install for good. Your
+data stays in the dataset. To stay on one version, write it instead of
+`latest` (e.g. `:0.4.0`) and change it in *Edit* when you want to upgrade.
+`http://<your-nas>:8467/api/healthz` shows the running version.
 
 **Is it healthy?** The app shows *Healthy* when LuNeta answers and its checks
 are running; if polling gets stuck, `/api/healthz` returns 503 and the app

@@ -78,7 +78,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:57: Version 0.4.0 (this commit, tag `v0.4.0`)
+## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (this commit)
+
+**What changed**
+- `deploy/truenas-custom-app.yaml`: `pull_policy: always` under `image:`.
+- README "Updates": update by restarting the app (or Edit → Save, or a NAS
+  reboot); TrueNAS offers no *Update* for a Custom App.
+- `test_packaging.py` checks the line.
+
+**Why**
+- After 0.4.0 was published the user switched their app from `:edge` back to
+  `:latest` and removed `pull_policy: always`; healthz still said 0.3.1.
+  TrueNAS had kept the `latest` image from the 0.3.1 install and does not
+  pull it again by itself, so the README promise "TrueNAS offers an update"
+  was wrong for a Custom App.
+- Alternative: pin a version (`:0.4.0`) and edit it for each upgrade. Kept as
+  the documented option; `latest` + `pull_policy: always` is simpler for most.
+- Cost: one registry check per app start; if GHCR is unreachable the start
+  fails until it is back (Compose cannot pull "if possible").
+
+**Verified**
+- pytest passes.
+- Not yet verified on the NAS.
+
+## 2026-12-14 21:57: Version 0.4.0 (`527e0d3`, tag `v0.4.0`)
 
 **What changed**
 - Version 0.4.0 (`frontend/package.json` and lock; the image gets it from the

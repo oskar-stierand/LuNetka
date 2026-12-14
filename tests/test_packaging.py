@@ -79,6 +79,9 @@ def test_truenas_custom_app_yaml():
     (svc,) = doc["services"].values()
     assert svc["image"].startswith("ghcr.io/") and svc["image"] == svc["image"].lower()
     assert svc["network_mode"] == "host" and "ports" not in svc
+    # TrueNAS never re-pulls `latest` for a Custom App without it (seen on the
+    # user's NAS: 0.3.1 kept running after 0.4.0 was published)
+    assert svc["pull_policy"] == "always"
     assert svc["environment"]["LUNETA_PORT"] == DEFAULT_PORT
     targets = {v.split(":")[1] for v in svc["volumes"]}
     assert "/data" in targets
