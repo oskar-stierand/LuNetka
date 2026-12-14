@@ -7,12 +7,13 @@
   import { t } from '../../lib/i18n.svelte.js';
   import { issueText } from '../../lib/status.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { isKnown } from '../../lib/discover.js';
+  import { isKnown, isTransient, nameForFound } from '../../lib/discover.js';
 
   // autostart: scan the first suggested range right away; preselect: tick every
   // new device when the scan is done (the wizard's "find devices" path);
   // addLabel: i18n key of the add button
-  let { seeds = [], gateway = '', known = new Set(), onadd, autostart = false, preselect = false,
+  // onscanned(results): every device found, when a search finishes
+  let { seeds = [], gateway = '', known = new Set(), onadd, onscanned, autostart = false, preselect = false,
     addLabel = 'discover.add_selected' } = $props();
 
   let suggestions = $state([]);
@@ -64,8 +65,9 @@
     } else if (job.state === 'done') {
       rows = job.results.map((r) => {
         const k = isKnown(known, r.ip, r.hostname);
-        return { ...r, known: k, pick: preselect && !k };
+        return { ...r, name: nameForFound(r, t(`node_type.${r.type}`)), known: k, pick: preselect && !k && !isTransient(r) };
       });
+      onscanned?.($state.snapshot(job.results));
     } else {
       error = issueText({ code: job.error || 'scan_failed', params: {} });
     }
@@ -120,7 +122,8 @@
   {#if error}<p class="problems" role="alert">{error}</p>{/if}
 
   {#if job?.state === 'done'}
-    <p class="hint">{rows.length ? t('discover.found', { count: rows.length, seconds: job.seconds }) : t('discover.found_none')}</p>
+    <p class="hint">{rows.length ? t('discover.found', { count: rows.length, seconds: job.seconds }) : t('discover.found_none')}
+      {#if preselect && rows.length}{t('discover.preselect_hint')}{/if}</p>
     {#if rows.length}
       <div class="list">
         {#each rows as r (r.ip)}

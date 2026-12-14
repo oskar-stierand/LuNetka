@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Buscar dispositivos",
-      "lead": "LuNeta está buscando en esta red. Todo lo encontrado está marcado; desmarque lo que no quiera en el mapa y pulse «Usar en el mapa».",
+      "lead": "LuNeta está buscando en esta red. Desmarque lo que no quiera en el mapa, marque lo que falte y pulse «Usar en el mapa».",
       "lead_other": "La búsqueda solo funciona en una red que LuNeta ve (en la que se ejecuta o accesible por VPN). Introduzca el rango de esa red, u omita la búsqueda y añada dispositivos abajo.",
       "use": "Usar en el mapa ({count})",
       "preview": "Mapa propuesto",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Se creará para ellos una nueva ubicación «Tailscale».",
     "private_mac": "dirección Wi-Fi aleatoria (teléfono o portátil)",
     "site_scan_hint": "«{site}» está vacío: LuNeta propone todo su mapa a partir de la búsqueda, con el router arriba y todo lo demás conectado a él.",
-    "add_as_site": "Crear el mapa ({count})"
+    "add_as_site": "Crear el mapa ({count})",
+    "preselect_hint": " Están marcados los dispositivos siempre encendidos; los teléfonos, portátiles y dispositivos que no responden al ping no, porque van y vienen y casi siempre aparecerían como caídos.",
+    "network_mapped": "Esta red ya está en el mapa: router «{router}» en «{site}». Los dispositivos marcados se añaden allí, no como una segunda copia de la red."
   },
   "backup": {
     "title": "Copia de seguridad e importación",

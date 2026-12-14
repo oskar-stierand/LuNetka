@@ -78,7 +78,7 @@ def test_parse_description_ignores_entities():
     ("192.168.0.3", [8123], {}, None, "pi"),
     ("192.168.0.4", [80, 443, 445], {}, None, "nas"),
     ("192.168.0.5", [5000, 5001], {}, None, "nas"),
-    ("192.168.0.6", [5000, 62078], {}, None, "phone"),        # AirPlay + lockdown: Apple, not a NAS
+    ("192.168.0.6", [5000, 62078], {}, None, "streamer"),     # AirPlay + lockdown: Apple TV, not a NAS
     ("192.168.0.7", [5000], {}, None, "other"),
     ("192.168.0.8", [3389, 445], {}, None, "desktop"),
     ("192.168.0.9", [22], {}, None, "server"),

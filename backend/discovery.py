@@ -37,7 +37,7 @@ DESCRIPTION_MAX_BYTES = 64 * 1024
 PROBE_PORTS = {
     22: "ssh", 80: "http", 443: "https", 445: "smb", 548: "afp", 554: "rtsp", 631: "ipp",
     1883: "mqtt", 2049: "nfs", 3389: "rdp", 5000: "dsm", 5001: "dsm-https", 8006: "proxmox",
-    8001: "samsung-tv", 8123: "home-assistant", 9100: "printer", 32400: "plex", 62078: "apple-device",
+    7000: "airplay", 8001: "samsung-tv", 8123: "home-assistant", 9100: "printer", 32400: "plex", 62078: "apple-device",
 }
 
 
@@ -270,10 +270,13 @@ def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gate
         return by_vendor
     guess = _guess_from_services(text, p)
     if guess == "other":
+        airplay = 5000 in p or 7000 in p
+        # random Wi-Fi address, or an Apple device: a Mac receives AirPlay
+        # without the lockdown port (that case is handled above)
+        if oui.is_private(mac) or by_vendor == "phone":
+            return "laptop" if airplay else "phone"
         if by_vendor:
             return by_vendor
-        if oui.is_private(mac):
-            return "phone"
     return guess
 
 
@@ -291,8 +294,12 @@ def _guess_from_services(text: str, p: set[int]) -> str:
     if 8001 in p or any(k in text for k in (
             "mediarenderer", "[tv]", "smart tv", "smarttv", "android tv", "bravia", "webos", "tizen")):
         return "tv"
-    if 62078 in p:  # Apple lockdown port: iPhone / iPad, sometimes a Mac
-        return "laptop" if "mac" in text else "phone"
+    if 62078 in p:  # Apple lockdown port: iPhone / iPad / Apple TV
+        if "mac" in text:
+            return "laptop"
+        # an Apple TV also receives AirPlay (5000/7000), an iPhone does not
+        # (seen on the user's network: Apple TV = 5000 + 62078)
+        return "streamer" if 5000 in p or 7000 in p else "phone"
     if any(k in text for k in ("iphone", "ipad", "android")):
         return "phone"
     if any(k in text for k in ("macbook", "laptop")):

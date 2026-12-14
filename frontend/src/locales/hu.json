@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Eszközök keresése",
-      "lead": "A LuNeta most átnézi ezt a hálózatot. Minden megtalált eszköz be van jelölve; vegye ki a jelölést, amit nem szeretne a térképen, és nyomja meg a „Használat a térképen” gombot.",
+      "lead": "A LuNeta most átnézi ezt a hálózatot. Vegye ki a jelölést, amit nem szeretne a térképen, jelölje be, ami hiányzik, és nyomja meg a „Használat a térképen” gombot.",
       "lead_other": "A keresés csak olyan hálózatban működik, amelyet a LuNeta lát (amelyben fut, vagy VPN-en elérhető). Adja meg annak a hálózatnak a tartományát, vagy hagyja ki a keresést, és adjon hozzá eszközöket lent.",
       "use": "Használat a térképen ({count})",
       "preview": "Javasolt térkép",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Számukra új „Tailscale” helyszín jön létre.",
     "private_mac": "véletlenszerű Wi-Fi cím (telefon vagy laptop)",
     "site_scan_hint": "„{site}” üres: a LuNeta a keresésből javasolja a teljes térképét, felül a routerrel, és minden más ahhoz csatlakozik.",
-    "add_as_site": "Térkép létrehozása ({count})"
+    "add_as_site": "Térkép létrehozása ({count})",
+    "preselect_hint": " Be vannak jelölve a mindig bekapcsolt eszközök; a telefonok, laptopok és a pingre nem válaszoló eszközök nincsenek, mert jönnek-mennek, és többnyire elérhetetlennek látszanának.",
+    "network_mapped": "Ez a hálózat már a térképen van: „{router}” router a(z) „{site}” helyen. A bejelölt eszközök oda kerülnek, nem a hálózat második másolataként."
   },
   "backup": {
     "title": "Biztonsági mentés és importálás",

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyScanToSite, knownAddresses, isKnown, lanNodes, linkFor, linkForFound, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
-import { newDevice, newSite } from '../src/lib/wizard.js';
+import { applyScanToSite, checkFor, isTransient, knownAddresses, isKnown, lanNodes, linkFor, linkForFound, mappedRouter, nameForFound, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
+import { buildConfig, newDevice, newSite } from '../src/lib/wizard.js';
 
 test('knownAddresses collects addresses and monitor targets', () => {
   const k = knownAddresses([{ address: ' 192.168.0.1 ' }, { monitor: { target: 'NAS.local' } }, {}]);
@@ -152,4 +152,55 @@ test('applyScanToSite fills the router and adds the rest once', () => {
   s2.router.name = 'Mine';
   applyScanToSite(s2, FOUND, '', newDevice);
   assert.equal(s2.router.name, 'Mine');
+});
+
+
+// ---------------------------------------------------------------- the user's real scan (2026-12-14)
+const REAL = [
+  { ip: '192.168.0.1', name: 'Archer AX10', type: 'router', answers_ping: true, ports: [80, 443] },
+  { ip: '192.168.0.131', name: '192.168.0.131', type: 'phone', private_mac: true, answers_ping: true, ports: [] },
+  { ip: '192.168.0.139', name: 'Apple .139', type: 'phone', answers_ping: true, ports: [] },
+  { ip: '192.168.0.148', name: 'Intel Corporate .148', type: 'other', answers_ping: false, ports: [] },
+  { ip: '192.168.0.210', name: 'truenas', type: 'nas', answers_ping: true, ports: [22, 80, 443, 445] },
+  { ip: '192.168.0.228', name: 'vacuum', type: 'other', answers_ping: false, ports: [80] },
+];
+
+test('isTransient: phones, laptops, random MACs and non-pingers are not preselected', () => {
+  assert.deepEqual(REAL.filter((f) => !isTransient(f)).map((f) => f.ip), ['192.168.0.1', '192.168.0.210']);
+});
+
+test('checkFor: ping, else a TCP port, else nothing', () => {
+  assert.deepEqual(checkFor(REAL[4]), { type: 'ping' });
+  assert.deepEqual(checkFor(REAL[5]), { type: 'ping', port: 80 });
+  assert.equal(checkFor(REAL[3]), undefined);
+  assert.deepEqual(checkFor({ ip: 'x' }), { type: 'ping' }); // older scan results: no flag
+});
+
+test('nameForFound replaces a bare IP', () => {
+  assert.equal(nameForFound(REAL[1], 'Phone / tablet'), 'Phone .131');
+  assert.equal(nameForFound(REAL[4], 'NAS'), 'truenas');
+});
+
+test('lanNodes: no ping check for devices that do not answer ping', () => {
+  const nodes = lanNodes([REAL[3], REAL[5]], 'r', []);
+  assert.equal(nodes[0].monitor, undefined);
+  assert.deepEqual(nodes[1].monitor, { type: 'ping', port: 80 });
+});
+
+test('mappedRouter: the scanned network is already on the map', () => {
+  const nodes = [{ id: 'doma-router', type: 'router', name: 'Archer AX10', address: '192.168.0.1' }];
+  assert.equal(mappedRouter(REAL, nodes).id, 'doma-router');
+  assert.equal(mappedRouter(REAL, [{ id: 'x', type: 'router', address: '10.0.0.1' }]), null);
+  assert.equal(mappedRouter([{ ip: '10.0.0.5', type: 'nas' }], nodes), null);
+});
+
+test('wizard: scan rows keep their check through buildConfig', () => {
+  const site = newSite('Doma');
+  applyScanToSite(site, REAL, '', newDevice);
+  const labels = { network: 'N', site: 'S', internet: 'I', router: 'R', switch: 'SW', ap: 'AP', tailscale: 'T', internetKind: { fiber: 'F' } };
+  const cfg = buildConfig({ title: '', language: 'en', sites: [site], tailscale: { enabled: false, devices: [] } }, labels);
+  const by = Object.fromEntries(cfg.nodes.map((n) => [n.address, n]));
+  assert.deepEqual(by['192.168.0.210'].monitor, { type: 'ping' });
+  assert.deepEqual(by['192.168.0.228'].monitor, { type: 'ping', port: 80 });
+  assert.equal(by['192.168.0.148'].monitor, undefined);
 });

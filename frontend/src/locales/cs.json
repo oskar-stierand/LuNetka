@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Najít zařízení",
-      "lead": "LuNeta teď prohledává tuto síť. Všechno nalezené je zaškrtnuté; odškrtněte, co na mapě nechcete, a klikněte na „Použít na mapě“.",
+      "lead": "LuNeta teď prohledává tuto síť. Odškrtněte, co na mapě nechcete, zaškrtněte, co chybí, a klikněte na „Použít na mapě“.",
       "lead_other": "Hledat jde jen v síti, kterou LuNeta vidí (ve které běží, nebo dostupné přes VPN). Zadejte rozsah té sítě, nebo hledání přeskočte a přidejte zařízení níže.",
       "use": "Použít na mapě ({count})",
       "preview": "Návrh mapy",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Vytvoří se pro ně nová lokalita „Tailscale“.",
     "private_mac": "náhodná Wi-Fi adresa (telefon nebo notebook)",
     "site_scan_hint": "„{site}“ je prázdné: LuNeta z hledání navrhne celou mapu, nahoře router a vše ostatní připojené k němu.",
-    "add_as_site": "Vytvořit mapu ({count})"
+    "add_as_site": "Vytvořit mapu ({count})",
+    "preselect_hint": " Zaškrtnutá jsou zařízení, která běží pořád; telefony, notebooky a zařízení, která neodpovídají na ping, zaškrtnutá nejsou, protože přicházejí a odcházejí a většinou by svítila jako nedostupná.",
+    "network_mapped": "Tato síť už na mapě je: router „{router}“ v lokalitě „{site}“. Zaškrtnutá zařízení se přidají tam, ne jako druhá kopie sítě."
   },
   "backup": {
     "title": "Záloha a import",

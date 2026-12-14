@@ -26,14 +26,34 @@ export const linkForFound = (f) => (f?.private_mac ? 'wifi' : linkFor(f?.type));
 
 const HUB_TYPES = new Set(['router', 'modem5g', 'switch', 'ap', 'hub']);
 
+/** Devices that come and go (phones, laptops, random-MAC devices) or never
+ * answer ping: not ticked by default, they would mostly show as down. */
+export const isTransient = (f) =>
+  f?.type === 'phone' || f?.type === 'laptop' || !!f?.private_mac || f?.answers_ping === false;
+
+/** How to check a found device: ping if it answered ping, else a TCP connect
+ * to one of its open services, else nothing (it would always look down). */
+export function checkFor(f) {
+  if (f?.answers_ping !== false) return { type: 'ping' };
+  const port = (f.ports || [])[0];
+  return port ? { type: 'ping', port } : undefined;
+}
+
+/** A readable name for a device known only by its address: "Phone .131"
+ * (the first part of a label like "Phone / tablet"). */
+export const nameForFound = (f, typeLabel) =>
+  f.name && f.name !== f.ip ? f.name : `${String(typeLabel).split(' / ')[0]} .${String(f.ip).split('.').pop()}`;
+
 /** LAN results → config nodes connected to `parent`, checked by ping. */
 export function lanNodes(found, parent, takenIds) {
   const taken = new Set(takenIds);
   return found.map((f) => {
     const node = {
       id: uniqueId(f.name || f.ip, taken, 'device'), type: f.type || 'other', name: f.name || f.ip,
-      parent, link: { kind: linkForFound(f) }, address: f.ip, monitor: { type: 'ping' },
+      parent, link: { kind: linkForFound(f) }, address: f.ip,
     };
+    const monitor = checkFor(f);
+    if (monitor) node.monitor = monitor;
     if (HUB_TYPES.has(node.type)) node.hub = true;
     const meta = [f.manufacturer, f.model].filter(Boolean).join(' ');
     if (meta && meta !== node.name) node.meta = meta;
@@ -49,6 +69,14 @@ export function pickRouter(found, gateway = '') {
     || found.find((f) => f.type === 'router')
     || found.find((f) => /\.1$/.test(f.ip))
     || null;
+}
+
+/** The router node already on the map for a scanned network (its gateway's
+ * address is a router on the map), or null: the network is new. */
+export function mappedRouter(found, nodes) {
+  const r = pickRouter(found);
+  if (!r) return null;
+  return nodes.find((n) => (n.type === 'router' || n.type === 'modem5g') && norm(n.address) === norm(r.ip)) || null;
 }
 
 /**
@@ -92,8 +120,9 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
       Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip });
       continue;
     }
+    const check = checkFor(f);
     site.devices.push({ ...newDevice('router'), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
-      link: linkForFound(f) });
+      link: linkForFound(f), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }) });
   }
   return site;
 }

@@ -91,7 +91,9 @@ export function buildConfig(answers, labels) {
       nodes.push(drop({
         id: uniqueId(name, nodeIds, 'device'), type: d.type || 'other', name,
         parent: parentFor[d.via] || router, link: { kind: d.link === 'wifi' ? 'wifi' : 'cable' },
-        address: clean(d.address) || undefined, monitor: pingIf(d.address),
+        address: clean(d.address) || undefined,
+        // from a scan: a TCP port for devices that do not answer ping, or no check at all
+        monitor: d.noCheck ? undefined : d.port && clean(d.address) ? { type: 'ping', port: d.port } : pingIf(d.address),
       }));
     }
   }

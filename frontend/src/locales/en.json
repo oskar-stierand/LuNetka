@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Find devices",
-      "lead": "LuNeta is searching this network now. Everything it finds is ticked; untick what you do not want on the map and press “Use on the map”.",
+      "lead": "LuNeta is searching this network now. Untick what you do not want on the map, tick what is missing, and press “Use on the map”.",
       "lead_other": "Searching works only in a network LuNeta can see (the one it runs in, or one reachable over a VPN). Enter that network’s range, or skip this and add devices below.",
       "use": "Use on the map ({count})",
       "preview": "Proposed map",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "A new “Tailscale” location will be created for them.",
     "private_mac": "random Wi-Fi address (phone or laptop)",
     "site_scan_hint": "“{site}” is empty: LuNeta proposes its whole map from the search, with the router at the top and everything else connected to it.",
-    "add_as_site": "Create the map ({count})"
+    "add_as_site": "Create the map ({count})",
+    "preselect_hint": " Ticked are the devices that are always on; phones, laptops and devices that do not answer ping are not ticked, because they come and go and would mostly show as down.",
+    "network_mapped": "This network is already on the map: router “{router}” in “{site}”. The devices you tick are added there, not as a second copy of the network."
   },
   "backup": {
     "title": "Backup & import",

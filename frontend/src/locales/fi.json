@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Etsi laitteet",
-      "lead": "LuNeta hakee nyt tästä verkosta. Kaikki löydetyt on valittu; poista valinta niistä, joita et halua kartalle, ja paina ”Käytä kartalla”.",
+      "lead": "LuNeta hakee nyt tästä verkosta. Poista valinta niistä, joita et halua kartalle, valitse puuttuvat ja paina ”Käytä kartalla”.",
       "lead_other": "Haku toimii vain verkossa, jonka LuNeta näkee (jossa se toimii tai joka on VPN:n kautta saatavilla). Anna sen verkon osoitealue tai ohita haku ja lisää laitteet alla.",
       "use": "Käytä kartalla ({count})",
       "preview": "Ehdotettu kartta",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Niille luodaan uusi sijainti ”Tailscale”.",
     "private_mac": "satunnainen Wi-Fi-osoite (puhelin tai kannettava)",
     "site_scan_hint": "”{site}” on tyhjä: LuNeta ehdottaa haun perusteella koko kartan, ylimpänä reititin ja kaikki muu siihen kytkettynä.",
-    "add_as_site": "Luo kartta ({count})"
+    "add_as_site": "Luo kartta ({count})",
+    "preselect_hint": " Valittuina ovat aina päällä olevat laitteet; puhelimia, kannettavia ja pingiin vastaamattomia laitteita ei ole valittu, koska ne tulevat ja menevät ja näkyisivät enimmäkseen tavoittamattomina.",
+    "network_mapped": "Tämä verkko on jo kartalla: reititin ”{router}” sijainnissa ”{site}”. Valitut laitteet lisätään sinne, ei verkon toisena kopiona."
   },
   "backup": {
     "title": "Varmuuskopio ja tuonti",

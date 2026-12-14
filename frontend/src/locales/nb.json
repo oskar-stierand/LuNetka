@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Finn enheter",
-      "lead": "LuNeta søker nå i dette nettverket. Alt som blir funnet er krysset av; fjern krysset for det du ikke vil ha på kartet og trykk «Bruk på kartet».",
+      "lead": "LuNeta søker nå i dette nettverket. Fjern krysset for det du ikke vil ha på kartet, kryss av for det som mangler, og trykk «Bruk på kartet».",
       "lead_other": "Søk fungerer bare i et nettverk LuNeta ser (det den kjører i, eller et som nås via VPN). Skriv inn det nettverkets område, eller hopp over søket og legg til enheter nedenfor.",
       "use": "Bruk på kartet ({count})",
       "preview": "Foreslått kart",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Et nytt sted «Tailscale» blir opprettet for dem.",
     "private_mac": "tilfeldig Wi-Fi-adresse (telefon eller bærbar)",
     "site_scan_hint": "«{site}» er tom: LuNeta foreslår hele kartet fra søket, med ruteren øverst og alt annet koblet til den.",
-    "add_as_site": "Lag kartet ({count})"
+    "add_as_site": "Lag kartet ({count})",
+    "preselect_hint": " Krysset av er enheter som alltid er på; telefoner, bærbare og enheter som ikke svarer på ping er ikke det, fordi de kommer og går og stort sett ville vist som utilgjengelige.",
+    "network_mapped": "Dette nettverket er allerede på kartet: ruteren «{router}» i «{site}». Enhetene du krysser av legges til der, ikke som en ny kopi av nettverket."
   },
   "backup": {
     "title": "Sikkerhetskopi og import",

@@ -30,7 +30,8 @@ def test_vendor_type():
     assert oui.vendor_type("Synology") == "nas"
     assert oui.vendor_type("Raspberry Pi Trading") == "pi"
     assert oui.vendor_type("Ubiquiti") == "ap"
-    assert oui.vendor_type("Apple") is None and oui.vendor_type(None) is None
+    assert oui.vendor_type("Apple") == "phone" and oui.vendor_type("Intel Corporate") is None
+    assert oui.vendor_type("TP-Link Technologies") is None and oui.vendor_type(None) is None
 
 
 def test_guess_type_uses_the_vendor():
@@ -52,3 +53,16 @@ def test_suggest_name_from_vendor():
     assert d.suggest_name("192.168.0.23", {}, None, "Ubiquiti") == "Ubiquiti .23"
     assert d.suggest_name("192.168.0.24", {}, None, "Hon Hai Precision Industry") == "Hon Hai Precision Indust .24"
     assert d.suggest_name("192.168.0.25", {}, "nas.lan", "Synology") == "nas"
+
+
+def test_guess_type_from_the_users_real_scan():
+    """Seen on the user's home network (2026-12-14), checked against their map."""
+    gw = "192.168.0.1"
+    apple = "3c:22:fb:00:00:01"
+    assert oui.vendor(apple) == "Apple"
+    assert d.guess_type("192.168.0.110", [5000, 62078], {}, None, gw, apple) == "streamer"  # Apple TV
+    assert d.guess_type("192.168.0.139", [], {}, None, gw, apple) == "phone"                # iPhone, nothing open
+    assert d.guess_type("192.168.0.140", [5000, 7000], {}, None, gw, apple) == "laptop"     # Mac: AirPlay only
+    assert d.guess_type("192.168.0.165", [5000], {}, None, gw, "da:00:00:00:00:01") == "laptop"  # MacBook, private MAC
+    assert d.guess_type("192.168.0.131", [], {}, None, gw, "da:00:00:00:00:02") == "phone"
+    assert d.guess_type("192.168.0.148", [], {}, None, gw, "00:1b:21:00:00:01") == "other"   # Intel: desktop GAMING-PC

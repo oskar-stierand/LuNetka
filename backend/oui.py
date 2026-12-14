@@ -49,13 +49,18 @@ def vendor(mac: str | None) -> str | None:
     return None if name in (None, "Private") else name
 
 
-# vendor → device type, only for vendors that make (almost) one kind of thing
-# at home. Matched as lowercase substrings of the vendor name.
+# vendor → device type. Matched as lowercase substrings of the vendor name.
+# nas / pi / ap: vendors that make (almost) one kind of thing at home, they
+# decide (see discovery.guess_type). The rest only fills in when nothing else
+# gave a hint: an Apple device with no services is usually an iPhone/iPad
+# (a Mac or Apple TV offers AirPlay). Intel is not here: its NICs are in
+# desktops and laptops alike (the user's Intel device was a desktop).
 VENDOR_TYPES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("nas", ("synology", "qnap", "asustor", "terramaster", "ixsystems", "drobo")),
     ("pi", ("raspberry pi",)),
     ("ap", ("ubiquiti",)),
     ("streamer", ("sonos", "roku")),
+    ("phone", ("apple",)),
 )
 
 

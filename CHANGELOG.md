@@ -78,7 +78,52 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:22: Smart first start: scan → proposed map, backup import, MAC vendors (this commit)
+## 2026-12-14 21:36: Scan proposal fixes after the first real scan (this commit)
+
+**What changed**
+- **A network already on the map** (its gateway is a router on the map): the
+  scan of an empty location says so ("This network is already on the map:
+  router … in …") and adds the ticked devices under that router instead of
+  creating a second, empty "Router" (`mappedRouter`, `LanScan.onscanned`).
+- **Preselected are only devices that are always on**: phones, laptops,
+  random-MAC devices and devices that do not answer ping are found and listed
+  but not ticked (`isTransient`); the list says why.
+- **Checks that fit:** a device that did not answer ping during the scan is
+  checked by a TCP connect to one of its open services, or not at all; before
+  it got a ping check and was red forever (`checkFor`, also for wizard rows
+  via `port` / `noCheck` in `buildConfig`).
+- **Names instead of bare IPs:** "Phone .131" (first part of the translated
+  type) when nothing else names the device (`nameForFound`).
+- **Type guess** checked against the user's real map: Apple lockdown port
+  62078 with AirPlay (5000/7000) is an Apple TV, without it a phone; AirPlay
+  without 62078 on an Apple or random MAC is a Mac (laptop); an Apple device
+  with nothing open is a phone. Port 7000 is probed. No Intel rule: the
+  user's Intel device is a desktop.
+- Texts: `wizard.scan.lead` rewritten, `discover.preselect_hint`,
+  `discover.network_mapped`, in all 12 locales.
+
+**Why**
+- The user's first real scan (new empty location "TEST" on the TrueNAS, at
+  home) produced: an empty "Router" (the Archer was already on the map, so
+  unticked and missing from the proposal), two phones with random MACs,
+  "Apple .139" (an iPhone) and "Intel Corporate .206" red because they sleep
+  or do not answer ping, and names that were bare IPs. Their map confirmed
+  .110 (5000 + 62078) = Apple TV, .155 (random MAC, 5000) = MacBook,
+  .148 (Intel, no ping) = desktop.
+
+**Verified**
+- pytest 234 passed (real-scan cases in `test_oui.py`); npm test 64 passed;
+  check:i18n clean; build OK.
+- Browser, scratch instance with a simulated LAN and a config with "Doma"
+  (Archer 192.168.0.1) and an empty "TEST": the scan in TEST warned that the
+  network is on the map as Doma, ticked only Pi, AP and TV, listed phones
+  and non-pingers unticked with reasons, and "Add selected (3)" put them
+  under the Archer in Doma.
+
+**Known limitations**
+- Not yet re-run on the real network (needs the new `:edge`).
+
+## 2026-12-14 21:22: Smart first start: scan → proposed map, backup import, MAC vendors (`48a0223`)
 
 **What changed**
 - ROADMAP: new **phase 10 "Smart first start"**, required before the

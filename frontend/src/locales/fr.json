@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Trouver les appareils",
-      "lead": "LuNeta parcourt ce réseau. Tout ce qui est trouvé est coché ; décochez ce que vous ne voulez pas sur la carte et cliquez sur « Utiliser sur la carte ».",
+      "lead": "LuNeta parcourt ce réseau. Décochez ce que vous ne voulez pas sur la carte, cochez ce qui manque et cliquez sur « Utiliser sur la carte ».",
       "lead_other": "La recherche ne fonctionne que dans un réseau que LuNeta voit (celui où il tourne, ou accessible par VPN). Saisissez la plage de ce réseau, ou passez la recherche et ajoutez les appareils ci-dessous.",
       "use": "Utiliser sur la carte ({count})",
       "preview": "Carte proposée",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Un nouveau site « Tailscale » sera créé pour eux.",
     "private_mac": "adresse Wi-Fi aléatoire (téléphone ou portable)",
     "site_scan_hint": "« {site} » est vide : LuNeta propose toute sa carte à partir de la recherche, avec le routeur en haut et tout le reste relié à lui.",
-    "add_as_site": "Créer la carte ({count})"
+    "add_as_site": "Créer la carte ({count})",
+    "preselect_hint": " Sont cochés les appareils toujours allumés ; les téléphones, portables et appareils qui ne répondent pas au ping ne le sont pas, car ils vont et viennent et apparaîtraient surtout comme injoignables.",
+    "network_mapped": "Ce réseau est déjà sur la carte : routeur « {router} » dans « {site} ». Les appareils cochés y sont ajoutés, pas comme une seconde copie du réseau."
   },
   "backup": {
     "title": "Sauvegarde et import",

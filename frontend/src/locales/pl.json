@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Znajdź urządzenia",
-      "lead": "LuNeta przeszukuje teraz tę sieć. Wszystko, co znajdzie, jest zaznaczone; odznacz to, czego nie chcesz na mapie, i kliknij „Użyj na mapie”.",
+      "lead": "LuNeta przeszukuje teraz tę sieć. Odznacz to, czego nie chcesz na mapie, zaznacz brakujące i kliknij „Użyj na mapie”.",
       "lead_other": "Wyszukiwanie działa tylko w sieci, którą LuNeta widzi (w której działa lub dostępnej przez VPN). Wpisz zakres tej sieci albo pomiń wyszukiwanie i dodaj urządzenia poniżej.",
       "use": "Użyj na mapie ({count})",
       "preview": "Proponowana mapa",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Zostanie dla nich utworzona nowa lokalizacja „Tailscale”.",
     "private_mac": "losowy adres Wi-Fi (telefon lub laptop)",
     "site_scan_hint": "„{site}” jest puste: LuNeta zaproponuje z wyszukiwania całą mapę, u góry router, a wszystko inne podłączone do niego.",
-    "add_as_site": "Utwórz mapę ({count})"
+    "add_as_site": "Utwórz mapę ({count})",
+    "preselect_hint": " Zaznaczone są urządzenia działające cały czas; telefony, laptopy i urządzenia, które nie odpowiadają na ping, nie są, bo pojawiają się i znikają i zwykle wyglądałyby na niedostępne.",
+    "network_mapped": "Ta sieć jest już na mapie: router „{router}” w „{site}”. Zaznaczone urządzenia zostaną dodane tam, a nie jako druga kopia sieci."
   },
   "backup": {
     "title": "Kopia zapasowa i import",

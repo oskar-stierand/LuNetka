@@ -341,7 +341,7 @@
     },
     "scan": {
       "title": "Geräte finden",
-      "lead": "LuNeta durchsucht jetzt dieses Netzwerk. Alles Gefundene ist angehakt; entfernen Sie den Haken bei allem, was nicht auf die Karte soll, und klicken Sie auf „Auf der Karte verwenden“.",
+      "lead": "LuNeta durchsucht jetzt dieses Netzwerk. Entfernen Sie den Haken bei allem, was nicht auf die Karte soll, haken Sie Fehlendes an und klicken Sie auf „Auf der Karte verwenden“.",
       "lead_other": "Die Suche funktioniert nur in einem Netzwerk, das LuNeta sieht (in dem es läuft oder das per VPN erreichbar ist). Geben Sie den Bereich dieses Netzwerks ein oder überspringen Sie die Suche und fügen Sie Geräte unten hinzu.",
       "use": "Auf der Karte verwenden ({count})",
       "preview": "Vorgeschlagene Karte",
@@ -469,7 +469,9 @@
     "new_site_tailscale": "Für sie wird ein neuer Standort „Tailscale“ angelegt.",
     "private_mac": "zufällige WLAN-Adresse (Telefon oder Laptop)",
     "site_scan_hint": "„{site}“ ist leer: LuNeta schlägt aus der Suche die ganze Karte vor, oben der Router und alles andere daran angeschlossen.",
-    "add_as_site": "Karte erstellen ({count})"
+    "add_as_site": "Karte erstellen ({count})",
+    "preselect_hint": " Angehakt sind Geräte, die immer laufen; Telefone, Laptops und Geräte, die nicht auf Ping antworten, sind es nicht, weil sie kommen und gehen und meist als nicht erreichbar erscheinen würden.",
+    "network_mapped": "Dieses Netzwerk ist bereits auf der Karte: Router „{router}“ in „{site}“. Die angehakten Geräte werden dort hinzugefügt, nicht als zweite Kopie des Netzwerks."
   },
   "backup": {
     "title": "Sicherung & Import",
