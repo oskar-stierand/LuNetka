@@ -78,7 +78,22 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 21:36: Scan proposal fixes after the first real scan (this commit)
+## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (this commit)
+
+**What changed**
+- ROADMAP phase 9: new item for a proper LuNeta icon in TrueNAS Apps (the
+  web UI logo, `frontend/public/favicon.svg`) in the catalog app's metadata.
+
+**Why**
+- The user's TrueNAS Applications list shows a generic placeholder for the
+  Custom App (requested via the project setup session).
+- Short check: the Custom App YAML has no icon field; its metadata is the
+  fixed "custom-app" template (`1.0.0_custom` in `app.query`), and TrueNAS
+  does not read image OCI labels (`org.opencontainers.image.logo` is not a
+  standard label anyway). So the icon comes with the catalog app. Not
+  researched further.
+
+## 2026-12-14 21:36: Scan proposal fixes after the first real scan (`fa63be7`)
 
 **What changed**
 - **A network already on the map** (its gateway is a router on the map): the

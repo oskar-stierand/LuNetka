@@ -244,6 +244,14 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       osobní údaje (Tailscale IP, jména) z historie gitu
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [ ] Přepnout repo zpět na veřejné
+- [ ] Ikona aplikace v TrueNASu: logo LuNety z webového UI
+      (`frontend/public/favicon.svg`) jako PNG/SVG v metadatech katalogové
+      aplikace (`app.yaml` icon, screenshoty). Custom App z YAML vlastní ikonu
+      nemá, ukazuje jen zástupnou. Zjištěno (krátce, 14. 12.): YAML Custom App
+      pole pro ikonu nemá, metadata jsou pevná šablona „custom-app“ (verze
+      `1.0.0_custom`) a TrueNAS nečte OCI labely image (např.
+      `org.opencontainers.image.logo`, který ani není standardní); ikona
+      tedy přijde až s katalogovou aplikací
 - [ ] Pull request do community větve katalogu (až po fázi 10)
       [truenas/apps](https://github.com/truenas/apps) (před podáním ověřit
       aktuální požadavky na schválení)
