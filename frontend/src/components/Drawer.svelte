@@ -45,7 +45,7 @@
       <div class="row"><span class="k">{k}</span><span class="v mono">{v}</span></div>
     {/each}
     {#if node.parent}
-      <LinkInfo {node} {parent} link={status?.link} {mine} {nameOf} {ondone} />
+      <LinkInfo {node} {parent} link={status?.link} {mine} {canEdit} {nameOf} {ondone} />
     {/if}
     {#if node.monitor}<NodeHistory nodeId={node.id} />{/if}
     {#if onedit}

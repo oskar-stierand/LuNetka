@@ -36,7 +36,12 @@
     "src_upnp_wan": "router's internet link (UPnP)",
     "src_browser": "browser test, measures the whole path to LuNeta",
     "src_ping_slope": "rough estimate from ping times, for comparison only",
-    "src_upnp": "router counters (UPnP)"
+    "src_upnp": "router counters (UPnP)",
+    "src_snmp": "switch port (SNMP)",
+    "src_truenas": "NAS network card (TrueNAS API)",
+    "src_iperf3": "iperf3 between LuNeta and the device",
+    "iperf3_run": "Measure with iperf3",
+    "iperf3_hint": "Runs iperf3 against the server on this device for a few seconds in each direction."
   },
   "state": {
     "online": "online",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Please wait {seconds} s before the next test.",
     "speedtest_unknown": "The test expired. Try again.",
     "speedtest_too_large": "The upload was larger than allowed.",
-    "speedtest_failed": "The test failed."
+    "speedtest_failed": "The test failed.",
+    "snmp_timeout": "{switch} did not answer over SNMP (wrong address or community, or SNMP is off)",
+    "snmp_error": "{switch} returned an SNMP error",
+    "snmp_bad_response": "{switch} sent an SNMP answer LuNeta does not understand",
+    "snmp_port_not_found": "port {port} was not found on {switch}",
+    "snmp_port_down": "port {port} on {switch} is down",
+    "snmp_partial": "some switch ports could not be read",
+    "truenas_no_speed": "TrueNAS does not report the speed of its network card",
+    "iperf3_missing": "iperf3 is not installed where LuNeta runs",
+    "iperf3_failed": "iperf3 failed: {error}",
+    "iperf3_busy": "Another iperf3 measurement is running.",
+    "iperf3_not_enabled": "This device is not set to run an iperf3 server."
   },
   "setup": {
     "title": "Welcome to LuNeta",
@@ -154,7 +170,8 @@
     "scan_running": "A scan is already running. Wait for it to finish.",
     "scan_failed": "The scan failed.",
     "field_required": "Device “{node}”: the value “{field}” is missing.",
-    "alert_ha_service_missing": "Alerts via Home Assistant need a notify service (Settings → Alerts)."
+    "alert_ha_service_missing": "Alerts via Home Assistant need a notify service (Settings → Alerts).",
+    "feature_needs_address": "{node}: {feature} needs the device's address"
   },
   "common": {
     "back": "Back",
@@ -207,7 +224,9 @@
     "ha_hint": "Lets LuNeta read the state of any Home Assistant entity. Token: your HA profile → Security → Long-lived access tokens.",
     "tn_hint": "Lets LuNeta check your TrueNAS and show its version. API key: TrueNAS → Settings → API Keys.",
     "verify_tls": "Verify the HTTPS certificate (turn off for a self-signed certificate)",
-    "keep": "saved — leave empty to keep"
+    "keep": "saved — leave empty to keep",
+    "snmp_hint": "Read-only SNMP v2c community for managed switches (port speeds and traffic). Empty = “public”.",
+    "snmp_community": "Community"
   },
   "wizard": {
     "progress": "Step {step} of {total}",
@@ -375,7 +394,16 @@
     "entity_now": "now: {state}",
     "entities_loading": "Loading entities from Home Assistant…",
     "entities_unavailable": "Can’t list entities: {reason}. You can still type the entity ID.",
-    "entities_hint": "Start typing: {count} entities from your Home Assistant."
+    "entities_hint": "Start typing: {count} entities from your Home Assistant.",
+    "link_label_hint": "Leave the speed out and LuNeta fills it in when it can find out.",
+    "link_port": "Switch port",
+    "link_port_hint": "Port on {name} (its name like Gi1/0/5, or its number); speed and traffic are read over SNMP.",
+    "link_port_hint_self": "Port on this device that leads to its parent; speed and traffic are read over SNMP.",
+    "snmp": "Managed switch / router: read port speeds and traffic over SNMP",
+    "snmp_hint": "SNMP v2c, read only. Set the community in Integrations (default “public”), then enter the port at each device plugged into it.",
+    "iperf3": "Runs an iperf3 server",
+    "iperf3_hint": "With iperf3 -s running on the device, a logged-in user can measure the link to it from the device detail.",
+    "clear_snmp": "Remove SNMP community"
   },
   "discover": {
     "find": "Find devices on the network",

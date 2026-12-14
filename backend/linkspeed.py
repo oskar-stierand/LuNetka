@@ -5,15 +5,22 @@ from `layout.build_view`), keyed by the child node's id. Each link can carry
 these values, every one with its source and a timestamp (`at`, Unix seconds):
 
     negotiated  {mbit, source, at, params}   the rate the link negotiated
-                source: host_wifi | host_ethernet   (this machine's own NIC)
+                source: snmp                        (the switch port, IF-MIB)
+                        host_wifi | host_ethernet   (this machine's own NIC)
+                        truenas                     (the NAS's NIC, TrueNAS API)
                         upnp_wan                    (the router's WAN, UPnP IGD)
-    measured    {down_mbit, up_mbit, source: "browser", at}
-                a download + upload test between a browser and LuNeta; it
-                measures the whole path, so it is the bottleneck's speed
+    measured    {down_mbit, up_mbit, source, at}
+                source: browser (a test between a browser and LuNeta) or
+                iperf3 (LuNeta ↔ an iperf3 server on the device); both measure
+                the whole path, so they give the bottleneck's speed
     estimate    {mbit | None, reason, source: "ping_slope", at, params}
                 a rough estimate from ping round-trip times by packet size
-    traffic     {rx_mbit, tx_mbit, source: "upnp", at}   current use (memory only)
+    traffic     {rx_mbit, tx_mbit, source: snmp | upnp, at}   current use (memory only);
+                rx = towards the device (its download), tx = from it
     notes       [{source, reason, params}]   why a source gave nothing useful
+
+Several sources may report one link: the view sends the winner
+(NEGOTIATED_PRIORITY, the newest measurement) plus `*_all` lists for the drawer.
 
 Only numbers and codes, never UI text. The manual link label in config.yaml
 always wins: the frontend shows automatic values only where the label says
@@ -40,9 +47,10 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
+from . import snmp
 from .discovery import SSDP_ADDR, SSDP_PORT, local_ipv4, parse_ssdp_response
 from .schema import Config, Node
-from .store import _atomic_write
+from .store import Secrets, _atomic_write
 
 log = logging.getLogger("luneta.linkspeed")
 
@@ -53,6 +61,13 @@ ESTIMATE_FIRST_DELAY = 60  # s after start before the first estimates
 ESTIMATE_CONCURRENCY = 2
 PING_SIZES = (16, 256, 512, 768, 1024, 1280, 1472)  # ICMP payload bytes (1472 = no fragmentation at MTU 1500)
 PING_COUNT = 5
+SNMP_NAMES_INTERVAL = 600  # s between re-reading a switch's port names
+TRUENAS_INTERVAL = 300     # s between reads of the NAS's interfaces
+IPERF_SECONDS = 3
+
+# which value wins when several sources report one link
+NEGOTIATED_PRIORITY = {"snmp": 4, "host_ethernet": 3, "host_wifi": 3, "truenas": 3, "upnp_wan": 1}
+TRAFFIC_PRIORITY = {"snmp": 2, "upnp": 1}
 
 Runner = Callable[[list[str], float], Awaitable[str | None]]
 
@@ -518,10 +533,128 @@ async def ping_samples(host: str, run: Runner = run_cmd, platform: str = sys.pla
     return out
 
 
+# ================================================================ TrueNAS
+def media_speed(text: str | None) -> float | None:
+    """Mbit/s from a media description: '1000Mb/s Twisted Pair' (TrueNAS SCALE),
+    '10Gb/s', 'Autoselect (1000baseT <full-duplex>)', '10Gbase-T'."""
+    t = str(text or "")
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([MG])b/s", t, re.I)
+    if m:
+        return float(m.group(1)) * (1000 if m.group(2).upper() == "G" else 1)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(G?)base", t, re.I)
+    if m:
+        return float(m.group(1)) * (1000 if m.group(2) else 1)
+    return None
+
+
+def parse_truenas_interfaces(data, address: str | None) -> dict:
+    """`GET /api/v2.0/interface` → {mbit, params: {iface}} of the interface that
+    carries `address` (else the first physical one that is up), or {reason}.
+    Bridges and VLANs take their member's / parent's speed, a LAGG the sum."""
+    if not isinstance(data, list):
+        return {"reason": "truenas_no_speed"}
+    by_name = {i.get("name"): i for i in data if isinstance(i, dict)}
+
+    def addresses(i: dict) -> set[str]:
+        out = set()
+        for a in ((i.get("state") or {}).get("aliases") or []) + (i.get("aliases") or []):
+            if isinstance(a, dict) and a.get("address"):
+                out.add(str(a["address"]))
+        return out
+
+    def up(i: dict) -> bool:
+        return (i.get("state") or {}).get("link_state") == "LINK_STATE_UP"
+
+    def speed(i: dict, depth: int = 0) -> float | None:
+        if depth > 3:
+            return None
+        own = media_speed((i.get("state") or {}).get("active_media_subtype"))
+        if own:
+            return own
+        if i.get("type") == "LINK_AGGREGATION":
+            total = sum(speed(by_name[p], depth + 1) or 0 for p in i.get("lag_ports") or []
+                        if p in by_name and up(by_name[p]))
+            return total or None
+        for p in ([i.get("vlan_parent_interface")] if i.get("type") == "VLAN" else i.get("bridge_members") or []):
+            if p in by_name and up(by_name[p]):
+                s = speed(by_name[p], depth + 1)
+                if s:
+                    return s
+        return None
+
+    pick = next((i for i in by_name.values() if address and address in addresses(i)), None)
+    if pick is None:
+        pick = next((i for i in by_name.values() if i.get("type") == "PHYSICAL" and up(i)), None)
+    if pick is None:
+        return {"reason": "truenas_no_speed"}
+    mbit = speed(pick)
+    if not mbit:
+        return {"reason": "truenas_no_speed", "params": {"iface": str(pick.get("name"))[:20]}}
+    return {"mbit": mbit, "params": {"iface": str(pick.get("name"))[:20]}}
+
+
+# ================================================================ iperf3
+def parse_iperf3(text: str) -> dict:
+    """`iperf3 -J` output → {mbit} (what the receiver got) or {reason, params}."""
+    try:
+        data = json.loads(text)
+    except (ValueError, TypeError):
+        return {"reason": "iperf3_failed", "params": {"error": (text or "")[:120]}}
+    if data.get("error"):
+        return {"reason": "iperf3_failed", "params": {"error": str(data["error"])[:120]}}
+    end = data.get("end") or {}
+    bps = (end.get("sum_received") or {}).get("bits_per_second") or (end.get("sum") or {}).get("bits_per_second")
+    if not bps:
+        return {"reason": "iperf3_failed", "params": {"error": "no result"}}
+    return {"mbit": round(bps / 1e6, 1)}
+
+
+async def run_iperf3(host: str, reverse: bool, exe: str, seconds: int = IPERF_SECONDS) -> dict:
+    cmd = [exe, "-c", host, "-J", "-t", str(seconds), "-O", "1", "--connect-timeout", "3000"]
+    if reverse:
+        cmd.append("-R")
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        out, _ = await asyncio.wait_for(proc.communicate(), seconds + 12)
+    except asyncio.TimeoutError:
+        proc.kill()
+        return {"reason": "iperf3_failed", "params": {"error": "timeout"}}
+    except OSError:
+        return {"reason": "iperf3_missing", "params": {}}
+    return parse_iperf3(out.decode(errors="ignore"))
+
+
+# ================================================================ SNMP (switch ports)
+def snmp_links(cfg: Config) -> list[tuple[str, str, str, bool]]:
+    """(child id, switch id, port, towards_child_is_out) for links with a port.
+    The port is on the parent if it has SNMP (its out-octets go to the child),
+    else on the child itself (its in-octets come from the parent)."""
+    nodes = cfg.node_map()
+    out = []
+    for n in cfg.nodes:
+        port = (n.link.port or "").strip() if n.link else ""
+        if not port or not n.parent:
+            continue
+        parent = nodes.get(n.parent)
+        if parent and parent.snmp and parent.address:
+            out.append((n.id, parent.id, port, True))
+        elif n.snmp and n.address:
+            out.append((n.id, n.id, port, False))
+    return out
+
+
+def octet_delta(old: int, new: int, bits: int) -> int | None:
+    if new >= old:
+        return new - old
+    return counter_delta(old, new) if bits == 32 else None
+
+
 # ================================================================ storage + manager
 @dataclass
 class LinkStore:
-    """links.json: {"version": 1, "nodes": {node_id: {negotiated, measured, estimate}}}."""
+    """links.json: {"version": 2, "nodes": {node_id: {
+        "negotiated": {source: value}, "measured": {source: value}, "estimate": value}}}."""
     path: Path
     nodes: dict[str, dict] = field(default_factory=dict)
 
@@ -531,32 +664,49 @@ class LinkStore:
         try:
             data = json.loads(st.path.read_text(encoding="utf-8"))
             if isinstance(data, dict) and isinstance(data.get("nodes"), dict):
-                st.nodes = {k: v for k, v in data["nodes"].items() if isinstance(v, dict)}
+                for nid, entry in data["nodes"].items():
+                    if not isinstance(entry, dict):
+                        continue
+                    for kind in ("negotiated", "measured"):  # version 1: one value per kind
+                        v = entry.get(kind)
+                        if isinstance(v, dict) and "source" in v:
+                            entry[kind] = {v["source"]: v}
+                    st.nodes[nid] = entry
         except (OSError, ValueError):
             pass
         return st
 
     def save(self) -> None:
         try:
-            _atomic_write(self.path, json.dumps({"version": 1, "nodes": self.nodes}, indent=1))
+            _atomic_write(self.path, json.dumps({"version": 2, "nodes": self.nodes}, indent=1))
         except OSError:
             log.exception("could not write %s", self.path)
 
-    def put(self, node_id: str, kind: str, value: dict | None) -> None:
+    def put(self, node_id: str, kind: str, value: dict | None, source: str | None = None) -> None:
+        """Set (value) or clear (None) one value; `source` for per-source kinds."""
         entry = self.nodes.setdefault(node_id, {})
-        if value is None:
-            entry.pop(kind, None)
+        if source is None:
+            if value is None:
+                entry.pop(kind, None)
+            else:
+                entry[kind] = value
         else:
-            entry[kind] = value
+            per = entry.setdefault(kind, {})
+            if value is None:
+                per.pop(source, None)
+            else:
+                per[source] = value
+            if not per:
+                entry.pop(kind, None)
         if not entry:
             self.nodes.pop(node_id, None)
 
-    def drop_source(self, kind: str, sources: tuple[str, ...], keep: str | None = None) -> bool:
-        """Remove `kind` values from these sources on every node but `keep`."""
+    def drop_source(self, kind: str, source: str, keep: set[str] = frozenset()) -> bool:
+        """Remove `kind` values from `source` on every node not in `keep`."""
         changed = False
         for nid, entry in list(self.nodes.items()):
-            if nid != keep and (entry.get(kind) or {}).get("source") in sources:
-                self.put(nid, kind, None)
+            if nid not in keep and source in (entry.get(kind) or {}):
+                self.put(nid, kind, None, source)
                 changed = True
         return changed
 
@@ -574,17 +724,21 @@ class LinkSpeed:
     def __init__(self, data_dir: Path, enabled: bool = True):
         self.store = LinkStore.open(data_dir)
         self.enabled = enabled
-        self.traffic: dict[str, dict] = {}
+        self.traffic: dict[str, dict[str, dict]] = {}   # node → source → value (memory only)
         self.notes: dict[str, list[dict]] = {}
         self.diag: dict[str, dict] = {}      # source → {reason, params} for /api/healthz
         self.igd: Igd | None = None
         self._igd_search_at = 0.0
         self._host_at = 0.0
+        self._truenas_at = 0.0
+        self._snmp_names: dict[str, tuple[float, dict[int, str], dict[int, str]]] = {}
+        self._snmp_last: dict[tuple[str, int], tuple[float, int, int, int]] = {}
         # a restart does not re-run estimates that are still fresh
         self._estimate_at: dict[str, float] = {
             nid: float((e.get("estimate") or {}).get("at") or 0) for nid, e in self.store.nodes.items()}
         self._started = time.time()
         self._tasks: dict[str, asyncio.Task] = {}
+        self._iperf = asyncio.Lock()
         self.own = host_addresses()
         # called when background work has new values (Runtime re-attaches them
         # to the live status, so the map does not wait for the next poll)
@@ -592,9 +746,25 @@ class LinkSpeed:
 
     # ---------------------------------------------------------- view
     def view(self, node_id: str) -> dict | None:
-        entry = dict(self.store.nodes.get(node_id) or {})
-        if node_id in self.traffic:
-            entry["traffic"] = self.traffic[node_id]
+        stored = self.store.nodes.get(node_id) or {}
+        entry: dict = {}
+        neg = sorted((stored.get("negotiated") or {}).values(),
+                     key=lambda v: -NEGOTIATED_PRIORITY.get(v.get("source"), 0))
+        if neg:
+            entry["negotiated"] = neg[0]
+            if len(neg) > 1:
+                entry["negotiated_all"] = neg
+        meas = sorted((stored.get("measured") or {}).values(), key=lambda v: -(v.get("at") or 0))
+        if meas:
+            entry["measured"] = meas[0]
+            if len(meas) > 1:
+                entry["measured_all"] = meas
+        if stored.get("estimate"):
+            entry["estimate"] = stored["estimate"]
+        traffic = sorted((self.traffic.get(node_id) or {}).values(),
+                         key=lambda v: -TRAFFIC_PRIORITY.get(v.get("source"), 0))
+        if traffic:
+            entry["traffic"] = traffic[0]
         if self.notes.get(node_id):
             entry["notes"] = self.notes[node_id]
         return entry or None
@@ -608,11 +778,28 @@ class LinkSpeed:
                 st.pop("link", None)
 
     # ---------------------------------------------------------- values
-    def set_measured(self, node_id: str, down_mbit: float | None, up_mbit: float | None) -> dict:
-        value = {"down_mbit": down_mbit, "up_mbit": up_mbit, "source": "browser", "at": time.time()}
-        self.store.put(node_id, "measured", value)
+    def set_measured(self, node_id: str, down_mbit: float | None, up_mbit: float | None,
+                     source: str = "browser", params: dict | None = None) -> dict:
+        value = {"down_mbit": down_mbit, "up_mbit": up_mbit, "source": source, "at": time.time()}
+        if params:
+            value["params"] = params
+        self.store.put(node_id, "measured", value, source)
         self.store.save()
         return value
+
+    def _set_notes(self, source: str, notes: dict[str, list[dict]]) -> None:
+        """Replace every note of `source` with `notes`."""
+        out = {k: [x for x in v if x["source"] != source] for k, v in self.notes.items()}
+        for nid, items in notes.items():
+            out.setdefault(nid, []).extend(items)
+        self.notes = {k: v for k, v in out.items() if v}
+
+    def _set_traffic(self, source: str, values: dict[str, dict]) -> None:
+        for per in self.traffic.values():
+            per.pop(source, None)
+        for nid, v in values.items():
+            self.traffic.setdefault(nid, {})[source] = v
+        self.traffic = {k: v for k, v in self.traffic.items() if v}
 
     def _spawn(self, name: str, coro) -> None:
         t = self._tasks.get(name)
@@ -631,16 +818,22 @@ class LinkSpeed:
 
         task.add_done_callback(done)
 
-    async def refresh(self, cfg: Config, status: dict[str, dict], client: httpx.AsyncClient) -> None:
+    async def refresh(self, cfg: Config, status: dict[str, dict], client: httpx.AsyncClient,
+                      secrets: Secrets | None = None, insecure: httpx.AsyncClient | None = None) -> None:
         if self.store.prune({n.id for n in cfg.nodes}):
             self.store.save()
         if not self.enabled:
             return
+        secrets = secrets or Secrets()
         now = time.time()
         if now - self._host_at >= HOST_INTERVAL:
             self._host_at = now
             self._spawn("host", self._refresh_host(cfg, status))
         self._spawn("igd", self._refresh_igd(cfg, client))
+        self._spawn("snmp", self._refresh_snmp(cfg, secrets.snmp_community or "public"))
+        if now - self._truenas_at >= TRUENAS_INTERVAL:
+            self._truenas_at = now
+            self._spawn("truenas", self._refresh_truenas(cfg, secrets, client, insecure or client))
         if now - self._started >= ESTIMATE_FIRST_DELAY:
             self._spawn("estimate", self._refresh_estimates(cfg))
 
@@ -660,13 +853,16 @@ class LinkSpeed:
             if not node:
                 self.diag["host"] = {"reason": "host_node_not_found", "params": {}}
                 return
+            sources = ("host_wifi", "host_ethernet")
+            for src in sources:  # one NIC at a time: Wi-Fi and cable never both
+                self.store.drop_source("negotiated", src)
             if "mbit" in res:
                 self.store.put(node, "negotiated", {"mbit": res["mbit"], "source": res["source"],
-                                                    "at": time.time(), "params": res.get("params", {})})
+                                                    "at": time.time(), "params": res.get("params", {})},
+                               res["source"])
                 self.diag["host"] = {"reason": "ok", "params": {"node": node}}
             else:
                 self.diag["host"] = {"reason": res["reason"], "params": res.get("params", {})}
-            self.store.drop_source("negotiated", ("host_wifi", "host_ethernet"), keep=node)
             self.store.save()
         except Exception:
             log.exception("host link refresh failed")
@@ -684,9 +880,8 @@ class LinkSpeed:
                 if self.igd is None:
                     self.diag["upnp"] = {"reason": reason, "params": {}}
                     target = router_node(cfg, None)
-                    self.notes = {k: [x for x in v if x["source"] != "upnp"] for k, v in self.notes.items()}
-                    if target:
-                        self.notes.setdefault(target, []).append({"source": "upnp", "reason": reason, "params": {}})
+                    self._set_notes("upnp", {target: [{"source": "upnp", "reason": reason, "params": {}}]}
+                                    if target else {})
                     return
             node = router_node(cfg, self.igd.ip)
             try:
@@ -696,24 +891,153 @@ class LinkSpeed:
                 self.igd = None  # search again later
                 return
             self.diag["upnp"] = {"reason": "ok", "params": {"router": self.igd.ip, "node": node}}
-            self.notes = {k: [x for x in v if x["source"] != "upnp"] for k, v in self.notes.items()}
-            self.traffic = {}
+            self._set_notes("upnp", {node: res["notes"]} if node and res["notes"] else {})
+            self._set_traffic("upnp", {node: res["traffic"]} if node and "traffic" in res else {})
             if not node:
                 return
-            if res["notes"]:
-                self.notes.setdefault(node, []).extend(res["notes"])
-            if "traffic" in res:
-                self.traffic[node] = res["traffic"]
-            changed = self.store.drop_source("negotiated", ("upnp_wan",), keep=node if "negotiated" in res else None)
+            keep = {node} if "negotiated" in res else set()
+            changed = self.store.drop_source("negotiated", "upnp_wan", keep)
             if "negotiated" in res:
-                old = (self.store.nodes.get(node) or {}).get("negotiated") or {}
-                if old.get("source") not in ("host_wifi", "host_ethernet"):
-                    self.store.put(node, "negotiated", res["negotiated"])
-                    changed = changed or old.get("mbit") != res["negotiated"]["mbit"]
+                old = ((self.store.nodes.get(node) or {}).get("negotiated") or {}).get("upnp_wan") or {}
+                self.store.put(node, "negotiated", res["negotiated"], "upnp_wan")
+                changed = changed or old.get("mbit") != res["negotiated"]["mbit"]
             if changed:
                 self.store.save()
         except Exception:
             log.exception("UPnP refresh failed")
+
+    async def _refresh_snmp(self, cfg: Config, community: str) -> None:
+        try:
+            links = snmp_links(cfg)
+            nodes = cfg.node_map()
+            notes: dict[str, list[dict]] = {}
+            traffic: dict[str, dict] = {}
+            seen: set[str] = set()
+            changed = False
+            by_switch: dict[str, list[tuple[str, str, bool]]] = {}
+            for child, switch, port, out in links:
+                by_switch.setdefault(switch, []).append((child, port, out))
+
+            def note(child: str, reason: str, **params) -> None:
+                notes.setdefault(child, []).append({"source": "snmp", "reason": reason, "params": params})
+
+            for switch, items in by_switch.items():
+                host = nodes[switch].address.strip()
+                name = nodes[switch].name
+                now = time.time()
+                try:
+                    cached = self._snmp_names.get(switch)
+                    ports = {p for _, p, _ in items}
+                    if not cached or now - cached[0] > SNMP_NAMES_INTERVAL:
+                        names = {k: str(v) for k, v in snmp.column(
+                            await snmp.walk(host, community, snmp.IF_NAME), snmp.IF_NAME).items()}
+                        descrs = {k: str(v) for k, v in snmp.column(
+                            await snmp.walk(host, community, snmp.IF_DESCR), snmp.IF_DESCR).items()}
+                        cached = (now, names, descrs)
+                        self._snmp_names[switch] = cached
+                    index = {p: snmp.index_of(p, cached[1], cached[2]) for p in ports}
+                    wanted = sorted({i for i in index.values() if i is not None})
+                    values = await snmp.get(host, community, [o for i in wanted for o in snmp.port_oids(i)])
+                except snmp.SnmpError as e:
+                    for child, port, _ in items:
+                        note(child, str(e), switch=name)
+                    self._snmp_names.pop(switch, None)
+                    continue
+                now = time.time()
+                for child, port, out in items:
+                    idx = index.get(port)
+                    if idx is None:
+                        note(child, "snmp_port_not_found", switch=name, port=port)
+                        continue
+                    r = snmp.port_reading(values, idx)
+                    params = {"switch": name, "port": cached[1].get(idx) or port}
+                    if r["up"] is False:
+                        note(child, "snmp_port_down", **params)
+                    elif r["mbit"]:
+                        seen.add(child)
+                        old = ((self.store.nodes.get(child) or {}).get("negotiated") or {}).get("snmp") or {}
+                        if old.get("mbit") != r["mbit"] or old.get("params") != params:
+                            changed = True
+                        self.store.put(child, "negotiated", {"mbit": r["mbit"], "source": "snmp", "at": now,
+                                                             "params": params}, "snmp")
+                    if r["in_octets"] is not None and r["out_octets"] is not None:
+                        key = (switch, idx)
+                        last = self._snmp_last.get(key)
+                        self._snmp_last[key] = (now, r["in_octets"], r["out_octets"], r["bits"])
+                        if last and now > last[0] and last[3] == r["bits"]:
+                            din = octet_delta(last[1], r["in_octets"], r["bits"])
+                            dout = octet_delta(last[2], r["out_octets"], r["bits"])
+                            if din is not None and dout is not None:
+                                dt = now - last[0]
+                                to_child, from_child = (dout, din) if out else (din, dout)
+                                traffic[child] = {"rx_mbit": round(to_child * 8 / dt / 1e6, 2),
+                                                  "tx_mbit": round(from_child * 8 / dt / 1e6, 2),
+                                                  "source": "snmp", "at": now,
+                                                  "params": {**params, "seconds": round(dt)}}
+            changed = self.store.drop_source("negotiated", "snmp", seen) or changed
+            self._set_notes("snmp", notes)
+            self._set_traffic("snmp", traffic)
+            if links:
+                bad = sum(len(v) for v in notes.values())
+                self.diag["snmp"] = {"reason": "ok" if not bad else "snmp_partial",
+                                     "params": {"links": len(links), "problems": bad}}
+            if changed:
+                self.store.save()
+        except Exception:
+            log.exception("SNMP refresh failed")
+
+    async def _refresh_truenas(self, cfg: Config, secrets: Secrets, client: httpx.AsyncClient,
+                               insecure: httpx.AsyncClient) -> None:
+        try:
+            targets = [n for n in cfg.nodes if n.parent and n.monitor and n.monitor.type == "truenas"]
+            if not targets:
+                return
+            if not secrets.truenas_url or not secrets.truenas_key:
+                self.diag["truenas"] = {"reason": "integration_not_configured", "params": {}}
+                return
+            verify = all(n.monitor.verify_tls for n in targets)
+            notes: dict[str, list[dict]] = {}
+            seen: set[str] = set()
+            try:
+                r = await (client if verify else insecure).get(
+                    secrets.truenas_url.rstrip("/") + "/api/v2.0/interface", timeout=8,
+                    headers={"Authorization": f"Bearer {secrets.truenas_key}"})
+                r.raise_for_status()
+                data = r.json()
+            except Exception:
+                self.diag["truenas"] = {"reason": "integration_unreachable", "params": {}}
+                return
+            for n in targets:
+                res = parse_truenas_interfaces(data, (n.address or "").strip())
+                if "mbit" in res:
+                    seen.add(n.id)
+                    self.store.put(n.id, "negotiated", {"mbit": res["mbit"], "source": "truenas",
+                                                        "at": time.time(), "params": res["params"]}, "truenas")
+                else:
+                    notes[n.id] = [{"source": "truenas", "reason": res["reason"], "params": res.get("params", {})}]
+            self.store.drop_source("negotiated", "truenas", seen)
+            self._set_notes("truenas", notes)
+            self.diag["truenas"] = {"reason": "ok", "params": {"nodes": sorted(seen)}}
+            self.store.save()
+        except Exception:
+            log.exception("TrueNAS link refresh failed")
+
+    async def measure_iperf3(self, node_id: str, host: str, exe: str | None = None) -> dict:
+        """Both directions against `iperf3 -s` on the device: LuNeta → device is the
+        device's download, `-R` its upload. One run at a time."""
+        import shutil
+        exe = exe or shutil.which("iperf3")
+        if not exe:
+            return {"reason": "iperf3_missing", "params": {}}
+        if self._iperf.locked():
+            return {"reason": "iperf3_busy", "params": {}}
+        async with self._iperf:
+            down = await run_iperf3(host, False, exe)
+            if "reason" in down:
+                return down
+            up = await run_iperf3(host, True, exe)
+        value = self.set_measured(node_id, down["mbit"], up.get("mbit"), "iperf3", {"host": host})
+        return {"node": node_id, **value}
 
     def estimate_targets(self, cfg: Config) -> list[tuple[str, str]]:
         """(node id, host) of ICMP-ping-monitored nodes, except this machine."""

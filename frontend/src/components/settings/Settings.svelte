@@ -37,7 +37,8 @@
 
   // integrations
   let stored = $state(null);
-  let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false } });
+  let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false },
+    snmp: { community: '' } });
   let secretsMsg = $state('');
 
   // password
@@ -145,7 +146,7 @@
     return {
       ...structuredClone($state.snapshot(n)),
       parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '',
-      link: { kind: n.link?.kind || 'cable', label: n.link?.label || '' },
+      link: { kind: n.link?.kind || 'cable', label: n.link?.label || '', port: n.link?.port || '' },
       monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
     };
   }
@@ -263,9 +264,11 @@
       stored = await api.saveSecrets({
         home_assistant: { url: s.home_assistant.url, token: s.home_assistant.token || null },
         truenas: { url: s.truenas.url, api_key: s.truenas.api_key || null },
+        snmp: { community: s.snmp.community || null },
       });
       secrets.home_assistant.token = '';
       secrets.truenas.api_key = '';
+      secrets.snmp.community = '';
       secretsMsg = t('settings.saved');
     } catch {
       secretsMsg = t('app.api_error');
@@ -273,7 +276,8 @@
   }
 
   async function clearSecret(kind) {
-    stored = await api.saveSecrets(kind === 'ha' ? { home_assistant: { token: '' } } : { truenas: { api_key: '' } });
+    stored = await api.saveSecrets(kind === 'ha' ? { home_assistant: { token: '' } }
+      : kind === 'snmp' ? { snmp: { community: '' } } : { truenas: { api_key: '' } });
   }
 
   async function changePassword() {
@@ -453,6 +457,7 @@
         <span>
           {#if stored?.home_assistant.token_set}<button class="btn link" type="button" onclick={() => clearSecret('ha')}>{t('settings.clear_ha')}</button>{/if}
           {#if stored?.truenas.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('tn')}>{t('settings.clear_tn')}</button>{/if}
+          {#if stored?.snmp?.community_set}<button class="btn link" type="button" onclick={() => clearSecret('snmp')}>{t('settings.clear_snmp')}</button>{/if}
         </span>
         <span class="spacer"></span>
         {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}

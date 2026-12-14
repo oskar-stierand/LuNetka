@@ -30,6 +30,8 @@
   }
   const siteName = (id) => sites.find((s) => s.id === siteOf(nodes, id))?.name || '';
   const hasChildren = $derived(nodes.some((n) => n.parent === node.id));
+  // where the switch port of this link is read over SNMP: on the parent, or on this device
+  const snmpSide = $derived(nodes.find((n) => n.id === node.parent)?.snmp ? 'parent' : node.snmp ? 'self' : null);
   const testNode = $derived({ name: node.name || node.id, address: node.address, monitor: cleanMonitor($state.snapshot(node.monitor)) });
 </script>
 
@@ -65,8 +67,15 @@
           {#each ['cable', 'wifi', 'internet', 'tailscale'] as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
         </select></label>
       <label class="field"><span>{t('settings.link_label')}</span>
-        <input class="input" bind:value={node.link.label} placeholder="1 Gbit" /></label>
+        <input class="input" bind:value={node.link.label} placeholder="1 Gbit" />
+        <small>{t('settings.link_label_hint')}</small></label>
     </div>
+    {#if snmpSide}
+      <label class="field"><span>{t('settings.link_port')}</span>
+        <input class="input" bind:value={node.link.port} placeholder="Gi1/0/5" />
+        <small>{t(snmpSide === 'parent' ? 'settings.link_port_hint' : 'settings.link_port_hint_self',
+          { name: nodes.find((n) => n.id === node.parent)?.name || '' })}</small></label>
+    {/if}
     {#if siteOf(nodes, node.parent) !== node.loc}<p class="hint">{t('settings.cross_site_hint')}</p>{/if}
   {/if}
 
@@ -80,6 +89,14 @@
     <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
     <small>{t('settings.tailscale_hint')}</small></label>
   <label class="check"><input type="checkbox" bind:checked={node.hub} />{t('settings.hub')}</label>
+  <div class="opt">
+    <label class="check"><input type="checkbox" bind:checked={node.snmp} disabled={!node.address} />{t('settings.snmp')}</label>
+    <p class="hint">{t('settings.snmp_hint')}</p>
+  </div>
+  <div class="opt">
+    <label class="check"><input type="checkbox" bind:checked={node.iperf3} disabled={!node.address} />{t('settings.iperf3')}</label>
+    <p class="hint">{t('settings.iperf3_hint')}</p>
+  </div>
 
   <MonitorFields bind:monitor={node.monitor} address={node.address} showErrors={tried} />
   {#if node.monitor}<TestButton node={testNode} />{/if}
@@ -110,6 +127,8 @@
 
 <style>
   .form { border-color: var(--accent); }
+  .opt { margin-top: 10px; }
+  .opt .hint { margin: 2px 0 0 24px; }
   h4 { font-size: 13px; margin: 18px 0 4px; }
   .frow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }
   .err { color: var(--red); font-size: 12.5px; margin: 8px 0 0; text-align: right; }

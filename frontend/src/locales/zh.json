@@ -36,7 +36,12 @@
     "src_upnp_wan": "路由器的互联网线路（UPnP）",
     "src_browser": "浏览器测试，测量到 LuNeta 的整条路径",
     "src_ping_slope": "根据 ping 时间的粗略估算，仅供比较",
-    "src_upnp": "路由器计数器（UPnP）"
+    "src_upnp": "路由器计数器（UPnP）",
+    "src_snmp": "交换机端口（SNMP）",
+    "src_truenas": "NAS 网卡（TrueNAS API）",
+    "src_iperf3": "LuNeta 与设备之间的 iperf3",
+    "iperf3_run": "用 iperf3 测量",
+    "iperf3_hint": "对此设备上的服务器运行 iperf3，每个方向几秒钟。"
   },
   "state": {
     "online": "在线",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "请等待 {seconds} 秒后再进行下一次测试。",
     "speedtest_unknown": "测试已过期。请重试。",
     "speedtest_too_large": "上传数据超过允许大小。",
-    "speedtest_failed": "测试失败。"
+    "speedtest_failed": "测试失败。",
+    "snmp_timeout": "{switch} 未通过 SNMP 响应（地址或团体名错误，或未启用 SNMP）",
+    "snmp_error": "{switch} 返回了 SNMP 错误",
+    "snmp_bad_response": "{switch} 发送了 LuNeta 无法理解的 SNMP 响应",
+    "snmp_port_not_found": "在 {switch} 上找不到端口 {port}",
+    "snmp_port_down": "{switch} 上的端口 {port} 未连接",
+    "snmp_partial": "部分交换机端口无法读取",
+    "truenas_no_speed": "TrueNAS 未报告其网卡速度",
+    "iperf3_missing": "运行 LuNeta 的环境未安装 iperf3",
+    "iperf3_failed": "iperf3 失败：{error}",
+    "iperf3_busy": "另一个 iperf3 测量正在进行。",
+    "iperf3_not_enabled": "此设备未设置为 iperf3 服务器。"
   },
   "setup": {
     "title": "欢迎使用 LuNeta",
@@ -154,7 +170,8 @@
     "scan_running": "已有搜索正在进行，请等待其完成。",
     "scan_failed": "搜索失败。",
     "field_required": "设备“{node}”：缺少“{field}”的值。",
-    "alert_ha_service_missing": "通过 Home Assistant 告警需要一个 notify 服务（设置 → 告警）。"
+    "alert_ha_service_missing": "通过 Home Assistant 告警需要一个 notify 服务（设置 → 告警）。",
+    "feature_needs_address": "{node}：{feature} 需要设备地址"
   },
   "common": {
     "back": "返回",
@@ -207,7 +224,9 @@
     "ha_hint": "让 LuNeta 读取任意 Home Assistant 实体的状态。令牌：你的 HA 个人资料 → 安全 → 长期访问令牌。",
     "tn_hint": "让 LuNeta 检测你的 TrueNAS 并显示其版本。API 密钥：TrueNAS → 设置 → API Keys。",
     "verify_tls": "验证 HTTPS 证书（自签名证书请关闭）",
-    "keep": "已保存 — 留空则保持不变"
+    "keep": "已保存 — 留空则保持不变",
+    "snmp_hint": "可管理交换机的只读 SNMP v2c 团体名（端口速度和流量）。留空即“public”。",
+    "snmp_community": "团体名"
   },
   "wizard": {
     "progress": "第 {step} 步，共 {total} 步",
@@ -375,7 +394,16 @@
     "entity_now": "当前：{state}",
     "entities_loading": "正在从 Home Assistant 加载实体…",
     "entities_unavailable": "无法列出实体：{reason}。你仍可直接输入实体 ID。",
-    "entities_hint": "开始输入：你的 Home Assistant 中有 {count} 个实体。"
+    "entities_hint": "开始输入：你的 Home Assistant 中有 {count} 个实体。",
+    "link_label_hint": "速度可以不填；LuNeta 能获取时会自动补上。",
+    "link_port": "交换机端口",
+    "link_port_hint": "{name} 上的端口（如 Gi1/0/5 的名称或编号）；速度和流量通过 SNMP 读取。",
+    "link_port_hint_self": "此设备通往上级的端口；速度和流量通过 SNMP 读取。",
+    "snmp": "可管理交换机 / 路由器：通过 SNMP 读取端口速度和流量",
+    "snmp_hint": "SNMP v2c，只读。在“集成”中设置团体名（默认“public”），然后在每台接入的设备上填写端口。",
+    "iperf3": "运行 iperf3 服务器",
+    "iperf3_hint": "设备上运行 iperf3 -s 时，已登录用户可在设备详情中测量到它的连接。",
+    "clear_snmp": "删除 SNMP 团体名"
   },
   "discover": {
     "find": "在网络中查找设备",

@@ -50,12 +50,16 @@ export function cleanNode(n) {
     if (n.site) out.site = n.site; // explicit site on a child = shown as root of another tree
     const link = { kind: n.link?.kind || 'cable' };
     if (n.link?.label?.trim()) link.label = n.link.label.trim();
+    if (String(n.link?.port ?? '').trim()) link.port = String(n.link.port).trim();
     out.link = link;
   } else {
     out.site = n.site;
   }
   for (const k of ['address', 'meta', 'tailscale']) if (n[k]?.trim?.()) out[k] = n[k].trim();
   if (n.hub) out.hub = true;
+  // SNMP / iperf3 need an address to talk to
+  if (n.snmp && out.address) out.snmp = true;
+  if (n.iperf3 && out.address) out.iperf3 = true;
   const fields = Object.fromEntries((n.fieldRows || Object.entries(n.fields || {}))
     .map(([k, v]) => [String(k).trim(), String(v ?? '').trim()]).filter(([k]) => k));
   if (Object.keys(fields).length) out.fields = fields;

@@ -52,6 +52,7 @@ export const api = {
   tailscaleMatches: () => request('GET', '/api/admin/tailscale/matches'),
   siteWidth: (id, width) => request('PUT', `/api/admin/sites/${encodeURIComponent(id)}/width`, { width }),
   haEntities: (verifyTls = true) => request('GET', `/api/admin/integrations/home_assistant/entities?verify_tls=${verifyTls}`),
+  iperf3: (id) => request('POST', `/api/admin/iperf3/${encodeURIComponent(id)}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',
 };

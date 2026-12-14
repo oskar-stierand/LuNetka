@@ -49,6 +49,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
 | `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d), written off the event loop; series + availability for `/api/history/{id}` |
 | `backend/linkspeed.py` | Link speed per node uplink: host NIC rate (macOS/Linux parsers), router WAN + traffic over UPnP IGD, ping-slope estimate; `<DATA_DIR>/links.json`; attached to `/api/status` as `status[id].link` |
+| `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
@@ -77,7 +78,94 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-13 21:59: Link speed (roadmap phase 8) (this commit)
+## 2026-12-13 22:12: Link speed, optional part: SNMP, TrueNAS, iperf3, traffic flow (this commit)
+
+**What changed**
+- **Switch ports over SNMP** (new `backend/snmp.py`): a minimal SNMP v2c
+  client on the standard library (GetRequest / GetNextRequest only, BER
+  encode/decode for INTEGER, OCTET STRING, OID, Counter32/64, Gauge32,
+  TimeTicks and the v2 exceptions). Config: a node gets `snmp: true` (managed
+  switch / router, needs an address) and a link gets `port` (ifName like
+  `Gi1/0/5`, ifDescr, or ifIndex). The port is read on the parent if it has
+  SNMP, else on the device itself (its uplink port). Every poll cycle:
+  ifHighSpeed / ifSpeed → `negotiated` (source `snmp`, params switch + port),
+  ifHC In/Out octets (32-bit fallback with wraparound) → `traffic`; port names
+  are walked every 10 min. Notes: `snmp_timeout` (also a wrong community:
+  agents stay silent), `snmp_error`, `snmp_bad_response`,
+  `snmp_port_not_found`, `snmp_port_down`. The community lives in
+  `secrets.yaml` (`snmp.community`, env `SNMP_COMMUNITY`, default `public`),
+  edited in Settings → Integrations, shown only as "is set".
+- **TrueNAS NIC:** for nodes with a TrueNAS monitor, when URL + API key are
+  configured, `GET /api/v2.0/interface` every 5 min: the interface carrying the
+  node's address (else the first physical one that is up), speed from
+  `state.active_media_subtype` ("1000Mb/s Twisted Pair"); bridges and VLANs
+  take their member's / parent's speed, a LAGG the sum of its up ports.
+  Source `truenas`; `truenas_no_speed` otherwise. TLS verification follows the
+  monitor's `verify_tls`.
+- **iperf3:** a node gets `iperf3: true` (runs `iperf3 -s`). Logged-in users
+  get "Změřit přes iperf3" in the device detail → `POST /api/admin/iperf3/{id}`
+  runs `iperf3 -c <address> -J -t 3` both ways (LuNeta → device = its
+  download, `-R` = its upload), one run at a time, and stores `measured` with
+  source `iperf3`. Reasons `iperf3_missing`, `iperf3_failed`, `iperf3_busy`,
+  `iperf3_not_enabled`. The Docker image installs `iperf3`.
+- **Several sources per link:** `links.json` is now version 2 and keeps
+  `negotiated` and `measured` per source (version 1 files are converted on
+  load). The view sends the winner plus `negotiated_all` / `measured_all`:
+  capacity by priority snmp > host NIC = TrueNAS > UPnP WAN, measured = the
+  newest; traffic snmp > upnp. Notes and traffic are replaced per source. The
+  drawer lists every source (others dimmed), with switch · port details.
+- **Flow animation by real traffic:** where a link has traffic counters (router
+  UPnP, switch port), `flowSeconds` follows the traffic (1000 Mbit/s → 0.35 s,
+  1 Mbit/s → 2.45 s, idle → 3.2 s) instead of the capacity. The map reads it
+  from the live edges, so it changes without re-placing labels.
+- Settings: "Port switche" field under the link (only when the parent or the
+  device has SNMP), checkboxes for SNMP and iperf3 (need an address), a hint
+  that the link label may leave the speed out; new issue code
+  `feature_needs_address`. All strings in 12 locales.
+
+**Why / decisions**
+- Own SNMP client instead of `pysnmp` / `easysnmp`: the project avoids
+  dependencies where the standard library suffices; IF-MIB needs only GET and
+  GETNEXT of a handful of OIDs. GETNEXT (not GETBULK) so v1-style agents work.
+- Manual port entry instead of finding ports from MAC tables (BRIDGE-MIB +
+  ARP): simpler and predictable; automatic mapping can come later.
+- SNMP ranks above the host NIC for capacity: the switch port is the link
+  itself, the host NIC may be behind another hop. The manual label still wins
+  on the map; the drawer shows both (e.g. "Zadáno 1 Gbit" next to SNMP
+  "100 Mbit", which reveals a badly negotiated port).
+- iperf3 only on demand and only for admins: it saturates the link for a few
+  seconds, which must not happen on every poll or from the public map.
+
+**Verified**
+- `.venv/bin/pytest`: 205 passed (15 new in `tests/test_linkspeed_more.py`:
+  BER round trip, port lookup, a fake SNMP agent (`tests/snmp_agent.py`) on
+  localhost for speed, port down / not found, traffic from counters and a
+  wrong community; TrueNAS parsing incl. bridge and LAGG and the refresh with
+  a mock API; iperf3 JSON parsing, both directions, endpoint auth and
+  `iperf3_not_enabled`; source precedence and v1 migration; SNMP community
+  secret).
+- The SNMP encoding was checked against net-snmp: `snmpget` / `snmpwalk`
+  decode the fake agent's answers (Counter64, Gauge32, STRING) and the agent
+  decodes net-snmp's requests.
+- Frontend: `npm test` 53 passed (traffic-driven flow, `cleanNode` port /
+  SNMP / iperf3); `check:i18n` clean; build OK.
+- In the browser on a scratch server (port 8094) with a fake SNMP switch
+  standing in for the HP 1410: Tapo's detail shows "Zadáno 1 Gbit", SNMP
+  "100 Mbit · HP 1410 16G · Gi5" and its traffic; Home Assistant got
+  ↓ 240 / ↑ 20 Mbit/s as simulated; the iperf3 button reports that iperf3 is
+  not installed; the port field and SNMP community appear in Settings.
+
+**Known limitations**
+- Not run against real hardware: the user's HP 1410-16G is unmanaged (no
+  SNMP), no TrueNAS API key is configured in LuNeta, and iperf3 is not
+  installed on the MacBook (the iperf3 JSON shape comes from its documented
+  output). The TrueNAS field names follow the v2.0 REST API.
+- SNMP v2c only (no v3); the agent port is fixed at 161.
+- TrueNAS gives no traffic here (its reporting API is not used).
+- iperf3 runs from wherever LuNeta runs, so it measures that path, not the
+  device's own uplink alone.
+
+## 2026-12-13 21:59: Link speed (roadmap phase 8) (`12bd28d`)
 
 **What changed**
 - New `backend/linkspeed.py`. A *link* is a node's uplink (the tree edge

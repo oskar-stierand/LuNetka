@@ -36,7 +36,12 @@
     "src_upnp_wan": "conexión a internet del router (UPnP)",
     "src_browser": "prueba desde el navegador, mide todo el camino hasta LuNeta",
     "src_ping_slope": "estimación aproximada por tiempos de ping, solo para comparar",
-    "src_upnp": "contadores del router (UPnP)"
+    "src_upnp": "contadores del router (UPnP)",
+    "src_snmp": "puerto del switch (SNMP)",
+    "src_truenas": "tarjeta de red del NAS (API de TrueNAS)",
+    "src_iperf3": "iperf3 entre LuNeta y el dispositivo",
+    "iperf3_run": "Medir con iperf3",
+    "iperf3_hint": "Ejecuta iperf3 contra el servidor de este dispositivo unos segundos en cada sentido."
   },
   "state": {
     "online": "en línea",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Espera {seconds} s antes de la siguiente prueba.",
     "speedtest_unknown": "La prueba caducó. Inténtalo de nuevo.",
     "speedtest_too_large": "La subida superó el tamaño permitido.",
-    "speedtest_failed": "La prueba falló."
+    "speedtest_failed": "La prueba falló.",
+    "snmp_timeout": "{switch} no respondió por SNMP (dirección o comunidad incorrecta, o SNMP desactivado)",
+    "snmp_error": "{switch} devolvió un error SNMP",
+    "snmp_bad_response": "{switch} envió una respuesta SNMP que LuNeta no entiende",
+    "snmp_port_not_found": "no se encontró el puerto {port} en {switch}",
+    "snmp_port_down": "el puerto {port} de {switch} está desconectado",
+    "snmp_partial": "no se pudieron leer algunos puertos del switch",
+    "truenas_no_speed": "TrueNAS no indica la velocidad de su tarjeta de red",
+    "iperf3_missing": "iperf3 no está instalado donde corre LuNeta",
+    "iperf3_failed": "iperf3 falló: {error}",
+    "iperf3_busy": "Hay otra medición iperf3 en curso.",
+    "iperf3_not_enabled": "Este dispositivo no tiene configurado un servidor iperf3."
   },
   "setup": {
     "title": "Bienvenido a LuNeta",
@@ -154,7 +170,8 @@
     "scan_running": "Ya hay una búsqueda en curso. Espera a que termine.",
     "scan_failed": "La búsqueda falló.",
     "field_required": "Dispositivo «{node}»: falta el valor «{field}».",
-    "alert_ha_service_missing": "Las alertas por Home Assistant necesitan un servicio notify (Ajustes → Alertas)."
+    "alert_ha_service_missing": "Las alertas por Home Assistant necesitan un servicio notify (Ajustes → Alertas).",
+    "feature_needs_address": "{node}: {feature} necesita la dirección del dispositivo"
   },
   "common": {
     "back": "Atrás",
@@ -207,7 +224,9 @@
     "ha_hint": "Permite a LuNeta leer el estado de cualquier entidad de Home Assistant. Token: tu perfil de HA → Seguridad → Tokens de acceso de larga duración.",
     "tn_hint": "Permite a LuNeta comprobar tu TrueNAS y mostrar su versión. Clave API: TrueNAS → Ajustes → API Keys.",
     "verify_tls": "Verificar el certificado HTTPS (desactívalo para un certificado autofirmado)",
-    "keep": "guardado — déjalo vacío para conservarlo"
+    "keep": "guardado — déjalo vacío para conservarlo",
+    "snmp_hint": "Comunidad SNMP v2c de solo lectura para switches gestionables (velocidad y tráfico de puertos). Vacío = «public».",
+    "snmp_community": "Comunidad"
   },
   "wizard": {
     "progress": "Paso {step} de {total}",
@@ -375,7 +394,16 @@
     "entity_now": "ahora: {state}",
     "entities_loading": "Cargando entidades de Home Assistant…",
     "entities_unavailable": "No se pueden listar las entidades: {reason}. Aún puedes escribir el ID de la entidad.",
-    "entities_hint": "Empieza a escribir: {count} entidades de tu Home Assistant."
+    "entities_hint": "Empieza a escribir: {count} entidades de tu Home Assistant.",
+    "link_label_hint": "Puedes omitir la velocidad; LuNeta la completa si puede averiguarla.",
+    "link_port": "Puerto del switch",
+    "link_port_hint": "Puerto en {name} (nombre como Gi1/0/5, o número); la velocidad y el tráfico se leen por SNMP.",
+    "link_port_hint_self": "Puerto de este dispositivo que va a su padre; la velocidad y el tráfico se leen por SNMP.",
+    "snmp": "Switch / router gestionable: leer velocidad y tráfico de puertos por SNMP",
+    "snmp_hint": "SNMP v2c, solo lectura. Configura la comunidad en Integraciones (por defecto «public») e indica el puerto en cada dispositivo conectado.",
+    "iperf3": "Ejecuta un servidor iperf3",
+    "iperf3_hint": "Con iperf3 -s en el dispositivo, un usuario con sesión puede medir el enlace desde el detalle del dispositivo.",
+    "clear_snmp": "Quitar comunidad SNMP"
   },
   "discover": {
     "find": "Buscar dispositivos en la red",
