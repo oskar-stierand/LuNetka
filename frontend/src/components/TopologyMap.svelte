@@ -86,6 +86,8 @@
     return vpn.length ? [...tree, ...vpn] : tree;
   });
   const edgeKey = $derived(edges.map((e) => `${e.a}|${e.b}`).join(','));
+  // the flow speed follows live traffic, which changes without a re-measure
+  const liveEdge = $derived(new Map(edges.map((e) => [`${e.a}|${e.b}`, e])));
   // label texts change when a speed arrives: the labels have to be placed again
   const labelKey = $derived(edges.map((e) => e.label || '').join('|'));
 
@@ -321,7 +323,7 @@
       <!-- data flowing inside active links: downlink (parent → device) yellow,
            uplink ochre; faster links flow faster -->
       {#each lines.filter((e) => isActive(e, status)) as e (e.a + '|' + e.b)}
-        <g class="flow {edgeClass(e)}" style="--dur:{flowSeconds(e)}s">
+        <g class="flow {edgeClass(e)}" style="--dur:{flowSeconds(liveEdge.get(`${e.a}|${e.b}`) || e)}s">
           <path class="down" d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
           <path class="up" d="M{e.x2} {e.y2} L{e.x1} {e.y1}" />
         </g>

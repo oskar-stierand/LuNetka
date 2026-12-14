@@ -59,7 +59,9 @@ export function withLinkLabels(edges, status, isTree, t) {
     if (!isTree(e)) return e;
     const link = status?.[e.b]?.link;
     if (!link) return e;
-    return { ...e, label: linkLabel(e, link, t), manualLabel: e.label ?? null, speed: flowMbit(e, link) };
+    const tr = link.traffic;
+    const traffic = tr ? Math.max(tr.rx_mbit || 0, tr.tx_mbit || 0) : null;
+    return { ...e, label: linkLabel(e, link, t), manualLabel: e.label ?? null, speed: flowMbit(e, link), traffic };
   });
 }
 

@@ -41,6 +41,16 @@
   <div><TestButton run={testTN} disabled={!secrets.truenas.url} /></div>
 </div>
 
+{#if secrets.snmp}
+  <div class="box">
+    <h3>SNMP</h3>
+    <p class="hint">{t('integrations.snmp_hint')}</p>
+    <label class="field"><span>{t('integrations.snmp_community')}</span>
+      <input class="input" type="password" bind:value={secrets.snmp.community} autocomplete="off"
+        placeholder={stored?.snmp?.community_set ? t('integrations.keep') : 'public'} /></label>
+  </div>
+{/if}
+
 <style>
   h3 { margin: 0 0 4px; }
 </style>

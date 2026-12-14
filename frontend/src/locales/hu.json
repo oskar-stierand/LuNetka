@@ -36,7 +36,12 @@
     "src_upnp_wan": "a router internetkapcsolata (UPnP)",
     "src_browser": "böngészős teszt, a teljes utat méri a LuNetáig",
     "src_ping_slope": "durva becslés a ping-időkből, csak összehasonlításra",
-    "src_upnp": "a router számlálói (UPnP)"
+    "src_upnp": "a router számlálói (UPnP)",
+    "src_snmp": "switchport (SNMP)",
+    "src_truenas": "a NAS hálózati kártyája (TrueNAS API)",
+    "src_iperf3": "iperf3 a LuNeta és az eszköz között",
+    "iperf3_run": "Mérés iperf3-mal",
+    "iperf3_hint": "iperf3-at futtat az eszköz szervere ellen néhány másodpercig mindkét irányban."
   },
   "state": {
     "online": "online",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Várjon {seconds} mp-et a következő mérés előtt.",
     "speedtest_unknown": "A mérés lejárt. Próbálja újra.",
     "speedtest_too_large": "A feltöltés nagyobb volt a megengedettnél.",
-    "speedtest_failed": "A mérés sikertelen."
+    "speedtest_failed": "A mérés sikertelen.",
+    "snmp_timeout": "{switch} nem válaszolt SNMP-n (rossz cím vagy közösség, vagy ki van kapcsolva az SNMP)",
+    "snmp_error": "{switch} SNMP-hibát adott",
+    "snmp_bad_response": "{switch} olyan SNMP-választ küldött, amelyet a LuNeta nem ért",
+    "snmp_port_not_found": "a(z) {port} port nem található ezen: {switch}",
+    "snmp_port_down": "a(z) {port} port nincs csatlakoztatva ezen: {switch}",
+    "snmp_partial": "néhány switchport nem olvasható",
+    "truenas_no_speed": "a TrueNAS nem adja meg a hálózati kártyája sebességét",
+    "iperf3_missing": "az iperf3 nincs telepítve ott, ahol a LuNeta fut",
+    "iperf3_failed": "iperf3 hiba: {error}",
+    "iperf3_busy": "Egy másik iperf3-mérés fut.",
+    "iperf3_not_enabled": "Ennél az eszköznél nincs beállítva iperf3 szerver."
   },
   "setup": {
     "title": "Üdvözöl a LuNeta",
@@ -154,7 +170,8 @@
     "scan_running": "Már fut egy keresés. Várd meg, amíg befejeződik.",
     "scan_failed": "A keresés sikertelen volt.",
     "field_required": "„{node}” eszköz: hiányzik a(z) „{field}” érték.",
-    "alert_ha_service_missing": "A Home Assistanton keresztüli értesítésekhez notify szolgáltatás kell (Beállítások → Értesítések)."
+    "alert_ha_service_missing": "A Home Assistanton keresztüli értesítésekhez notify szolgáltatás kell (Beállítások → Értesítések).",
+    "feature_needs_address": "{node}: a(z) {feature} funkcióhoz kell az eszköz címe"
   },
   "common": {
     "back": "Vissza",
@@ -207,7 +224,9 @@
     "ha_hint": "Lehetővé teszi, hogy a LuNeta bármely Home Assistant entitás állapotát olvassa. Token: HA-profilod → Biztonság → Hosszú élettartamú hozzáférési tokenek.",
     "tn_hint": "Lehetővé teszi, hogy a LuNeta ellenőrizze a TrueNAS-t és megjelenítse a verzióját. API-kulcs: TrueNAS → Beállítások → API Keys.",
     "verify_tls": "HTTPS-tanúsítvány ellenőrzése (önaláírt tanúsítványnál kapcsold ki)",
-    "keep": "mentve — hagyd üresen a megtartáshoz"
+    "keep": "mentve — hagyd üresen a megtartáshoz",
+    "snmp_hint": "Csak olvasható SNMP v2c közösség menedzselhető switchekhez (portsebesség és forgalom). Üres = „public”.",
+    "snmp_community": "Közösség"
   },
   "wizard": {
     "progress": "{step}. lépés / {total}",
@@ -375,7 +394,16 @@
     "entity_now": "most: {state}",
     "entities_loading": "Entitások betöltése a Home Assistantból…",
     "entities_unavailable": "Az entitások nem listázhatók: {reason}. Az entitásazonosítót így is beírhatod.",
-    "entities_hint": "Kezdj el gépelni: {count} entitás a Home Assistantodból."
+    "entities_hint": "Kezdj el gépelni: {count} entitás a Home Assistantodból.",
+    "link_label_hint": "A sebesség elhagyható; a LuNeta kiegészíti, ha ki tudja deríteni.",
+    "link_port": "Switchport",
+    "link_port_hint": "Port ezen: {name} (név, pl. Gi1/0/5, vagy szám); a sebességet és forgalmat SNMP-n olvassuk.",
+    "link_port_hint_self": "Az eszköz szülő felé vezető portja; a sebességet és forgalmat SNMP-n olvassuk.",
+    "snmp": "Menedzselhető switch / router: portsebesség és forgalom olvasása SNMP-n",
+    "snmp_hint": "SNMP v2c, csak olvasás. A közösséget az Integrációkban állítsa be (alapértelmezés „public”), majd adja meg a portot minden csatlakozó eszköznél.",
+    "iperf3": "iperf3 szerver fut rajta",
+    "iperf3_hint": "Ha az eszközön fut az iperf3 -s, bejelentkezett felhasználó az eszköz részleteinél mérheti a kapcsolatot.",
+    "clear_snmp": "SNMP-közösség törlése"
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",

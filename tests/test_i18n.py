@@ -39,10 +39,13 @@ def test_languages_match_backend():
 def test_link_speed_codes_are_translated():
     """Reasons from backend/linkspeed.py and speedtest.py live in reason.*, sources in link.src_*."""
     sources = {"host_wifi", "host_ethernet", "upnp_wan"}
-    codes = emitted(r'"((?:host|upnp|estimate|speedtest)_\w+)"', "linkspeed.py", "speedtest.py") - sources
+    not_codes = {"truenas_key", "truenas_url"}  # secrets attribute names in main.py
+    codes = emitted(r'"((?:host|upnp|estimate|speedtest|snmp|truenas|iperf3)_\w+)"',
+                    "linkspeed.py", "speedtest.py", "snmp.py", "main.py") - sources - not_codes
     codes |= {"speedtest_failed"}  # the frontend's own fallback
-    assert {"upnp_rate_unreliable", "estimate_too_fast", "host_link_virtual", "speedtest_cooldown"} <= codes
-    used_sources = sources | {"manual", "browser", "ping_slope", "upnp"}
+    assert {"upnp_rate_unreliable", "estimate_too_fast", "host_link_virtual", "speedtest_cooldown",
+            "snmp_port_down", "truenas_no_speed", "iperf3_not_enabled"} <= codes
+    used_sources = sources | {"manual", "browser", "ping_slope", "upnp", "snmp", "truenas", "iperf3"}
     for path in LOCALES.glob("*.json"):
         msgs = json.loads(path.read_text())
         assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"

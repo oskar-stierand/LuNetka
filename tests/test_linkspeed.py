@@ -247,11 +247,11 @@ def test_store_roundtrip_and_prune(tmp_path):
     m2 = ls.LinkSpeed(tmp_path, enabled=False)
     assert m2.view("pc")["measured"]["down_mbit"] == 410.5
     assert m2.store.prune({"pc"}) and m2.view("tv") is None
-    m2.traffic["pc"] = {"rx_mbit": 1}
+    m2.traffic["pc"] = {"upnp": {"rx_mbit": 1, "source": "upnp"}}
     status = {"pc": {"state": "online"}, "x": {"state": "online", "link": {}}}
     m2.attach(status)
-    assert status["pc"]["link"]["traffic"] == {"rx_mbit": 1} and "link" not in status["x"]
-    assert json.loads((tmp_path / "links.json").read_text())["version"] == 1
+    assert status["pc"]["link"]["traffic"]["rx_mbit"] == 1 and "link" not in status["x"]
+    assert json.loads((tmp_path / "links.json").read_text())["version"] == 2
 
 
 def test_node_for_ip(tmp_path):

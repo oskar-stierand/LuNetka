@@ -43,6 +43,7 @@ class Secrets:
     # alert channels: {"ntfy": {"url", "token"}, "telegram": {"bot_token", "chat_id"},
     # "webhook": {"url"}}; see backend/alerts.py
     alerts: dict[str, dict[str, str]] = field(default_factory=dict)
+    snmp_community: str | None = None   # SNMP v2c read community; None = "public"
 
 
 def _atomic_write(path: Path, text: str, mode: int | None = None) -> None:
@@ -124,8 +125,10 @@ class Store:
         al = data.get("alerts") or {}
         alerts = {k: {kk: str(vv) for kk, vv in v.items() if vv}
                   for k, v in al.items() if isinstance(v, dict)} if isinstance(al, dict) else {}
+        sn = data.get("snmp") or {}
         return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
-                       truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts)
+                       truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts,
+                       snmp_community=str(sn["community"]) if isinstance(sn, dict) and sn.get("community") else None)
 
     def load_secrets(self) -> Secrets:
         """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
@@ -137,6 +140,7 @@ class Store:
             truenas_url=f.truenas_url or env("TRUENAS_URL") or None,
             truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
             alerts=f.alerts,
+            snmp_community=f.snmp_community or env("SNMP_COMMUNITY") or None,
         )
 
     def save_secrets(self, s: Secrets) -> None:
@@ -144,6 +148,7 @@ class Store:
             "home_assistant": {"url": s.ha_url, "token": s.ha_token},
             "truenas": {"url": s.truenas_url, "api_key": s.truenas_key},
             "alerts": {k: {kk: vv for kk, vv in v.items() if vv} for k, v in s.alerts.items()},
+            "snmp": {"community": s.snmp_community},
         }
         data = {k: {kk: vv for kk, vv in v.items() if vv} for k, v in data.items()}
         data = {k: v for k, v in data.items() if v}

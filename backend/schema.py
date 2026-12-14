@@ -83,6 +83,9 @@ MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas")
 class Link(_Model):
     kind: LinkKind = "cable"
     label: str | None = None
+    # switch port of this link (ifName like "Gi1/0/5", ifDescr, or ifIndex): read
+    # over SNMP from the parent if it has `snmp`, else from this node
+    port: str | None = Field(default=None, max_length=64)
 
 
 class ExtraLink(_Model):
@@ -112,6 +115,8 @@ class Node(_Model):
     fields: dict[str, str] = Field(default_factory=dict)  # shown in the detail drawer
     monitor: Monitor | None = None  # omitted = static element
     tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
+    snmp: bool = False              # managed switch/router: read port speeds and traffic over SNMP v2c
+    iperf3: bool = False            # runs `iperf3 -s`: LuNeta can measure the link to it
 
 
 # ---------------------------------------------------------------- alerts
@@ -219,6 +224,9 @@ def semantic_issues(cfg: Config) -> list[Issue]:
         if m is not None and m.type in ("ping", "tailscale") and not (
                 m.target or n.address or (m.type == "tailscale" and n.tailscale)):
             issues.append(Issue("monitor_needs_target", f"{p}.monitor", node=n.id, monitor=m.type))
+        for feature in ("snmp", "iperf3"):
+            if getattr(n, feature) and not n.address:
+                issues.append(Issue("feature_needs_address", f"{p}.{feature}", node=n.id, feature=feature))
 
     # cycles in parent chains
     reported: set[str] = set()

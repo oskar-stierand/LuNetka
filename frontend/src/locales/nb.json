@@ -36,7 +36,12 @@
     "src_upnp_wan": "ruterens internettlinje (UPnP)",
     "src_browser": "nettlesertest, måler hele veien til LuNeta",
     "src_ping_slope": "grovt anslag fra ping-tider, bare til sammenligning",
-    "src_upnp": "ruterens tellere (UPnP)"
+    "src_upnp": "ruterens tellere (UPnP)",
+    "src_snmp": "svitsjport (SNMP)",
+    "src_truenas": "nettverkskortet til NAS-en (TrueNAS-API)",
+    "src_iperf3": "iperf3 mellom LuNeta og enheten",
+    "iperf3_run": "Mål med iperf3",
+    "iperf3_hint": "Kjører iperf3 mot serveren på denne enheten noen sekunder i hver retning."
   },
   "state": {
     "online": "tilkoblet",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Vent {seconds} s før neste test.",
     "speedtest_unknown": "Testen gikk ut. Prøv igjen.",
     "speedtest_too_large": "Opplastingen var større enn tillatt.",
-    "speedtest_failed": "Testen mislyktes."
+    "speedtest_failed": "Testen mislyktes.",
+    "snmp_timeout": "{switch} svarte ikke over SNMP (feil adresse eller community, eller SNMP er av)",
+    "snmp_error": "{switch} returnerte en SNMP-feil",
+    "snmp_bad_response": "{switch} sendte et SNMP-svar LuNeta ikke forstår",
+    "snmp_port_not_found": "port {port} ble ikke funnet på {switch}",
+    "snmp_port_down": "port {port} på {switch} er frakoblet",
+    "snmp_partial": "noen svitsjporter kunne ikke leses",
+    "truenas_no_speed": "TrueNAS oppgir ikke hastigheten til nettverkskortet",
+    "iperf3_missing": "iperf3 er ikke installert der LuNeta kjører",
+    "iperf3_failed": "iperf3 mislyktes: {error}",
+    "iperf3_busy": "En annen iperf3-måling kjører.",
+    "iperf3_not_enabled": "Denne enheten er ikke satt opp med iperf3-server."
   },
   "setup": {
     "title": "Velkommen til LuNeta",
@@ -154,7 +170,8 @@
     "scan_running": "Et søk pågår allerede. Vent til det er ferdig.",
     "scan_failed": "Søket mislyktes.",
     "field_required": "Enheten «{node}»: verdien «{field}» mangler.",
-    "alert_ha_service_missing": "Varsler via Home Assistant trenger en notify-tjeneste (Innstillinger → Varsler)."
+    "alert_ha_service_missing": "Varsler via Home Assistant trenger en notify-tjeneste (Innstillinger → Varsler).",
+    "feature_needs_address": "{node}: {feature} trenger enhetens adresse"
   },
   "common": {
     "back": "Tilbake",
@@ -207,7 +224,9 @@
     "ha_hint": "Lar LuNeta lese tilstanden til enhver Home Assistant-entitet. Token: HA-profilen din → Sikkerhet → Langtidstilgangstokener.",
     "tn_hint": "Lar LuNeta sjekke TrueNAS og vise versjonen. API-nøkkel: TrueNAS → Innstillinger → API Keys.",
     "verify_tls": "Kontroller HTTPS-sertifikatet (slå av for et selvsignert sertifikat)",
-    "keep": "lagret — la stå tomt for å beholde"
+    "keep": "lagret — la stå tomt for å beholde",
+    "snmp_hint": "Lesebeskyttet SNMP v2c-community for administrerbare svitsjer (porthastighet og trafikk). Tom = «public».",
+    "snmp_community": "Community"
   },
   "wizard": {
     "progress": "Trinn {step} av {total}",
@@ -375,7 +394,16 @@
     "entity_now": "nå: {state}",
     "entities_loading": "Laster entiteter fra Home Assistant…",
     "entities_unavailable": "Kan ikke liste entiteter: {reason}. Du kan fortsatt skrive inn entitets-ID-en.",
-    "entities_hint": "Begynn å skrive: {count} entiteter fra Home Assistant."
+    "entities_hint": "Begynn å skrive: {count} entiteter fra Home Assistant.",
+    "link_label_hint": "Hastigheten kan utelates; LuNeta fyller den inn hvis den kan finne den.",
+    "link_port": "Svitsjport",
+    "link_port_hint": "Port på {name} (navn som Gi1/0/5, eller nummer); hastighet og trafikk leses over SNMP.",
+    "link_port_hint_self": "Porten på denne enheten som går til forelderen; hastighet og trafikk leses over SNMP.",
+    "snmp": "Administrerbar svitsj / ruter: les porthastighet og trafikk over SNMP",
+    "snmp_hint": "SNMP v2c, bare lesing. Sett community under Integrasjoner (standard «public»), og oppgi porten på hver tilkoblet enhet.",
+    "iperf3": "Kjører en iperf3-server",
+    "iperf3_hint": "Når iperf3 -s kjører på enheten, kan en innlogget bruker måle forbindelsen fra enhetsdetaljene.",
+    "clear_snmp": "Fjern SNMP-community"
   },
   "discover": {
     "find": "Finn enheter i nettverket",

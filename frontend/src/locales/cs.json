@@ -36,7 +36,12 @@
     "src_upnp_wan": "internetová přípojka routeru (UPnP)",
     "src_browser": "test z prohlížeče, měří celou cestu k LuNetě",
     "src_ping_slope": "≈ orientační odhad z doby pingu, jen pro porovnání",
-    "src_upnp": "čítače routeru (UPnP)"
+    "src_upnp": "čítače routeru (UPnP)",
+    "src_snmp": "port switche (SNMP)",
+    "src_truenas": "síťová karta NASu (TrueNAS API)",
+    "src_iperf3": "iperf3 mezi LuNetou a zařízením",
+    "iperf3_run": "Změřit přes iperf3",
+    "iperf3_hint": "Spustí iperf3 proti serveru na tomto zařízení na pár sekund v každém směru."
   },
   "state": {
     "online": "online",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Před dalším měřením počkejte {seconds} s.",
     "speedtest_unknown": "Měření vypršelo. Zkuste to znovu.",
     "speedtest_too_large": "Odesílaná data byla větší, než je povoleno.",
-    "speedtest_failed": "Měření selhalo."
+    "speedtest_failed": "Měření selhalo.",
+    "snmp_timeout": "{switch} neodpověděl přes SNMP (špatná adresa nebo komunita, nebo je SNMP vypnuté)",
+    "snmp_error": "{switch} vrátil chybu SNMP",
+    "snmp_bad_response": "{switch} poslal odpověď SNMP, které LuNeta nerozumí",
+    "snmp_port_not_found": "port {port} se na zařízení {switch} nenašel",
+    "snmp_port_down": "port {port} na zařízení {switch} je odpojený",
+    "snmp_partial": "některé porty switche se nepodařilo přečíst",
+    "truenas_no_speed": "TrueNAS neuvádí rychlost své síťové karty",
+    "iperf3_missing": "iperf3 není nainstalovaný tam, kde běží LuNeta",
+    "iperf3_failed": "iperf3 selhal: {error}",
+    "iperf3_busy": "Právě běží jiné měření iperf3.",
+    "iperf3_not_enabled": "U tohoto zařízení není nastavený server iperf3."
   },
   "setup": {
     "title": "Vítejte v LuNetě",
@@ -154,7 +170,8 @@
     "scan_running": "Hledání už běží. Počkejte, až doběhne.",
     "scan_failed": "Hledání selhalo.",
     "field_required": "Zařízení „{node}“: chybí hodnota „{field}“.",
-    "alert_ha_service_missing": "Upozornění přes Home Assistant potřebují notify službu (Nastavení → Upozornění)."
+    "alert_ha_service_missing": "Upozornění přes Home Assistant potřebují notify službu (Nastavení → Upozornění).",
+    "feature_needs_address": "{node}: {feature} potřebuje adresu zařízení"
   },
   "common": {
     "back": "Zpět",
@@ -207,7 +224,9 @@
     "ha_hint": "LuNeta pak může číst stav libovolné entity Home Assistantu. Token: váš profil v HA → Zabezpečení → Dlouhodobé přístupové tokeny.",
     "tn_hint": "LuNeta pak může kontrolovat váš TrueNAS a ukazovat jeho verzi. API klíč: TrueNAS → Settings → API Keys.",
     "verify_tls": "Ověřovat HTTPS certifikát (vypněte u vlastního certifikátu)",
-    "keep": "uloženo — nechte prázdné, zůstane"
+    "keep": "uloženo — nechte prázdné, zůstane",
+    "snmp_hint": "Komunita SNMP v2c jen pro čtení pro spravovatelné switche (rychlost a provoz portů). Prázdné = „public“.",
+    "snmp_community": "Komunita"
   },
   "wizard": {
     "progress": "Krok {step} z {total}",
@@ -375,7 +394,16 @@
     "entity_now": "teď: {state}",
     "entities_loading": "Načítám entity z Home Assistantu…",
     "entities_unavailable": "Entity nejde načíst: {reason}. ID entity můžete i tak napsat ručně.",
-    "entities_hint": "Začněte psát: {count} entit z vašeho Home Assistantu."
+    "entities_hint": "Začněte psát: {count} entit z vašeho Home Assistantu.",
+    "link_label_hint": "Rychlost nemusíte psát, LuNeta ji doplní, pokud ji umí zjistit.",
+    "link_port": "Port switche",
+    "link_port_hint": "Port na zařízení {name} (název jako Gi1/0/5, nebo číslo); rychlost a provoz se čtou přes SNMP.",
+    "link_port_hint_self": "Port tohoto zařízení, který vede k nadřazenému; rychlost a provoz se čtou přes SNMP.",
+    "snmp": "Spravovatelný switch / router: číst rychlost a provoz portů přes SNMP",
+    "snmp_hint": "SNMP v2c, jen pro čtení. Komunitu nastavte v Integracích (výchozí „public“) a u každého připojeného zařízení zadejte port.",
+    "iperf3": "Běží na něm server iperf3",
+    "iperf3_hint": "Když na zařízení běží iperf3 -s, přihlášený uživatel může v detailu zařízení změřit spojení k němu.",
+    "clear_snmp": "Odebrat SNMP komunitu"
   },
   "discover": {
     "find": "Najít zařízení v síti",

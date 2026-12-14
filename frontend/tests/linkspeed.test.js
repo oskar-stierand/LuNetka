@@ -69,3 +69,14 @@ test('speed test helpers', () => {
   assert.equal(uploadSize(null, 3, 2e6, 300e6), 2e6);
   assert.equal(uploadSize(10_000, 3, 2e6, 298e6), 298e6);
 });
+
+test('flow follows real traffic where counters exist', () => {
+  const busy = flowSeconds({ kind: 'cable', label: '1 Gbit', traffic: 900 });
+  const quiet = flowSeconds({ kind: 'cable', label: '1 Gbit', traffic: 0.5 });
+  const idle = flowSeconds({ kind: 'cable', label: '1 Gbit', traffic: 0 });
+  assert.ok(busy < quiet && quiet < idle, `${busy} < ${quiet} < ${idle}`);
+  assert.equal(idle, 3.2);
+  assert.equal(flowSeconds({ kind: 'cable', traffic: 5000 }), 0.35);
+  const out = withLinkLabels([{ a: 'r', b: 'pc' }], { pc: { link: { traffic: { rx_mbit: 40, tx_mbit: 3 } } } }, () => true, t);
+  assert.equal(out[0].traffic, 40);
+});

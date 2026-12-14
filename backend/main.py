@@ -24,6 +24,7 @@ Admin (session cookie + `X-LuNeta: 1` header):
     POST    /api/admin/integrations/test
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
+    POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
 
 Environment:
     DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite and links.json live (default ./data, /data in Docker)
@@ -126,7 +127,7 @@ class Runtime:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
         # link speeds: background work is only started here, never awaited
-        await self.linkspeed.refresh(cfg, status, ctx.client)
+        await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)
         self.status = status
         await self.alerts.observe(cfg, status)
@@ -533,7 +534,8 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
         al = s.alerts
         ntfy, tg, wh = al.get("ntfy") or {}, al.get("telegram") or {}, al.get("webhook") or {}
         hook = urlsplit(wh.get("url") or "")
-        return {"home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
+        return {"snmp": {"community_set": bool(s.snmp_community)},
+                "home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
                 "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
                 # the ntfy topic URL and the Telegram chat id are shown (the user needs them
                 # to subscribe); tokens and the webhook URL (often a credential itself) are not
@@ -575,6 +577,9 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
                 setattr(cur, attr, str(value).strip() or None)
         if isinstance(data.get("alerts"), dict):
             cur.alerts = merge_alert_secrets(cur.alerts, data["alerts"])
+        community = (data.get("snmp") or {}).get("community") if isinstance(data.get("snmp"), dict) else None
+        if community is not None:
+            cur.snmp_community = str(community).strip() or None
         store.save_secrets(cur)
         return secrets_view(store.load_secrets())
 
@@ -633,6 +638,19 @@ def create_app(store: Store | None = None, start_polling: bool = True) -> FastAP
             out.append({"id": eid, "name": str(name)[:120], "state": str(e.get("state", ""))[:40]})
         out.sort(key=lambda x: x["id"])
         return {"available": True, "entities": out}
+
+    @app.post("/api/admin/iperf3/{node_id}", dependencies=[Depends(admin)])
+    async def admin_iperf3(node_id: str):
+        cfg = runtime.loaded.config
+        node = cfg.node_map().get(node_id) if cfg else None
+        if node is None:
+            raise HTTPException(404, "node not found")
+        if not node.iperf3 or not node.address:
+            return JSONResponse({"reason": "iperf3_not_enabled", "params": {}}, status_code=409)
+        res = await runtime.linkspeed.measure_iperf3(node_id, node.address.strip())
+        if node_id in runtime.status:
+            runtime.status[node_id]["link"] = runtime.linkspeed.view(node_id)
+        return res
 
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,

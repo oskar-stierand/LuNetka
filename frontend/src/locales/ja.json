@@ -36,7 +36,12 @@
     "src_upnp_wan": "ルーターのインターネット回線（UPnP）",
     "src_browser": "ブラウザーからのテスト。LuNetaまでの経路全体を測定",
     "src_ping_slope": "pingの応答時間からの大まかな推定（比較用）",
-    "src_upnp": "ルーターのカウンター（UPnP）"
+    "src_upnp": "ルーターのカウンター（UPnP）",
+    "src_snmp": "スイッチのポート（SNMP）",
+    "src_truenas": "NASのネットワークカード（TrueNAS API）",
+    "src_iperf3": "LuNetaとデバイス間のiperf3",
+    "iperf3_run": "iperf3で測定",
+    "iperf3_hint": "このデバイスのサーバーに対してiperf3を各方向数秒ずつ実行します。"
   },
   "state": {
     "online": "オンライン",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "次の測定まで {seconds} 秒お待ちください。",
     "speedtest_unknown": "測定の有効期限が切れました。もう一度お試しください。",
     "speedtest_too_large": "アップロードが許容サイズを超えました。",
-    "speedtest_failed": "測定に失敗しました。"
+    "speedtest_failed": "測定に失敗しました。",
+    "snmp_timeout": "{switch} がSNMPに応答しません（アドレスかコミュニティが誤っているか、SNMPが無効）",
+    "snmp_error": "{switch} がSNMPエラーを返しました",
+    "snmp_bad_response": "{switch} からLuNetaが解釈できないSNMP応答がありました",
+    "snmp_port_not_found": "{switch} にポート {port} が見つかりません",
+    "snmp_port_down": "{switch} のポート {port} はリンクダウンしています",
+    "snmp_partial": "一部のスイッチポートを読み取れませんでした",
+    "truenas_no_speed": "TrueNASはネットワークカードの速度を報告していません",
+    "iperf3_missing": "LuNetaの実行環境にiperf3がインストールされていません",
+    "iperf3_failed": "iperf3 が失敗しました: {error}",
+    "iperf3_busy": "別のiperf3測定が実行中です。",
+    "iperf3_not_enabled": "このデバイスはiperf3サーバーとして設定されていません。"
   },
   "setup": {
     "title": "LuNeta へようこそ",
@@ -154,7 +170,8 @@
     "scan_running": "すでに検索中です。終了するまでお待ちください。",
     "scan_failed": "検索に失敗しました。",
     "field_required": "デバイス「{node}」: 「{field}」の値がありません。",
-    "alert_ha_service_missing": "Home Assistant 経由の通知には notify サービスが必要です（設定 → 通知）。"
+    "alert_ha_service_missing": "Home Assistant 経由の通知には notify サービスが必要です（設定 → 通知）。",
+    "feature_needs_address": "{node}: {feature} にはデバイスのアドレスが必要です"
   },
   "common": {
     "back": "戻る",
@@ -207,7 +224,9 @@
     "ha_hint": "LuNeta が Home Assistant の任意のエンティティの状態を読み取れるようにします。トークン: HA のプロフィール → セキュリティ → 長期アクセストークン。",
     "tn_hint": "LuNeta が TrueNAS を確認し、バージョンを表示できるようにします。API キー: TrueNAS → 設定 → API Keys。",
     "verify_tls": "HTTPS 証明書を検証する (自己署名証明書の場合はオフ)",
-    "keep": "保存済み — 変更しない場合は空欄のまま"
+    "keep": "保存済み — 変更しない場合は空欄のまま",
+    "snmp_hint": "マネージドスイッチ用の読み取り専用SNMP v2cコミュニティ（ポートの速度とトラフィック）。空欄は「public」。",
+    "snmp_community": "コミュニティ"
   },
   "wizard": {
     "progress": "ステップ {step} / {total}",
@@ -375,7 +394,16 @@
     "entity_now": "現在: {state}",
     "entities_loading": "Home Assistant からエンティティを読み込み中…",
     "entities_unavailable": "エンティティを一覧表示できません: {reason}。エンティティ ID を直接入力することもできます。",
-    "entities_hint": "入力してください: Home Assistant のエンティティ {count} 件。"
+    "entities_hint": "入力してください: Home Assistant のエンティティ {count} 件。",
+    "link_label_hint": "速度は省略できます。LuNetaが取得できれば自動で補います。",
+    "link_port": "スイッチのポート",
+    "link_port_hint": "{name} のポート（Gi1/0/5 のような名前、または番号）。速度とトラフィックはSNMPで取得します。",
+    "link_port_hint_self": "このデバイスの上位機器へつながるポート。速度とトラフィックはSNMPで取得します。",
+    "snmp": "マネージドスイッチ / ルーター：ポートの速度とトラフィックをSNMPで取得",
+    "snmp_hint": "SNMP v2c、読み取り専用。統合でコミュニティを設定し（既定は「public」）、接続された各デバイスでポートを入力します。",
+    "iperf3": "iperf3サーバーが動作中",
+    "iperf3_hint": "デバイスで iperf3 -s が動いていれば、ログイン中のユーザーはデバイス詳細から接続を測定できます。",
+    "clear_snmp": "SNMPコミュニティを削除"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",

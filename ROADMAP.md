@@ -195,11 +195,17 @@ automatika jen doplní, co chybí.
       různé velikosti, jen u zařízení hlídaných pingem, jednou za 30 minut.
       Nikdy nepřebije domluvenou ani naměřenou rychlost. Nad ~400 Mbit a přes
       Wi-Fi obvykle nic neukáže.
-- [ ] TrueNAS: rychlost síťovek přes API (až budou zadané přístupové údaje)
-- [ ] Spravovatelné switche přes SNMP: rychlost a provoz portů (navazuje na
-      fázi 5)
-- [ ] Volitelně iperf3 k zařízením, na kterých běží server
-- [ ] Animace toku podle skutečného provozu (kde jsou čítače)
+- [x] TrueNAS: rychlost síťovky NASu přes API (jen když jsou zadané přístupové
+      údaje; bridge / VLAN / LAGG se dohledají přes členy). Na skutečném
+      TrueNASu zatím neověřeno, klíč v LuNetě není.
+- [x] Spravovatelné switche přes SNMP v2c: rychlost a provoz portů (u zařízení
+      se zadá port switche, komunita v Integracích). Vlastní SNMP klient bez
+      závislostí, ověřený proti net-snmp a falešnému switchi; skutečný
+      spravovatelný switch v síti zatím není.
+- [x] Volitelně iperf3 k zařízením, na kterých běží server (tlačítko v detailu
+      zařízení pro přihlášené; iperf3 je v Docker image)
+- [x] Animace toku podle skutečného provozu (kde jsou čítače: UPnP routeru,
+      porty switche)
 
 ## Fáze 9: Zveřejnění
 

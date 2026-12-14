@@ -36,7 +36,12 @@
     "src_upnp_wan": "reitittimen internetyhteys (UPnP)",
     "src_browser": "selaintesti, mittaa koko reitin LuNetaan",
     "src_ping_slope": "karkea arvio ping-ajoista, vain vertailuun",
-    "src_upnp": "reitittimen laskurit (UPnP)"
+    "src_upnp": "reitittimen laskurit (UPnP)",
+    "src_snmp": "kytkimen portti (SNMP)",
+    "src_truenas": "NAS:n verkkokortti (TrueNAS API)",
+    "src_iperf3": "iperf3 LuNetan ja laitteen välillä",
+    "iperf3_run": "Mittaa iperf3:lla",
+    "iperf3_hint": "Ajaa iperf3:n tämän laitteen palvelinta vastaan muutaman sekunnin kumpaankin suuntaan."
   },
   "state": {
     "online": "online",
@@ -123,7 +128,18 @@
     "speedtest_cooldown": "Odota {seconds} s ennen seuraavaa mittausta.",
     "speedtest_unknown": "Mittaus vanheni. Yritä uudelleen.",
     "speedtest_too_large": "Lähetys oli sallittua suurempi.",
-    "speedtest_failed": "Mittaus epäonnistui."
+    "speedtest_failed": "Mittaus epäonnistui.",
+    "snmp_timeout": "{switch} ei vastannut SNMP:llä (väärä osoite tai yhteisö, tai SNMP pois päältä)",
+    "snmp_error": "{switch} palautti SNMP-virheen",
+    "snmp_bad_response": "{switch} lähetti SNMP-vastauksen, jota LuNeta ei ymmärrä",
+    "snmp_port_not_found": "porttia {port} ei löytynyt laitteesta {switch}",
+    "snmp_port_down": "portti {port} laitteessa {switch} on irti",
+    "snmp_partial": "joitakin kytkimen portteja ei voitu lukea",
+    "truenas_no_speed": "TrueNAS ei kerro verkkokorttinsa nopeutta",
+    "iperf3_missing": "iperf3 ei ole asennettu siellä, missä LuNeta toimii",
+    "iperf3_failed": "iperf3 epäonnistui: {error}",
+    "iperf3_busy": "Toinen iperf3-mittaus on käynnissä.",
+    "iperf3_not_enabled": "Tälle laitteelle ei ole asetettu iperf3-palvelinta."
   },
   "setup": {
     "title": "Tervetuloa LuNetaan",
@@ -154,7 +170,8 @@
     "scan_running": "Haku on jo käynnissä. Odota, että se päättyy.",
     "scan_failed": "Haku epäonnistui.",
     "field_required": "Laite ”{node}”: arvo ”{field}” puuttuu.",
-    "alert_ha_service_missing": "Hälytykset Home Assistantin kautta tarvitsevat notify-palvelun (Asetukset → Hälytykset)."
+    "alert_ha_service_missing": "Hälytykset Home Assistantin kautta tarvitsevat notify-palvelun (Asetukset → Hälytykset).",
+    "feature_needs_address": "{node}: {feature} tarvitsee laitteen osoitteen"
   },
   "common": {
     "back": "Takaisin",
@@ -207,7 +224,9 @@
     "ha_hint": "Antaa LuNetan lukea minkä tahansa Home Assistant -entiteetin tilan. Tunnus: HA-profiilisi → Suojaus → Pitkäikäiset käyttöoikeustunnukset.",
     "tn_hint": "Antaa LuNetan tarkistaa TrueNASin ja näyttää sen version. API-avain: TrueNAS → Asetukset → API Keys.",
     "verify_tls": "Tarkista HTTPS-varmenne (poista käytöstä itse allekirjoitetulla varmenteella)",
-    "keep": "tallennettu — jätä tyhjäksi säilyttääksesi"
+    "keep": "tallennettu — jätä tyhjäksi säilyttääksesi",
+    "snmp_hint": "Vain luku -SNMP v2c -yhteisö hallittaville kytkimille (porttien nopeus ja liikenne). Tyhjä = ”public”.",
+    "snmp_community": "Yhteisö"
   },
   "wizard": {
     "progress": "Vaihe {step}/{total}",
@@ -375,7 +394,16 @@
     "entity_now": "nyt: {state}",
     "entities_loading": "Ladataan entiteettejä Home Assistantista…",
     "entities_unavailable": "Entiteettejä ei voi luetella: {reason}. Voit silti kirjoittaa entiteetin tunnuksen.",
-    "entities_hint": "Ala kirjoittaa: {count} entiteettiä Home Assistantistasi."
+    "entities_hint": "Ala kirjoittaa: {count} entiteettiä Home Assistantistasi.",
+    "link_label_hint": "Nopeuden voi jättää pois; LuNeta täydentää sen, jos saa sen selville.",
+    "link_port": "Kytkimen portti",
+    "link_port_hint": "Portti laitteessa {name} (nimi kuten Gi1/0/5 tai numero); nopeus ja liikenne luetaan SNMP:llä.",
+    "link_port_hint_self": "Tämän laitteen portti, joka vie ylempään laitteeseen; nopeus ja liikenne luetaan SNMP:llä.",
+    "snmp": "Hallittava kytkin / reititin: lue porttien nopeus ja liikenne SNMP:llä",
+    "snmp_hint": "SNMP v2c, vain luku. Aseta yhteisö Integraatioissa (oletus ”public”) ja anna portti jokaiselle siihen kytketylle laitteelle.",
+    "iperf3": "Ajaa iperf3-palvelinta",
+    "iperf3_hint": "Kun laitteessa toimii iperf3 -s, kirjautunut käyttäjä voi mitata yhteyden laitteen tiedoista.",
+    "clear_snmp": "Poista SNMP-yhteisö"
   },
   "discover": {
     "find": "Etsi laitteita verkosta",

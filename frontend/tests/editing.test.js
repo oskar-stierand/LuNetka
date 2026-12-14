@@ -81,3 +81,13 @@ test('monitorProblem: HA needs an entity, HTTP a URL', () => {
   assert.equal(monitorProblem({ type: 'http', url: 'https://nas.local:8443/x' }), null);
   assert.equal(monitorProblem({ type: 'ping' }), null);
 });
+
+test('cleanNode keeps the switch port and SNMP / iperf3 only with an address', async () => {
+  const { cleanNode } = await import('../src/lib/editing.js');
+  const n = cleanNode({ id: 'pc', name: 'PC', parent: 'sw', link: { kind: 'cable', label: '', port: ' Gi1/0/5 ' },
+    snmp: true, iperf3: true, address: '10.0.0.5' });
+  assert.deepEqual(n.link, { kind: 'cable', port: 'Gi1/0/5' });
+  assert.ok(n.snmp && n.iperf3);
+  const bare = cleanNode({ id: 'x', name: 'X', parent: 'sw', link: { kind: 'cable', port: '' }, snmp: true });
+  assert.ok(!('port' in bare.link) && !bare.snmp);
+});

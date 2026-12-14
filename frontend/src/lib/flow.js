@@ -10,9 +10,17 @@ export function speedMbit(label) {
   return n * { k: 0.001, m: 1, g: 1000 }[m[2].toLowerCase()];
 }
 
+const clampSeconds = (s, hi = 2.4) => Math.round(Math.min(hi, Math.max(0.35, s)) * 100) / 100;
+
 /** Seconds for one dash period of the flow: faster links flow faster.
- *  Gigabit ~0.45 s, Wi-Fi (no speed given) in the middle, 100 Mbit ~1.3 s. */
+ *  Gigabit ~0.45 s, Wi-Fi (no speed given) in the middle, 100 Mbit ~1.3 s.
+ *  Where real traffic is known (edge.traffic, Mbit/s from router / switch
+ *  counters) the flow follows it instead: busy lines run, idle ones crawl. */
 export function flowSeconds(edge) {
+  if (edge.traffic != null) {
+    // 1000 Mbit/s → 0.35 s, 100 → 0.75, 10 → 1.6, 1 → 2.45, idle → 3.2
+    return clampSeconds(2.45 - 0.85 * Math.log10(Math.max(edge.traffic, 0.1)), 3.2);
+  }
   const mbit = edge.speed ?? speedMbit(edge.label); // edge.speed: automatic link speed (linkspeed.js)
   if (mbit != null) {
     // log scale: 1000 → 0.45, 100 → 1.3, 10 → 2.15; clamped
