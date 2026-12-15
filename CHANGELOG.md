@@ -80,7 +80,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-15 09:37: Device form: "States that mean down" for Home Assistant checks (this commit)
+## 2026-12-15 09:54: Version 0.6.1 (this commit, tag `v0.6.1`)
+
+**What changed**
+- Version 0.6.1 in `frontend/package.json` and the lock; the fixed-tag
+  examples in `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the
+  README say `:0.6.1`.
+
+**What 0.6.1 contains since 0.6.0**
+- Port scan: Tailscale's whois page is recognised as Tailscale instead of
+  TrueNAS (it echoes the scanning device's name); names for go2rtc (18555)
+  and LLMNR (5355) (`58caef4`).
+- Device form: "States that mean down" for Home Assistant checks, so a siren
+  that is simply off is not an outage (`2cf83f1`).
+
+**Why**
+- The user's NAS runs `:latest`, which only moves with a version tag; both
+  fixes came from using LuNeta on the NAS. Patch version: fixes and a small
+  form field, no change to the config format.
+
+**Verified**
+- pytest 285, npm test 74, check:i18n (12 locales), build OK.
+- Not verified yet: the image on the NAS (restart the app to pull it).
+
+## 2026-12-15 09:37: Device form: "States that mean down" for Home Assistant checks (`2cf83f1`)
 
 **What changed**
 
