@@ -1,6 +1,6 @@
 <script>
   import { t } from '../../lib/i18n.svelte.js';
-  import { MONITOR_TYPES, monitorProblem, newMonitor } from '../../lib/editing.js';
+  import { HA_DOWN_STATES, MONITOR_TYPES, isDownState, monitorProblem, newMonitor } from '../../lib/editing.js';
   import { api } from '../../lib/api.js';
 
   /** monitor: form object or null; address: node address (default target);
@@ -67,6 +67,11 @@
     {:else if entities === null}<small>{t('settings.entities_loading')}</small>
     {:else if entitiesError}<small>{t('settings.entities_unavailable', { reason: t(`reason.${entitiesError}`, { integration: 'Home Assistant', status: '' }) })}</small>
     {:else}<small>{t('settings.entities_hint', { count: entities.length })}</small>{/if}
+  </label>
+  <label class="field"><span>{t('settings.down_states')}</span>
+    <input class="input" bind:value={monitor.down_states} placeholder={HA_DOWN_STATES.join(', ')} autocomplete="off" />
+    {#if picked && isDownState(picked.state, monitor.down_states)}<small class="bad">{t('settings.down_states_match', { state: picked.state })}</small>
+    {:else}<small>{t('settings.down_states_hint')}</small>{/if}
   </label>
   <label class="check"><input type="checkbox" bind:checked={monitor.verify_tls} />{t('integrations.verify_tls')}</label>
 {:else if monitor?.type === 'truenas'}

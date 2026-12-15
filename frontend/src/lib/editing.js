@@ -3,12 +3,20 @@
 export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas'];
 
 /** Default monitor of a given type (what the form starts with). */
+/** The backend's default (schema.HomeAssistantMonitor.down_states). */
+export const HA_DOWN_STATES = ['unavailable', 'unknown', 'off', 'none'];
+
+/** Is this entity state one the check counts as down? `downStates`: the form's comma list. */
+export const isDownState = (state, downStates) =>
+  String(downStates || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+    .includes(String(state ?? 'none').toLowerCase());
+
 export function newMonitor(type) {
   switch (type) {
     case 'ping': return { type, target: '', port: '', timeout: 2 };
     case 'http': return { type, url: 'http://', timeout: 5, max_status: 400, verify_tls: true };
     case 'tailscale': return { type, target: '' };
-    case 'home_assistant': return { type, entity: '', verify_tls: true };
+    case 'home_assistant': return { type, entity: '', down_states: HA_DOWN_STATES.join(', '), verify_tls: true };
     case 'truenas': return { type, verify_tls: true };
     default: return null;
   }

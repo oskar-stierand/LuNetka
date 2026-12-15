@@ -80,7 +80,47 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 23:27: Port scan: Tailscale's whois page is not TrueNAS; names for go2rtc and LLMNR (this commit)
+## 2026-12-15 09:37: Device form: "States that mean down" for Home Assistant checks (this commit)
+
+**What changed**
+
+- `frontend/src/components/settings/MonitorFields.svelte`: a Home Assistant
+  check has a new field, "States that mean down", a comma-separated list
+  prefilled with the backend default (`unavailable, unknown, off, none`).
+  When the picked entity's current state is in the list, the hint turns red:
+  "“off” is in the list, so the device would show as down now".
+- `frontend/src/lib/editing.js`: `HA_DOWN_STATES` (the backend default) and
+  `isDownState()`; a new Home Assistant check starts with the default list,
+  so the user sees what counts as down.
+- Translations in all 12 locales (`settings.down_states`, `_hint`, `_match`).
+- `frontend/tests/editing.test.js`: the default and the matching.
+
+**Why**
+
+- The user checks the Tapo H200 hub through Home Assistant, and its natural
+  entity is a siren whose normal state is `off`. The backend has supported
+  `down_states` since phase 1, but the form had no field for it, so the
+  default list (with `off`) applied and a quiet siren meant "down". The only
+  workaround was picking an entity that is never `off`. Showing the list also
+  tells the user what LuNeta treats as an outage.
+- Prefilled rather than empty: an empty field falls back to the default
+  anyway, and a visible default is easier to edit than a hidden one.
+
+**Verified**
+
+- npm test (74), check:i18n (12 locales), build, pytest (285).
+- In the browser on a test server (copy of the config, port 8093): Tapo H200
+  switched to Home Assistant shows the field with the default; changed to
+  "unavailable, unknown" and saved, config.yaml got
+  `down_states: [unavailable, unknown]`. The red hint needs the entity list
+  from Home Assistant, which the test copy has no token for, so it was
+  checked by the unit test only.
+
+**Known limitations**
+
+- Clearing the field means the default list (with `off`) again, as before.
+
+## 2026-12-14 23:27: Port scan: Tailscale's whois page is not TrueNAS; names for go2rtc and LLMNR (`58caef4`)
 
 **What changed**
 

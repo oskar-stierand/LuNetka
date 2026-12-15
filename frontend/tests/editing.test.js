@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanMonitor, cleanNode, descendants, newMonitor, siteOf } from '../src/lib/editing.js';
+import { cleanMonitor, cleanNode, descendants, isDownState, newMonitor, siteOf } from '../src/lib/editing.js';
 
 test('cleanMonitor drops empty values and converts numbers', () => {
   assert.deepEqual(cleanMonitor({ type: 'ping', target: '', port: '443', timeout: '2' }), { type: 'ping', port: 443, timeout: 2 });
@@ -9,6 +9,16 @@ test('cleanMonitor drops empty values and converts numbers', () => {
   assert.equal(cleanMonitor(null), undefined);
   assert.equal(cleanMonitor({ type: '' }), undefined);
   assert.equal(newMonitor('none'), null);
+});
+
+test('Home Assistant down states: the default is shown and matched like the backend', () => {
+  const m = newMonitor('home_assistant');
+  assert.equal(m.down_states, 'unavailable, unknown, off, none');
+  assert.deepEqual(cleanMonitor({ ...m, entity: 'siren.hub' }).down_states, ['unavailable', 'unknown', 'off', 'none']);
+  assert.equal(isDownState('off', m.down_states), true);          // a quiet siren would count as down
+  assert.equal(isDownState('off', 'unavailable, unknown'), false); // ... until "off" is removed
+  assert.equal(isDownState('Unavailable', 'unavailable'), true);
+  assert.equal(isDownState(null, 'none'), true);
 });
 
 test('cleanNode for root and child nodes', () => {
