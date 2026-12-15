@@ -12,6 +12,7 @@ export const APP_NAMES = {
   uptime_kuma: 'Uptime Kuma', nginx_proxy_manager: 'Nginx Proxy Manager', traefik: 'Traefik', cockpit: 'Cockpit',
   webmin: 'Webmin', syncthing: 'Syncthing', qbittorrent: 'qBittorrent', transmission: 'Transmission',
   tplink: 'TP-Link', sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', lidarr: 'Lidarr', cups: 'CUPS', luneta: 'LuNeta',
+  tailscale: 'Tailscale', go2rtc: 'go2rtc',
 };
 
 export const appName = (code) => (code ? APP_NAMES[code] || code : '');

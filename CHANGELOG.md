@@ -80,7 +80,42 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-14 23:10: Version 0.6.0 (this commit, tag `v0.6.0`)
+## 2026-12-14 23:27: Port scan: Tailscale's whois page is not TrueNAS; names for go2rtc and LLMNR (this commit)
+
+**What changed**
+
+- `backend/portscan.py`: a new first app rule recognises Tailscale's whois
+  page ("This is my Tailscale device") as `tailscale`. Port 18555 is named
+  `webrtc` and recognised as `go2rtc` by its port; port 5355 is named
+  `llmnr`. Both ports are now in the common scan list.
+- `frontend/src/lib/ports.js`: product names for `tailscale` and `go2rtc`.
+- `tests/test_portscan.py`: a test for the whois page and the two ports.
+
+**Why**
+
+- The first real scan of Home Assistant (over its Tailscale address) showed
+  port 36931 as "TrueNAS". That port serves a Tailscale whois page, which
+  greets the device asking: "Your device is truenas". LuNeta runs on the NAS
+  named `truenas`, so it found its own hostname in the page and took the page
+  for a TrueNAS UI. The Tailscale rule comes first because this page contains
+  whatever name the scanning device has.
+- 18555 (go2rtc WebRTC, built into Home Assistant) and 5355 (LLMNR, from the
+  Samba add-on) showed as "?", so the user could not tell whether they were
+  fine.
+
+**Verified**
+
+- pytest 285 passed. The local `.venv` was missing `anthropic` (added to
+  requirements.txt by phase 6), so `pip install -r requirements.txt` was run.
+- npm test, check:i18n (12 locales) and build passed. No new UI strings:
+  product names are not translated.
+
+**Known limitations**
+
+- Port 36171 (an aiohttp server on a random port inside Home Assistant) is
+  still unnamed: which integration opens it is not visible from outside.
+
+## 2026-12-14 23:10: Version 0.6.0 (`326049a`, tag `v0.6.0`)
 
 **What changed**
 - Version 0.6.0 (`frontend/package.json` and lock; the image gets it from the

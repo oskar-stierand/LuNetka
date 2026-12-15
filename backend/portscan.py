@@ -54,14 +54,14 @@ SERVICES = {
     1400: "sonos", 1433: "mssql", 1880: "node-red", 1883: "mqtt", 1900: "upnp", 2049: "nfs",
     2375: "docker", 2376: "docker-tls", 3000: "http", 3001: "http", 3128: "http-proxy", 3306: "mysql",
     3389: "rdp", 3493: "nut", 4443: "https", 5000: "http", 5001: "https", 5060: "sip", 5222: "xmpp",
-    5357: "wsd", 5432: "postgresql", 5555: "adb", 5601: "http", 5900: "vnc", 6052: "http", 6379: "redis",
+    5355: "llmnr", 5357: "wsd", 5432: "postgresql", 5555: "adb", 5601: "http", 5900: "vnc", 6052: "http", 6379: "redis",
     6443: "kubernetes", 7000: "airplay", 7443: "https", 7878: "http", 8000: "http", 8001: "http",
     8006: "https", 8007: "https", 8008: "http", 8009: "chromecast", 8080: "http", 8081: "http",
     8083: "http", 8086: "influxdb", 8088: "http", 8089: "http", 8090: "http", 8096: "http", 8123: "http",
     8181: "http", 8200: "http", 8291: "winbox", 8384: "http", 8443: "https", 8448: "matrix",
     8686: "http", 8728: "routeros-api", 8880: "http", 8888: "http", 8920: "https", 8989: "http",
     9000: "http", 9001: "http", 9090: "http", 9091: "http", 9100: "jetdirect", 9200: "http",
-    9443: "https", 9696: "http", 10000: "http", 11211: "memcached", 25565: "minecraft", 27017: "mongodb",
+    9443: "https", 9696: "http", 10000: "http", 11211: "memcached", 18555: "webrtc", 25565: "minecraft", 27017: "mongodb",
     32400: "http", 49152: "upnp", 62078: "apple-lockdown",
 }
 COMMON_PORTS = tuple(sorted(SERVICES))
@@ -70,10 +70,13 @@ WEB_PORTS = {p for p, s in SERVICES.items() if s in ("http", "https", "http-prox
 # a port alone is a strong hint when nothing else identified the application
 PORT_APPS = {8123: "home_assistant", 8006: "proxmox", 8007: "proxmox_backup", 32400: "plex", 8096: "jellyfin",
              1880: "node_red", 6052: "esphome", 8384: "syncthing", 9091: "transmission", 8989: "sonarr",
-             7878: "radarr", 9696: "prowlarr", 8686: "lidarr"}
+             7878: "radarr", 9696: "prowlarr", 8686: "lidarr", 18555: "go2rtc"}
 
 # (app code, needles) — first match wins, so specific before generic
 APPS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    # Tailscale's whois page names the device that asks ("Your device is
+    # truenas"), so it must win before that name is taken for an app
+    ("tailscale", ("this is my tailscale device",)),
     ("home_assistant", ("home assistant", "home-assistant")),
     ("proxmox_backup", ("proxmox backup server",)),
     ("proxmox", ("proxmox",)),

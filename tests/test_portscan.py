@@ -93,6 +93,17 @@ def test_clean_banner_and_recognise():
     assert portscan.recognise(8123, "", "") == "home_assistant"  # the port alone
 
 
+def test_tailscale_whois_page_is_not_the_scanner():
+    """Tailscale's whois page echoes the asking device: LuNeta on a NAS named
+    "truenas" must not take that for a TrueNAS UI."""
+    body = ("<h1>Hello, Alex (100.70.10.10)</h1>This is my Tailscale device. "
+            "Your device is truenas.<p>You are the owner of this node.")
+    assert portscan.recognise(36931, "", body) == "tailscale"
+    assert portscan.service_name(18555) == "webrtc"
+    assert portscan.recognise(18555, "", "") == "go2rtc"
+    assert portscan.service_name(5355) == "llmnr"
+
+
 def test_parse_http():
     h = httpx.Headers({"server": "nginx", "location": "/ui/", "www-authenticate": 'Digest realm="ASUS RT-AX86U"'})
     out = portscan.parse_http(302, h, b"<TITLE>\n  Router &amp; more </TITLE>")
