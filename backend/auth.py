@@ -5,7 +5,7 @@ and a random key that signs session cookies. Changing the password rotates
 the key, which logs out every browser.
 
 Session token: "<expires>.<nonce>.<hmac-sha256>" in an HttpOnly, SameSite=Strict
-cookie. State-changing requests must also send the `X-LuNeta: 1` header, which
+cookie. State-changing requests must also send the `X-Hlaska: 1` header, which
 a cross-site form cannot set (CSRF protection on top of SameSite).
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import yaml
 
 from .store import _atomic_write
 
-COOKIE = "luneta_session"
+COOKIE = "hlaska_session"
 SESSION_SECONDS = 30 * 24 * 3600
 MIN_PASSWORD = 8
 _SCRYPT = {"n": 2**14, "r": 8, "p": 1}

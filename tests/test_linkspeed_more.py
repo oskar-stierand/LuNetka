@@ -242,9 +242,9 @@ def test_iperf3_endpoint(tmp_path, monkeypatch):
 
     monkeypatch.setattr(ls.LinkSpeed, "measure_iperf3", fake)
     with TestClient(app) as c:
-        assert c.post("/api/admin/iperf3/nas", headers={"X-LuNeta": "1"}).status_code == 401
-        c.post("/api/setup/password", headers={"X-LuNeta": "1"}, json={"password": "test-pass-123"})
-        H = {"X-LuNeta": "1"}
+        assert c.post("/api/admin/iperf3/nas", headers={"X-Hlaska": "1"}).status_code == 401
+        c.post("/api/setup/password", headers={"X-Hlaska": "1"}, json={"password": "test-pass-123"})
+        H = {"X-Hlaska": "1"}
         assert c.post("/api/admin/iperf3/tv", headers=H).json()["reason"] == "iperf3_not_enabled"
         assert c.post("/api/admin/iperf3/ghost", headers=H).status_code == 404
         assert c.post("/api/admin/iperf3/nas", headers=H).json()["down_mbit"] == 800.0
@@ -253,7 +253,7 @@ def test_iperf3_endpoint(tmp_path, monkeypatch):
 def test_snmp_community_secret(tmp_path):
     (tmp_path / "config.yaml").write_text(yaml.safe_dump({"version": 2, "sites": [], "nodes": []}))
     with TestClient(create_app(Store(tmp_path), start_polling=False)) as c:
-        H = {"X-LuNeta": "1"}
+        H = {"X-Hlaska": "1"}
         c.post("/api/setup/password", headers=H, json={"password": "test-pass-123"})
         assert c.get("/api/admin/secrets").json()["snmp"] == {"community_set": False}
         assert c.put("/api/admin/secrets", headers=H, json={"snmp": {"community": "s3cret"}}).json()["snmp"] == {

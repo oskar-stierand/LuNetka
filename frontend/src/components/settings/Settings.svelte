@@ -116,7 +116,7 @@
   }
 
   // ------------------------------------------------------------ Tailscale layer suggestions
-  const IGNORED_KEY = 'luneta.ignoredTailscaleMatches';
+  const IGNORED_KEY = 'hlaska.ignoredTailscaleMatches';
   let matches = $state([]);
   let ignored = $state(new Set(JSON.parse(localStorage.getItem(IGNORED_KEY) || '[]')));
   const pending = $derived(draft ? matches.filter((m) => needsAction(m, draft.nodes, ignored)) : []);
@@ -482,7 +482,7 @@
       <h3>{t('backup.title')}</h3>
       <p class="hint">{t('backup.hint')}</p>
       <div class="row-btns">
-        <a class="btn secondary small" href={api.exportUrl} download="luneta-config.yaml">⬇ {t('backup.export')}</a>
+        <a class="btn secondary small" href={api.exportUrl} download="hlaska-config.yaml">⬇ {t('backup.export')}</a>
         <button class="btn secondary small" type="button" onclick={() => fileInput.click()}>⬆ {t('backup.import')}</button>
         <input type="file" accept=".yaml,.yml,text/yaml,application/x-yaml" hidden bind:this={fileInput} onchange={pickFile} />
       </div>

@@ -1,5 +1,5 @@
-// Thin fetch wrapper for the LuNeta API.
-// Mutating requests carry `X-LuNeta: 1` (required by the backend as CSRF protection).
+// Thin fetch wrapper for the Hlaska API.
+// Mutating requests carry `X-Hlaska: 1` (required by the backend as CSRF protection).
 
 import { ndjsonSplitter } from './assistant.js';
 
@@ -14,7 +14,7 @@ export class ApiError extends Error {
 
 async function request(method, path, body) {
   const opts = { method, cache: 'no-store', headers: {} };
-  if (method !== 'GET') opts.headers['X-LuNeta'] = '1';
+  if (method !== 'GET') opts.headers['X-Hlaska'] = '1';
   if (body !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = JSON.stringify(body);
@@ -38,7 +38,7 @@ async function request(method, path, body) {
 async function assistantChat(body, onEvent, signal) {
   const r = await fetch('api/admin/assistant/chat', {
     method: 'POST', cache: 'no-store', signal,
-    headers: { 'X-LuNeta': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    headers: { 'X-Hlaska': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   if (!r.ok) {
     let data = null;

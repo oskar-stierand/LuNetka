@@ -1,11 +1,11 @@
-"""Where LuNeta is: corrections to the raw poll results for a machine that moves.
+"""Where Hlaska is: corrections to the raw poll results for a machine that moves.
 
-LuNeta may run on a laptop that leaves home. Every check then goes from where
+Hlaska may run on a laptop that leaves home. Every check then goes from where
 the laptop is, and a device's home address (192.168.0.x) fails although the
 device is fine. Three corrections, applied after polling and the Tailscale
 overlay (`apply`):
 
-1. This machine: the node that is the machine LuNeta runs on is online by
+1. This machine: the node that is the machine Hlaska runs on is online by
    definition, even when its configured home address is not its address now.
 2. Tailscale fallback: a device whose own check failed but that is online in
    the tailnet is pinged on its Tailscale IP; if it answers it is online

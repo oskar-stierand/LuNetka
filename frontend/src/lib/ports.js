@@ -11,7 +11,7 @@ export const APP_NAMES = {
   frigate: 'Frigate', octoprint: 'OctoPrint', nextcloud: 'Nextcloud', immich: 'Immich', vaultwarden: 'Vaultwarden',
   uptime_kuma: 'Uptime Kuma', nginx_proxy_manager: 'Nginx Proxy Manager', traefik: 'Traefik', cockpit: 'Cockpit',
   webmin: 'Webmin', syncthing: 'Syncthing', qbittorrent: 'qBittorrent', transmission: 'Transmission',
-  tplink: 'TP-Link', sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', lidarr: 'Lidarr', cups: 'CUPS', luneta: 'LuNeta',
+  tplink: 'TP-Link', sonarr: 'Sonarr', radarr: 'Radarr', prowlarr: 'Prowlarr', lidarr: 'Lidarr', cups: 'CUPS', hlaska: 'Hlaska',
   tailscale: 'Tailscale', go2rtc: 'go2rtc',
 };
 

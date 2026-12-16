@@ -24,22 +24,22 @@ COPY backend ./backend
 COPY --from=frontend /src/dist ./frontend/dist
 COPY config.example.yaml ./
 
-# No config is baked in: on first start LuNeta shows the setup screen.
+# No config is baked in: on first start Hlaska shows the setup screen.
 # config.yaml and secrets.yaml live in the /data volume.
-# LUNETA_PORT / LUNETA_HOST: where LuNeta listens. With `network_mode: host`
+# HLASKA_PORT / HLASKA_HOST: where Hlaska listens. With `network_mode: host`
 # (needed for LAN discovery) Docker port mapping does not apply, so the port
 # must be set here. The default 8467 is deliberately not the crowded 8080.
-# LUNETA_VERSION: set by the release workflow (shown in /api/healthz).
-ARG LUNETA_VERSION=dev
+# HLASKA_VERSION: set by the release workflow (shown in /api/healthz).
+ARG HLASKA_VERSION=dev
 ENV DATA_DIR=/data \
-    LUNETA_VERSION=$LUNETA_VERSION \
-    LUNETA_PORT=8467 \
-    LUNETA_HOST=0.0.0.0
+    HLASKA_VERSION=$HLASKA_VERSION \
+    HLASKA_PORT=8467 \
+    HLASKA_HOST=0.0.0.0
 VOLUME /data
 EXPOSE 8467
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s \
-  CMD curl -fsS "http://127.0.0.1:${LUNETA_PORT}/api/healthz" || exit 1
+  CMD curl -fsS "http://127.0.0.1:${HLASKA_PORT}/api/healthz" || exit 1
 
 # Shell form so the variables are expanded; `exec` keeps uvicorn as PID 1
 # (it gets SIGTERM directly and shuts down cleanly).
-CMD exec uvicorn backend.main:app --host "$LUNETA_HOST" --port "$LUNETA_PORT"
+CMD exec uvicorn backend.main:app --host "$HLASKA_HOST" --port "$HLASKA_PORT"

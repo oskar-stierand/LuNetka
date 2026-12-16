@@ -1,4 +1,4 @@
-# LuNeta — example topology (config format version 2).
+# Hlaska — example topology (config format version 2).
 #
 # Normally the setup UI writes this file into the data directory
 # (data/config.yaml, /data/config.yaml in Docker). You can also copy this

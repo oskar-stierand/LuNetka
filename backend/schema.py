@@ -116,7 +116,7 @@ class Node(_Model):
     monitor: Monitor | None = None  # omitted = static element
     tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
     snmp: bool = False              # managed switch/router: read port speeds and traffic over SNMP v2c
-    iperf3: bool = False            # runs `iperf3 -s`: LuNeta can measure the link to it
+    iperf3: bool = False            # runs `iperf3 -s`: Hlaska can measure the link to it
 
 
 # ---------------------------------------------------------------- alerts

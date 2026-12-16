@@ -6,7 +6,7 @@ from backend.store import Store
 
 from .test_config import minimal
 
-H = {"X-LuNeta": "1"}
+H = {"X-Hlaska": "1"}
 PW = "a good password"
 
 
@@ -157,12 +157,12 @@ def test_integration_test_without_credentials(tmp_path, monkeypatch):
 def test_password_change(tmp_path):
     with make(tmp_path) as c:
         setup_admin(c)
-        old_cookie = c.cookies.get("luneta_session")
+        old_cookie = c.cookies.get("hlaska_session")
         assert c.post("/api/admin/password", headers=H,
                       json={"current": "wrong", "new": "new password!"}).status_code == 401
         assert c.post("/api/admin/password", headers=H,
                       json={"current": PW, "new": "new password!"}).status_code == 200
         assert c.get("/api/admin/config").status_code == 200  # this browser got a fresh session
         c.cookies.clear()  # with httpx2 (pulled in by `anthropic`) set() would add a second cookie
-        c.cookies.set("luneta_session", old_cookie)
+        c.cookies.set("hlaska_session", old_cookie)
         assert c.get("/api/admin/config").status_code == 401  # old sessions are gone

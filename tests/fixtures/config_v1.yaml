@@ -1,4 +1,4 @@
-# LuNeta — example topology (also doubles as Domeček's live map).
+# Hlaska — example topology (also doubles as Domeček's live map).
 # Copy to config.yaml and edit. Credentials NEVER go here — they live in .env
 # (HA_TOKEN, TRUENAS_KEY). This file is safe to share / commit as an example.
 

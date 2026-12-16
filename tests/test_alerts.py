@@ -279,7 +279,7 @@ def test_alert_test_endpoint_uses_typed_values(tmp_path, monkeypatch):
             "secrets": {"ntfy": {"url": "https://ntfy.sh/typed", "token": ""}}})
         assert r.json()["reason"] == "alert_sent"
         body = json.loads(sent[0].content)
-        assert body["topic"] == "typed" and body["title"] == "Test LuNety"
+        assert body["topic"] == "typed" and body["title"] == "Test Hlasky"
         assert "authorization" not in sent[0].headers
         assert c.post("/api/admin/alerts/test", headers=H, json={"channel": "sms"}).status_code == 400
         r = c.post("/api/admin/alerts/test", headers=H, json={"channel": "ntfy", "alerts": {"failures": 0}})

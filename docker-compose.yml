@@ -1,12 +1,12 @@
 services:
-  luneta:
-    image: ghcr.io/oskar-stierand/luneta:latest   # published image; or a fixed version, e.g. :0.7.0
+  hlaska:
+    image: ghcr.io/oskar-stierand/hlaska:latest   # published image; or a fixed version, e.g. :0.8.0
     build: .                  # used by `docker compose up --build` in a clone of the repo
-    container_name: luneta
+    container_name: hlaska
     ports:
       - "8467:8467"           # host:container; to use another host port change the left side
     environment:
-      LUNETA_PORT: "8467"     # port LuNeta listens on inside the container (with
+      HLASKA_PORT: "8467"     # port Hlaska listens on inside the container (with
                               # network_mode: host this is the port on the host itself)
     volumes:
       # config.yaml + secrets.yaml (written by the setup UI; you can also copy
@@ -21,13 +21,13 @@ services:
     # In the default bridge network the container only sees Docker's internal
     # network, so the LAN search finds nothing (and UPnP / NIC speeds are not
     # measured). Use `network_mode: host` if you want them: remove `ports:`
-    # above and add the line below. There is no port mapping then: LuNeta
-    # listens directly on LUNETA_PORT of the host.
+    # above and add the line below. There is no port mapping then: Hlaska
+    # listens directly on HLASKA_PORT of the host.
     #
     # network_mode: host
     #
     # --- Tailscale status ---
-    # LuNeta reads tailscaled's status over its socket (no CLI needed in the
+    # Hlaska reads tailscaled's status over its socket (no CLI needed in the
     # image). Mount the directory holding `tailscaled.sock` at
     # /var/run/tailscale, e.g. for Tailscale installed on a Linux host:
     #

@@ -124,37 +124,37 @@ def test_enabled_without_token_is_public(tmp_path):
 
 
 def test_samples(tmp_path, monkeypatch):
-    monkeypatch.setenv("LUNETA_VERSION", "9.9.9")
+    monkeypatch.setenv("HLASKA_VERSION", "9.9.9")
     with make(tmp_path, config(), {"metrics": {"enabled": True}}) as c:
         fill(c)
         f = parse(c.get("/metrics").text)
     site = 'Home "main"\\ \nflat'
-    assert value(f, "luneta_build_info", version="9.9.9") == 1
-    assert value(f, "luneta_config_ready") == 1
-    assert value(f, "luneta_nodes") == 4
-    assert value(f, "luneta_polls_total") == 7 and f["luneta_polls_total"]["type"] == "counter"
-    assert value(f, "luneta_poll_errors_total") == 1
-    assert value(f, "luneta_poll_duration_seconds") == 0.42
-    assert 2.5 < value(f, "luneta_last_poll_age_seconds") < 30
+    assert value(f, "hlaska_build_info", version="9.9.9") == 1
+    assert value(f, "hlaska_config_ready") == 1
+    assert value(f, "hlaska_nodes") == 4
+    assert value(f, "hlaska_polls_total") == 7 and f["hlaska_polls_total"]["type"] == "counter"
+    assert value(f, "hlaska_poll_errors_total") == 1
+    assert value(f, "hlaska_poll_duration_seconds") == 0.42
+    assert 2.5 < value(f, "hlaska_last_poll_age_seconds") < 30
     router = {"node": "router", "name": "Router", "site": site, "type": "router", "monitor": "ping"}
-    assert value(f, "luneta_node_up", **router) == 1
-    assert value(f, "luneta_node_latency_seconds", **router) == 0.0015
-    assert value(f, "luneta_node_up", node="nas", monitor="http") == 0
+    assert value(f, "hlaska_node_up", **router) == 1
+    assert value(f, "hlaska_node_latency_seconds", **router) == 0.0015
+    assert value(f, "hlaska_node_up", node="nas", monitor="http") == 0
     # unknown: no node_up sample (an alert on `== 0` must not fire), but the state set says so
-    assert not [s for s in f["luneta_node_up"]["samples"] if s[0]["node"] == "tv"]
-    assert value(f, "luneta_node_state", node="tv", state="unknown") == 1
-    assert value(f, "luneta_node_state", node="tv", state="online") == 0
-    assert value(f, "luneta_node_state", node="nas", state="down") == 1
+    assert not [s for s in f["hlaska_node_up"]["samples"] if s[0]["node"] == "tv"]
+    assert value(f, "hlaska_node_state", node="tv", state="unknown") == 1
+    assert value(f, "hlaska_node_state", node="tv", state="online") == 0
+    assert value(f, "hlaska_node_state", node="nas", state="down") == 1
     # a device without a check has no node_* series, but keeps its link values
-    assert all(s[0]["node"] != "net" for s in f["luneta_node_state"]["samples"])
-    assert value(f, "luneta_link_speed_bits_per_second", node="net", monitor="none", source="upnp_wan") == 1e9
-    assert value(f, "luneta_link_traffic_bits_per_second", node="net", direction="rx") == 12.5e6
-    assert value(f, "luneta_link_traffic_bits_per_second", node="net", direction="tx") == 0.5e6
-    assert value(f, "luneta_link_speed_bits_per_second", node="nas", source="snmp") == 2.5e9
-    assert math.isclose(value(f, "luneta_link_measured_bits_per_second", node="nas", direction="down"), 940.2e6)
-    assert value(f, "luneta_link_measured_timestamp_seconds", node="nas", source="iperf3") == 1_700_000_000
+    assert all(s[0]["node"] != "net" for s in f["hlaska_node_state"]["samples"])
+    assert value(f, "hlaska_link_speed_bits_per_second", node="net", monitor="none", source="upnp_wan") == 1e9
+    assert value(f, "hlaska_link_traffic_bits_per_second", node="net", direction="rx") == 12.5e6
+    assert value(f, "hlaska_link_traffic_bits_per_second", node="net", direction="tx") == 0.5e6
+    assert value(f, "hlaska_link_speed_bits_per_second", node="nas", source="snmp") == 2.5e9
+    assert math.isclose(value(f, "hlaska_link_measured_bits_per_second", node="nas", direction="down"), 940.2e6)
+    assert value(f, "hlaska_link_measured_timestamp_seconds", node="nas", source="iperf3") == 1_700_000_000
     # children inherit the site of their parent
-    assert {s[0]["site"] for s in f["luneta_node_state"]["samples"]} == {site}
+    assert {s[0]["site"] for s in f["hlaska_node_state"]["samples"]} == {site}
 
 
 def test_bearer_token(tmp_path):
@@ -190,22 +190,22 @@ def test_settings_round_trip_never_returns_token(tmp_path):
 
 
 def test_subpath_needs_nothing(tmp_path):
-    """Behind a proxy that strips /luneta, Prometheus scrapes /luneta/metrics and LuNeta sees /metrics;
+    """Behind a proxy that strips /hlaska, Prometheus scrapes /hlaska/metrics and Hlaska sees /metrics;
     the route is not shadowed by the frontend mount."""
     with make(tmp_path, config(), {"metrics": {"enabled": True}}) as c:
         fill(c)
         r = c.get("/metrics")
-        assert r.status_code == 200 and r.text.startswith("# HELP luneta_build_info")
+        assert r.status_code == 200 and r.text.startswith("# HELP hlaska_build_info")
 
 
 def test_setup_state_and_no_poll_yet(tmp_path):
     with TestClient(create_app(Store(tmp_path), start_polling=False)) as c:
         (tmp_path / "secrets.yaml").write_text(yaml.safe_dump({"metrics": {"enabled": True}}))
         f = parse(c.get("/metrics").text)
-        assert value(f, "luneta_config_ready") == 0
-        assert value(f, "luneta_nodes") == 0
-        assert value(f, "luneta_polls_total") == 0
-        assert "luneta_last_poll_age_seconds" not in f and "luneta_node_up" not in f
+        assert value(f, "hlaska_config_ready") == 0
+        assert value(f, "hlaska_nodes") == 0
+        assert value(f, "hlaska_polls_total") == 0
+        assert "hlaska_last_poll_age_seconds" not in f and "hlaska_node_up" not in f
 
 
 def test_escape_and_numbers():

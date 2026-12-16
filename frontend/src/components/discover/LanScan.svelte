@@ -24,7 +24,7 @@
   let error = $state('');
   let addedMsg = $state('');
   let timer = null;
-  // can LuNeta's host see the subnet? The scan runs there, not in this browser.
+  // can Hlaska's host see the subnet? The scan runs there, not in this browser.
   let reachWarning = $state(null); // issue {code: subnet_unreachable, params} | null
   let reachTimer = null;
   let reachFor = '';
@@ -58,7 +58,7 @@
     }
     if (autostart && subnet.trim() && !containerNetwork) {
       await checkReach(subnet);
-      if (!reachWarning) start(); // never start on its own into a network LuNeta cannot see
+      if (!reachWarning) start(); // never start on its own into a network Hlaska cannot see
     }
   });
   onDestroy(() => {
@@ -102,7 +102,7 @@
   }
 
   const picked = $derived(rows.filter((r) => r.pick));
-  // a finished scan of a network LuNeta cannot see that found nothing: say why
+  // a finished scan of a network Hlaska cannot see that found nothing: say why
   const emptyUnreachable = $derived(job?.state === 'done' && !rows.length && !!job.warning);
 
   function selectAllNew() {

@@ -1,5 +1,5 @@
 """Browser speed test ("Změřit spojení"): download + upload between a browser
-and the LuNeta server, a few seconds each.
+and the Hlaska server, a few seconds each.
 
 Public (the map is public), so it must not be usable to flood the server:
   * at most MAX_ACTIVE tests at a time (each gets a token, which expires),
@@ -12,7 +12,7 @@ first and the last chunk). The download speed is measured by the browser
 in the result at what it actually sent for that token.
 
 The result belongs to the node whose address is the browser's address (see
-`main.py`). It measures the whole path browser → LuNeta, so it is the speed of
+`main.py`). It measures the whole path browser → Hlaska, so it is the speed of
 the slowest link on that path.
 """
 from __future__ import annotations

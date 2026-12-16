@@ -1,6 +1,6 @@
-# LuNeta: notes for AI assistants
+# Hlaska: notes for AI assistants
 
-Read `CHANGELOG.md` first. Its "Project overview" section explains what LuNeta
+Read `CHANGELOG.md` first. Its "Project overview" section explains what Hlaska
 is, the map of the code and the principles. The entries below the overview
 explain why things are the way they are. `ROADMAP.md` holds the plan (phases).
 

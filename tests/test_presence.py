@@ -1,4 +1,4 @@
-"""Corrections for a LuNeta that moves: this machine, Tailscale fallback, away from a site."""
+"""Corrections for a Hlaska that moves: this machine, Tailscale fallback, away from a site."""
 import asyncio
 import ipaddress
 

@@ -1,7 +1,7 @@
-# LuNeta
+# Hlaska
 
 **Config-driven, Tailscale-aware live network topology map.**
-Describe your network in one YAML file; LuNeta draws it as a pretty tree
+Describe your network in one YAML file; Hlaska draws it as a pretty tree
 diagram and polls every node live (online / down / unknown) on a schedule.
 
 ![status: MVP](https://img.shields.io/badge/status-MVP-blue) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
@@ -15,11 +15,11 @@ history, its link speed and which ports it has open and what runs on them.
 > Why not Uptime Kuma / LibreNMS / Homarr? Those are great at uptime,
 > SNMP discovery, or dashboards — but none of them give you a hand-shaped,
 > config-driven topology tree that is Tailscale-aware and still shows live
-> status. That's the gap LuNeta fills.
+> status. That's the gap Hlaska fills.
 
 ## What it looks like
 
-![LuNeta map: two sites (a home and a cottage) drawn as trees with link types and speeds, and a Tailscale overlay at the bottom connecting devices across both](docs/map-preview.webp)
+![Hlaska map: two sites (a home and a cottage) drawn as trees with link types and speeds, and a Tailscale overlay at the bottom connecting devices across both](docs/map-preview.webp)
 
 Each site is its own tree, laid out from the `parent` / `link` of every device.
 Lines show the link type (cable, Wi-Fi, internet / 5G, Tailscale) with its
@@ -27,9 +27,9 @@ label, and the dot on each card is the live status. The full-width group at
 the bottom is the Tailscale overlay, with links reaching into both sites.
 Measured speeds appear on the links ("≈ 149 Mbit", "measured 339 Mbit"),
 a device seen through Tailscale says whether the path is direct or relayed,
-and a site LuNeta is not in right now shows "unknown" instead of "down".
+and a site Hlaska is not in right now shows "unknown" instead of "down".
 Hover a device to highlight its connections; click it for details. The
-screenshot is a real home network, with LuNeta running as an app on the
+screenshot is a real home network, with Hlaska running as an app on the
 TrueNAS in it.
 
 ---
@@ -62,7 +62,7 @@ TrueNAS in it.
   availability for 24 h / 7 d / 30 d.
 - **Link speed** — a link shows its capacity and measured throughput
   ("1 Gbit · measured 940 Mbit") without typing it: the negotiated rate of the
-  LuNeta machine's own NIC / Wi-Fi, the router's WAN traffic over UPnP IGD, a
+  Hlaska machine's own NIC / Wi-Fi, the router's WAN traffic over UPnP IGD, a
   "Measure connection" test from any browser, and a rough ping-based estimate
   as a fallback; optionally switch ports over SNMP (speed and traffic), the
   NAS NIC through the TrueNAS API, and iperf3 to devices running a server.
@@ -70,7 +70,7 @@ TrueNAS in it.
   the link label always wins. Runtime values live in `data/links.json`.
 - **Open ports** — from a device's detail the admin scans its common ports
   (a few seconds) or all 1–65535 (a minute or two). For every open port
-  LuNeta shows what it could find out: the service, the version a service
+  Hlaska shows what it could find out: the service, the version a service
   announces (SSH, FTP…), the web page title, server and redirect, the TLS
   certificate (who it is for, issuer, expiry, self-signed) and known apps
   (Home Assistant, TrueNAS, Proxmox, Synology, Plex, Pi-hole, UniFi, TP-Link
@@ -92,12 +92,12 @@ TrueNAS in it.
 
 ## Quick start
 
-With Docker, the published image (`ghcr.io/oskar-stierand/luneta`, for
+With Docker, the published image (`ghcr.io/oskar-stierand/hlaska`, for
 amd64 and arm64):
 
 ```bash
-mkdir luneta && cd luneta
-curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNeta/main/docker-compose.yml
+mkdir hlaska && cd hlaska
+curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/hlaska/main/docker-compose.yml
 docker compose up -d
 ```
 
@@ -125,13 +125,13 @@ For TrueNAS SCALE / Community Edition 24.10 or newer (tested on 25.10). It
 takes about five minutes and everything is done in the TrueNAS web UI. In
 the paths below replace `tank` with the name of your pool.
 
-1. **Make a place for LuNeta's data.** *Datasets* → select your pool →
+1. **Make a place for Hlaska's data.** *Datasets* → select your pool →
    *Add Dataset*. Name it `apps`, Dataset Preset *Apps*, Save (skip if you
-   already have one). Select `apps` → *Add Dataset* → name `luneta`, preset
-   *Apps*, Save. LuNeta keeps its settings, password and history there
-   (`/mnt/tank/apps/luneta`), so they survive updates and reinstalls, and
+   already have one). Select `apps` → *Add Dataset* → name `hlaska`, preset
+   *Apps*, Save. Hlaska keeps its settings, password and history there
+   (`/mnt/tank/apps/hlaska`), so they survive updates and reinstalls, and
    your snapshots cover them.
-2. **Tailscale (only if you use the TrueNAS Tailscale app).** LuNeta reads
+2. **Tailscale (only if you use the TrueNAS Tailscale app).** Hlaska reads
    the tailnet status from the Tailscale app's socket, which the app shares
    only when you ask it to:
    - under `apps` add one more dataset, `tailscale-socket` (preset *Apps*);
@@ -140,10 +140,10 @@ the paths below replace `tank` with the name of your pool.
      `/mnt/tank/apps/tailscale-socket` → *Update*.
 
    Anything that can open this socket can control the NAS's Tailscale node;
-   LuNeta only ever reads its status. You can skip this step: Tailscale
+   Hlaska only ever reads its status. You can skip this step: Tailscale
    devices then show "unknown", everything else works.
-3. **Install LuNeta.** *Apps* → *Discover Apps* → the **⋮** menu (top right)
-   → *Install via YAML*. Name: `luneta`. Paste
+3. **Install Hlaska.** *Apps* → *Discover Apps* → the **⋮** menu (top right)
+   → *Install via YAML*. Name: `hlaska`. Paste
    [`deploy/truenas-custom-app.yaml`](deploy/truenas-custom-app.yaml) and
    change the lines marked `CHANGE`: your pool in the two paths (delete the
    `tailscale-socket` line if you skipped step 2), and the port if 8467 is
@@ -156,66 +156,66 @@ the paths below replace `tank` with the name of your pool.
 
 **Updates.** The YAML uses the `latest` tag with `pull_policy: always`: every
 time the app starts, TrueNAS checks for a newer image. To update, restart the
-app (*Apps* → `luneta` → *Restart*, or *Edit* → *Save*); a NAS reboot does the
+app (*Apps* → `hlaska` → *Restart*, or *Edit* → *Save*); a NAS reboot does the
 same. TrueNAS does not offer *Update* for a Custom App, and without
 `pull_policy: always` it keeps the image it pulled at install for good. Your
 data stays in the dataset. To stay on one version, write it instead of
-`latest` (e.g. `:0.7.0`) and change it in *Edit* when you want to upgrade.
+`latest` (e.g. `:0.8.0`) and change it in *Edit* when you want to upgrade.
 `http://<your-nas>:8467/api/healthz` shows the running version.
 
-**Is it healthy?** The app shows *Healthy* when LuNeta answers and its checks
+**Is it healthy?** The app shows *Healthy* when Hlaska answers and its checks
 are running; if polling gets stuck, `/api/healthz` returns 503 and the app
-turns *Unhealthy*. Logs: *Apps* → `luneta` → *Logs*.
+turns *Unhealthy*. Logs: *Apps* → `hlaska` → *Logs*.
 
-**Why host network?** It lets LuNeta see your LAN like any other device:
+**Why host network?** It lets Hlaska see your LAN like any other device:
 the device search, the router's speed over UPnP, the NAS's real network card
 speed, and knowing which network it is in all need it. The YAML's comments
 show the bridge alternative with a port mapping if you prefer it.
 
 ### Port
 
-LuNeta listens on **8467** by default (8080 is taken by half of all homelab
-apps). Change it with the `LUNETA_PORT` environment variable, and the bind
-address with `LUNETA_HOST` (default `0.0.0.0`). Both the server and the
+Hlaska listens on **8467** by default (8080 is taken by half of all homelab
+apps). Change it with the `HLASKA_PORT` environment variable, and the bind
+address with `HLASKA_HOST` (default `0.0.0.0`). Both the server and the
 container healthcheck follow it.
 
 - **Bridge network** (the default compose file): the port inside the
   container stays as it is; change the host side of `ports:`
-  (e.g. `"9123:8467"`), or set `LUNETA_PORT` and change both sides.
+  (e.g. `"9123:8467"`), or set `HLASKA_PORT` and change both sides.
 - **Host network** (`network_mode: host`, needed for the LAN search): there
-  is no port mapping, LuNeta listens directly on the host, so set
-  `LUNETA_PORT` under `environment:`.
+  is no port mapping, Hlaska listens directly on the host, so set
+  `HLASKA_PORT` under `environment:`.
 - **Upgrading from a version that used 8080** and want to keep your
-  bookmarks? Set `LUNETA_PORT: "8080"` (and `ports: ["8080:8080"]` in bridge
+  bookmarks? Set `HLASKA_PORT: "8080"` (and `ports: ["8080:8080"]` in bridge
   mode).
 
 ### Behind a reverse proxy (also under a subpath)
 
-LuNeta works at the root of its own (sub)domain and under a subpath such as
-`https://home.example.com/luneta/` with **no extra configuration**: the UI
+Hlaska works at the root of its own (sub)domain and under a subpath such as
+`https://home.example.com/hlaska/` with **no extra configuration**: the UI
 loads its files and calls the API with relative URLs and routes with `#/…`,
 and the backend never redirects. The proxy only has to **strip the prefix**
-before passing the request on (LuNeta then sees `/api/...`, not
-`/luneta/api/...`). `/luneta` without the trailing slash is fixed up in the
+before passing the request on (Hlaska then sees `/api/...`, not
+`/hlaska/api/...`). `/hlaska` without the trailing slash is fixed up in the
 browser.
 
 Caddy:
 
 ```
 home.example.com {
-    handle_path /luneta/* {
+    handle_path /hlaska/* {
         reverse_proxy 192.168.1.10:8467
     }
-    redir /luneta /luneta/
+    redir /hlaska /hlaska/
 }
 ```
 
 Nginx (also usable as a Custom Location in **Nginx Proxy Manager**: location
-`/luneta/`, and in its advanced tab the `proxy_pass` line below):
+`/hlaska/`, and in its advanced tab the `proxy_pass` line below):
 
 ```nginx
-location /luneta/ {
-    proxy_pass http://192.168.1.10:8467/;   # the trailing slash strips /luneta
+location /hlaska/ {
+    proxy_pass http://192.168.1.10:8467/;   # the trailing slash strips /hlaska
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -226,39 +226,39 @@ Traefik (Docker labels):
 
 ```yaml
 labels:
-  - traefik.http.routers.luneta.rule=Host(`home.example.com`) && PathPrefix(`/luneta`)
-  - traefik.http.routers.luneta.middlewares=luneta-strip
-  - traefik.http.middlewares.luneta-strip.stripprefix.prefixes=/luneta
-  - traefik.http.services.luneta.loadbalancer.server.port=8467
+  - traefik.http.routers.hlaska.rule=Host(`home.example.com`) && PathPrefix(`/hlaska`)
+  - traefik.http.routers.hlaska.middlewares=hlaska-strip
+  - traefik.http.middlewares.hlaska-strip.stripprefix.prefixes=/hlaska
+  - traefik.http.services.hlaska.loadbalancer.server.port=8467
 ```
 
-**Tailscale Serve** (HTTPS inside your tailnet, on the machine running LuNeta):
+**Tailscale Serve** (HTTPS inside your tailnet, on the machine running Hlaska):
 
 ```bash
-tailscale serve --bg --set-path /luneta http://127.0.0.1:8467
+tailscale serve --bg --set-path /hlaska http://127.0.0.1:8467
 ```
 
-then open `https://<machine>.<tailnet>.ts.net/luneta/`. Tailscale Serve strips
-the path itself. (Without `--set-path` LuNeta is served at the root.)
+then open `https://<machine>.<tailnet>.ts.net/hlaska/`. Tailscale Serve strips
+the path itself. (Without `--set-path` Hlaska is served at the root.)
 
 **TrueNAS:** TrueNAS apps are reached on their own port
 (`http://truenas:8467/`) and do not serve subpaths themselves. For a subpath
 put a reverse-proxy app (Nginx Proxy Manager, Caddy, Traefik) or Tailscale
-Serve in front of LuNeta, as above.
+Serve in front of Hlaska, as above.
 
 Notes: the login cookie is `HttpOnly`, `SameSite=Strict` and uses path `/`,
-so two LuNeta instances under different subpaths of the same host share one
+so two Hlaska instances under different subpaths of the same host share one
 login cookie name (log in to one at a time, or give each its own host name).
-The cookie gets the `Secure` flag when LuNeta sees HTTPS; behind a TLS proxy
+The cookie gets the `Secure` flag when Hlaska sees HTTPS; behind a TLS proxy
 that means trusting the proxy's `X-Forwarded-Proto`, which uvicorn does for
 proxies listed in `FORWARDED_ALLOW_IPS` (e.g. `FORWARDED_ALLOW_IPS=192.168.1.5`;
 default only `127.0.0.1`, which covers Tailscale Serve on the same machine).
 
 ### Prometheus metrics
 
-LuNeta can serve `/metrics` in the Prometheus text format. It is **off**
+Hlaska can serve `/metrics` in the Prometheus text format. It is **off**
 until you turn it on in *Settings → General → Prometheus metrics*; while off,
-`/metrics` answers 404. You can set a **bearer token** there (or let LuNeta
+`/metrics` answers 404. You can set a **bearer token** there (or let Hlaska
 generate one): it is stored in `secrets.yaml` and never shown again, so copy
 it into Prometheus when you save it. Without a token `/metrics` is as public
 as the map.
@@ -267,17 +267,17 @@ What it reports (per-device labels `node`, `name`, `site`, `type`, `monitor`):
 
 | Metric | Meaning |
 |---|---|
-| `luneta_node_up` | 1 online, 0 down; no sample while the state is unknown |
-| `luneta_node_state{state}` | `online` / `down` / `unknown`, the current one is 1 |
-| `luneta_node_latency_seconds` | latency of the last check |
-| `luneta_link_speed_bits_per_second{source}` | negotiated uplink rate (SNMP switch port, router WAN over UPnP, NIC, TrueNAS) |
-| `luneta_link_traffic_bits_per_second{direction,source}` | current traffic (`rx` = towards the device) from SNMP or UPnP counters |
-| `luneta_link_measured_bits_per_second{direction,source}` | last speed test (browser or iperf3), plus `luneta_link_measured_timestamp_seconds` |
-| `luneta_polls_total`, `luneta_poll_errors_total`, `luneta_poll_duration_seconds` | poll cycles, failed cycles, the last cycle's duration |
-| `luneta_last_poll_timestamp_seconds`, `luneta_last_poll_age_seconds` | when the last cycle finished (all devices are checked together) |
-| `luneta_build_info{version}`, `luneta_config_ready`, `luneta_nodes`, `luneta_start_time_seconds` | the instance itself |
+| `hlaska_node_up` | 1 online, 0 down; no sample while the state is unknown |
+| `hlaska_node_state{state}` | `online` / `down` / `unknown`, the current one is 1 |
+| `hlaska_node_latency_seconds` | latency of the last check |
+| `hlaska_link_speed_bits_per_second{source}` | negotiated uplink rate (SNMP switch port, router WAN over UPnP, NIC, TrueNAS) |
+| `hlaska_link_traffic_bits_per_second{direction,source}` | current traffic (`rx` = towards the device) from SNMP or UPnP counters |
+| `hlaska_link_measured_bits_per_second{direction,source}` | last speed test (browser or iperf3), plus `hlaska_link_measured_timestamp_seconds` |
+| `hlaska_polls_total`, `hlaska_poll_errors_total`, `hlaska_poll_duration_seconds` | poll cycles, failed cycles, the last cycle's duration |
+| `hlaska_last_poll_timestamp_seconds`, `hlaska_last_poll_age_seconds` | when the last cycle finished (all devices are checked together) |
+| `hlaska_build_info{version}`, `hlaska_config_ready`, `hlaska_nodes`, `hlaska_start_time_seconds` | the instance itself |
 
-Devices without a check have no `luneta_node_*` series, only link values.
+Devices without a check have no `hlaska_node_*` series, only link values.
 A scrape only reads what the last poll cycle found; it never runs a check.
 
 Sample `prometheus.yml` (the box in Settings shows one filled in with your
@@ -285,21 +285,21 @@ address):
 
 ```yaml
 scrape_configs:
-  - job_name: luneta
+  - job_name: hlaska
     metrics_path: /metrics
     authorization:            # only with a token
       type: Bearer
-      credentials_file: /etc/prometheus/luneta.token
+      credentials_file: /etc/prometheus/hlaska.token
     static_configs:
       - targets: ['truenas:8467']
 ```
 
 Behind a reverse proxy under a subpath, scrape through the proxy with the
-prefix, e.g. `scheme: https`, `metrics_path: /luneta/metrics`,
-`targets: ['home.example.com']`; the proxy strips `/luneta` as for the UI and
-LuNeta needs no extra setting. The proxy must pass the `Authorization` header
+prefix, e.g. `scheme: https`, `metrics_path: /hlaska/metrics`,
+`targets: ['home.example.com']`; the proxy strips `/hlaska` as for the UI and
+Hlaska needs no extra setting. The proxy must pass the `Authorization` header
 on (Caddy, Nginx, Traefik and Tailscale Serve do by default). Prometheus
-scrapes every 15 s by default; LuNeta's values only change once per check
+scrapes every 15 s by default; Hlaska's values only change once per check
 interval (*Settings → General*), so `scrape_interval` equal to that is enough.
 
 ### Development (without Docker)
@@ -313,7 +313,7 @@ cd frontend && npm install && npm run dev                 # UI on http://localho
 `npm run build` puts the UI into `frontend/dist`, which the backend then
 serves on the same port. Any port works for uvicorn; if it is not 8467, tell
 the Vite dev server where the backend is, e.g.
-`LUNETA_API=http://127.0.0.1:8080 npm run dev`.
+`HLASKA_API=http://127.0.0.1:8080 npm run dev`.
 
 Tests: `.venv/bin/pytest` and `npm test`; translations:
 `npm run check:i18n`.
@@ -364,7 +364,7 @@ are converted automatically when loaded and saved in the new format next time.
 
 | type | params | needs |
 |------|--------|-------|
-| `ping` | optional `target` (default: node `address`), `port`, `timeout` | ICMP (or TCP if `port`) reachability from the host running LuNeta |
+| `ping` | optional `target` (default: node `address`), `port`, `timeout` | ICMP (or TCP if `port`) reachability from the host running Hlaska |
 | `http` | `url`, optional `timeout`, `max_status`, `verify_tls` | — |
 | `tailscale` | optional `target` (TS IP or hostname; default: `address`) | tailscaled's socket (`TAILSCALE_SOCKET`, then `/var/run/tailscale/tailscaled.sock`), or the `tailscale` CLI: `TAILSCALE_BIN`, on PATH, in a standard location, or the macOS app; the first that answers is used. In Docker mount the socket directory (compose notes, TrueNAS guide) |
 | `home_assistant` | `entity`, optional `down_states`, `verify_tls` | Home Assistant URL + token |
@@ -374,19 +374,19 @@ A node with **no** `monitor` is drawn as a static network element (blue dot) —
 perfect for the internet uplink, dumb switches, APs, etc.
 
 > **Where to run it:** ping/http targets must be reachable *from the machine
-> running LuNeta*. Running it on an always-on box on your LAN that is also on
+> running Hlaska*. Running it on an always-on box on your LAN that is also on
 > your tailnet (e.g. your NAS) gives every check what it needs.
 
 ## Security
 
-- The **map is read-only and open** to anyone who can reach LuNeta (like
+- The **map is read-only and open** to anyone who can reach Hlaska (like
   most homelab dashboards) — run it on your LAN / tailnet, not on the internet.
 - **Changing anything needs the admin password**, set in the first wizard
-  step. Until it is set, whoever opens LuNeta first creates it — so do the
+  step. Until it is set, whoever opens Hlaska first creates it — so do the
   setup right after installing.
 - Passwords are stored as scrypt hashes (`data/auth.yaml`, mode 600); sessions
   are HttpOnly, SameSite=Strict cookies, and every change also needs an
-  `X-LuNeta` header (CSRF protection). Failed logins are rate-limited.
+  `X-Hlaska` header (CSRF protection). Failed logins are rate-limited.
 - Credentials for integrations never leave the server; the UI only shows
   whether one is set.
 - `/metrics` (Prometheus) is off until enabled; with a bearer token set it

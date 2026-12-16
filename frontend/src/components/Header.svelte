@@ -9,10 +9,10 @@
 </script>
 
 <header>
-  <a class="brand" href="#/" aria-label="LuNeta">
+  <a class="brand" href="#/" aria-label="Hlaska">
     <Logo size={30} />
     <span class="word">
-      <b>Lu<span>Neta</span></b>
+      <b>Hlaska</b>
       <small>{t('app.claim')}</small>
     </span>
   </a>
@@ -38,8 +38,8 @@
   }
   .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; justify-self: start; min-width: 0; }
   .word { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
-  .word b { font-size: 17px; font-weight: 750; letter-spacing: 0.2px; }
-  .word b span {
+  .word b {
+    font-size: 17px; font-weight: 750; letter-spacing: 0.2px;
     background: linear-gradient(90deg, #4aa8ff, #b36bff); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .word small { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

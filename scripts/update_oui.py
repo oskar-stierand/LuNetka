@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild backend/oui.tsv.gz, LuNeta's offline MAC-vendor table, from the
+"""Rebuild backend/oui.tsv.gz, Hlaska's offline MAC-vendor table, from the
 IEEE MA-L registry (https://standards-oui.ieee.org/oui/oui.csv).
 
     python3 scripts/update_oui.py                 # download and rebuild

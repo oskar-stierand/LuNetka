@@ -123,7 +123,7 @@
     if (screen !== 'ready' || !auth?.logged_in) return;
     const list = data.config.nodes;
     api.tailscaleMatches().then((res) => {
-      const ignored = new Set(JSON.parse(localStorage.getItem('luneta.ignoredTailscaleMatches') || '[]'));
+      const ignored = new Set(JSON.parse(localStorage.getItem('hlaska.ignoredTailscaleMatches') || '[]'));
       tsPending = (res.matches || []).filter((m) => needsAction(m, list, ignored)).length;
     }).catch(() => (tsPending = 0));
   });

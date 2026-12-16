@@ -141,7 +141,7 @@ async def poll_truenas(node: Node, m, ctx: PollContext) -> dict:
 # - tailscaled's LocalAPI over its unix socket (`GET /localapi/v0/status`, the same
 #   JSON as `tailscale status --json`). This is how a container reaches Tailscale
 #   running elsewhere on the host, e.g. the TrueNAS Tailscale app sharing its
-#   socket directory as a host path, mounted into LuNeta at /var/run/tailscale.
+#   socket directory as a host path, mounted into Hlaska at /var/run/tailscale.
 #   No CLI binary is needed in the image, and there is no CLI/daemon version skew.
 # - the `tailscale` CLI. Where it may live: PATH, Linux packages, Homebrew, and
 #   the macOS app (which bundles the CLI inside the app without putting it on PATH).

@@ -1,4 +1,4 @@
-"""Packaging invariants: the listen port comes from LUNETA_PORT, and the built
+"""Packaging invariants: the listen port comes from HLASKA_PORT, and the built
 frontend uses relative URLs so it works behind a reverse proxy under a subpath."""
 from __future__ import annotations
 
@@ -21,15 +21,15 @@ def _dockerfile() -> str:
 
 def test_dockerfile_port_comes_from_env():
     df = _dockerfile()
-    assert f"LUNETA_PORT={DEFAULT_PORT}" in df
+    assert f"HLASKA_PORT={DEFAULT_PORT}" in df
     assert f"EXPOSE {DEFAULT_PORT}" in df
     cmd = [line for line in df.splitlines() if line.startswith("CMD ")]
     assert len(cmd) == 1
     # shell form with exec: variables expand and uvicorn stays PID 1
     assert cmd[0].startswith("CMD exec uvicorn ")
-    assert '--port "$LUNETA_PORT"' in cmd[0] and '--host "$LUNETA_HOST"' in cmd[0]
+    assert '--port "$HLASKA_PORT"' in cmd[0] and '--host "$HLASKA_HOST"' in cmd[0]
     health = df.split("HEALTHCHECK", 1)[1]
-    assert "${LUNETA_PORT}/api/healthz" in health.split("\n\n", 1)[0]
+    assert "${HLASKA_PORT}/api/healthz" in health.split("\n\n", 1)[0]
     code = "\n".join(l for l in df.splitlines() if not l.lstrip().startswith("#"))
     assert "8080" not in code
 
@@ -56,11 +56,11 @@ def test_built_index_has_no_absolute_urls():
 
 
 def test_app_works_with_a_stripped_prefix(tmp_path):
-    """A proxy at /luneta strips the prefix; the backend sees plain /api paths and
+    """A proxy at /hlaska strips the prefix; the backend sees plain /api paths and
     must not emit absolute redirects or prefix-dependent cookies."""
     app = create_app(Store(tmp_path), start_polling=False)
     with TestClient(app) as c:
-        headers = {"X-Forwarded-Prefix": "/luneta", "X-LuNeta": "1"}
+        headers = {"X-Forwarded-Prefix": "/hlaska", "X-Hlaska": "1"}
         r = c.post("/api/setup/password", json={"password": "proxytest-1"}, headers=headers)
         assert r.status_code == 200
         cookie = r.headers["set-cookie"].lower()
@@ -82,7 +82,7 @@ def test_truenas_custom_app_yaml():
     # TrueNAS never re-pulls `latest` for a Custom App without it (seen on the
     # user's NAS: 0.3.1 kept running after 0.4.0 was published)
     assert svc["pull_policy"] == "always"
-    assert svc["environment"]["LUNETA_PORT"] == DEFAULT_PORT
+    assert svc["environment"]["HLASKA_PORT"] == DEFAULT_PORT
     targets = {v.split(":")[1] for v in svc["volumes"]}
     assert "/data" in targets
     sock_dir = pollers.TAILSCALE_SOCKETS[0].rsplit("/", 1)[0]
