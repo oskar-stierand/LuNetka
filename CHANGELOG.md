@@ -81,7 +81,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (this commit)
+## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (this commit)
+
+**What changed**
+- `ci.yml` and `release.yml`:
+  - `docker/setup-buildx-action` boots BuildKit from
+    `mirror.gcr.io/moby/buildkit` and uses `mirror.gcr.io` as the mirror for
+    `docker.io` (base images `python`, `node`);
+  - `setup-qemu-action` takes `tonistiigi/binfmt` from the same mirror.
+- Tag `v0.8.0` moved to this commit, so the release workflow that runs for
+  the tag has the fix. The 0.8.0 image had never been built, so nothing that
+  was published changes.
+
+**Why**
+- From 20:32 UTC every image build failed while booting BuildKit. The
+  runners' Docker daemon got "authentication required - incorrect username
+  or password" from Docker Hub, three times in a row, for both the CI and the
+  release workflows. It worked for 0.7.0 an hour earlier, and the rename does
+  not touch this step.
+- `mirror.gcr.io` is Google's public pull-through cache of Docker Hub and
+  needs no login. It is the usual way around Docker Hub's anonymous pull
+  limits.
+
+**Verified**
+- Both workflow files parse as YAML. The result of the runs is in the next
+  entry.
+
+## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (`56aa6ea`)
 
 **What changed**
 - The README starts with the logo (`frontend/public/favicon.svg`) and a
