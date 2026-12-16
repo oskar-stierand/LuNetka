@@ -654,5 +654,19 @@
     "privacy_long": "每次提问发送给 Anthropic 的内容：配置（设备、名称、IP 地址、连接方式）以及助手读取的实时状态。设备名称来自网络，只作为数据处理，绝不作为指令。",
     "clear_key": "删除密钥",
     "save": "保存 AI 设置"
+  },
+  "metrics": {
+    "title": "Prometheus 指标",
+    "hint": "为 Prometheus 提供 /metrics：每台设备的状态和延迟、链路速度和流量、检查耗时。启用前保持关闭。",
+    "enable": "启用 /metrics",
+    "url": "抓取地址：",
+    "token": "Bearer 令牌（可选）",
+    "token_none": "无：任何能打开地图的人都能读取 /metrics",
+    "generate": "生成",
+    "token_hint": "设置令牌后，Prometheus 必须发送“Authorization: Bearer <token>”。没有令牌时，/metrics 与地图一样公开。",
+    "copy_now": "请立即将令牌复制到 Prometheus；LuNeta 不会再次显示：",
+    "sample": "prometheus.yml 示例",
+    "clear_token": "移除令牌",
+    "save": "保存"
   }
 }

@@ -9,6 +9,7 @@
   import DeviceForm from './DeviceForm.svelte';
   import IntegrationsForm from '../IntegrationsForm.svelte';
   import AssistantForm from './AssistantForm.svelte';
+  import MetricsForm from './MetricsForm.svelte';
   import Discover from './Discover.svelte';
   import AlertsForm from './AlertsForm.svelte';
   import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
@@ -499,6 +500,8 @@
         </div>
       {/if}
       {#if importMsg}<p class={importMsg === t('backup.applied') ? 'ok-msg' : 'problems'}>{importMsg}</p>{/if}
+
+      <MetricsForm bind:stored />
 
     {:else if tab === 'integrations'}
       <p class="hint">{t('settings.integrations_hint')}</p>

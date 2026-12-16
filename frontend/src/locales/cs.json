@@ -654,5 +654,19 @@
     "privacy_long": "Co se s každou otázkou posílá do Anthropicu: konfigurace (zařízení, jejich jména, IP adresy, jak jsou zapojená) a živé stavy, které si asistent přečte. Jména zařízení pocházejí ze sítě a berou se jako data, nikdy jako pokyny.",
     "clear_key": "Odebrat klíč",
     "save": "Uložit nastavení AI"
+  },
+  "metrics": {
+    "title": "Metriky pro Prometheus",
+    "hint": "Zpřístupní /metrics pro Prometheus: stav a odezvu každého zařízení, rychlosti a provoz linek, časy kontrol. Vypnuté, dokud je nezapnete.",
+    "enable": "Zapnout /metrics",
+    "url": "Adresa pro stahování:",
+    "token": "Bearer token (volitelný)",
+    "token_none": "žádný: /metrics přečte každý, kdo otevře mapu",
+    "generate": "Vygenerovat",
+    "token_hint": "S tokenem musí Prometheus posílat „Authorization: Bearer <token>“. Bez něj je /metrics stejně veřejné jako mapa.",
+    "copy_now": "Zkopírujte token do Promethea hned, LuNeta ho už znovu neukáže:",
+    "sample": "Ukázka prometheus.yml",
+    "clear_token": "Odebrat token",
+    "save": "Uložit"
   }
 }

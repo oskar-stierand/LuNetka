@@ -654,5 +654,19 @@
     "privacy_long": "What is sent to Anthropic with each question: the configuration (devices, their names, IP addresses, how they are connected) and the live states the assistant reads. Device names come from the network and are treated as data, never as instructions.",
     "clear_key": "Remove key",
     "save": "Save AI settings"
+  },
+  "metrics": {
+    "title": "Prometheus metrics",
+    "hint": "Serves /metrics for Prometheus: the state and latency of every device, link speeds and traffic, poll times. Off until you enable it.",
+    "enable": "Enable /metrics",
+    "url": "Address to scrape:",
+    "token": "Bearer token (optional)",
+    "token_none": "none: anyone who can open the map can read /metrics",
+    "generate": "Generate",
+    "token_hint": "With a token, Prometheus must send “Authorization: Bearer <token>”. Without one, /metrics is as public as the map.",
+    "copy_now": "Copy the token into Prometheus now; LuNeta will not show it again:",
+    "sample": "Sample prometheus.yml",
+    "clear_token": "Remove token",
+    "save": "Save"
   }
 }

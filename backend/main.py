@@ -7,6 +7,8 @@ built frontend (frontend/dist).
 Public (read-only, for the map):
     GET  /api/config  /api/status  /api/healthz  /api/auth
     GET  /api/history/{node_id}?range=24h|7d|30d
+Prometheus (off until enabled in Settings → General; optional bearer token):
+    GET  /metrics                  text exposition format, see backend/metrics.py
 Browser speed test (public, capped; see backend/speedtest.py):
     GET  /api/speedtest/whoami     which node this browser is
     POST /api/speedtest            start a test → token
@@ -55,7 +57,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, discovery, linkspeed, pollers, portscan, presence, tailnet
+from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -102,6 +104,9 @@ class Runtime:
         self.loaded = LoadResult("setup")
         self.status: dict[str, dict] = {}
         self.last_poll: float | None = None
+        self.polls = 0                       # finished cycles (for /metrics)
+        self.poll_errors = 0                 # cycles that raised
+        self.poll_duration: float | None = None  # seconds, the last finished cycle
         self.started = time.time()
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
@@ -151,9 +156,14 @@ class Runtime:
             ctx = pollers.PollContext(client=client, insecure_client=insecure)
             while True:
                 self._wake.clear()
+                start = time.perf_counter()
                 try:
                     await self.poll_once(ctx)
+                    if self.loaded.config is not None:
+                        self.polls += 1
+                        self.poll_duration = round(time.perf_counter() - start, 3)
                 except Exception:  # keep the loop alive no matter what
+                    self.poll_errors += 1
                     log.exception("poll cycle failed")
                 cfg = self.loaded.config
                 with contextlib.suppress(asyncio.TimeoutError):
@@ -313,6 +323,17 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                 "polled": len(runtime.status), "last_poll_age_s": age, "stale_after_s": limit,
                 "linkspeed": runtime.linkspeed.diag}
         return JSONResponse(body, status_code=503) if stale else body
+
+    @app.get("/metrics")
+    def prometheus_metrics(request: Request):
+        """404 while disabled (nothing to discover), 401 with a wrong or missing token."""
+        s = store.load_secrets()
+        if not s.metrics_enabled:
+            raise HTTPException(404, "metrics disabled")
+        if not metrics.token_ok(s.metrics_token, request.headers.get("authorization")):
+            raise HTTPException(401, "bearer token required", headers={"WWW-Authenticate": 'Bearer realm="luneta"'})
+        return Response(metrics.render(runtime), media_type=metrics.CONTENT_TYPE,
+                        headers={"Cache-Control": "no-store"})
 
     # ------------------------------------------------------------ browser speed test
     def client_ip(request: Request) -> str:
@@ -574,6 +595,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                 "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
                 "assistant": {"enabled": s.assistant_enabled, "api_key_set": bool(s.assistant_key),
                               "model": assistant_settings(s).model, "models": list(assistant.MODELS)},
+                "metrics": {"enabled": s.metrics_enabled, "token_set": bool(s.metrics_token)},
                 # the ntfy topic URL and the Telegram chat id are shown (the user needs them
                 # to subscribe); tokens and the webhook URL (often a credential itself) are not
                 "alerts": {"ntfy": {"url": ntfy.get("url"), "token_set": bool(ntfy.get("token"))},
@@ -626,6 +648,11 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             if ai_data["model"] not in assistant.MODELS:
                 raise HTTPException(400, "unknown model")
             cur.assistant_model = ai_data["model"]
+        mx = data.get("metrics") if isinstance(data.get("metrics"), dict) else {}
+        if mx.get("enabled") is not None:
+            cur.metrics_enabled = mx["enabled"] is True
+        if mx.get("token") is not None:
+            cur.metrics_token = str(mx["token"]).strip() or None
         store.save_secrets(cur)
         return secrets_view(store.load_secrets())
 

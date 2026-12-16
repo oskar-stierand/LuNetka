@@ -654,5 +654,19 @@
     "privacy_long": "質問ごとに Anthropic に送信されるもの：設定（機器、その名前、IP アドレス、接続方法）と、アシスタントが読み取るライブ状態。機器名はネットワーク由来のため、指示ではなくデータとして扱われます。",
     "clear_key": "キーを削除",
     "save": "AI 設定を保存"
+  },
+  "metrics": {
+    "title": "Prometheus メトリクス",
+    "hint": "Prometheus 向けに /metrics を公開します：各デバイスの状態と遅延、リンク速度とトラフィック、チェック時間。有効にするまでオフです。",
+    "enable": "/metrics を有効にする",
+    "url": "取得するアドレス：",
+    "token": "Bearer トークン（任意）",
+    "token_none": "なし：マップを開ける人は誰でも /metrics を読めます",
+    "generate": "生成",
+    "token_hint": "トークンがある場合、Prometheus は「Authorization: Bearer <token>」を送信する必要があります。ない場合、/metrics はマップと同じく公開されます。",
+    "copy_now": "今すぐトークンを Prometheus にコピーしてください。LuNeta は再表示しません：",
+    "sample": "prometheus.yml の例",
+    "clear_token": "トークンを削除",
+    "save": "保存"
   }
 }

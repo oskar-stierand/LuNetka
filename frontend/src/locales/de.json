@@ -654,5 +654,19 @@
     "privacy_long": "Was mit jeder Frage an Anthropic geht: die Konfiguration (Geräte, ihre Namen, IP-Adressen, wie sie verbunden sind) und die Live-Status, die der Assistent liest. Gerätenamen stammen aus dem Netzwerk und gelten als Daten, nie als Anweisungen.",
     "clear_key": "Schlüssel entfernen",
     "save": "KI-Einstellungen speichern"
+  },
+  "metrics": {
+    "title": "Prometheus-Metriken",
+    "hint": "Stellt /metrics für Prometheus bereit: Status und Latenz jedes Geräts, Verbindungsgeschwindigkeiten und Datenverkehr, Abfragezeiten. Aus, bis Sie es aktivieren.",
+    "enable": "/metrics aktivieren",
+    "url": "Abzufragende Adresse:",
+    "token": "Bearer-Token (optional)",
+    "token_none": "keins: Wer die Karte öffnen kann, kann /metrics lesen",
+    "generate": "Erzeugen",
+    "token_hint": "Mit Token muss Prometheus „Authorization: Bearer <token>“ senden. Ohne Token ist /metrics so öffentlich wie die Karte.",
+    "copy_now": "Kopieren Sie den Token jetzt in Prometheus; LuNeta zeigt ihn nicht noch einmal:",
+    "sample": "Beispiel prometheus.yml",
+    "clear_token": "Token entfernen",
+    "save": "Speichern"
   }
 }

@@ -1,7 +1,8 @@
 """Persistent storage in the data directory.
 
     <DATA_DIR>/config.yaml    topology + monitors (shareable, no credentials)
-    <DATA_DIR>/secrets.yaml   integration credentials (mode 600, never sent to the browser)
+    <DATA_DIR>/secrets.yaml   integration credentials, assistant and /metrics settings
+                              (mode 600, never sent to the browser)
 
 Writes are atomic (temp file + rename) and keep one backup (`config.yaml.bak`).
 For backwards compatibility a read-only config at `legacy_config` (the old
@@ -48,6 +49,9 @@ class Secrets:
     assistant_enabled: bool = False
     assistant_model: str | None = None  # None = assistant.DEFAULT_MODEL
     assistant_key: str | None = None
+    # Prometheus /metrics (backend/metrics.py): off until enabled; optional bearer token
+    metrics_enabled: bool = False
+    metrics_token: str | None = None
 
 
 def _atomic_write(path: Path, text: str, mode: int | None = None) -> None:
@@ -131,12 +135,15 @@ class Store:
                   for k, v in al.items() if isinstance(v, dict)} if isinstance(al, dict) else {}
         sn = data.get("snmp") or {}
         ai = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
+        mx = data.get("metrics") if isinstance(data.get("metrics"), dict) else {}
         return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
                        truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts,
                        snmp_community=str(sn["community"]) if isinstance(sn, dict) and sn.get("community") else None,
                        assistant_enabled=ai.get("enabled") is True,
                        assistant_model=str(ai["model"]) if ai.get("model") else None,
-                       assistant_key=str(ai["api_key"]) if ai.get("api_key") else None)
+                       assistant_key=str(ai["api_key"]) if ai.get("api_key") else None,
+                       metrics_enabled=mx.get("enabled") is True,
+                       metrics_token=str(mx["token"]) if mx.get("token") else None)
 
     def load_secrets(self) -> Secrets:
         """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
@@ -152,6 +159,7 @@ class Store:
             # no environment fallback: the assistant costs money, so only an explicit opt-in counts
             assistant_enabled=f.assistant_enabled, assistant_model=f.assistant_model,
             assistant_key=f.assistant_key,
+            metrics_enabled=f.metrics_enabled, metrics_token=f.metrics_token,
         )
 
     def save_secrets(self, s: Secrets) -> None:
@@ -161,6 +169,7 @@ class Store:
             "alerts": {k: {kk: vv for kk, vv in v.items() if vv} for k, v in s.alerts.items()},
             "snmp": {"community": s.snmp_community},
             "assistant": {"enabled": s.assistant_enabled, "model": s.assistant_model, "api_key": s.assistant_key},
+            "metrics": {"enabled": s.metrics_enabled, "token": s.metrics_token},
         }
         data = {k: {kk: vv for kk, vv in v.items() if vv} for k, v in data.items()}
         data = {k: v for k, v in data.items() if v}

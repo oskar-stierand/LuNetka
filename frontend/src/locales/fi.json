@@ -654,5 +654,19 @@
     "privacy_long": "Mitä jokaisen kysymyksen mukana lähetetään Anthropicille: asetukset (laitteet, niiden nimet, IP-osoitteet, miten ne on kytketty) ja reaaliaikaiset tilat, jotka avustaja lukee. Laitteiden nimet tulevat verkosta, ja niitä käsitellään tietona, ei koskaan ohjeina.",
     "clear_key": "Poista avain",
     "save": "Tallenna tekoälyasetukset"
+  },
+  "metrics": {
+    "title": "Prometheus-mittarit",
+    "hint": "Tarjoaa /metrics-osoitteen Prometheukselle: jokaisen laitteen tila ja viive, yhteysnopeudet ja liikenne, tarkistusajat. Pois päältä, kunnes otat sen käyttöön.",
+    "enable": "Ota /metrics käyttöön",
+    "url": "Haettava osoite:",
+    "token": "Bearer-tunniste (valinnainen)",
+    "token_none": "ei mitään: kuka tahansa, joka voi avata kartan, voi lukea /metrics-sivun",
+    "generate": "Luo",
+    "token_hint": "Tunnisteen kanssa Prometheuksen on lähetettävä ”Authorization: Bearer <token>”. Ilman sitä /metrics on yhtä julkinen kuin kartta.",
+    "copy_now": "Kopioi tunniste Prometheukseen nyt; LuNeta ei näytä sitä uudelleen:",
+    "sample": "Esimerkki prometheus.yml",
+    "clear_token": "Poista tunniste",
+    "save": "Tallenna"
   }
 }

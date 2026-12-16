@@ -50,6 +50,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d), written off the event loop; series + availability for `/api/history/{id}` |
 | `backend/linkspeed.py` | Link speed per node uplink: host NIC rate (macOS/Linux parsers), router WAN + traffic over UPnP IGD, ping-slope estimate; `<DATA_DIR>/links.json`; attached to `/api/status` as `status[id].link` |
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
+| `backend/metrics.py` | Prometheus `/metrics` (off until enabled, optional bearer token): hand-written text exposition from the in-memory statuses, link view and poll counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
@@ -79,6 +80,96 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 ---
+
+## 2026-12-16 19:34: Prometheus `/metrics` (phase 5 done) (this commit)
+
+**What changed**
+- New `backend/metrics.py`: `GET /metrics` in the Prometheus text exposition
+  format 0.0.4, written by hand (no `prometheus_client`). Series:
+  `luneta_node_up` (1/0, no sample while unknown), `luneta_node_state{state}`
+  (online/down/unknown state set), `luneta_node_latency_seconds`,
+  `luneta_link_speed_bits_per_second{source}` (negotiated: SNMP port, UPnP
+  WAN, NIC, TrueNAS), `luneta_link_traffic_bits_per_second{direction,source}`
+  (SNMP / UPnP counters), `luneta_link_measured_bits_per_second{direction,source}`
+  + `_timestamp_seconds` (browser / iperf3 test), `luneta_polls_total`,
+  `luneta_poll_errors_total`, `luneta_poll_duration_seconds`,
+  `luneta_last_poll_timestamp_seconds`, `luneta_last_poll_age_seconds`,
+  `luneta_build_info{version}`, `luneta_config_ready`, `luneta_nodes`,
+  `luneta_start_time_seconds`. Per-device labels: `node` (id), `name`, `site`
+  (location name, inherited from the parent), `type`, `monitor` (check type or
+  `none`).
+- `backend/main.py`: the route; `Runtime` counts finished and failed poll
+  cycles and the last cycle's duration; `/api/admin/secrets` gets
+  `metrics: {enabled, token}` (view: `{enabled, token_set}`).
+- `backend/store.py`: `Secrets.metrics_enabled` / `metrics_token`, stored in
+  `secrets.yaml` under `metrics:`.
+- Frontend: `settings/MetricsForm.svelte` in Settings → General (on/off, the
+  scrape address computed from the page address, token field with
+  "Generate", a sample `prometheus.yml`), `lib/metrics.js` (+ tests).
+  Translations in all 12 locales (`metrics.*`).
+- README "Prometheus metrics" section with a sample scrape config and the
+  subpath variant; Security list; ROADMAP phase 5 ticked (the SNMP half of
+  that line was already done in phase 8).
+
+**Why / decisions**
+- **Off by default**, enabled in Settings → General: the user asked for an
+  opt-in, and a disabled endpoint answers 404 so a scan learns nothing. The
+  switch lives in `secrets.yaml` next to the token (like the assistant's
+  on/off), not in `config.yaml`: one save path, and exporting / importing a
+  config never switches an endpoint on.
+- **Authentication:** an optional bearer token, compared in constant time,
+  never returned to the browser (`token_set` only; a generated token is shown
+  once after saving). Without a token `/metrics` is as public as the map,
+  which already shows the same states; with one, 401 + `WWW-Authenticate:
+  Bearer`. The admin session cookie does not count (Prometheus has none, and
+  a cookie-based exception would make the endpoint CSRF-relevant). Basic auth
+  was rejected: Prometheus supports bearer natively and a second password
+  would be one more secret to manage. No environment-variable fallback, so
+  only an explicit choice in the UI exposes it.
+- **Subpath:** nothing to configure. The proxy strips the prefix as for the
+  UI, so Prometheus scrapes `/luneta/metrics` and LuNeta sees `/metrics`. The
+  route sits at the root (`/metrics`, Prometheus' default `metrics_path`), not
+  under `/api`, and is registered before the frontend mount. The Settings box
+  shows the address from the page URL, so it includes the subpath.
+- **Cardinality:** a handful of series per device, labels from the config
+  only (no IPs, reasons or error strings as labels). No per-device "last
+  check age": all devices are checked in one cycle, so it would equal
+  `luneta_last_poll_age_seconds` for every device. `unknown` gives no
+  `luneta_node_up` sample, so an `== 0` alert does not fire on a missing
+  Home Assistant token; the state set shows it.
+- Units follow Prometheus conventions (seconds, bits per second), so the
+  backend's ms / Mbit values are converted.
+- A scrape only reads memory (statuses, link view, counters); it never runs a
+  check or touches SQLite, so scraping often costs nothing.
+
+**Verified**
+- `promtool` is not installed here, so `tests/test_metrics.py` has a strict
+  parser of the 0.0.4 format (HELP/TYPE once and before samples, metric and
+  label name grammar, escaping, values, no duplicate series, counters end in
+  `_total`); it also parsed the real scrape below. Tests: off by default,
+  public without a token, 401 with a wrong / missing / Basic token, the token
+  never in API responses, clearing, disabling, setup state, label escaping
+  (quote, backslash, newline), inherited site, static devices, poll loop
+  counters.
+- pytest 294 passed (9 new); npm test 77 (3 new);
+  check:i18n clean in 12 locales; build OK.
+- Scratch copy on :8197 (throwaway data dir in the session scratchpad, a
+  test config with loopback ping / self HTTP / unreachable ping) behind a
+  throwaway prefix-stripping proxy on :8198/:8199: 404 while disabled; 401
+  without the token and 200 with it, directly and via `/luneta/metrics`; real
+  values incl. `host_wifi` link speed. In the browser via `/luneta/`:
+  Settings → General shows `http://127.0.0.1:8199/luneta/metrics` and the
+  matching sample; Generate + Save showed the token once and it worked for a
+  scrape; the secrets API never contained it; "Remove token" made `/metrics`
+  public again.
+
+**Known limitations**
+- Not checked with a real Prometheus server or `promtool`.
+- Renaming a device or location changes its labels, so Prometheus starts new
+  series (the `node` id label stays stable for joins).
+- Link values are the winning source only (the same one the map shows);
+  per-source values are not exported.
+- Counters reset when LuNeta restarts (normal for Prometheus counters).
 
 ## 2026-12-15 09:54: Version 0.6.1 (this commit, tag `v0.6.1`)
 

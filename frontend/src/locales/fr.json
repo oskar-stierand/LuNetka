@@ -654,5 +654,19 @@
     "privacy_long": "Ce qui est envoyé à Anthropic à chaque question : la configuration (appareils, leurs noms, adresses IP, leur raccordement) et les états en direct que l’assistant lit. Les noms des appareils viennent du réseau et sont traités comme des données, jamais comme des instructions.",
     "clear_key": "Supprimer la clé",
     "save": "Enregistrer les réglages IA"
+  },
+  "metrics": {
+    "title": "Métriques Prometheus",
+    "hint": "Expose /metrics pour Prometheus : l’état et la latence de chaque appareil, les débits et le trafic des liens, les durées de sondage. Désactivé jusqu’à ce que vous l’activiez.",
+    "enable": "Activer /metrics",
+    "url": "Adresse à interroger :",
+    "token": "Jeton Bearer (facultatif)",
+    "token_none": "aucun : quiconque peut ouvrir la carte peut lire /metrics",
+    "generate": "Générer",
+    "token_hint": "Avec un jeton, Prometheus doit envoyer « Authorization: Bearer <token> ». Sans jeton, /metrics est aussi public que la carte.",
+    "copy_now": "Copiez le jeton dans Prometheus maintenant ; LuNeta ne l’affichera plus :",
+    "sample": "Exemple de prometheus.yml",
+    "clear_token": "Supprimer le jeton",
+    "save": "Enregistrer"
   }
 }

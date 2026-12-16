@@ -115,7 +115,9 @@ Repo je zatím soukromé.
 - [x] Ukládání stavu a latence do SQLite v `/data`
 - [x] Sparklines a procento dostupnosti v detailu uzlu
 - [x] Mapa i na mobilu (dnes napevno `min-width: 1560px` a dva sloupce nahoře)
-- [ ] Volitelně `/metrics` pro Prometheus, SNMP poller pro porty switche
+- [x] Volitelně `/metrics` pro Prometheus (vypnuté, dokud se nezapne v Nastavení
+      → Obecné, volitelný bearer token); SNMP poller pro porty switche je
+      hotový ve fázi 8
 
 ## Fáze 6: AI asistent
 

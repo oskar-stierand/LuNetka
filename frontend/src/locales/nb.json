@@ -654,5 +654,19 @@
     "privacy_long": "Dette sendes til Anthropic med hvert spørsmål: konfigurasjonen (enheter, navnene deres, IP-adresser, hvordan de er koblet) og live-statusene assistenten leser. Enhetsnavn kommer fra nettverket og behandles som data, aldri som instruksjoner.",
     "clear_key": "Fjern nøkkel",
     "save": "Lagre KI-innstillinger"
+  },
+  "metrics": {
+    "title": "Prometheus-målinger",
+    "hint": "Gjør /metrics tilgjengelig for Prometheus: status og forsinkelse for hver enhet, linkhastigheter og trafikk, sjekketider. Av til du slår det på.",
+    "enable": "Slå på /metrics",
+    "url": "Adresse som skal hentes:",
+    "token": "Bearer-token (valgfritt)",
+    "token_none": "ingen: alle som kan åpne kartet, kan lese /metrics",
+    "generate": "Generer",
+    "token_hint": "Med token må Prometheus sende «Authorization: Bearer <token>». Uten token er /metrics like offentlig som kartet.",
+    "copy_now": "Kopier tokenet til Prometheus nå; LuNeta viser det ikke igjen:",
+    "sample": "Eksempel på prometheus.yml",
+    "clear_token": "Fjern token",
+    "save": "Lagre"
   }
 }

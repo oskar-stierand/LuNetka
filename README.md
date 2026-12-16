@@ -254,6 +254,54 @@ that means trusting the proxy's `X-Forwarded-Proto`, which uvicorn does for
 proxies listed in `FORWARDED_ALLOW_IPS` (e.g. `FORWARDED_ALLOW_IPS=192.168.1.5`;
 default only `127.0.0.1`, which covers Tailscale Serve on the same machine).
 
+### Prometheus metrics
+
+LuNeta can serve `/metrics` in the Prometheus text format. It is **off**
+until you turn it on in *Settings → General → Prometheus metrics*; while off,
+`/metrics` answers 404. You can set a **bearer token** there (or let LuNeta
+generate one): it is stored in `secrets.yaml` and never shown again, so copy
+it into Prometheus when you save it. Without a token `/metrics` is as public
+as the map.
+
+What it reports (per-device labels `node`, `name`, `site`, `type`, `monitor`):
+
+| Metric | Meaning |
+|---|---|
+| `luneta_node_up` | 1 online, 0 down; no sample while the state is unknown |
+| `luneta_node_state{state}` | `online` / `down` / `unknown`, the current one is 1 |
+| `luneta_node_latency_seconds` | latency of the last check |
+| `luneta_link_speed_bits_per_second{source}` | negotiated uplink rate (SNMP switch port, router WAN over UPnP, NIC, TrueNAS) |
+| `luneta_link_traffic_bits_per_second{direction,source}` | current traffic (`rx` = towards the device) from SNMP or UPnP counters |
+| `luneta_link_measured_bits_per_second{direction,source}` | last speed test (browser or iperf3), plus `luneta_link_measured_timestamp_seconds` |
+| `luneta_polls_total`, `luneta_poll_errors_total`, `luneta_poll_duration_seconds` | poll cycles, failed cycles, the last cycle's duration |
+| `luneta_last_poll_timestamp_seconds`, `luneta_last_poll_age_seconds` | when the last cycle finished (all devices are checked together) |
+| `luneta_build_info{version}`, `luneta_config_ready`, `luneta_nodes`, `luneta_start_time_seconds` | the instance itself |
+
+Devices without a check have no `luneta_node_*` series, only link values.
+A scrape only reads what the last poll cycle found; it never runs a check.
+
+Sample `prometheus.yml` (the box in Settings shows one filled in with your
+address):
+
+```yaml
+scrape_configs:
+  - job_name: luneta
+    metrics_path: /metrics
+    authorization:            # only with a token
+      type: Bearer
+      credentials_file: /etc/prometheus/luneta.token
+    static_configs:
+      - targets: ['truenas:8467']
+```
+
+Behind a reverse proxy under a subpath, scrape through the proxy with the
+prefix, e.g. `scheme: https`, `metrics_path: /luneta/metrics`,
+`targets: ['home.example.com']`; the proxy strips `/luneta` as for the UI and
+LuNeta needs no extra setting. The proxy must pass the `Authorization` header
+on (Caddy, Nginx, Traefik and Tailscale Serve do by default). Prometheus
+scrapes every 15 s by default; LuNeta's values only change once per check
+interval (*Settings → General*), so `scrape_interval` equal to that is enough.
+
 ### Development (without Docker)
 
 ```bash
@@ -341,6 +389,8 @@ perfect for the internet uplink, dumb switches, APs, etc.
   `X-LuNeta` header (CSRF protection). Failed logins are rate-limited.
 - Credentials for integrations never leave the server; the UI only shows
   whether one is set.
+- `/metrics` (Prometheus) is off until enabled; with a bearer token set it
+  answers 401 to any request without it. The token lives in `secrets.yaml`.
 - The AI assistant (if you turn it on) is for the logged-in admin only. Names
   of devices come from the network, so it treats them as data, has only fixed
   read-only tools, and its answers are shown as escaped text.

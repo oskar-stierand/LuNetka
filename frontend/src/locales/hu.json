@@ -654,5 +654,19 @@
     "privacy_long": "Mit küld minden kérdéssel az Anthropicnak: a konfigurációt (eszközök, nevük, IP-címük, hogyan vannak bekötve) és az élő állapotokat, amelyeket az asszisztens elolvas. Az eszközök nevei a hálózatból származnak, és adatként kezeljük őket, soha nem utasításként.",
     "clear_key": "Kulcs eltávolítása",
     "save": "AI-beállítások mentése"
+  },
+  "metrics": {
+    "title": "Prometheus-metrikák",
+    "hint": "Elérhetővé teszi a /metrics címet a Prometheus számára: minden eszköz állapota és késleltetése, a kapcsolatok sebessége és forgalma, a lekérdezési idők. Kikapcsolva, amíg be nem kapcsolja.",
+    "enable": "/metrics bekapcsolása",
+    "url": "Lekérdezendő cím:",
+    "token": "Bearer token (nem kötelező)",
+    "token_none": "nincs: aki megnyithatja a térképet, olvashatja a /metrics oldalt",
+    "generate": "Generálás",
+    "token_hint": "Token esetén a Prometheusnak „Authorization: Bearer <token>” fejlécet kell küldenie. Token nélkül a /metrics ugyanolyan nyilvános, mint a térkép.",
+    "copy_now": "Másolja be most a tokent a Prometheusba; a LuNeta többé nem mutatja meg:",
+    "sample": "Minta prometheus.yml",
+    "clear_token": "Token eltávolítása",
+    "save": "Mentés"
   }
 }
