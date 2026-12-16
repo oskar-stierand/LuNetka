@@ -90,8 +90,8 @@ export function socketEnds(plans, a, b) {
   return { a: ka, b: kb };
 }
 
-/** Rows of LAN sockets on the card: as many as needed so that a row has at most `per` sockets. */
-export function socketRows(count, per = 16) {
+/** Rows of LAN sockets on the card: at most `per` sockets a row (the socket size is fixed). */
+export function socketRows(count, per = 8) {
   if (count <= 0) return [];
   const rows = Math.ceil(count / per);
   const size = Math.ceil(count / rows);

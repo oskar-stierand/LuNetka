@@ -77,9 +77,10 @@ test('portPlans and socketEnds: where each line ends', () => {
 test('socketRows splits long rows evenly', () => {
   assert.deepEqual(socketRows(0), []);
   assert.deepEqual(socketRows(4), [[0, 4]]);
-  assert.deepEqual(socketRows(16), [[0, 16]]);
-  assert.deepEqual(socketRows(24), [[0, 12], [12, 24]]);
-  assert.deepEqual(socketRows(47), [[0, 16], [16, 32], [32, 47]]);
+  assert.deepEqual(socketRows(8), [[0, 8]]);
+  assert.deepEqual(socketRows(15), [[0, 8], [8, 15]]);
+  assert.deepEqual(socketRows(24), [[0, 8], [8, 16], [16, 24]]);
+  assert.deepEqual(socketRows(20, 16), [[0, 10], [10, 20]]);
 });
 
 test('cleanPorts: form values to config', () => {

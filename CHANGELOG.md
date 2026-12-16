@@ -81,7 +81,44 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 22:53: Port counts on routers and switches, drawn as sockets on the card (this commit)
+## 2026-12-16 23:01: Port sockets drawn as RJ45 jacks, one size on every device (this commit)
+
+**What changed** (`TopologyMap.svelte`, `lib/sockets.js`)
+- Each socket is a small RJ45 jack drawn as an inline SVG: the body, the
+  opening with the latch notch and the contacts. A used port shows a "plug"
+  (the opening is filled in the link colour). A port whose device is down is
+  dimmed. A free port is an empty dark opening. The uplink (accent) and WAN
+  (orange) use the same shape.
+- **One size everywhere:** 13 × 11 px. Before, the width depended on the
+  count (12 px up to 8 ports, 8 px above), so a switch had smaller sockets
+  than a router.
+- To fit a fixed size, `socketRows` now wraps after 8 sockets (it was 16), so
+  the 16-port switch has two rows. The rows are reversed: the first row, with
+  the lowest port numbers, sits on the bottom edge. Those ports fill first and
+  are where the lines come in, so no line has to run behind a second row.
+
+**Why**
+- The user asked for sockets shaped like RJ45 jacks (from a reference
+  picture). They also asked that a socket be the same size on every device:
+  a switch's sockets may not be smaller than the AX10's.
+- 8 per row is the most that fits the narrowest card (mobile, about 160 px)
+  next to the antenna and a "+N" badge.
+
+**Verified**
+- `npm test` passes, with `socketRows` cases updated for 8 per row.
+- Build passes. pytest and `check:i18n` are unaffected (no new strings).
+- Browser, on the scratch copy (port 8611, stopped afterwards):
+  - Every socket on the map measures 13 × 11 px.
+  - Archer AX10 shows 3 of 4 used plus the orange WAN.
+  - HP 1410 16G shows two rows (2–9 on the edge, 10–16 above), with Home
+    Assistant and Tapo H200 in 2 and 3.
+  - At 375 px both socket rows fit inside the card.
+
+**Known limitations**
+- The jack faces the same way on the top (uplink) edge as on the bottom; it
+  is not mirrored.
+
+## 2026-12-16 22:53: Port counts on routers and switches, drawn as sockets on the card (9d251fb)
 
 **What changed**
 - **Config** (`backend/schema.py`): `Node.ports: {lan, wan}` (`Ports` model).

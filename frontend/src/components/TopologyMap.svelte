@@ -275,6 +275,13 @@
     !lit ? '' : lit.edges.has(`${e.a}|${e.b}`) ? 'hl' : 'dim';
 </script>
 
+<!-- one RJ45 jack, the same size on every device: body, opening with the
+     latch notch, contacts. Used = a plug in it (filled). -->
+{#snippet rj45()}
+  <svg viewBox="0 0 26 22" aria-hidden="true"><rect class="body" x="1" y="1" width="24" height="20" rx="2.5" /><path
+    class="hole" d="M4.5 8.5h3v-3h11v3h3v9h-17z" /><path class="pins" d="M8 14.5h10" /></svg>
+{/snippet}
+
 {#snippet tree(site)}
   {@const w = widthOf(site)}
   <section class="tree" class:bottom={site.position === 'bottom'} class:fixed={!!w}
@@ -318,7 +325,6 @@
             class:off={s?.state === 'down'}
             class:ported={!!pl}
             style:--prows={pl ? Math.max(1, rows.length) : null}
-            style:--sw={pl ? (lanDown.length <= 8 ? '12px' : '8px') : null}
             bind:this={cardEls[id]}
             onmouseenter={() => (hovered = id)}
             onmouseleave={() => (hovered = null)}
@@ -343,11 +349,11 @@
               <span class="uplinks" aria-hidden="true">
                 {#each pl.wan as w (w.n)}
                   <span class="sock wan" class:used={!!w.id} class:lit={w.id && sockLit(w.id, id)} data-sock="wan-{w.n}"
-                    title={w.id ? t('map.port_wan', { name: nameOf(w.id) }) : t('map.port_wan_free')}></span>
+                    title={w.id ? t('map.port_wan', { name: nameOf(w.id) }) : t('map.port_wan_free')}>{@render rj45()}</span>
                 {/each}
                 {#if pl.up === 'lan'}
                   <span class="sock used up" class:lit={sockLit(pl.lan[0].id, id)} data-sock="lan-1"
-                    title={t('map.port_up', { n: 1, name: nameOf(pl.lan[0].id) })}></span>
+                    title={t('map.port_up', { n: 1, name: nameOf(pl.lan[0].id) })}>{@render rj45()}</span>
                 {/if}
               </span>
             {/if}
@@ -360,7 +366,7 @@
                         {#each lanDown.slice(from, to) as x (x.n)}
                           <span class="sock" class:used={!!x.id} class:lit={x.id && sockLit(id, x.id)}
                             class:down={x.id && status[x.id]?.state === 'down'} data-sock="lan-{x.n}"
-                            title={x.id ? t('map.port', { n: x.n, name: nameOf(x.id) }) : t('map.port_free', { n: x.n })}></span>
+                            title={x.id ? t('map.port', { n: x.n, name: nameOf(x.id) }) : t('map.port_free', { n: x.n })}>{@render rj45()}</span>
                         {/each}
                       </span>
                     {/each}
@@ -484,28 +490,33 @@
   /* Port sockets (node.ports): LAN along the bottom edge, the uplink (WAN or
      switch port 1) on the top edge, the antenna for Wi-Fi children at the end
      of the row. They straddle the border, so a line visibly plugs into them. */
-  .node.ported { padding-bottom: calc(9px + var(--prows, 1) * 11px); }
+  /* every socket has the same size on every device (13 × 11 px); longer rows
+     wrap after 8 (socketRows), so a 16-port switch gets two rows */
+  .node.ported { padding-bottom: calc(8px + var(--prows, 1) * 14px); }
   .pinfo { font-size: 9.5px; color: var(--muted); margin-top: 3px; letter-spacing: 0.01em; }
   .pinfo.over { color: var(--red); }
   .ports {
-    position: absolute; left: 8px; right: 8px; bottom: -5px; display: flex; align-items: flex-end;
+    position: absolute; left: 6px; right: 6px; bottom: -6px; display: flex; align-items: flex-end;
     justify-content: center; gap: 5px; pointer-events: auto;
   }
-  .prows { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 auto; }
-  .prow { display: flex; gap: 2px; justify-content: center; }
-  .sock {
-    flex: 0 1 var(--sw, 8px); min-width: 4px; width: var(--sw, 8px); height: 10px; box-sizing: border-box; border-radius: 2px 2px 1px 1px;
-    background: var(--bg); border: 1px solid rgba(255, 255, 255, 0.22); transition: background 0.15s, box-shadow 0.15s;
-  }
-  .sock.used { background: var(--cable); border-color: var(--cable); }
-  .sock.used.down { background: rgba(90, 147, 199, 0.32); }
+  /* first row (lowest port numbers, filled first) on the edge, where the lines arrive */
+  .prows { display: flex; flex-direction: column-reverse; gap: 3px; flex: none; }
+  .prow { display: flex; gap: 2px; justify-content: flex-start; }
+  .sock { flex: none; width: 13px; height: 11px; border-radius: 2px; transition: box-shadow 0.15s; --c: rgba(255, 255, 255, 0.4); }
+  .sock :global(svg) { width: 100%; height: 100%; display: block; overflow: visible; }
+  .sock :global(.body) { fill: var(--bg); stroke: var(--c); stroke-width: 2; }
+  .sock :global(.hole) { fill: #05080c; stroke: var(--c); stroke-width: 1.3; stroke-linejoin: round; }
+  .sock :global(.pins) { stroke: var(--c); stroke-width: 2.6; stroke-dasharray: 1.1 1.1; }
+  .sock.used { --c: var(--cable); }
+  .sock.used :global(.hole) { fill: var(--cable); }
+  .sock.used :global(.pins) { stroke: rgba(0, 0, 0, 0.45); }
+  .sock.used.down :global(.hole) { fill: rgba(90, 147, 199, 0.3); }
   .sock.lit { box-shadow: 0 0 0 1.5px var(--accent); }
-  .uplinks { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; }
-  .uplinks .sock { flex: none; }
-  .sock.up { background: var(--accent); border-color: var(--accent); }
-  .sock.wan { width: 16px; border-color: var(--net); }
-  .uplinks .sock.up { width: 12px; }
-  .sock.wan.used { background: var(--net); }
+  .uplinks { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; }
+  .sock.up { --c: var(--accent); }
+  .sock.up :global(.hole) { fill: var(--accent); }
+  .sock.wan { --c: var(--net); }
+  .sock.wan.used :global(.hole) { fill: var(--net); }
   .pover {
     flex: none; height: 11px; min-width: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 6px;
     background: var(--red); color: #fff; font-size: 8.5px; font-weight: 700; line-height: 11px; text-align: center;
