@@ -81,7 +81,21 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 22:31: README screenshot shows LuNetka; GitHub avatar PNG (this commit)
+## 2026-12-16 22:34: README screenshot: the user's own, under a new file name (this commit)
+
+**What changed**
+- `docs/map-preview.webp` deleted. The README now shows
+  `docs/screenshot-map.webp`, the user's own screenshot (2000×1116). It shows
+  the LuNetka map with the TrueNAS device open in the side panel: status,
+  link rate, history and open ports. The image's alt text describes it.
+
+**Why**
+- The user still saw the old picture after `066820c` replaced the file under
+  the same name. GitHub and browsers cache images by URL, so a new file name
+  shows the new image at once.
+- The user prefers their own screenshot to the one I took headless.
+
+## 2026-12-16 22:31: README screenshot shows LuNetka; GitHub avatar PNG (`066820c`)
 
 **What changed**
 - `docs/map-preview.webp` re-taken from the live map on the user's TrueNAS
