@@ -81,6 +81,20 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
+## 2026-12-16 23:35: README screenshot with port sockets (this commit)
+
+**What changed**
+- `docs/screenshot-map.webp` replaced by `docs/map-ports.webp`, the user's
+  new screenshot (2000×1117). Archer AX10 shows its 4 LAN jacks, WAN socket
+  and Wi-Fi antenna ("3/4 ports"), and the TrueNAS device is open in the
+  side panel. The alt text and the paragraph below now describe the sockets,
+  and the quoted speeds match the picture ("≈ 133 Mbit",
+  "5 GHz · ≈ 46.1 Mbit").
+
+**Why**
+- The user finds it more representative now that port sockets exist (0.9.2).
+- A new file name, because GitHub and browsers cache images by URL.
+
 ## 2026-12-16 23:21: Version 0.9.2 (this commit, tag `v0.9.2`)
 
 **What changed**

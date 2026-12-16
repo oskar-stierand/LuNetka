@@ -22,13 +22,15 @@ history, its link speed and which ports it has open and what runs on them.
 
 ## What it looks like
 
-![LuNetka map: two sites drawn as trees with link types and speeds and a Tailscale overlay, with the TrueNAS device open in the side panel showing its status, link rate, history and open ports](docs/screenshot-map.webp)
+![LuNetka map: home and cottage sites drawn as trees with link types and speeds, the router showing its LAN ports, WAN socket and Wi-Fi antenna, a Tailscale overlay below, and the TrueNAS device open in the side panel with its status, link rate, history and open ports](docs/map-ports.webp)
 
 Each site is its own tree, laid out from the `parent` / `link` of every device.
 Lines show the link type (cable, Wi-Fi, internet / 5G, Tailscale) with its
-label, and the dot on each card is the live status. The full-width group at
+label, and the dot on each card is the live status. A router or switch with
+its port count set shows its sockets ("3/4 ports"): cables end in a LAN jack,
+the uplink in the WAN jack, Wi-Fi devices at the antenna. The full-width group at
 the bottom is the Tailscale overlay, with links reaching into both sites.
-Measured speeds appear on the links ("≈ 150 Mbit", "5 GHz · ≈ 59.1 Mbit"),
+Measured speeds appear on the links ("≈ 133 Mbit", "5 GHz · ≈ 46.1 Mbit"),
 a device seen through Tailscale says whether the path is direct or relayed,
 and a site LuNetka is not in right now shows "unknown" instead of "down".
 Hover a device to highlight its connections; click it for details. The
