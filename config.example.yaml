@@ -50,6 +50,7 @@ nodes:
     address: 192.168.0.1
     meta: "Router · WiFi 6 · 192.168.0.1"
     hub: true
+    ports: {lan: 4, wan: 1}   # router / switch / AP: drawn as sockets on the card (switch: just lan)
     fields: {Model: TP-Link Archer AX10, IP: 192.168.0.1, WiFi: "WiFi 6 (AX1500)"}
     monitor: {type: ping}
   - id: nas

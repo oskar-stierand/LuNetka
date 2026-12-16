@@ -56,7 +56,12 @@
     "close": "閉じる",
     "edit": "このデバイスを編集",
     "edit_login": "編集するにはログイン",
-    "tailscale_ip": "Tailscale アドレス"
+    "tailscale_ip": "Tailscale アドレス",
+    "ports_lan": "LAN ポート",
+    "ports_usage": "使用中 {used} · 空き {free}（全 {total}）",
+    "ports_wan": "WAN",
+    "port_free": "空き",
+    "ports_over": "空きポートなし"
   },
   "history": {
     "title": "履歴",
@@ -196,7 +201,9 @@
     "port_scan_running": "別のポートスキャンが実行中です。終わるまでお待ちください。",
     "port_scan_mode": "不明なスキャンモードです。",
     "port_scan_failed": "ポートスキャンに失敗しました。",
-    "subnet_unreachable": "LuNetka は {host} で動いており、{subnet} は見えません。自分のネットワークではなく、そこへの経路 (Tailscale 経由など) もありません。スキャンはブラウザーではなくそのサーバーで実行されるため、おそらく何も見つかりません。ルーターがそのネットワークへルーティングしている場合は試すこともできます。"
+    "subnet_unreachable": "LuNetka は {host} で動いており、{subnet} は見えません。自分のネットワークではなく、そこへの経路 (Tailscale 経由など) もありません。スキャンはブラウザーではなくそのサーバーで実行されるため、おそらく何も見つかりません。ルーターがそのネットワークへルーティングしている場合は試すこともできます。",
+    "ports_wrong_type": "デバイス「{node}」: ポート数を設定できるのはルーター、スイッチ、アクセスポイントだけです。",
+    "ports_wan_router_only": "デバイス「{node}」: WAN ポートがあるのはルーターだけです。"
   },
   "common": {
     "back": "戻る",
@@ -469,7 +476,10 @@
     "site_delete_title": "拠点「{site}」を中身ごと削除しますか？",
     "site_delete_what": "削除されるデバイス：{count}。削除される追加の接続：{links}。「保存」を押すと反映されます。以前の設定は config.yaml.bak に残ります。",
     "site_delete_type": "確認のため拠点の名前を入力してください：{site}",
-    "site_delete_confirm": "拠点とデバイスを削除（{count}）"
+    "site_delete_confirm": "拠点とデバイスを削除（{count}）",
+    "ports_lan": "LAN ポート数",
+    "ports_wan": "WAN ポート数",
+    "ports_hint": "マップ上のデバイスのカードにソケットとして描かれます。ケーブルで接続されたデバイスが順に埋めていきます。スイッチやアクセスポイントでは親デバイスへのケーブルがポート 1 を、ルーターでは WAN ポートを使います。ソケットが不要なら空欄にします。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -533,7 +543,16 @@
     "ts_matches": "マップ上の {count} 台のデバイスは Tailscale にもあります。",
     "ts_review": "確認",
     "resize": "この拠点の幅",
-    "resize_hint": "ドラッグして幅を変更 (デバイスはグリッドに折り返されます)。ダブルクリック: 自動幅。"
+    "resize_hint": "ドラッグして幅を変更 (デバイスはグリッドに折り返されます)。ダブルクリック: 自動幅。",
+    "ports_used": "{used}/{total} ポート",
+    "ports_over": "+{count} ポートなし",
+    "ports_over_title": "空きポートなし: {names}",
+    "port": "ポート {n}: {name}",
+    "port_free": "ポート {n}: 空き",
+    "port_up": "ポート {n}: {name}（アップリンク）",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: 空き",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "これらのデバイスは Tailscale にもあります",

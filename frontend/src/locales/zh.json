@@ -56,7 +56,12 @@
     "close": "关闭",
     "edit": "编辑此设备",
     "edit_login": "登录后编辑",
-    "tailscale_ip": "Tailscale 地址"
+    "tailscale_ip": "Tailscale 地址",
+    "ports_lan": "LAN 端口",
+    "ports_usage": "已用 {used} · 空闲 {free}（共 {total}）",
+    "ports_wan": "WAN",
+    "port_free": "空闲",
+    "ports_over": "没有空闲端口"
   },
   "history": {
     "title": "历史",
@@ -196,7 +201,9 @@
     "port_scan_running": "另一个端口扫描正在运行；请等待其完成。",
     "port_scan_mode": "未知的扫描模式。",
     "port_scan_failed": "端口扫描失败。",
-    "subnet_unreachable": "LuNetka 运行在 {host} 上，看不到 {subnet}：它不是 LuNetka 自己的网络，也没有通往那里的路由（例如通过 Tailscale）。扫描在该服务器上运行，而不是在你的浏览器中，所以很可能什么也找不到。如果你的路由器有通往该网络的路由，仍然可以尝试。"
+    "subnet_unreachable": "LuNetka 运行在 {host} 上，看不到 {subnet}：它不是 LuNetka 自己的网络，也没有通往那里的路由（例如通过 Tailscale）。扫描在该服务器上运行，而不是在你的浏览器中，所以很可能什么也找不到。如果你的路由器有通往该网络的路由，仍然可以尝试。",
+    "ports_wrong_type": "设备“{node}”：只有路由器、交换机或接入点可以设置端口数。",
+    "ports_wan_router_only": "设备“{node}”：只有路由器有 WAN 端口。"
   },
   "common": {
     "back": "返回",
@@ -469,7 +476,10 @@
     "site_delete_title": "删除位置“{site}”及其中的所有内容？",
     "site_delete_what": "将删除的设备：{count}。将删除的额外连接：{links}。点击“保存”后生效；之前的配置会保留为 config.yaml.bak。",
     "site_delete_type": "请输入位置名称以确认：{site}",
-    "site_delete_confirm": "删除位置和设备（{count}）"
+    "site_delete_confirm": "删除位置和设备（{count}）",
+    "ports_lan": "LAN 端口数",
+    "ports_wan": "WAN 端口数",
+    "ports_hint": "在地图上的设备卡片中绘制为插口。通过网线连接的设备按顺序占用；交换机或接入点连接上级设备的网线占用端口 1，路由器则占用 WAN 端口。留空表示不显示插口。"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -533,7 +543,16 @@
     "ts_matches": "地图上有 {count} 台设备也在 Tailscale 中。",
     "ts_review": "查看",
     "resize": "此地点的宽度",
-    "resize_hint": "拖动以调整宽度（设备会自动换行成网格）。双击：自动宽度。"
+    "resize_hint": "拖动以调整宽度（设备会自动换行成网格）。双击：自动宽度。",
+    "ports_used": "{used}/{total} 个端口",
+    "ports_over": "+{count} 无端口",
+    "ports_over_title": "没有空闲端口：{names}",
+    "port": "端口 {n}：{name}",
+    "port_free": "端口 {n}：空闲",
+    "port_up": "端口 {n}：{name}（上行）",
+    "port_wan": "WAN：{name}",
+    "port_wan_free": "WAN：空闲",
+    "antenna": "Wi-Fi：{names}"
   },
   "tsmatch": {
     "title": "这些设备也在 Tailscale 中",

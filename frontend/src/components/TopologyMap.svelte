@@ -6,6 +6,7 @@
   import { arcOffsets, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
   import { litPath } from '../lib/path.js';
   import { withLinkLabels } from '../lib/linkspeed.js';
+  import { portPlans, socketEnds, socketRows } from '../lib/sockets.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -91,6 +92,12 @@
   // label texts change when a speed arrives: the labels have to be placed again
   const labelKey = $derived(edges.map((e) => e.label || '').join('|'));
 
+  // Routers / switches / APs with a port count (`ports`) draw their sockets on
+  // the card; tree lines end in them (see sockets.js and measure()).
+  const plans = $derived(portPlans(nodes));
+  const nameOf = (id) => nodes[id]?.name || id;
+  const sockLit = (a, b) => !!lit?.edges.has(`${a}|${b}`);
+
   // hovered device: its own links plus the way up to the top of its tree
   const lit = $derived(hovered ? litPath(hovered, edges, (id) => nodes[id]?.parent) : null);
   const neighbours = $derived(lit?.nodes ?? null);
@@ -169,11 +176,20 @@
       const y = r.top - mr.top;
       return { cx: x + r.width / 2, cy: y + r.height / 2, w: r.width, h: r.height, top: y, bottom: y + r.height };
     };
+    // a socket on a card (data-sock), or null for the card's centre
+    const sockAt = (id, key) => {
+      const el = key ? cardEls[id]?.querySelector(`[data-sock="${key}"]`) : null;
+      return el ? box(el) : null;
+    };
     lines = edges
       .filter((e) => cardEls[e.a] && cardEls[e.b])
       .map((e) => {
         const p = box(cardEls[e.a]);
         const q = box(cardEls[e.b]);
+        // a tree link into a device with a port count ends in its socket / antenna
+        const ends = !e.vpn && nodes[e.b]?.parent === e.a ? socketEnds(plans, e.a, e.b) : { a: null, b: null };
+        const sa = sockAt(e.a, ends.a) || p;
+        const sb = sockAt(e.b, ends.b) || q;
         let { lx, ly } = labelPoint(p, q);
         // When a row of children wraps, the midpoint of a line to the second
         // row lands behind a card of the first row. Put the label in the gap
@@ -188,7 +204,12 @@
             lx = hi.cx + ((lo.cx - hi.cx) * (y - hi.cy)) / (lo.cy - hi.cy);
           }
         }
-        return { ...e, x1: p.cx, y1: p.cy, x2: q.cx, y2: q.cy, lx, ly };
+        // the label stays at its height, but on the line as drawn (socket to socket)
+        if ((sa !== p || sb !== q) && sa.cy !== sb.cy) {
+          const k = (ly - sa.cy) / (sb.cy - sa.cy);
+          if (k > 0 && k < 1) lx = sa.cx + (sb.cx - sa.cx) * k;
+        }
+        return { ...e, x1: sa.cx, y1: sa.cy, x2: sb.cx, y2: sb.cy, lx, ly };
       });
     tick().then(placeLabels);
   }
@@ -284,6 +305,9 @@
         {#each level as id (id)}
           {@const n = nodes[id]}
           {@const s = status[id]}
+          {@const pl = plans[id]}
+          {@const lanDown = pl ? pl.lan.filter((x) => !x.up) : []}
+          {@const rows = socketRows(lanDown.length)}
           <button
             type="button"
             class="node"
@@ -292,6 +316,9 @@
             class:dim={neighbours && !neighbours.has(id)}
             class:hl={hovered === id}
             class:off={s?.state === 'down'}
+            class:ported={!!pl}
+            style:--prows={pl ? Math.max(1, rows.length) : null}
+            style:--sw={pl ? (lanDown.length <= 8 ? '12px' : '8px') : null}
             bind:this={cardEls[id]}
             onmouseenter={() => (hovered = id)}
             onmouseleave={() => (hovered = null)}
@@ -306,7 +333,49 @@
             {#if s?.tailscale && n.monitor?.type !== 'tailscale' && s.reason !== 'this_host'}
               <span class="vpn"><span class="vdot {s.tailscale.state}"></span>Tailscale · {statusText(s.tailscale)}</span>
             {/if}
+            {#if pl}
+              <span class="pinfo" class:over={pl.over.length > 0}>{t('map.ports_used', { used: pl.used, total: pl.total })}{pl.over.length
+                ? ` · ${t('map.ports_over', { count: pl.over.length })}` : ''}</span>
+            {/if}
             <span class="sdot {s?.state || 'pending'}"></span>
+            {#if pl && (pl.wan.length || pl.up === 'lan')}
+              <!-- the uplink: WAN on a router, port 1 on a switch / AP; on the top edge, towards the parent -->
+              <span class="uplinks" aria-hidden="true">
+                {#each pl.wan as w (w.n)}
+                  <span class="sock wan" class:used={!!w.id} class:lit={w.id && sockLit(w.id, id)} data-sock="wan-{w.n}"
+                    title={w.id ? t('map.port_wan', { name: nameOf(w.id) }) : t('map.port_wan_free')}></span>
+                {/each}
+                {#if pl.up === 'lan'}
+                  <span class="sock used up" class:lit={sockLit(pl.lan[0].id, id)} data-sock="lan-1"
+                    title={t('map.port_up', { n: 1, name: nameOf(pl.lan[0].id) })}></span>
+                {/if}
+              </span>
+            {/if}
+            {#if pl}
+              <span class="ports" aria-hidden="true">
+                {#if rows.length}
+                  <span class="prows">
+                    {#each rows as [from, to] (from)}
+                      <span class="prow">
+                        {#each lanDown.slice(from, to) as x (x.n)}
+                          <span class="sock" class:used={!!x.id} class:lit={x.id && sockLit(id, x.id)}
+                            class:down={x.id && status[x.id]?.state === 'down'} data-sock="lan-{x.n}"
+                            title={x.id ? t('map.port', { n: x.n, name: nameOf(x.id) }) : t('map.port_free', { n: x.n })}></span>
+                        {/each}
+                      </span>
+                    {/each}
+                  </span>
+                {/if}
+                {#if pl.over.length}
+                  <span class="pover" data-sock="over"
+                    title={t('map.ports_over_title', { names: pl.over.map(nameOf).join(', ') })}>+{pl.over.length}</span>
+                {/if}
+                {#if pl.wifi.length}
+                  <span class="antenna" class:lit={pl.wifi.some((c) => sockLit(id, c))} data-sock="wifi"
+                    title={t('map.antenna', { names: pl.wifi.map(nameOf).join(', ') })}>{@html LINK_ICONS.wifi}</span>
+                {/if}
+              </span>
+            {/if}
           </button>
         {/each}
       </div>
@@ -411,6 +480,42 @@
   .sdot.online { background: var(--green); } .sdot.down { background: var(--red); }
   .sdot.unknown { background: var(--amber); } .sdot.static { background: var(--blue); }
   .node.dim { opacity: 0.3; }
+
+  /* Port sockets (node.ports): LAN along the bottom edge, the uplink (WAN or
+     switch port 1) on the top edge, the antenna for Wi-Fi children at the end
+     of the row. They straddle the border, so a line visibly plugs into them. */
+  .node.ported { padding-bottom: calc(9px + var(--prows, 1) * 11px); }
+  .pinfo { font-size: 9.5px; color: var(--muted); margin-top: 3px; letter-spacing: 0.01em; }
+  .pinfo.over { color: var(--red); }
+  .ports {
+    position: absolute; left: 8px; right: 8px; bottom: -5px; display: flex; align-items: flex-end;
+    justify-content: center; gap: 5px; pointer-events: auto;
+  }
+  .prows { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 0 1 auto; }
+  .prow { display: flex; gap: 2px; justify-content: center; }
+  .sock {
+    flex: 0 1 var(--sw, 8px); min-width: 4px; width: var(--sw, 8px); height: 10px; box-sizing: border-box; border-radius: 2px 2px 1px 1px;
+    background: var(--bg); border: 1px solid rgba(255, 255, 255, 0.22); transition: background 0.15s, box-shadow 0.15s;
+  }
+  .sock.used { background: var(--cable); border-color: var(--cable); }
+  .sock.used.down { background: rgba(90, 147, 199, 0.32); }
+  .sock.lit { box-shadow: 0 0 0 1.5px var(--accent); }
+  .uplinks { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; }
+  .uplinks .sock { flex: none; }
+  .sock.up { background: var(--accent); border-color: var(--accent); }
+  .sock.wan { width: 16px; border-color: var(--net); }
+  .uplinks .sock.up { width: 12px; }
+  .sock.wan.used { background: var(--net); }
+  .pover {
+    flex: none; height: 11px; min-width: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 6px;
+    background: var(--red); color: #fff; font-size: 8.5px; font-weight: 700; line-height: 11px; text-align: center;
+  }
+  .antenna {
+    flex: none; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; margin-bottom: -2px;
+    background: var(--bg); border: 1px solid var(--wifi); color: var(--wifi); padding: 1.5px;
+  }
+  .antenna :global(svg) { width: 100%; height: 100%; display: block; }
+  .antenna.lit { box-shadow: 0 0 0 1.5px var(--accent); }
   /* unreachable: a passive, "disabled" look; full again on hover/focus (still clickable) */
   .node.off { background: var(--bg); border-color: rgba(255, 255, 255, 0.07); box-shadow: none; }
   .node.off > :not(.sdot) { opacity: 0.45; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s; }

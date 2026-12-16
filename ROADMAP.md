@@ -282,6 +282,19 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Později možná: UDP služby (DNS, mDNS, SNMP), rozpoznání aplikace podle
       favicony, převzetí aplikace z portu, který jen přesměrovává na jiný.
 
+## Fáze 12: Porty routerů a switchů
+
+- [x] **Počet portů** u routeru, switche a Wi-Fi AP (`ports: {lan, wan}`, WAN
+      jen u routeru), pole v Nastavení s nápovědou. Na kartě v mapě se porty
+      nakreslí jako zásuvky: obsazené / volné, WAN (u switche a AP port 1 pro
+      uplink) zvlášť na horní hraně, anténa pro zařízení na Wi-Fi. Čáry od
+      zařízení na kabelu končí v „jejich“ zásuvce, čáry z Wi-Fi v anténě;
+      víc kabelů než portů = červené „+N“. V detailu zařízení obsazeno / volno.
+- [ ] Později: přiřadit zařízení ke konkrétnímu číslu portu (dnes se zásuvky
+      plní popořadě), případně převzít obsazení portů přes SNMP.
+- [ ] Později možná: další druhy portů (SFP, PoE), kabel mezi dvěma zařízeními
+      z „Spoje navíc“ jako obsazený port.
+
 ## Fáze 9: Zveřejnění
 
 - [x] Nový název **LuNetka**, zdrobnělina původního názvu, který je hojně

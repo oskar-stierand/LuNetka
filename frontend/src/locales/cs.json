@@ -56,7 +56,12 @@
     "close": "Zavřít",
     "edit": "Upravit zařízení",
     "edit_login": "Přihlásit se a upravit",
-    "tailscale_ip": "Adresa v Tailscale"
+    "tailscale_ip": "Adresa v Tailscale",
+    "ports_lan": "LAN porty",
+    "ports_usage": "{used} obsazeno · {free} volno (z {total})",
+    "ports_wan": "WAN",
+    "port_free": "volný",
+    "ports_over": "Bez volného portu"
   },
   "history": {
     "title": "Historie",
@@ -196,7 +201,9 @@
     "port_scan_running": "Už běží jiný sken portů; počkejte, až skončí.",
     "port_scan_mode": "Neznámý režim skenu.",
     "port_scan_failed": "Sken portů selhal.",
-    "subnet_unreachable": "LuNetka běží na {host} a do sítě {subnet} nevidí: není to její místní síť a nevede tam žádná trasa (např. přes Tailscale). Sken běží na tomto serveru, ne ve vašem prohlížeči, takže nejspíš nic nenajde. Pokud do té sítě vede trasa přes váš router, zkusit to můžete."
+    "subnet_unreachable": "LuNetka běží na {host} a do sítě {subnet} nevidí: není to její místní síť a nevede tam žádná trasa (např. přes Tailscale). Sken běží na tomto serveru, ne ve vašem prohlížeči, takže nejspíš nic nenajde. Pokud do té sítě vede trasa přes váš router, zkusit to můžete.",
+    "ports_wrong_type": "Zařízení „{node}“: počet portů může mít jen router, switch nebo přístupový bod.",
+    "ports_wan_router_only": "Zařízení „{node}“: porty WAN má jen router."
   },
   "common": {
     "back": "Zpět",
@@ -469,7 +476,10 @@
     "site_delete_title": "Smazat lokalitu „{site}“ se vším, co v ní je?",
     "site_delete_what": "Smazaná zařízení: {count}. Smazané spoje navíc: {links}. Změna platí po kliknutí na Uložit; předchozí konfigurace zůstane jako config.yaml.bak.",
     "site_delete_type": "Pro potvrzení napište název lokality: {site}",
-    "site_delete_confirm": "Smazat lokalitu i zařízení ({count})"
+    "site_delete_confirm": "Smazat lokalitu i zařízení ({count})",
+    "ports_lan": "LAN porty",
+    "ports_wan": "WAN porty",
+    "ports_hint": "Na kartě zařízení v mapě se nakreslí jako zásuvky. Zařízení připojená kabelem je obsazují popořadě; u switche a přístupového bodu zabere kabel k nadřazenému zařízení port 1, u routeru port WAN. Prázdné = bez zásuvek."
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} zařízení na mapě je i v Tailscale.",
     "ts_review": "Zkontrolovat",
     "resize": "Šířka lokality",
-    "resize_hint": "Tažením změníte šířku (zařízení se zalomí do mřížky). Dvojklik: automatická šířka."
+    "resize_hint": "Tažením změníte šířku (zařízení se zalomí do mřížky). Dvojklik: automatická šířka.",
+    "ports_used": "{used}/{total} portů",
+    "ports_over": "+{count} bez portu",
+    "ports_over_title": "Bez volného portu: {names}",
+    "port": "Port {n}: {name}",
+    "port_free": "Port {n}: volný",
+    "port_up": "Port {n}: {name} (uplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: volný",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Tato zařízení jsou i v Tailscale",

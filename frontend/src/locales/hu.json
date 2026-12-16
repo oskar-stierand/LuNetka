@@ -56,7 +56,12 @@
     "close": "Bezárás",
     "edit": "Eszköz szerkesztése",
     "edit_login": "Jelentkezz be a szerkesztéshez",
-    "tailscale_ip": "Tailscale-cím"
+    "tailscale_ip": "Tailscale-cím",
+    "ports_lan": "LAN portok",
+    "ports_usage": "{used} foglalt · {free} szabad (összesen {total})",
+    "ports_wan": "WAN",
+    "port_free": "szabad",
+    "ports_over": "Nincs szabad port"
   },
   "history": {
     "title": "Előzmények",
@@ -196,7 +201,9 @@
     "port_scan_running": "Már fut egy másik portvizsgálat; várja meg a végét.",
     "port_scan_mode": "Ismeretlen vizsgálati mód.",
     "port_scan_failed": "A portvizsgálat nem sikerült.",
-    "subnet_unreachable": "A LuNetka a(z) {host} gépen fut, és nem látja a(z) {subnet} hálózatot: ez nem az egyik saját hálózata, és nem vezet oda útvonal (például Tailscale-en át). A keresés ezen a szerveren fut, nem a böngészőben, így valószínűleg semmit sem talál. Ha a routere útvonalat ad ebbe a hálózatba, azért megpróbálhatja."
+    "subnet_unreachable": "A LuNetka a(z) {host} gépen fut, és nem látja a(z) {subnet} hálózatot: ez nem az egyik saját hálózata, és nem vezet oda útvonal (például Tailscale-en át). A keresés ezen a szerveren fut, nem a böngészőben, így valószínűleg semmit sem talál. Ha a routere útvonalat ad ebbe a hálózatba, azért megpróbálhatja.",
+    "ports_wrong_type": "„{node}” eszköz: portszáma csak routernek, switchnek vagy hozzáférési pontnak lehet.",
+    "ports_wan_router_only": "„{node}” eszköz: WAN portja csak routernek van."
   },
   "common": {
     "back": "Vissza",
@@ -469,7 +476,10 @@
     "site_delete_title": "Törli a(z) „{site}” helyet mindennel együtt?",
     "site_delete_what": "Törölt eszközök: {count}. Törölt további kapcsolatok: {links}. A változás a Mentés gombbal lép életbe; az előző konfiguráció config.yaml.bak néven megmarad.",
     "site_delete_type": "A megerősítéshez írja be a hely nevét: {site}",
-    "site_delete_confirm": "Hely és eszközök törlése ({count})"
+    "site_delete_confirm": "Hely és eszközök törlése ({count})",
+    "ports_lan": "LAN portok",
+    "ports_wan": "WAN portok",
+    "ports_hint": "A térképen az eszköz kártyáján aljzatként jelenik meg. A kábellel csatlakozó eszközök sorban foglalják el őket; switchen vagy hozzáférési ponton a szülőeszköz felé menő kábel az 1. portot foglalja, routeren a WAN portot. Hagyja üresen, ha nem kér aljzatokat."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -533,7 +543,16 @@
     "ts_matches": "A térkép {count} eszköze a Tailscale-ben is megvan.",
     "ts_review": "Áttekintés",
     "resize": "A helyszín szélessége",
-    "resize_hint": "Húzd a szélesség módosításához (az eszközök rácsba tördelődnek). Dupla kattintás: automatikus szélesség."
+    "resize_hint": "Húzd a szélesség módosításához (az eszközök rácsba tördelődnek). Dupla kattintás: automatikus szélesség.",
+    "ports_used": "{used}/{total} port",
+    "ports_over": "+{count} port nélkül",
+    "ports_over_title": "Nincs szabad port: {names}",
+    "port": "{n}. port: {name}",
+    "port_free": "{n}. port: szabad",
+    "port_up": "{n}. port: {name} (uplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: szabad",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Ezek az eszközök a Tailscale-ben is megvannak",

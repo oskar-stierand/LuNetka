@@ -56,7 +56,12 @@
     "close": "Fermer",
     "edit": "Modifier cet appareil",
     "edit_login": "Se connecter pour modifier",
-    "tailscale_ip": "Adresse Tailscale"
+    "tailscale_ip": "Adresse Tailscale",
+    "ports_lan": "Ports LAN",
+    "ports_usage": "{used} occupés · {free} libres (sur {total})",
+    "ports_wan": "WAN",
+    "port_free": "libre",
+    "ports_over": "Aucun port libre"
   },
   "history": {
     "title": "Historique",
@@ -196,7 +201,9 @@
     "port_scan_running": "Une autre analyse de ports est en cours ; attendez qu'elle se termine.",
     "port_scan_mode": "Mode d'analyse inconnu.",
     "port_scan_failed": "L'analyse des ports a échoué.",
-    "subnet_unreachable": "LuNetka tourne sur {host} et ne voit pas {subnet} : ce n’est pas l’un de ses réseaux et aucune route n’y mène (par exemple via Tailscale). L’analyse s’exécute sur ce serveur, pas dans votre navigateur, elle ne trouvera donc probablement rien. Si votre routeur achemine vers ce réseau, vous pouvez quand même essayer."
+    "subnet_unreachable": "LuNetka tourne sur {host} et ne voit pas {subnet} : ce n’est pas l’un de ses réseaux et aucune route n’y mène (par exemple via Tailscale). L’analyse s’exécute sur ce serveur, pas dans votre navigateur, elle ne trouvera donc probablement rien. Si votre routeur achemine vers ce réseau, vous pouvez quand même essayer.",
+    "ports_wrong_type": "Appareil « {node} » : seul un routeur, un switch ou un point d'accès peut avoir un nombre de ports.",
+    "ports_wan_router_only": "Appareil « {node} » : seul un routeur a des ports WAN."
   },
   "common": {
     "back": "Retour",
@@ -469,7 +476,10 @@
     "site_delete_title": "Supprimer l’emplacement « {site} » avec tout son contenu ?",
     "site_delete_what": "Appareils supprimés : {count}. Liens supplémentaires supprimés : {links}. La modification s’applique quand vous cliquez sur Enregistrer ; la configuration précédente est conservée dans config.yaml.bak.",
     "site_delete_type": "Pour confirmer, saisissez le nom de l’emplacement : {site}",
-    "site_delete_confirm": "Supprimer l’emplacement et les appareils ({count})"
+    "site_delete_confirm": "Supprimer l’emplacement et les appareils ({count})",
+    "ports_lan": "Ports LAN",
+    "ports_wan": "Ports WAN",
+    "ports_hint": "Dessinés comme des prises sur la carte de l'appareil. Les appareils reliés par câble les occupent dans l'ordre ; sur un switch ou un point d'accès, le câble vers l'appareil parent prend le port 1, sur un routeur le port WAN. Laissez vide pour aucune prise."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} appareils de la carte sont aussi dans Tailscale.",
     "ts_review": "Vérifier",
     "resize": "Largeur de ce site",
-    "resize_hint": "Faites glisser pour changer la largeur (les appareils passent en grille). Double-clic : largeur automatique."
+    "resize_hint": "Faites glisser pour changer la largeur (les appareils passent en grille). Double-clic : largeur automatique.",
+    "ports_used": "{used}/{total} ports",
+    "ports_over": "+{count} sans port",
+    "ports_over_title": "Aucun port libre pour : {names}",
+    "port": "Port {n} : {name}",
+    "port_free": "Port {n} : libre",
+    "port_up": "Port {n} : {name} (liaison montante)",
+    "port_wan": "WAN : {name}",
+    "port_wan_free": "WAN : libre",
+    "antenna": "Wi-Fi : {names}"
   },
   "tsmatch": {
     "title": "Ces appareils sont aussi dans Tailscale",

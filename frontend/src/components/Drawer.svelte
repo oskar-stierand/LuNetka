@@ -7,7 +7,8 @@
 
   // parent: the node this one is plugged into; mine: this browser is this device
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
-  let { node = null, status = null, parent = null, mine = false, nameOf = (id) => id, ondone = null,
+  // ports: the device's port plan (lib/sockets.js), null without a port count
+  let { node = null, status = null, parent = null, ports = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onmonitor = null, canEdit = false, onask = null } = $props();
 
   function onkeydown(e) {
@@ -41,6 +42,18 @@
     {/if}
     {#if node.address}
       <div class="row"><span class="k">{t('drawer.address')}</span><span class="v mono">{node.address}</span></div>
+    {/if}
+    {#if ports}
+      <div class="row"><span class="k">{t('drawer.ports_lan')}</span>
+        <span class="v">{t('drawer.ports_usage', { used: ports.used, free: ports.free, total: ports.total })}</span></div>
+      {#each ports.wan as w (w.n)}
+        <div class="row"><span class="k">{t('drawer.ports_wan')}{ports.wan.length > 1 ? ` ${w.n}` : ''}</span>
+          <span class="v">{w.id ? nameOf(w.id) : t('drawer.port_free')}</span></div>
+      {/each}
+      {#if ports.over.length}
+        <div class="row over"><span class="k">{t('drawer.ports_over')}</span>
+          <span class="v">{ports.over.map(nameOf).join(', ')}</span></div>
+      {/if}
     {/if}
     {#each Object.entries(node.fields || {}) as [k, v] (k)}
       <div class="row"><span class="k">{k}</span><span class="v mono">{v}</span></div>
@@ -76,5 +89,6 @@
   .v { text-align: right; }
   .mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
   .edit { margin-top: 18px; width: 100%; }
+  .row.over .k, .row.over .v { color: var(--red); }
   .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; text-align: right; }
 </style>

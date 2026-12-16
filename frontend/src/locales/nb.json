@@ -56,7 +56,12 @@
     "close": "Lukk",
     "edit": "Rediger denne enheten",
     "edit_login": "Logg inn for å redigere",
-    "tailscale_ip": "Tailscale-adresse"
+    "tailscale_ip": "Tailscale-adresse",
+    "ports_lan": "LAN-porter",
+    "ports_usage": "{used} i bruk · {free} ledige (av {total})",
+    "ports_wan": "WAN",
+    "port_free": "ledig",
+    "ports_over": "Ingen ledig port"
   },
   "history": {
     "title": "Historikk",
@@ -196,7 +201,9 @@
     "port_scan_running": "En annen portskanning pågår; vent til den er ferdig.",
     "port_scan_mode": "Ukjent skannemodus.",
     "port_scan_failed": "Portskanningen mislyktes.",
-    "subnet_unreachable": "LuNetka kjører på {host} og ser ikke {subnet}: det er ikke et av dens egne nettverk, og ingen rute fører dit (for eksempel gjennom Tailscale). Skanningen kjører på den serveren, ikke i nettleseren din, så den finner mest sannsynlig ingenting. Hvis ruteren din ruter til det nettverket, kan du likevel prøve."
+    "subnet_unreachable": "LuNetka kjører på {host} og ser ikke {subnet}: det er ikke et av dens egne nettverk, og ingen rute fører dit (for eksempel gjennom Tailscale). Skanningen kjører på den serveren, ikke i nettleseren din, så den finner mest sannsynlig ingenting. Hvis ruteren din ruter til det nettverket, kan du likevel prøve.",
+    "ports_wrong_type": "Enhet «{node}»: bare en ruter, svitsj eller et tilgangspunkt kan ha et antall porter.",
+    "ports_wan_router_only": "Enhet «{node}»: bare en ruter har WAN-porter."
   },
   "common": {
     "back": "Tilbake",
@@ -469,7 +476,10 @@
     "site_delete_title": "Slette stedet «{site}» med alt som er der?",
     "site_delete_what": "Enheter som slettes: {count}. Ekstra koblinger som slettes: {links}. Endringen gjelder når du trykker Lagre; forrige konfigurasjon beholdes som config.yaml.bak.",
     "site_delete_type": "Skriv navnet på stedet for å bekrefte: {site}",
-    "site_delete_confirm": "Slett sted og enheter ({count})"
+    "site_delete_confirm": "Slett sted og enheter ({count})",
+    "ports_lan": "LAN-porter",
+    "ports_wan": "WAN-porter",
+    "ports_hint": "Tegnes som kontakter på enhetens kort i kartet. Enheter koblet til med kabel fyller dem i rekkefølge; på en svitsj eller et tilgangspunkt tar kabelen til overordnet enhet port 1, på en ruter WAN-porten. La stå tomt for ingen kontakter."
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} enheter på kartet finnes også i Tailscale.",
     "ts_review": "Se over",
     "resize": "Bredden på dette stedet",
-    "resize_hint": "Dra for å endre bredden (enhetene brytes i et rutenett). Dobbeltklikk: automatisk bredde."
+    "resize_hint": "Dra for å endre bredden (enhetene brytes i et rutenett). Dobbeltklikk: automatisk bredde.",
+    "ports_used": "{used}/{total} porter",
+    "ports_over": "+{count} uten port",
+    "ports_over_title": "Ingen ledig port for: {names}",
+    "port": "Port {n}: {name}",
+    "port_free": "Port {n}: ledig",
+    "port_up": "Port {n}: {name} (opplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: ledig",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Disse enhetene finnes også i Tailscale",

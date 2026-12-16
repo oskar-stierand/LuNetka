@@ -56,7 +56,12 @@
     "close": "Schließen",
     "edit": "Dieses Gerät bearbeiten",
     "edit_login": "Zum Bearbeiten anmelden",
-    "tailscale_ip": "Tailscale-Adresse"
+    "tailscale_ip": "Tailscale-Adresse",
+    "ports_lan": "LAN-Ports",
+    "ports_usage": "{used} belegt · {free} frei (von {total})",
+    "ports_wan": "WAN",
+    "port_free": "frei",
+    "ports_over": "Kein freier Port"
   },
   "history": {
     "title": "Verlauf",
@@ -196,7 +201,9 @@
     "port_scan_running": "Ein anderer Port-Scan läuft; bitte warten, bis er fertig ist.",
     "port_scan_mode": "Unbekannter Scan-Modus.",
     "port_scan_failed": "Der Port-Scan ist fehlgeschlagen.",
-    "subnet_unreachable": "LuNetka läuft auf {host} und sieht {subnet} nicht: Es ist keines ihrer eigenen Netze, und keine Route führt dorthin (zum Beispiel über Tailscale). Der Scan läuft auf diesem Server, nicht in Ihrem Browser, und findet daher sehr wahrscheinlich nichts. Wenn Ihr Router in dieses Netz routet, können Sie es trotzdem versuchen."
+    "subnet_unreachable": "LuNetka läuft auf {host} und sieht {subnet} nicht: Es ist keines ihrer eigenen Netze, und keine Route führt dorthin (zum Beispiel über Tailscale). Der Scan läuft auf diesem Server, nicht in Ihrem Browser, und findet daher sehr wahrscheinlich nichts. Wenn Ihr Router in dieses Netz routet, können Sie es trotzdem versuchen.",
+    "ports_wrong_type": "Gerät „{node}“: nur ein Router, Switch oder Access Point kann eine Portanzahl haben.",
+    "ports_wan_router_only": "Gerät „{node}“: nur ein Router hat WAN-Ports."
   },
   "common": {
     "back": "Zurück",
@@ -469,7 +476,10 @@
     "site_delete_title": "Den Standort „{site}“ mit allem darin löschen?",
     "site_delete_what": "Entfernte Geräte: {count}. Entfernte zusätzliche Verbindungen: {links}. Die Änderung gilt nach „Speichern“; die vorherige Konfiguration bleibt als config.yaml.bak erhalten.",
     "site_delete_type": "Zur Bestätigung den Namen des Standorts eingeben: {site}",
-    "site_delete_confirm": "Standort und Geräte löschen ({count})"
+    "site_delete_confirm": "Standort und Geräte löschen ({count})",
+    "ports_lan": "LAN-Ports",
+    "ports_wan": "WAN-Ports",
+    "ports_hint": "Wird auf der Karte des Geräts als Buchsen gezeichnet. Per Kabel verbundene Geräte belegen sie der Reihe nach; bei einem Switch oder Access Point belegt das Kabel zum übergeordneten Gerät Port 1, bei einem Router den WAN-Port. Leer lassen für keine Buchsen."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} Geräte auf der Karte sind auch in Tailscale.",
     "ts_review": "Prüfen",
     "resize": "Breite dieses Standorts",
-    "resize_hint": "Ziehen, um die Breite zu ändern (Geräte brechen in ein Raster um). Doppelklick: automatische Breite."
+    "resize_hint": "Ziehen, um die Breite zu ändern (Geräte brechen in ein Raster um). Doppelklick: automatische Breite.",
+    "ports_used": "{used}/{total} Ports",
+    "ports_over": "+{count} ohne Port",
+    "ports_over_title": "Kein freier Port für: {names}",
+    "port": "Port {n}: {name}",
+    "port_free": "Port {n}: frei",
+    "port_up": "Port {n}: {name} (Uplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: frei",
+    "antenna": "WLAN: {names}"
   },
   "tsmatch": {
     "title": "Diese Geräte sind auch in Tailscale",

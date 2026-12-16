@@ -81,7 +81,101 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 22:37: README checked against the code and brought up to date (this commit)
+## 2026-12-16 22:53: Port counts on routers and switches, drawn as sockets on the card (this commit)
+
+**What changed**
+- **Config** (`backend/schema.py`): `Node.ports: {lan, wan}` (`Ports` model).
+  `lan` is 1–52 and required once `ports` is given. `wan` is 0–2, default 0.
+  Two new issue codes, translated in all 12 locales:
+  - `ports_wrong_type`: ports on a type other than router, switch or ap.
+  - `ports_wan_router_only`: a WAN count on a non-router.
+  Without `ports` nothing changes, and the public config passes `ports` through.
+- **Counting** (`frontend/src/lib/sockets.js`, new; `ports.js` is the open-port
+  scan, hence the name). `portPlan(node, nodes)` returns the LAN and WAN
+  sockets with their occupant, plus used, free, overflow and the Wi-Fi
+  children. `socketEnds()` says which socket a tree line ends in.
+  `cleanPorts()` turns form values into the config value. `cleanNode` uses it
+  and drops `ports` when the type changes away from router, switch or ap.
+- **Map card** (`TopologyMap.svelte`):
+  - The LAN sockets form a row straddling the bottom border, with used and
+    free sockets drawn differently. A used socket whose device is down is
+    dimmed.
+  - The uplink sits on the top edge, towards the parent: the WAN socket
+    (orange, wider) on a router, port 1 (accent) on a switch or AP.
+  - A round antenna at the end of the row takes the Wi-Fi lines, and a red
+    "+N" badge takes the cable children that do not fit.
+  - A small "3/16 ports" line appears under the status, red with
+    "+N without a port" on overflow.
+  - Rows of more than 16 sockets split evenly (`socketRows`). Sockets are
+    wider when there are 8 or fewer.
+  - Each socket has a tooltip (port n: device / free), and the sockets of the
+    hovered path light up.
+- **Lines** end in their socket. `measure()` looks up `[data-sock]` inside the
+  card and uses its centre instead of the card's centre, for tree links only
+  (`nodes[b].parent === a`). Tailscale overlay lines and extra links still
+  run centre to centre. The label keeps its height and moves sideways onto
+  the line as drawn.
+- **Settings** (`DeviceForm.svelte`): "LAN ports" for a router, switch or AP,
+  plus "WAN ports" for a router, with a hint.
+- **Drawer**: rows for LAN (used, free, total), each WAN port (the device in
+  it or "free"), and in red the devices without a port.
+- `config.example.yaml`: the Archer has `ports: {lan: 4, wan: 1}`.
+  `ROADMAP.md`: new phase 12, ticked, with the follow-ups.
+
+**Why, and the decisions**
+- **Shape:** `ports: {lan, wan}` on the node, not a flat `ports: 4`. That
+  leaves room for later kinds (SFP, PoE) without a migration. `lan` counts
+  every LAN port on the box, as printed on it, so a 16-port switch is
+  `lan: 16`.
+- **Uplink:** a cable or internet link to the parent always takes a port.
+  - On a router with `wan` it is WAN 1.
+  - On a switch or AP, or a router without WAN, it is LAN port 1. So the
+    HP 1410 16G is 3/16: the NE200 uplink, Home Assistant and Tapo H200.
+  - A Wi-Fi uplink (mesh AP) takes no port, and Tailscale children take none.
+- **Where the sockets are:** the uplink socket is on the top edge, even on a
+  switch where it is "port 1". Every line then ends at the edge facing it.
+  Putting it into the bottom row would make the parent's line cross the card.
+- **Socket assignment:** in config order, which is also the order in which
+  the children are drawn, so lines mostly do not cross. Pinning a child to a
+  port number is a later roadmap item.
+- **Access points** also get ports. Many have 1–4 LAN ports, and the
+  uplink-on-port-1 rule fits them. WAN stays router-only.
+- **Antenna:** only on cards with a port count. Cards without `ports` look and
+  behave exactly as before, as asked.
+- **Counting in the frontend:** the map and drawer need the plan and the
+  backend has no use for it yet. The backend validates the shape only. If the
+  assistant or alerts ever need it, it is a small port of `portPlan`.
+
+**Verified**
+- pytest 319, including 12 new schema tests (shape, defaults, type and WAN
+  rules, pass-through). `npm test` 89, including the new `sockets.test.js`
+  built on the user's network and a `cleanNode` test. `check:i18n` is clean
+  for all 12 locales, and the build passes.
+- Browser, on a scratch copy of `data/config.yaml` with LuNetka on port 8611
+  (the user's `data/` was untouched and `secrets.yaml` was not read):
+  - Archer AX10 (4 + WAN) shows 3/4: TV, True NAS and Apple TV in LAN 1–3,
+    LAN 4 free, Internet in WAN. STUDY-PC, GAMING-PC, Vacuum and MacBook end at
+    the antenna.
+  - HP 1410 16G shows 3/16: NE200 on the top socket, Home Assistant and Tapo
+    H200 in sockets 2–3.
+  - Line endpoints were checked against the socket coordinates in the DOM.
+  - Hovering Apple TV lights its socket and the WAN path.
+  - With the Archer at `lan: 2`, the card shows "2/2 ports · +1 without a port"
+    and the Apple TV line ends at the red "+1". The drawer lists Apple TV
+    under "No free port".
+  - At mobile width (375 px), the 16-socket row fits the two-column card.
+  - The Settings field saved `ports: {lan: 4, wan: 1}` back to the scratch
+    config.
+
+**Known limitations**
+- Sockets fill in order; a child cannot be pinned to a port number yet.
+- Extra links (`links:`) of kind cable do not take a port. They are usually
+  Tailscale, and it is unclear which end would own the port.
+- A child drawn above its parent (cross-site) still uses the bottom socket.
+  The line then runs behind the card.
+- The count is not read over SNMP, even for a managed switch.
+
+## 2026-12-16 22:37: README checked against the code and brought up to date (3f1999d)
 
 **What changed** (`README.md`, plus one comment in `config.example.yaml`)
 - **Tagline:** setup happens in the browser and is stored as one YAML file,

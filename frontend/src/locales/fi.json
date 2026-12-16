@@ -56,7 +56,12 @@
     "close": "Sulje",
     "edit": "Muokkaa tätä laitetta",
     "edit_login": "Kirjaudu sisään muokataksesi",
-    "tailscale_ip": "Tailscale-osoite"
+    "tailscale_ip": "Tailscale-osoite",
+    "ports_lan": "LAN-portit",
+    "ports_usage": "{used} käytössä · {free} vapaana ({total}:stä)",
+    "ports_wan": "WAN",
+    "port_free": "vapaa",
+    "ports_over": "Ei vapaata porttia"
   },
   "history": {
     "title": "Historia",
@@ -196,7 +201,9 @@
     "port_scan_running": "Toinen porttiskannaus on käynnissä; odota sen päättymistä.",
     "port_scan_mode": "Tuntematon skannaustila.",
     "port_scan_failed": "Porttiskannaus epäonnistui.",
-    "subnet_unreachable": "LuNetka toimii laitteessa {host} eikä näe verkkoa {subnet}: se ei ole sen oma verkko eikä sinne johda reittiä (esimerkiksi Tailscalen kautta). Haku toimii tällä palvelimella, ei selaimessasi, joten se ei todennäköisesti löydä mitään. Jos reitittimesi reitittää tuohon verkkoon, voit silti kokeilla."
+    "subnet_unreachable": "LuNetka toimii laitteessa {host} eikä näe verkkoa {subnet}: se ei ole sen oma verkko eikä sinne johda reittiä (esimerkiksi Tailscalen kautta). Haku toimii tällä palvelimella, ei selaimessasi, joten se ei todennäköisesti löydä mitään. Jos reitittimesi reitittää tuohon verkkoon, voit silti kokeilla.",
+    "ports_wrong_type": "Laite ”{node}”: porttimäärä voi olla vain reitittimellä, kytkimellä tai tukiasemalla.",
+    "ports_wan_router_only": "Laite ”{node}”: WAN-portteja on vain reitittimellä."
   },
   "common": {
     "back": "Takaisin",
@@ -469,7 +476,10 @@
     "site_delete_title": "Poistetaanko sijainti ”{site}” kaikkineen?",
     "site_delete_what": "Poistettavat laitteet: {count}. Poistettavat lisäyhteydet: {links}. Muutos tulee voimaan, kun painat Tallenna; edellinen asetus säilyy tiedostona config.yaml.bak.",
     "site_delete_type": "Vahvista kirjoittamalla sijainnin nimi: {site}",
-    "site_delete_confirm": "Poista sijainti ja laitteet ({count})"
+    "site_delete_confirm": "Poista sijainti ja laitteet ({count})",
+    "ports_lan": "LAN-portit",
+    "ports_wan": "WAN-portit",
+    "ports_hint": "Piirretään liitäntöinä laitteen korttiin kartalla. Kaapelilla liitetyt laitteet täyttävät ne järjestyksessä; kytkimessä tai tukiasemassa kaapeli ylempään laitteeseen vie portin 1, reitittimessä WAN-portin. Jätä tyhjäksi, jos et halua liitäntöjä."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -533,7 +543,16 @@
     "ts_matches": "Kartan laitteista {count} on myös Tailscalessa.",
     "ts_review": "Tarkista",
     "resize": "Tämän sijainnin leveys",
-    "resize_hint": "Vedä muuttaaksesi leveyttä (laitteet rivittyvät ruudukoksi). Kaksoisnapsautus: automaattinen leveys."
+    "resize_hint": "Vedä muuttaaksesi leveyttä (laitteet rivittyvät ruudukoksi). Kaksoisnapsautus: automaattinen leveys.",
+    "ports_used": "{used}/{total} porttia",
+    "ports_over": "+{count} ilman porttia",
+    "ports_over_title": "Ei vapaata porttia: {names}",
+    "port": "Portti {n}: {name}",
+    "port_free": "Portti {n}: vapaa",
+    "port_up": "Portti {n}: {name} (ylävirta)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: vapaa",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Nämä laitteet ovat myös Tailscalessa",

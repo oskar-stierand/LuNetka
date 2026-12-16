@@ -56,7 +56,12 @@
     "close": "Close",
     "edit": "Edit this device",
     "edit_login": "Log in to edit",
-    "tailscale_ip": "Tailscale address"
+    "tailscale_ip": "Tailscale address",
+    "ports_lan": "LAN ports",
+    "ports_usage": "{used} used · {free} free (of {total})",
+    "ports_wan": "WAN",
+    "port_free": "free",
+    "ports_over": "No free port"
   },
   "history": {
     "title": "History",
@@ -196,7 +201,9 @@
     "port_scan_running": "Another port scan is running; wait until it finishes.",
     "port_scan_mode": "Unknown scan mode.",
     "port_scan_failed": "The port scan failed.",
-    "subnet_unreachable": "LuNetka runs on {host} and cannot see {subnet}: it is not one of its own networks and no route leads there (for example through Tailscale). The scan runs on that server, not in your browser, so it will most likely find nothing. If your router routes to that network, you can still try."
+    "subnet_unreachable": "LuNetka runs on {host} and cannot see {subnet}: it is not one of its own networks and no route leads there (for example through Tailscale). The scan runs on that server, not in your browser, so it will most likely find nothing. If your router routes to that network, you can still try.",
+    "ports_wrong_type": "Device “{node}”: only a router, switch or access point can have a port count.",
+    "ports_wan_router_only": "Device “{node}”: only a router has WAN ports."
   },
   "common": {
     "back": "Back",
@@ -469,7 +476,10 @@
     "site_delete_title": "Delete the location “{site}” with everything in it?",
     "site_delete_what": "Devices removed: {count}. Extra links removed: {links}. The change takes effect when you press Save; the previous configuration is kept as config.yaml.bak.",
     "site_delete_type": "To confirm, type the name of the location: {site}",
-    "site_delete_confirm": "Delete location and devices ({count})"
+    "site_delete_confirm": "Delete location and devices ({count})",
+    "ports_lan": "LAN ports",
+    "ports_wan": "WAN ports",
+    "ports_hint": "Drawn as sockets on the device's card on the map. Devices connected by cable fill them in order; on a switch or access point the cable to its parent takes port 1, on a router the WAN port. Leave empty for no sockets."
   },
   "discover": {
     "find": "Find devices on the network",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} devices on the map are also in Tailscale.",
     "ts_review": "Review",
     "resize": "Width of this location",
-    "resize_hint": "Drag to change the width (devices wrap into a grid). Double-click: automatic width."
+    "resize_hint": "Drag to change the width (devices wrap into a grid). Double-click: automatic width.",
+    "ports_used": "{used}/{total} ports",
+    "ports_over": "+{count} without a port",
+    "ports_over_title": "No free port for: {names}",
+    "port": "Port {n}: {name}",
+    "port_free": "Port {n}: free",
+    "port_up": "Port {n}: {name} (uplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: free",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "These devices are also in Tailscale",

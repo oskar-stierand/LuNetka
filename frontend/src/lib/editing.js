@@ -1,5 +1,7 @@
 // Helpers for the settings editor (pure functions; tested with `npm test`).
 
+import { cleanPorts } from './sockets.js';
+
 export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas'];
 
 /** Default monitor of a given type (what the form starts with). */
@@ -68,6 +70,9 @@ export function cleanNode(n) {
   // SNMP / iperf3 need an address to talk to
   if (n.snmp && out.address) out.snmp = true;
   if (n.iperf3 && out.address) out.iperf3 = true;
+  // port count: router / switch / AP only, WAN only on a router (dropped when the type changes)
+  const ports = cleanPorts(out.type, n.ports?.lan, n.ports?.wan);
+  if (ports) out.ports = ports;
   const fields = Object.fromEntries((n.fieldRows || Object.entries(n.fields || {}))
     .map(([k, v]) => [String(k).trim(), String(v ?? '').trim()]).filter(([k]) => k));
   if (Object.keys(fields).length) out.fields = fields;

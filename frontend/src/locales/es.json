@@ -56,7 +56,12 @@
     "close": "Cerrar",
     "edit": "Editar este dispositivo",
     "edit_login": "Inicia sesión para editar",
-    "tailscale_ip": "Dirección de Tailscale"
+    "tailscale_ip": "Dirección de Tailscale",
+    "ports_lan": "Puertos LAN",
+    "ports_usage": "{used} ocupados · {free} libres (de {total})",
+    "ports_wan": "WAN",
+    "port_free": "libre",
+    "ports_over": "Sin puerto libre"
   },
   "history": {
     "title": "Historial",
@@ -196,7 +201,9 @@
     "port_scan_running": "Ya hay otro escaneo de puertos; espera a que termine.",
     "port_scan_mode": "Modo de escaneo desconocido.",
     "port_scan_failed": "El escaneo de puertos falló.",
-    "subnet_unreachable": "LuNetka se ejecuta en {host} y no ve {subnet}: no es una de sus redes y ninguna ruta lleva allí (por ejemplo, a través de Tailscale). El escaneo se ejecuta en ese servidor, no en tu navegador, así que lo más probable es que no encuentre nada. Si tu router enruta hacia esa red, puedes intentarlo igualmente."
+    "subnet_unreachable": "LuNetka se ejecuta en {host} y no ve {subnet}: no es una de sus redes y ninguna ruta lleva allí (por ejemplo, a través de Tailscale). El escaneo se ejecuta en ese servidor, no en tu navegador, así que lo más probable es que no encuentre nada. Si tu router enruta hacia esa red, puedes intentarlo igualmente.",
+    "ports_wrong_type": "Dispositivo «{node}»: solo un router, un switch o un punto de acceso pueden tener número de puertos.",
+    "ports_wan_router_only": "Dispositivo «{node}»: solo un router tiene puertos WAN."
   },
   "common": {
     "back": "Atrás",
@@ -469,7 +476,10 @@
     "site_delete_title": "¿Eliminar la ubicación «{site}» con todo lo que contiene?",
     "site_delete_what": "Dispositivos eliminados: {count}. Enlaces extra eliminados: {links}. El cambio se aplica al pulsar Guardar; la configuración anterior se conserva como config.yaml.bak.",
     "site_delete_type": "Para confirmar, escriba el nombre de la ubicación: {site}",
-    "site_delete_confirm": "Eliminar ubicación y dispositivos ({count})"
+    "site_delete_confirm": "Eliminar ubicación y dispositivos ({count})",
+    "ports_lan": "Puertos LAN",
+    "ports_wan": "Puertos WAN",
+    "ports_hint": "Se dibujan como conectores en la tarjeta del dispositivo en el mapa. Los dispositivos conectados por cable los ocupan en orden; en un switch o punto de acceso el cable a su dispositivo superior ocupa el puerto 1, en un router el puerto WAN. Déjalo vacío para no mostrar conectores."
   },
   "discover": {
     "find": "Buscar dispositivos en la red",
@@ -533,7 +543,16 @@
     "ts_matches": "{count} dispositivos del mapa también están en Tailscale.",
     "ts_review": "Revisar",
     "resize": "Ancho de esta ubicación",
-    "resize_hint": "Arrastra para cambiar el ancho (los dispositivos se reparten en una cuadrícula). Doble clic: ancho automático."
+    "resize_hint": "Arrastra para cambiar el ancho (los dispositivos se reparten en una cuadrícula). Doble clic: ancho automático.",
+    "ports_used": "{used}/{total} puertos",
+    "ports_over": "+{count} sin puerto",
+    "ports_over_title": "Sin puerto libre: {names}",
+    "port": "Puerto {n}: {name}",
+    "port_free": "Puerto {n}: libre",
+    "port_up": "Puerto {n}: {name} (enlace ascendente)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: libre",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Estos dispositivos también están en Tailscale",

@@ -147,3 +147,50 @@ def test_example_config_is_valid_v2():
     raw = yaml.safe_load((ROOT / "config.example.yaml").read_text())
     assert detect_version(raw) == 2
     parse_config(raw)
+
+
+# ------------------------------------------------------------------ port counts
+def with_ports(node_id, ports, **extra):
+    data = minimal()
+    for n in data["nodes"]:
+        if n["id"] == node_id:
+            n["ports"] = ports
+            n.update(extra)
+    return data
+
+
+def test_router_ports_lan_and_wan():
+    cfg = parse_config(with_ports("router", {"lan": 4, "wan": 1}))
+    ports = cfg.node_map()["router"].ports
+    assert (ports.lan, ports.wan) == (4, 1)
+    # passes through to the public config untouched
+    dumped = cfg.model_dump(mode="json", exclude_none=True)
+    assert dumped["nodes"][1]["ports"] == {"lan": 4, "wan": 1}
+
+
+def test_switch_ports_default_to_no_wan():
+    cfg = parse_config(with_ports("nas", {"lan": 16}, type="switch"))
+    assert cfg.node_map()["nas"].ports.wan == 0
+
+
+def test_no_ports_by_default():
+    assert parse_config(minimal()).node_map()["router"].ports is None
+
+
+@pytest.mark.parametrize("ports", [{"lan": 0}, {"lan": 53}, {"lan": 4, "wan": 3}, {"lan": 4, "wan": -1},
+                                   {"lan": "many"}, {"lan": 4, "sfp": 2}])
+def test_ports_shape_is_validated(ports):
+    assert codes(with_ports("router", ports)) == ["invalid_field"]
+
+
+def test_ports_need_a_lan_count():
+    assert codes(with_ports("router", {"wan": 1})) == ["field_required"]
+
+
+def test_ports_only_on_router_switch_ap():
+    assert codes(with_ports("nas", {"lan": 2})) == ["ports_wrong_type"]
+    parse_config(with_ports("nas", {"lan": 8}, type="ap"))
+
+
+def test_wan_ports_only_on_a_router():
+    assert codes(with_ports("nas", {"lan": 8, "wan": 1}, type="switch")) == ["ports_wan_router_only"]

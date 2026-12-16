@@ -1,6 +1,7 @@
 <script>
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
+  import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES } from '../../lib/sockets.js';
   import { cleanMonitor, defaultParent, descendants, monitorProblem, siteOf } from '../../lib/editing.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -85,6 +86,19 @@
     <label class="field"><span>{t('settings.meta')}</span>
       <input class="input" bind:value={node.meta} placeholder={t('settings.meta_ph')} /></label>
   </div>
+  {#if PORT_TYPES.includes(node.type)}
+    <div class="grid2">
+      <label class="field"><span>{t('settings.ports_lan')}</span>
+        <input class="input" type="number" min="1" max={MAX_LAN_PORTS} step="1" inputmode="numeric"
+          bind:value={node.ports.lan} placeholder={node.type === 'switch' ? '8' : '4'} /></label>
+      {#if node.type === 'router'}
+        <label class="field"><span>{t('settings.ports_wan')}</span>
+          <input class="input" type="number" min="0" max={MAX_WAN_PORTS} step="1" inputmode="numeric"
+            bind:value={node.ports.wan} placeholder="1" /></label>
+      {/if}
+    </div>
+    <p class="hint ports-hint">{t('settings.ports_hint')}</p>
+  {/if}
   <label class="field"><span>{t('settings.tailscale')}</span>
     <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
     <small>{t('settings.tailscale_hint')}</small></label>
@@ -128,6 +142,7 @@
 <style>
   .form { border-color: var(--accent); }
   .opt { margin-top: 10px; }
+  .ports-hint { margin: -4px 0 10px; }
   .opt .hint { margin: 2px 0 0 24px; }
   h4 { font-size: 13px; margin: 18px 0 4px; }
   .frow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }

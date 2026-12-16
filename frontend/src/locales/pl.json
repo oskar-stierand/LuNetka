@@ -56,7 +56,12 @@
     "close": "Zamknij",
     "edit": "Edytuj to urządzenie",
     "edit_login": "Zaloguj się, aby edytować",
-    "tailscale_ip": "Adres Tailscale"
+    "tailscale_ip": "Adres Tailscale",
+    "ports_lan": "Porty LAN",
+    "ports_usage": "{used} zajętych · {free} wolnych (z {total})",
+    "ports_wan": "WAN",
+    "port_free": "wolny",
+    "ports_over": "Brak wolnego portu"
   },
   "history": {
     "title": "Historia",
@@ -196,7 +201,9 @@
     "port_scan_running": "Trwa już inne skanowanie portów; poczekaj na jego koniec.",
     "port_scan_mode": "Nieznany tryb skanowania.",
     "port_scan_failed": "Skanowanie portów nie powiodło się.",
-    "subnet_unreachable": "LuNetka działa na {host} i nie widzi sieci {subnet}: to nie jest żadna z jej sieci i nie prowadzi tam żadna trasa (np. przez Tailscale). Skanowanie działa na tym serwerze, nie w Twojej przeglądarce, więc najpewniej nic nie znajdzie. Jeśli Twój router kieruje ruch do tej sieci, możesz mimo to spróbować."
+    "subnet_unreachable": "LuNetka działa na {host} i nie widzi sieci {subnet}: to nie jest żadna z jej sieci i nie prowadzi tam żadna trasa (np. przez Tailscale). Skanowanie działa na tym serwerze, nie w Twojej przeglądarce, więc najpewniej nic nie znajdzie. Jeśli Twój router kieruje ruch do tej sieci, możesz mimo to spróbować.",
+    "ports_wrong_type": "Urządzenie „{node}”: liczbę portów może mieć tylko router, switch lub punkt dostępowy.",
+    "ports_wan_router_only": "Urządzenie „{node}”: porty WAN ma tylko router."
   },
   "common": {
     "back": "Wstecz",
@@ -469,7 +476,10 @@
     "site_delete_title": "Usunąć lokalizację „{site}” ze wszystkim, co w niej jest?",
     "site_delete_what": "Usunięte urządzenia: {count}. Usunięte dodatkowe połączenia: {links}. Zmiana zacznie obowiązywać po kliknięciu Zapisz; poprzednia konfiguracja zostanie zachowana jako config.yaml.bak.",
     "site_delete_type": "Aby potwierdzić, wpisz nazwę lokalizacji: {site}",
-    "site_delete_confirm": "Usuń lokalizację i urządzenia ({count})"
+    "site_delete_confirm": "Usuń lokalizację i urządzenia ({count})",
+    "ports_lan": "Porty LAN",
+    "ports_wan": "Porty WAN",
+    "ports_hint": "Rysowane jako gniazda na karcie urządzenia na mapie. Urządzenia podłączone kablem zajmują je po kolei; w switchu lub punkcie dostępowym kabel do urządzenia nadrzędnego zajmuje port 1, w routerze port WAN. Zostaw puste, aby nie pokazywać gniazd."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -533,7 +543,16 @@
     "ts_matches": "Urządzenia na mapie, które są też w Tailscale: {count}.",
     "ts_review": "Sprawdź",
     "resize": "Szerokość tej lokalizacji",
-    "resize_hint": "Przeciągnij, aby zmienić szerokość (urządzenia ułożą się w siatkę). Dwuklik: szerokość automatyczna."
+    "resize_hint": "Przeciągnij, aby zmienić szerokość (urządzenia ułożą się w siatkę). Dwuklik: szerokość automatyczna.",
+    "ports_used": "{used}/{total} portów",
+    "ports_over": "+{count} bez portu",
+    "ports_over_title": "Brak wolnego portu dla: {names}",
+    "port": "Port {n}: {name}",
+    "port_free": "Port {n}: wolny",
+    "port_up": "Port {n}: {name} (uplink)",
+    "port_wan": "WAN: {name}",
+    "port_wan_free": "WAN: wolny",
+    "antenna": "Wi-Fi: {names}"
   },
   "tsmatch": {
     "title": "Te urządzenia są też w Tailscale",
