@@ -102,6 +102,13 @@ Repo je zatím soukromé.
       dalšího nastavení; návod pro Caddy, Nginx (Proxy Manager), Traefik a
       Tailscale Serve v README. TrueNAS aplikace podsložky samy neobsluhují,
       podsložka tam znamená proxy aplikaci nebo Tailscale Serve před LuNetou
+- [ ] Sekce „Aktualizace“ v README: na TrueNASu se nová verze stáhne
+      restartem aplikace, jen když má YAML `pull_policy: always` (Docker
+      jinak použije image z mezipaměti); jak ověřit verzi přes `/api/healthz`
+- [ ] Návod v README: Tailscale subnet router pro vzdálené lokality (např.
+      add-on Tailscale v HA na chalupě nabídne 192.168.50.0/24, na TrueNASu
+      `--accept-routes`), aby LuNeta viděla zařízení tam přímo (ping, sken
+      sítě i portů) a ne jen přes entity HA
 
 ## Fáze 4: Upozornění
 

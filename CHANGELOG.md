@@ -81,6 +81,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
+## 2026-12-16 19:43: Version 0.7.0 (this commit, tag `v0.7.0`)
+
+**What changed**
+- Version 0.7.0 in `frontend/package.json` and the lock; the fixed-tag
+  examples in `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the
+  README say `:0.7.0`.
+- `ROADMAP.md`: two new phase 3 items, a README "Updating" section
+  (restart with `pull_policy: always`, check `/api/healthz`) and a guide for
+  a Tailscale subnet router to remote locations (e.g. the Home Assistant
+  add-on at the cottage plus `--accept-routes` on TrueNAS).
+
+**What 0.7.0 contains since 0.6.1**
+- Prometheus `/metrics`, off by default, optional bearer token (`413a068`).
+- Phase 10 done: Tailscale pairing of scanned devices in the first-run
+  wizard, and a `subnet_unreachable` warning when scanning a network the
+  LuNeta host cannot reach (`aca9abe`).
+
+**Why**
+- Minor version: two new features and a new setting, no change to the
+  config format. The NAS runs `:latest`, which only moves with a version tag.
+- The roadmap items came from this week's use on the NAS: the update path
+  was unclear, and the cottage devices are only visible through HA entities.
+
+**Verified**
+- pytest 306, npm test 81, check:i18n (12 locales), build OK.
+- Not verified yet: the image on the NAS, `/metrics` with a real Prometheus.
+
 ## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network LuNeta cannot see (`aca9abe`)
 
 **What changed**
@@ -267,7 +294,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Counters reset when LuNeta restarts (normal for Prometheus counters).
 
 
-## 2026-12-15 09:54: Version 0.6.1 (this commit, tag `v0.6.1`)
+## 2026-12-15 09:54: Version 0.6.1 (`a3040bc`, tag `v0.6.1`)
 
 **What changed**
 - Version 0.6.1 in `frontend/package.json` and the lock; the fixed-tag

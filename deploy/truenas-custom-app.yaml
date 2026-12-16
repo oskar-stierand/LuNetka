@@ -3,7 +3,7 @@
 # lines marked CHANGE. Step-by-step guide: README.md, "Install on TrueNAS".
 services:
   luneta:
-    image: ghcr.io/oskar-stierand/luneta:latest   # or a fixed version, e.g. :0.6.1
+    image: ghcr.io/oskar-stierand/luneta:latest   # or a fixed version, e.g. :0.7.0
     # Check for a newer image every time the app starts (Save, restart,
     # NAS reboot). Without it TrueNAS keeps the copy of `latest` it pulled at
     # install and never updates a Custom App.
