@@ -81,7 +81,25 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 21:46: The name LuNetka is never declined (this commit)
+## 2026-12-16 22:00: Version 0.9.1 (this commit, tag `v0.9.1`)
+
+**What changed**
+- Version 0.9.1 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.1`.
+
+**What 0.9.1 contains since 0.9.0**
+- The name LuNetka is never declined in any language, and a test keeps it
+  so (`df667ae`).
+
+**Why**
+- The NAS is being moved to the renamed app and runs `:latest`, which only
+  moves with a version tag. Patch version: text changes only.
+
+**Verified**
+- pytest 307, npm test 81, check:i18n (12 locales), build OK.
+
+## 2026-12-16 21:46: The name LuNetka is never declined (`df667ae`)
 
 **What changed**
 - Every UI text, alert text and ROADMAP line that declined the name now
