@@ -81,7 +81,37 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 21:41: Renamed to LuNetka, original logo back, version 0.9.0 (this commit, tag `v0.9.0`)
+## 2026-12-16 21:46: The name LuNetka is never declined (this commit)
+
+**What changed**
+- Every UI text, alert text and ROADMAP line that declined the name now
+  keeps it as "LuNetka". The sentences are rephrased around it:
+  - cs: *„Vítejte v aplikaci LuNetka"*, *„server LuNetka"*, *„aplikaci
+    LuNetka restartujte"*;
+  - pl: *„serwer LuNetka"*;
+  - fi: hyphen compounds that keep the name whole, *„LuNetka-palvelin"*,
+    *„LuNetka-sovellus"*;
+  - hu: *„a LuNetka szerver"*, *„a LuNetka alkalmazás"*.
+- The alert test titles are now "LuNetka – test" (cs, pl) and
+  "LuNetka-testi" (fi).
+- New test `test_brand_name_is_never_declined` (`tests/test_i18n.py`). It
+  fails on "LuNetk" followed by anything other than "a" plus a non-letter,
+  in all locales and in `backend/alerts.py`. Compounds like
+  "LuNetka-Server" and Japanese or Chinese particles right after the name
+  ("LuNetkaが") are allowed.
+
+**Why**
+- The user: a brand name is not translated or declined, it is always just
+  "LuNetka". The 0.9.0 rename had carried over the declined forms of the
+  previous names.
+
+**Verified**
+- pytest 307 (1 new), npm test 81, check:i18n (12 locales), build OK.
+- The new test's pattern matched LuNetky, LuNetkou, LuNetkan, LuNetkát,
+  LuNetce and LuNetką, and did not match LuNetka, LuNetka-Server,
+  "LuNetka." or "LuNetka テスト".
+
+## 2026-12-16 21:41: Renamed to LuNetka, original logo back, version 0.9.0 (`ebaf6b3`, tag `v0.9.0`)
 
 **What changed**
 - The name is now **LuNetka** everywhere the previous step said "Hlaska":

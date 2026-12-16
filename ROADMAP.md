@@ -101,7 +101,7 @@ Repo je zatím soukromé.
 - [x] Funguje za reverzní proxy v podsložce (`https://proxy/lunetka/`) bez
       dalšího nastavení; návod pro Caddy, Nginx (Proxy Manager), Traefik a
       Tailscale Serve v README. TrueNAS aplikace podsložky samy neobsluhují,
-      podsložka tam znamená proxy aplikaci nebo Tailscale Serve před LuNetkou
+      podsložka tam znamená proxy aplikaci nebo Tailscale Serve před aplikací LuNetka
 - [ ] Sekce „Aktualizace“ v README: na TrueNASu se nová verze stáhne
       restartem aplikace, jen když má YAML `pull_policy: always` (Docker
       jinak použije image z mezipaměti); jak ověřit verzi přes `/api/healthz`
@@ -157,7 +157,7 @@ Rozhodnutí:
 - Klíč k API v Integracích, jen na serveru, stejně jako token HA. Platí ten,
   čí klíč je zadaný (vlastní účet v Claude Console, předplacený kredit).
   Předplatné claude.ai se nepočítá. Po zveřejnění si každý zadá svůj klíč,
-  autor LuNetky nic neplatí.
+  autor aplikace LuNetka nic neplatí.
 - Soukromí: v UI jasně říct, co se odesílá (topologie, IP, jména zařízení).
 - Prompt injection: jména z hledání (SSDP, hostname) si nastaví kdokoli
   v síti. Předávat je modelu jako data, žádné libovolné příkazy, jen pevné
@@ -167,13 +167,13 @@ Rozhodnutí:
 
 ## Fáze 7: Aplikace pro macOS
 
-Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu LuNetku
+Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu aplikaci LuNetka
 do Aplikací a spustím ji. Docker image a TrueNAS aplikace zůstávají.
 
-- [ ] Aplikace v menu baru (ikona LuNetky): stav sítě na první pohled,
+- [ ] Aplikace v menu baru (ikona aplikace LuNetka): stav sítě na první pohled,
       „Otevřít mapu“, „Spouštět po přihlášení“, ukončení. Mapa se otevře
       v okně aplikace nebo v prohlížeči.
-- [ ] Backend uvnitř aplikace: přibalený Python s LuNetkou (bez nutnosti
+- [ ] Backend uvnitř aplikace: přibalený Python s aplikací LuNetka (bez nutnosti
       instalovat Python), spuštěný jako proces na pozadí na volném portu.
 - [ ] Data v `~/Library/Application Support/LuNetka` (konfigurace, tajné
       klíče, později historie). Import ze stávající složky `data/`.
@@ -198,7 +198,7 @@ u síťovky) a **naměřenou propustnost**. Popisek pak může vypadat jako
 „1 Gbit · naměřeno 940 Mbit“. Ručně zadaná hodnota má vždy přednost,
 automatika jen doplní, co chybí.
 
-- [x] **Spoj LuNetky:** domluvená rychlost síťovky počítače, na kterém LuNetka
+- [x] **Spoj serveru LuNetka:** domluvená rychlost síťovky počítače, na kterém LuNetka
       běží (macOS: `ifconfig` / `system_profiler` pro Wi-Fi vč. signálu;
       Linux: `/sys/class/net`, `iw`). V Dockeru se virtuální rozhraní
       nepoužije (jeho rychlost není skutečná).
@@ -207,7 +207,7 @@ automatika jen doplní, co chybí.
       fungují, ale rychlost WAN hlásí výchozích 8/4 Mbit (MiniUPnPd), takže se
       jako kapacita nepoužije.
 - [x] **„Změřit spojení“ v prohlížeči:** pár sekund stahování a odesílání mezi
-      prohlížečem a LuNetkou, výsledek se uloží k zařízení podle adresy
+      prohlížečem a serverem LuNetka, výsledek se uloží k zařízení podle adresy
       prohlížeče (měří celou cestu, tedy nejpomalejší spoj)
 - [x] **Odhad z pingu** (orientační, pro porovnání): z doby odezvy pingu
       různé velikosti, jen u zařízení hlídaných pingem, jednou za 30 minut.
@@ -215,7 +215,7 @@ automatika jen doplní, co chybí.
       Wi-Fi obvykle nic neukáže.
 - [x] TrueNAS: rychlost síťovky NASu přes API (jen když jsou zadané přístupové
       údaje; bridge / VLAN / LAGG se dohledají přes členy). Na skutečném
-      TrueNASu zatím neověřeno, klíč v LuNetce není.
+      TrueNASu zatím neověřeno, klíč v aplikaci LuNetka není.
 - [x] Spravovatelné switche přes SNMP v2c: rychlost a provoz portů (u zařízení
       se zadá port switche, komunita v Integracích). Vlastní SNMP klient bez
       závislostí, ověřený proti net-snmp a falešnému switchi; skutečný
@@ -250,8 +250,8 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       z tailnetu s nalezenými zařízeními přímo v průvodci (podle adresy v LAN,
       ze které se zařízení do Tailscale připojuje, názvu hostitele nebo jména);
       zbylá zařízení z tailnetu jde přidat zvlášť
-- [x] Varování při skenu sítě, kam LuNetka nevidí: sken běží na hostiteli
-      LuNetky (NAS), ne v prohlížeči. Když podsíť není místní ani dosažitelná
+- [x] Varování při skenu sítě, kam LuNetka nevidí: sken běží na serveru
+      LuNetka (NAS), ne v prohlížeči. Když podsíť není místní ani dosažitelná
       přes trasu (např. pracovní síť notebooku), říct to předem, místo
       prázdného výsledku bez vysvětlení
 - [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
@@ -293,7 +293,7 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       osobní údaje (Tailscale IP, jména) z historie gitu
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [ ] Přepnout repo zpět na veřejné
-- [ ] Ikona aplikace v TrueNASu: logo LuNetky z webového UI
+- [ ] Ikona aplikace v TrueNASu: logo aplikace LuNetka z webového UI
       (`frontend/public/favicon.svg`) jako PNG/SVG v metadatech katalogové
       aplikace (`app.yaml` icon, screenshoty). Custom App z YAML vlastní ikonu
       nemá, ukazuje jen zástupnou. Zjištěno (krátce, 14. 12.): YAML Custom App

@@ -31,10 +31,10 @@
     "estimate_title": "Ping-becslés",
     "traffic": "Forgalom most",
     "src_manual": "kézzel megadva, mindig elsőbbséget élvez",
-    "src_host_wifi": "a LuNetkát futtató gép Wi-Fi-je",
-    "src_host_ethernet": "a LuNetkát futtató gép hálózati kártyája",
+    "src_host_wifi": "a LuNetka szerver Wi-Fi-je",
+    "src_host_ethernet": "a LuNetka szerver hálózati kártyája",
     "src_upnp_wan": "a router internetkapcsolata (UPnP)",
-    "src_browser": "böngészős teszt, a teljes utat méri a LuNetkáig",
+    "src_browser": "böngészős teszt, a teljes utat méri a LuNetka szerverig",
     "src_ping_slope": "durva becslés a ping-időkből, csak összehasonlításra",
     "src_upnp": "a router számlálói (UPnP)",
     "src_snmp": "switchport (SNMP)",
@@ -118,7 +118,7 @@
     "host_link_unknown": "nem sikerült kiolvasni a gép kapcsolati sebességét",
     "host_link_virtual": "a LuNetka virtuális hálózati interfészen fut (pl. Docker), amelynek sebessége nem valós",
     "host_link_unsupported": "a kapcsolati sebesség kiolvasása ezen a rendszeren nem támogatott",
-    "host_node_not_found": "a LuNetkát futtató gép nincs a térképen",
+    "host_node_not_found": "a LuNetka szerver nincs a térképen",
     "upnp_not_found": "egy router sem válaszolt UPnP-n (az UPnP ki van kapcsolva, vagy a LuNetka nem látja a router hálózatát)",
     "upnp_no_wan_service": "a router válaszol UPnP-n, de nem adja meg az internetkapcsolatát",
     "upnp_error": "a router UPnP-n keresztüli olvasása sikertelen",
@@ -165,7 +165,7 @@
   },
   "errors": {
     "title": "A konfigurációt nem sikerült betölteni",
-    "intro": "A LuNetka talált egy konfigurációs fájlt, de hibák vannak benne. Javítsd ki őket, és indítsd újra a LuNetkát.",
+    "intro": "A LuNetka talált egy konfigurációs fájlt, de hibák vannak benne. Javítsd ki őket, és indítsd újra a LuNetka alkalmazást.",
     "where": "Hol"
   },
   "issue": {
@@ -364,7 +364,7 @@
     },
     "import": {
       "title": "Biztonsági mentés betöltése",
-      "lead": "Válassza ki a LuNetkából letöltött YAML fájlt. Mentés előtt ellenőrizzük.",
+      "lead": "Válassza ki a LuNetka alkalmazásból letöltött YAML fájlt. Mentés előtt ellenőrizzük.",
       "secrets": "A jelszavak és API-kulcsok nincsenek a mentésben: adja meg őket újra a {integrations} alatt.",
       "need_file": "Először válasszon egy mentésfájlt.",
       "apply": "Ennek a mentésnek a használata"
@@ -384,7 +384,7 @@
     "unsaved": "Nem mentett módosítások",
     "saved": "Mentve",
     "discard": "Elveted a nem mentett módosításokat?",
-    "config_error": "A konfigurációs fájl hibás, ezért itt nem szerkeszthető. Javítsd ki a fájlt, és indítsd újra a LuNetkát.",
+    "config_error": "A konfigurációs fájl hibás, ezért itt nem szerkeszthető. Javítsd ki a fájlt, és indítsd újra a LuNetka alkalmazást.",
     "tabs": {
       "devices": "Eszközök",
       "sites": "Helyszínek",

@@ -34,12 +34,12 @@
     "src_host_wifi": "Wi-Fi počítače, na kterém běží LuNetka",
     "src_host_ethernet": "síťová karta počítače, na kterém běží LuNetka",
     "src_upnp_wan": "internetová přípojka routeru (UPnP)",
-    "src_browser": "test z prohlížeče, měří celou cestu k LuNetce",
+    "src_browser": "test z prohlížeče, měří celou cestu k serveru LuNetka",
     "src_ping_slope": "≈ orientační odhad z doby pingu, jen pro porovnání",
     "src_upnp": "čítače routeru (UPnP)",
     "src_snmp": "port switche (SNMP)",
     "src_truenas": "síťová karta NASu (TrueNAS API)",
-    "src_iperf3": "iperf3 mezi LuNetkou a zařízením",
+    "src_iperf3": "iperf3 mezi serverem LuNetka a zařízením",
     "iperf3_run": "Změřit přes iperf3",
     "iperf3_hint": "Spustí iperf3 proti serveru na tomto zařízení na pár sekund v každém směru."
   },
@@ -96,7 +96,7 @@
     "integration_unreachable": "{integration} je nedostupný",
     "entity_state": "{entity} = {value}",
     "truenas_up": "běží · {version}",
-    "tailscale_cli_missing": "Tailscale není pro LuNetku dostupný",
+    "tailscale_cli_missing": "Tailscale není pro aplikaci LuNetka dostupný",
     "tailscale_error": "chyba Tailscale: {error}",
     "peer_not_found": "v tailnetu nenalezeno",
     "tailscale_direct": "přímé spojení",
@@ -153,19 +153,19 @@
     "assistant_rate_limit": "Příliš mnoho požadavků najednou. Zkus to za chvíli.",
     "assistant_bad_request": "Anthropic požadavek odmítl: {message}",
     "assistant_unavailable": "Anthropic teď není dostupný (HTTP {status}). Zkus to později.",
-    "assistant_unreachable": "Nelze se spojit s Anthropicem. Je server LuNetky online?",
+    "assistant_unreachable": "Nelze se spojit s Anthropicem. Je server LuNetka online?",
     "assistant_error": "Asistent selhal. Zkus to znovu.",
     "assistant_refused": "Model na tohle odmítl odpovědět.",
     "assistant_truncated": "Odpověď byla příliš dlouhá a byla useknuta.",
     "assistant_limit": "Asistent potřeboval víc než {rounds} kroků a zastavil se. Zkus užší otázku."
   },
   "setup": {
-    "title": "Vítejte v LuNetce",
+    "title": "Vítejte v aplikaci LuNetka",
     "intro": "LuNetka kreslí živou mapu vaší sítě a ukazuje, která zařízení jsou online. Zatím není nastavená."
   },
   "errors": {
     "title": "Konfiguraci se nepodařilo načíst",
-    "intro": "LuNetka našla konfigurační soubor, ale jsou v něm chyby. Opravte je a LuNetku restartujte.",
+    "intro": "LuNetka našla konfigurační soubor, ale jsou v něm chyby. Opravte je a aplikaci LuNetka restartujte.",
     "where": "Kde"
   },
   "issue": {
@@ -357,14 +357,14 @@
       "scan": "Najít zařízení v mé síti",
       "scan_hint": "LuNetka prohledá síť, pozná router a navrhne mapu: vše připojené k routeru. Vy už jen přejmenujete a přeskládáte.",
       "import": "Nahrát zálohu",
-      "import_hint": "Máte konfigurační soubor z LuNetky ({path}). Mapa je hned hotová.",
+      "import_hint": "Máte konfigurační soubor z aplikace LuNetka ({path}). Mapa je hned hotová.",
       "manual": "Přidat zařízení ručně",
       "manual_hint": "Krok za krokem: internet, router a co je k němu připojené.",
       "recommended": "doporučeno"
     },
     "import": {
       "title": "Nahrát zálohu",
-      "lead": "Vyberte soubor YAML stažený z LuNetky. Než se cokoli uloží, zkontroluje se.",
+      "lead": "Vyberte soubor YAML stažený z aplikace LuNetka. Než se cokoli uloží, zkontroluje se.",
       "secrets": "Hesla a API klíče v záloze nejsou: zadejte je znovu v {integrations}.",
       "need_file": "Nejdřív vyberte soubor se zálohou.",
       "apply": "Použít tuto zálohu"
@@ -384,7 +384,7 @@
     "unsaved": "Neuložené změny",
     "saved": "Uloženo",
     "discard": "Zahodit neuložené změny?",
-    "config_error": "Konfigurační soubor obsahuje chyby a tady ho nejde upravit. Opravte soubor a LuNetku restartujte.",
+    "config_error": "Konfigurační soubor obsahuje chyby a tady ho nejde upravit. Opravte soubor a aplikaci LuNetka restartujte.",
     "tabs": {
       "devices": "Zařízení",
       "sites": "Lokality",
@@ -513,7 +513,7 @@
   },
   "backup": {
     "title": "Záloha a import",
-    "hint": "Stáhněte celou konfiguraci jako soubor YAML, nebo nějakou nahrajte (i ze starší verze LuNetky).",
+    "hint": "Stáhněte celou konfiguraci jako soubor YAML, nebo nějakou nahrajte (i ze starší verze aplikace LuNetka).",
     "export": "Stáhnout konfiguraci",
     "import": "Nahrát ze souboru…",
     "checking": "Kontroluji soubor…",
@@ -593,7 +593,7 @@
     "running": "Měřím…",
     "phase_down": "Stahování…",
     "phase_up": "Odesílání…",
-    "hint": "Pár sekund stahování a odesílání mezi tímto prohlížečem a LuNetkou. Měří celou cestu, výsledek je tedy rychlost jejího nejpomalejšího spoje.",
+    "hint": "Pár sekund stahování a odesílání mezi tímto prohlížečem a serverem LuNetka. Měří celou cestu, výsledek je tedy rychlost jejího nejpomalejšího spoje.",
     "this_device": "Tento prohlížeč je {name}, výsledek se uloží k jeho spojení.",
     "stored": "Uloženo jako naměřená rychlost zařízení {name}.",
     "local": "Tento prohlížeč běží na stejném počítači jako LuNetka, test tedy měří jen počítač sám. Výsledek se neukládá.",
@@ -663,7 +663,7 @@
     "model_opus": "nejschopnější, asi 40× dražší než Haiku",
     "model_hint": "Výchozí je Haiku. Jedna otázka stojí s Haiku zlomek haléře, s Opusem asi 1–3 Kč.",
     "key": "Klíč k Claude API",
-    "key_hint": "Tvůj vlastní klíč z console.anthropic.com (předplacený kredit; předplatné claude.ai se nepočítá). Zůstává jen na serveru LuNetky.",
+    "key_hint": "Tvůj vlastní klíč z console.anthropic.com (předplacený kredit; předplatné claude.ai se nepočítá). Zůstává jen na serveru LuNetka.",
     "privacy_long": "Co se s každou otázkou posílá do Anthropicu: konfigurace (zařízení, jejich jména, IP adresy, jak jsou zapojená) a živé stavy, které si asistent přečte. Jména zařízení pocházejí ze sítě a berou se jako data, nikdy jako pokyny.",
     "clear_key": "Odebrat klíč",
     "save": "Uložit nastavení AI"

@@ -66,3 +66,15 @@ def test_assistant_codes_are_translated():
         msgs = json.loads(path.read_text())
         assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"
         assert "assistant" in msgs["integration"]
+
+
+def test_brand_name_is_never_declined():
+    """LuNetka is a brand: it stays "LuNetka" in every language, never
+    declined (no "LuNetky", "LuNetkou", "LuNetkan", "LuNetkát"…). A hyphen
+    compound like "LuNetka-Server" keeps the name whole and is fine."""
+    declined = re.compile(r"LuNetk(?!a(?![A-Za-z\u00C0-\u024F]))|LuNetce")  # Latin letters only: "LuNetkaが" is fine
+    texts = {p.name: p.read_text(encoding="utf-8") for p in LOCALES.glob("*.json")}
+    texts["alerts.py"] = (ROOT / "backend" / "alerts.py").read_text(encoding="utf-8")
+    bad = {name: sorted(set(m.group(0) + text[m.end():m.end() + 6] for m in declined.finditer(text)))
+           for name, text in texts.items()}
+    assert not {k: v for k, v in bad.items() if v}
