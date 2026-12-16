@@ -81,7 +81,29 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (this commit)
+## 2026-12-16 21:38: Version 0.8.1 (this commit, tag `v0.8.1`)
+
+**What changed**
+- Version 0.8.1 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.8.1`.
+
+**What 0.8.1 contains**
+- Everything from 0.8.0: the rename to Hlaska and the new logo (`99e5ede`).
+- The README logo and the brand PNGs (`56aa6ea`).
+- The image builds again (`3e91e08`).
+
+**Why**
+- The release workflow for tag `v0.8.0` ran with the old workflow file and
+  failed on Docker Hub, so no 0.8.0 image exists. Moving the tag would mean
+  force-pushing it. A new patch version does the same job without rewriting a
+  published tag. **There is no 0.8.0 image; 0.8.1 is the first Hlaska image.**
+
+**Verified**
+- CI on `3e91e08` passed, including the Docker build. The release result is
+  in the next entry.
+
+## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (`3e91e08`)
 
 **What changed**
 - `ci.yml` and `release.yml`:
@@ -89,9 +111,6 @@ ready, with no YAML editing. Everything can then be changed in Settings.
     `mirror.gcr.io/moby/buildkit` and uses `mirror.gcr.io` as the mirror for
     `docker.io` (base images `python`, `node`);
   - `setup-qemu-action` takes `tonistiigi/binfmt` from the same mirror.
-- Tag `v0.8.0` moved to this commit, so the release workflow that runs for
-  the tag has the fix. The 0.8.0 image had never been built, so nothing that
-  was published changes.
 
 **Why**
 - From 20:32 UTC every image build failed while booting BuildKit. The
@@ -104,8 +123,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   limits.
 
 **Verified**
-- Both workflow files parse as YAML. The result of the runs is in the next
-  entry.
+- Both workflow files parse as YAML. With the fix, CI including the Docker
+  build passed on main (run 49898894977).
 
 ## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (`56aa6ea`)
 
