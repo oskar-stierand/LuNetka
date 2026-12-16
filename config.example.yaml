@@ -26,7 +26,7 @@
 
 version: 2
 title: "Síťová mapa — Domeček"
-language: cs              # default UI language: en | cs
+language: cs              # default UI language: en cs de es fr it hu nb pl fi ja zh
 refresh_seconds: 30
 
 sites:

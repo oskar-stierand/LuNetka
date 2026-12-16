@@ -81,7 +81,54 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 22:34: README screenshot: the user's own, under a new file name (this commit)
+## 2026-12-16 22:37: README checked against the code and brought up to date (this commit)
+
+**What changed** (`README.md`, plus one comment in `config.example.yaml`)
+- **Tagline:** setup happens in the browser and is stored as one YAML file,
+  instead of "describe your network in one YAML file".
+- **Features:**
+  - the wizard as it is now: language and name → password → three ways in
+    (find devices / backup / by hand) → Tailscale pairing → integrations;
+  - the offline MAC vendor table;
+  - the warning before scanning a network LuNetka cannot reach;
+  - a new **Alerts** bullet (N failed checks, recovery, ntfy / Telegram /
+    Home Assistant / webhook, *Settings → Alerts*). Alerts were missing from
+    the README entirely.
+- **Quick start:**
+  - how to update with Docker (`docker compose pull && docker compose up -d`);
+  - the example-config step says to download `config.example.yaml` first. The
+    compose-only install has no copy of it.
+- **TrueNAS step 4:** the wizard order is now right (language and name, then
+  password).
+- **Configuration:**
+  - `language` lists all 12 codes, not just `en | cs`. The same fix is in
+    `config.example.yaml`.
+  - The checks table gives the default `down_states`.
+- **Architecture:** adds `/metrics`, the AI assistant and the alerts path.
+- **Roadmap section:** it still said "next up: setup UI, then TrueNAS app,
+  alerting and history", all of which are done. It now says what is done and
+  what is next (assistant proposals and network review, macOS app,
+  publishing).
+
+**Checked and correct as it was**
+- Environment variables `LUNETKA_PORT`, `LUNETKA_HOST`, `LUNETKA_API`,
+  `FORWARDED_ALLOW_IPS`, `TAILSCALE_SOCKET` and `TAILSCALE_BIN`.
+- Default port 8467, and the `docker-compose.yml` and
+  `deploy/truenas-custom-app.yaml` contents and paths.
+- The files the README refers to exist: `.env.example`,
+  `requirements-dev.txt`, `LICENSE` and `config.example.yaml`.
+- History retention (7 days raw, 90 days hourly).
+- Monitor fields against `schema.py`.
+- The assistant's default model, Haiku 5.5.
+- The metric names in the Prometheus table.
+- The proxy snippets.
+- Compose with both `image:` and `build:` pulls the image first, so the
+  download-only quick start works.
+
+**Verified**
+- pytest 307. Docs only otherwise.
+
+## 2026-12-16 22:34: README screenshot: the user's own, under a new file name (`174074e`)
 
 **What changed**
 - `docs/map-preview.webp` deleted. The README now shows

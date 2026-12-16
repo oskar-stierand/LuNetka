@@ -2,9 +2,10 @@
 
 <h1 align="center">LuNetka</h1>
 
-**Config-driven, Tailscale-aware live network topology map.**
-Describe your network in one YAML file; LuNetka draws it as a pretty tree
-diagram and polls every node live (online / down / unknown) on a schedule.
+**Tailscale-aware live network topology map with monitoring.**
+Set up your network in the browser (it is stored as one readable YAML file);
+LuNetka draws it as a tree diagram and checks every device live (online /
+down / unknown) on a schedule.
 
 ![status: MVP](https://img.shields.io/badge/status-MVP-blue) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -38,14 +39,19 @@ TrueNAS in it.
 
 ## Features
 
-- **Setup in the browser**: on first start a wizard asks a few simple
-  questions (locations, internet, router, important devices, Tailscale,
-  Home Assistant / TrueNAS) and draws the map. Everything can be changed
-  later in **Settings**, protected by an admin password — no YAML needed
-  (but the YAML file is still there if you prefer it).
+- **Setup in the browser**: on first start a wizard asks for the language,
+  the network's name and an admin password, then offers three ways in:
+  **find devices** (scan the network and get a proposed map), **load a
+  backup**, or **add devices by hand**. Then Tailscale (devices found on the
+  LAN are paired with your tailnet devices) and Home Assistant / TrueNAS.
+  Everything can be changed later in **Settings**, protected by the admin
+  password — no YAML needed (but the YAML file is still there if you prefer
+  it).
 - **Finds your devices**: a LAN search (ping sweep + ARP + UPnP names and
-  models, no root needed, nothing leaves your network) and the list of devices
-  in your tailnet — tick the ones you want and they are on the map.
+  models + an offline MAC vendor table, no root needed, nothing leaves your
+  network) and the list of devices in your tailnet — tick the ones you want
+  and they are on the map. LuNetka warns you up front when you ask it to scan
+  a network the machine it runs on cannot reach.
 - **Backup & import**: download the configuration as YAML or load one
   (older formats are converted).
 - **12 UI languages** (English, Czech, German, Spanish, French, Italian,
@@ -59,6 +65,10 @@ TrueNAS in it.
   - `tailscale` — reads tailscaled's status (its socket or the CLI): online + direct-vs-relay
   - `home_assistant` — any HA entity's state via the REST API
   - `truenas` — TrueNAS CE / SCALE system API reachability + version
+- **Alerts** — a device is reported down after N failed checks in a row
+  (default 3), and back up when it recovers. Channels: **ntfy**, **Telegram**,
+  **Home Assistant** notifications and a generic **webhook** (JSON). Set up
+  in *Settings → Alerts*, with a test message; single devices can be left out.
 - **History** — every check's state and latency go to `data/history.sqlite`
   (raw for 7 days, hourly for 90); the device detail shows a sparkline and
   availability for 24 h / 7 d / 30 d.
@@ -103,11 +113,15 @@ curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/lunetka/main/docker
 docker compose up -d
 ```
 
+To update later: `docker compose pull && docker compose up -d` (your data in
+`./data` stays).
+
 (Or in a clone of this repository, `docker compose up -d --build` builds the
 image from source.) On TrueNAS see [Install on TrueNAS](#install-on-truenas).
 
 Open **http://localhost:8467** — the setup wizard starts. To start from the
-example instead:
+example instead (download
+[`config.example.yaml`](config.example.yaml) next to the compose file first):
 
 ```bash
 mkdir -p data && cp config.example.yaml data/config.yaml   # edit to match your network
@@ -151,8 +165,8 @@ the paths below replace `tank` with the name of your pool.
    `tailscale-socket` line if you skipped step 2), and the port if 8467 is
    taken on your NAS. *Save*.
 4. **Open it.** When the app is *Running*, go to `http://<your-nas>:8467/`.
-   The setup wizard starts: set the admin password, pick the language and
-   answer a few questions. Optional: to show the NAS's network card speed,
+   The setup wizard starts: pick the language, name your network, set the
+   admin password, then let LuNetka find your devices (or load a backup). Optional: to show the NAS's network card speed,
    add a TrueNAS API key in *Settings → Integrations* (create it in TrueNAS
    under your user menu → *API Keys*).
 
@@ -328,7 +342,7 @@ commented example. The shape:
 ```yaml
 version: 2
 title: "My network"
-language: en                 # default UI language: en | cs
+language: en                 # default UI language: en cs de es fr it hu nb pl fi ja zh
 refresh_seconds: 30
 
 sites:                       # one tree each
@@ -369,7 +383,7 @@ are converted automatically when loaded and saved in the new format next time.
 | `ping` | optional `target` (default: node `address`), `port`, `timeout` | ICMP (or TCP if `port`) reachability from the host running LuNetka |
 | `http` | `url`, optional `timeout`, `max_status`, `verify_tls` | — |
 | `tailscale` | optional `target` (TS IP or hostname; default: `address`) | tailscaled's socket (`TAILSCALE_SOCKET`, then `/var/run/tailscale/tailscaled.sock`), or the `tailscale` CLI: `TAILSCALE_BIN`, on PATH, in a standard location, or the macOS app; the first that answers is used. In Docker mount the socket directory (compose notes, TrueNAS guide) |
-| `home_assistant` | `entity`, optional `down_states`, `verify_tls` | Home Assistant URL + token |
+| `home_assistant` | `entity`, optional `down_states` (default `unavailable`, `unknown`, `off`, `none`), `verify_tls` | Home Assistant URL + token |
 | `truenas` | optional `verify_tls` | TrueNAS URL + API key |
 
 A node with **no** `monitor` is drawn as a static network element (blue dot) —
@@ -407,9 +421,12 @@ data/auth.yaml ────┘          ├─ GET /api/config      │  {state,
                               ├─ GET /api/history/{id} ◄── data/history.sqlite (SQLite, written each cycle)
                               ├─ /api/speedtest/*  browser speed test (capped) ─► data/links.json
                               │    (+ host NIC, router UPnP IGD, ping estimate → status[id].link)
+                              ├─ /metrics  Prometheus (off by default, optional bearer token)
                               └─ /api/admin/*  (session cookie) — save / import / export config,
                                                  test checks, credentials, LAN + Tailscale discovery,
-                                                 open-port scan of a device ─► data/ports.json
+                                                 open-port scan of a device ─► data/ports.json,
+                                                 AI assistant (Anthropic API, read-only tools)
+   alerts: state changes after N failures ─► ntfy / Telegram / Home Assistant / webhook
                                        ▲
               frontend (Svelte, frontend/dist) — draws the trees, translates reason codes
 ```
@@ -427,9 +444,11 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). Next up: a first-run setup UI to build the
-topology and monitors in the browser (no YAML editing), then packaging as a
-TrueNAS app, alerting and history.
+See [ROADMAP.md](ROADMAP.md) (in Czech). Done: setup in the browser, device
+discovery, TrueNAS app, alerts, history, link speeds, open ports, the
+read-only AI assistant and Prometheus metrics. Next: the AI assistant
+proposing config changes and reviewing the network, a macOS app, and
+publishing (a TrueNAS catalog app).
 
 ## Contributing
 
