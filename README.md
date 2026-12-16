@@ -1,4 +1,6 @@
-# Hlaska
+<p align="center"><img src="frontend/public/favicon.svg" width="112" alt="Hlaska logo: a watchtower sending signal waves"></p>
+
+<h1 align="center">Hlaska</h1>
 
 **Config-driven, Tailscale-aware live network topology map.**
 Describe your network in one YAML file; Hlaska draws it as a pretty tree

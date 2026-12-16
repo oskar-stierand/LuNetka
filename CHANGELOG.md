@@ -81,7 +81,29 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 21:31: Renamed to Hlaska, new logo, version 0.8.0 (this commit, tag `v0.8.0`)
+## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (this commit)
+
+**What changed**
+- The README starts with the logo (`frontend/public/favicon.svg`) and a
+  centred title.
+- `docs/brand/social-preview.png` (1280×640): the logo, "Hlaska" in the
+  gradient and the line "Live network map with monitoring" on the app's dark
+  background. It is for the repository's Settings → Social preview, which
+  GitHub only lets you set in the web UI (there is no API for it).
+- `docs/brand/logo-512.png`: the logo as a 512×512 PNG with a transparent
+  background, e.g. for a GitHub organisation avatar or the TrueNAS catalog
+  icon later.
+
+**Why**
+- The user wants the new logo on GitHub. A repository has no avatar of its
+  own: GitHub shows the owner's avatar plus the social preview image when a
+  link is shared.
+
+**Verified**
+- Both PNGs were rendered from the same SVG with headless Chrome, and I
+  checked them by eye.
+
+## 2026-12-16 21:31: Renamed to Hlaska, new logo, version 0.8.0 (`99e5ede`, tag `v0.8.0`)
 
 **What changed**
 - The project is now **Hlaska** everywhere: UI texts in all 12 locales (with
