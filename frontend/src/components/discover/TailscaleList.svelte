@@ -25,7 +25,7 @@
         unavailable = statusText({ reason: res.reason, params: res.params });
         rows = [];
       } else {
-        rows = res.devices.map((d) => ({ ...d, known: isKnown(known, d.ip, d.hostname, d.name), pick: false }));
+        rows = res.devices.map((d) => ({ ...d, added: false, pick: false }));
       }
     } catch {
       unavailable = t('app.api_error');
@@ -35,16 +35,18 @@
   }
   onMount(load);
 
-  const picked = $derived(rows.filter((r) => r.pick));
+  // `known` can change while the list is open (the wizard pairs devices above it)
+  const isRowKnown = (r) => r.added || isKnown(known, r.ip, r.hostname, r.name);
+  const picked = $derived(rows.filter((r) => r.pick && !isRowKnown(r)));
 
   function selectAllNew() {
-    for (const r of rows) if (!r.known && r.ip) r.pick = true;
+    for (const r of rows) if (!isRowKnown(r) && r.ip) r.pick = true;
   }
 
   function add() {
-    const items = $state.snapshot(picked).map(({ pick, known: _k, ...r }) => ({ ...r, name: r.name.trim() || r.ip }));
+    const items = $state.snapshot(picked).map(({ pick, added: _a, ...r }) => ({ ...r, name: r.name.trim() || r.ip }));
     onadd?.(items);
-    for (const r of rows) if (r.pick) { r.pick = false; r.known = true; }
+    for (const r of rows) if (r.pick) { r.pick = false; r.added = true; }
     addedMsg = t('discover.added', { count: items.length });
   }
 </script>
@@ -60,18 +62,20 @@
   {:else}
     <div class="list">
       {#each rows as r (r.hostname || r.name)}
-        <div class="row" class:known={r.known}>
-          <input type="checkbox" bind:checked={r.pick} disabled={r.known || !r.ip} aria-label={r.name} />
+        {@const known = isRowKnown(r)}
+        <div class="row" class:known>
+          <input type="checkbox" checked={r.pick && !known} onchange={(e) => (r.pick = e.currentTarget.checked)}
+            disabled={known || !r.ip} aria-label={r.name} />
           <span class="dot" class:on={r.online} title={r.online ? 'online' : t('discover.offline')}></span>
           <div class="main">
             <div class="line">
-              <input class="input name" bind:value={r.name} disabled={r.known} aria-label={t('common.name')} />
-              <select class="input type" bind:value={r.type} disabled={r.known} aria-label={t('wizard.site.type')}>
+              <input class="input name" bind:value={r.name} disabled={known} aria-label={t('common.name')} />
+              <select class="input type" bind:value={r.type} disabled={known} aria-label={t('wizard.site.type')}>
                 {#each DEVICE_TYPES as ty (ty)}<option value={ty}>{t(`node_type.${ty}`)}</option>{/each}
               </select>
             </div>
             <small><b>{r.ip}</b>{[r.os, r.self ? t('discover.this_device') : '', r.online ? '' : t('discover.offline')]
-              .filter(Boolean).map((x) => ` · ${x}`).join('')}{#if r.known}{' · '}<em>{t('discover.known')}</em>{/if}</small>
+              .filter(Boolean).map((x) => ` · ${x}`).join('')}{#if known}{' · '}<em>{t('discover.known')}</em>{/if}</small>
           </div>
         </div>
       {/each}

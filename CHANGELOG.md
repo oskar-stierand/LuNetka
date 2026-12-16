@@ -55,9 +55,9 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
-| `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), Tailscale device list |
+| `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNeta mark (same drawing as `frontend/public/favicon.svg`) |
-| `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), link/merge suggestions (`matches`) |
+| `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
@@ -81,7 +81,102 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 19:34: Prometheus `/metrics` (phase 5 done) (this commit)
+## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network LuNeta cannot see (`aca9abe`)
+
+**What changed**
+
+- *Pairing in the wizard.* The "Do you use Tailscale?" step now starts with
+  "Found devices that are also in Tailscale": every scanned device (router,
+  switch, AP, devices) that matches a tailnet device, with a checkbox and
+  "Connect selected". Connecting sets the wizard row's `tailscale` (the Tailscale
+  layer then shows its VPN state and a Tailscale line, the device stays in its
+  site) and drops a tailnet-only row for the same device. Below it, "Other
+  devices in your tailnet" is the existing list; paired devices show there as
+  already on the map, the rest can be added as before. Nothing is saved before
+  the last step; the review shows a "Tailscale 100.x" tag on paired devices.
+  - `backend/tailnet.py`: the matching of Settings' `matches()` is now `pair()`,
+    shared by `matches()` and the new `wizard_pairs()`. Kinds, surest first:
+    explicit, address, **lan** (new), **hostname** (new), name.
+  - `backend/pollers.py`: `lan_endpoints()`; each tailnet device carries `lan`,
+    the private IPv4 addresses it connects from (`Addrs`, `CurAddr` in
+    `tailscale status --json`).
+  - `POST /api/admin/tailscale/pair` `{devices: [{key, address, name, hostname}]}`
+    → `{available, pairs: [{key, match, peer}]}`.
+  - Frontend: `lib/tailnet.js` (`wizardItems`, `pairCandidates`, `applyPairs`,
+    `unpair`, `SURE_MATCH`, `matchText`), `StepTailscale.svelte` (gets
+    `bind:sites`), `wizard.js` `buildConfig` writes `tailscale` on router /
+    switch / AP / devices (only while Tailscale is on), `discover.js` keeps the
+    scan's `hostname` on wizard rows, `TailscaleList.svelte` reacts to `known`
+    changing while it is open.
+  - Settings: a `lan` / `hostname` match is offered like a name match
+    (`needsAction` is now `!linked`), with its own wording ("connects to
+    Tailscale from this address", "has the same host name").
+- *Warning for a network LuNeta cannot see.* `discovery.subnet_reach()` tells
+  local / routed / unreachable / unknown. `GET /api/admin/discover/reach?subnet=`
+  returns it with an `issues` list (`subnet_unreachable`, params `subnet`,
+  `host`), and a scan job carries the same issue as `warning`. `LanScan.svelte`
+  (wizard scan, Settings → "Najít zařízení" and "+ Přidat umístění") checks the
+  range as it is typed and shows the warning before scanning; an empty result of
+  such a scan explains why instead of the generic "no devices answered"; the
+  wizard's automatic first scan does not start into such a network.
+- Translations in all 12 locales: `issue.subnet_unreachable`,
+  `discover.found_none_unreachable`, `tsmatch.same_lan|same_hostname|same_linked`,
+  `wizard.tailscale.pair*|paired*|unpair|only_title`.
+- `ROADMAP.md`: both open items of Phase 10 ticked (the scan-warning item was
+  only in the main checkout's uncommitted edit; added here ticked).
+
+**Why**
+
+- First run on the NAS: the scan found the devices, then the Tailscale step
+  offered the same devices again as tailnet-only cards, and pairing happened
+  only later in Settings. Pairing right after the scan gives the map each device
+  once, where it is, with its VPN state.
+- Tailscale's status has **no MAC addresses**, so MAC matching is impossible.
+  What it does have are the peers' UDP endpoints; a private endpoint is the
+  device's LAN address, which is a sure match with a scan result (better than
+  names like "Phone .131"). Reverse-DNS host names are the second sure signal;
+  a look-alike name is only suggested (not ticked).
+- The user scanned the office network 172.16.200.0/22 from a laptop while
+  LuNeta runs on the NAS at home, and got an empty result with no hint. The
+  scan runs on the host, so the host's routes decide.
+- How reach is decided: the kernel's choice of source address for an address in
+  the range (a UDP `connect`, no packet; includes policy routing, so Tailscale
+  subnet routes in their own table count) compared with the one for the default
+  route; plus non-default routes in `/proc/net/route`. Only the default route
+  leads there → unreachable. It is a **warning, not a refusal**: a router with
+  its own route (site-to-site VPN) is invisible from the host, and the scan
+  still runs if the user wants. In a Docker bridge network the result is
+  "unknown" (the existing container warning already covers it).
+- The backend sends the code and params; the text lives in the locales.
+
+**Verified**
+
+- pytest 297 (new: reach table, `/proc/net/route` parser, reach API + scan
+  warning, `lan_endpoints`, `wizard_pairs`, pair API; the NAS fixture now pairs
+  by `lan`), npm test 78 (new `tests/tailnet.test.js`), check:i18n (12 locales),
+  build.
+- Browser, on a throwaway copy (port 8095, empty data dir in the scratchpad, a
+  fake `tailscale` CLI via `TAILSCALE_BIN` printing a 4-device tailnet; the
+  Mac was on a phone hotspot, 172.20.10.0/28): the wizard scanned
+  172.20.10.0/24 on its own (no warning), typing 172.16.200.0/22 showed the
+  warning up front; a scan of 10.99.0.0/24 ended with "No devices answered."
+  plus the reason. The Tailscale step offered 3 pairs (2 by LAN address ticked,
+  1 by name unticked); after connecting, the tailnet list marked them as on
+  the map and the 4th could be added; the saved `config.yaml` has `tailscale:`
+  on the 3 devices and the map shows their VPN state. Settings → "Najít
+  zařízení" shows the same warning.
+- Not verified: on the NAS itself (real routes, Tailscale app in its own
+  container), and the "+ Přidat umístění" path separately (same component).
+
+**Known limitations**
+
+- No MAC matching (Tailscale does not report MACs).
+- A peer behind a relay that never had a direct path may report no LAN
+  endpoint; then only host name / name matching works.
+- Reach on macOS only uses the source-address test (no route table); a static
+  route through the same interface as the default route is not seen there.
+
+## 2026-12-16 19:34: Prometheus `/metrics` (phase 5 done) (`413a068`)
 
 **What changed**
 - New `backend/metrics.py`: `GET /metrics` in the Prometheus text exposition
@@ -170,6 +265,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Link values are the winning source only (the same one the map shows);
   per-source values are not exported.
 - Counters reset when LuNeta restarts (normal for Prometheus counters).
+
 
 ## 2026-12-15 09:54: Version 0.6.1 (this commit, tag `v0.6.1`)
 

@@ -195,7 +195,8 @@
     "port_scan_not_private": "Only addresses in your own network or tailnet can be scanned.",
     "port_scan_running": "Another port scan is running; wait until it finishes.",
     "port_scan_mode": "Unknown scan mode.",
-    "port_scan_failed": "The port scan failed."
+    "port_scan_failed": "The port scan failed.",
+    "subnet_unreachable": "LuNeta runs on {host} and cannot see {subnet}: it is not one of its own networks and no route leads there (for example through Tailscale). The scan runs on that server, not in your browser, so it will most likely find nothing. If your router routes to that network, you can still try."
   },
   "common": {
     "back": "Back",
@@ -322,7 +323,15 @@
       "lead": "Tailscale connects your devices into a private network wherever they are. LuNeta can show which of them are online.",
       "question": "Do you use Tailscale?",
       "address": "Tailscale IP or hostname",
-      "devices_hint": "Pick devices from the list above, or add one by hand (its address is in the Tailscale app)."
+      "devices_hint": "Pick devices from the list above, or add one by hand (its address is in the Tailscale app).",
+      "pairing": "Looking for the found devices in your tailnet…",
+      "pair_title": "Found devices that are also in Tailscale",
+      "pair_hint": "Tick the pairs that are right. The device stays where the scan found it and gets a Tailscale line and its VPN state. Nothing is saved before the last step.",
+      "pair_selected": "Connect selected ({count})",
+      "paired": "Connected: {count}.",
+      "paired_with": "in Tailscale as {ip}",
+      "unpair": "Disconnect",
+      "only_title": "Other devices in your tailnet"
     },
     "integrations": {
       "title": "Connect your services (optional)",
@@ -480,6 +489,7 @@
     "phase_details": "Checking what the devices are… {done} / {total}",
     "found": "Found {count} devices in {seconds} s.",
     "found_none": "No devices answered. Check the range, or LuNeta may not see your network (see below).",
+    "found_none_unreachable": "No devices answered.",
     "container_warning": "LuNeta runs in a container with its own internal network, so it cannot see your home network. To use search, run the container with host networking (network_mode: host). You can still add devices by hand.",
     "known": "already on the map",
     "no_ping": "does not answer ping",
@@ -530,6 +540,9 @@
     "hint": "Connect them to the Tailscale layer: the map then shows each device once, where it really is, with a Tailscale line and its VPN state.",
     "duplicate": "is “{peer}” in your tailnet, which is also drawn separately as “{dup}” in the Tailscale group",
     "same_name": "looks like “{peer}” ({ip}) in your tailnet",
+    "same_lan": "is “{peer}” ({ip}) in your tailnet: it connects to Tailscale from this address",
+    "same_hostname": "has the same host name as “{peer}” ({ip}) in your tailnet",
+    "same_linked": "is “{peer}” ({ip}) in your tailnet",
     "merge": "Merge",
     "link": "Connect",
     "ignore": "Not the same"

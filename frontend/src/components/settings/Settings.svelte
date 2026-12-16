@@ -13,7 +13,7 @@
   import Discover from './Discover.svelte';
   import AlertsForm from './AlertsForm.svelte';
   import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
-  import { applyMatch, matchKey, needsAction } from '../../lib/tailnet.js';
+  import { applyMatch, matchKey, matchText, needsAction } from '../../lib/tailnet.js';
 
   // prefill: a check to put into the opened device's form (from the port scan; not saved until the user saves)
   let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout } = $props();
@@ -370,7 +370,7 @@
               <span class="nm">
                 <b>{nodeName(m.node)}</b>
                 <small>{m.duplicate ? t('tsmatch.duplicate', { peer: m.peer.name, dup: nodeName(m.duplicate) })
-                  : t('tsmatch.same_name', { peer: m.peer.name, ip: m.peer.ip })}</small>
+                  : t(matchText(m.match), { peer: m.peer.name, ip: m.peer.ip })}</small>
               </span>
               <button class="btn link small" type="button" onclick={() => ignoreMatch(m)}>{t('tsmatch.ignore')}</button>
               <button class="btn small" type="button" onclick={() => acceptMatch(m)}>

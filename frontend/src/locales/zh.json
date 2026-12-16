@@ -195,7 +195,8 @@
     "port_scan_not_private": "只能扫描你自己的网络或 tailnet 中的地址。",
     "port_scan_running": "另一个端口扫描正在运行；请等待其完成。",
     "port_scan_mode": "未知的扫描模式。",
-    "port_scan_failed": "端口扫描失败。"
+    "port_scan_failed": "端口扫描失败。",
+    "subnet_unreachable": "LuNeta 运行在 {host} 上，看不到 {subnet}：它不是 LuNeta 自己的网络，也没有通往那里的路由（例如通过 Tailscale）。扫描在该服务器上运行，而不是在你的浏览器中，所以很可能什么也找不到。如果你的路由器有通往该网络的路由，仍然可以尝试。"
   },
   "common": {
     "back": "返回",
@@ -322,7 +323,15 @@
       "lead": "Tailscale 将你的设备连接成一个私有网络，无论它们身在何处。LuNeta 可以显示哪些设备在线。",
       "question": "你使用 Tailscale 吗？",
       "address": "Tailscale IP 或主机名",
-      "devices_hint": "从上方列表中选择设备，或手动添加（地址可在 Tailscale 应用中找到）。"
+      "devices_hint": "从上方列表中选择设备，或手动添加（地址可在 Tailscale 应用中找到）。",
+      "pairing": "正在你的 tailnet 中查找已发现的设备…",
+      "pair_title": "也在 Tailscale 中的已发现设备",
+      "pair_hint": "勾选正确的配对。设备保留在扫描发现它的位置，并获得一条 Tailscale 连线和它的 VPN 状态。最后一步之前不会保存任何内容。",
+      "pair_selected": "连接所选 ({count})",
+      "paired": "已连接：{count}。",
+      "paired_with": "在 Tailscale 中为 {ip}",
+      "unpair": "取消连接",
+      "only_title": "你 tailnet 中的其他设备"
     },
     "integrations": {
       "title": "连接你的服务（可选）",
@@ -480,6 +489,7 @@
     "phase_details": "正在识别设备类型… {done} / {total}",
     "found": "在 {seconds} 秒内找到 {count} 台设备。",
     "found_none": "没有设备响应。请检查范围，或者 LuNeta 可能看不到你的网络（见下文）。",
+    "found_none_unreachable": "没有设备响应。",
     "container_warning": "LuNeta 运行在拥有独立内部网络的容器中，因此看不到你的家庭网络。要进行搜索，请使用主机网络运行容器（network_mode: host）。你仍可手动添加设备。",
     "known": "已在地图上",
     "no_ping": "不响应 ping",
@@ -530,6 +540,9 @@
     "hint": "将它们连接到 Tailscale 层：地图会让每台设备只在其实际位置显示一次，并带有 Tailscale 连线和 VPN 状态。",
     "duplicate": "是你 tailnet 中的“{peer}”，它还在 Tailscale 组中被单独绘制为“{dup}”",
     "same_name": "看起来像你 tailnet 中的“{peer}”（{ip}）",
+    "same_lan": "是你 tailnet 中的“{peer}”({ip})：它从这个地址连接 Tailscale",
+    "same_hostname": "与你 tailnet 中的“{peer}”({ip}) 主机名相同",
+    "same_linked": "是你 tailnet 中的“{peer}”({ip})",
     "merge": "合并",
     "link": "连接",
     "ignore": "不是同一台"

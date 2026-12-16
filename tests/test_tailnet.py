@@ -100,11 +100,60 @@ def test_matches():
     assert m["ha"]["match"] == "address" and m["ha"]["linked"] and m["ha"]["duplicate"] == "ts-ha"
     assert m["ha"]["peer"] == {"name": "homeassistant", "ip": "100.70.20.2",
                                "dns": "homeassistant.tail.ts.net", "online": True}
-    # "True NAS" ~ "truenas": only suggested
-    assert m["nas"]["match"] == "name" and not m["nas"]["linked"] and m["nas"]["duplicate"] is None
+    # the NAS connects to the tailnet from its LAN address: suggested, not linked yet
+    assert m["nas"]["match"] == "lan" and not m["nas"]["linked"] and m["nas"]["duplicate"] is None
     assert set(m) == {"ha", "nas"}  # the phone only exists in the Tailscale group
     m = {x["node"]: x for x in tailnet.matches(config(nas={"tailscale": "truenas"}), ts_cache())}
     assert m["nas"]["match"] == "explicit" and m["nas"]["linked"]
+
+
+def test_matches_by_name_without_lan_endpoint():
+    # "True NAS" ~ "truenas" when the LAN address tells nothing: only suggested
+    m = {x["node"]: x for x in tailnet.matches(config(nas={"address": "192.168.0.99"}), ts_cache())}
+    assert m["nas"]["match"] == "name" and not m["nas"]["linked"]
+
+
+def test_lan_endpoints():
+    assert pollers.lan_endpoints({"Addrs": ["85.1.2.3:41641", "192.168.0.210:41641", "[fe80::1]:41641",
+                                            "100.70.10.10:41641", "10.0.0.5:1"],
+                                  "CurAddr": "192.168.0.210:41641"}) == ["192.168.0.210", "10.0.0.5"]
+    assert pollers.lan_endpoints({}) == []
+    assert ts_cache().device("truenas")["lan"] == ["192.168.0.210"]
+
+
+def test_wizard_pairs():
+    devices = [
+        {"key": "k1", "name": "Router", "address": "192.168.0.1"},
+        {"key": "k2", "name": "NAS .224", "address": "192.168.0.210"},              # LAN endpoint
+        {"key": "k3", "name": "Raspberry", "address": "192.168.0.50", "hostname": "homeassistant.lan"},
+        {"key": "k4", "name": "Phone-Sam", "address": "192.168.0.80"},               # by name only
+        {"key": "k5", "name": "MacBook", "address": "100.70.30.4"},               # Tailscale IP itself
+    ]
+    p = {x["key"]: x for x in tailnet.wizard_pairs(devices, ts_cache())}
+    assert {k: v["match"] for k, v in p.items()} == {"k2": "lan", "k3": "hostname", "k4": "name", "k5": "address"}
+    assert p["k2"]["peer"] == {"name": "truenas", "ip": "100.70.10.10", "dns": "truenas.tail.ts.net",
+                               "online": True}
+    # each device pairs once: a second row with the same name does not steal the NAS
+    twice = tailnet.wizard_pairs([{"key": "a", "name": "truenas"}, {"key": "b", "name": "truenas"}], ts_cache())
+    assert [x["key"] for x in twice] == ["a"]
+    assert tailnet.wizard_pairs(["junk", {"key": "x", "name": ""}], ts_cache()) == []
+
+
+def test_pair_api(tmp_path, monkeypatch):
+    async def fake_refresh(self):
+        self.load_status(STATUS)
+
+    with make(tmp_path) as c:
+        assert c.post("/api/admin/tailscale/pair", json={"devices": []}, headers=H).status_code == 401
+        setup_admin(c)
+        monkeypatch.setattr(pollers, "tailscale_candidates", lambda: [])
+        r = c.post("/api/admin/tailscale/pair", json={"devices": []}, headers=H).json()
+        assert r == {"available": False, "reason": "tailscale_cli_missing", "params": {}, "pairs": []}
+        monkeypatch.setattr(pollers.TailscaleCache, "refresh", fake_refresh)
+        r = c.post("/api/admin/tailscale/pair", json={"devices": [{"key": "n", "address": "192.168.0.210"}]},
+                   headers=H).json()
+        assert r["available"] and r["pairs"][0]["key"] == "n" and r["pairs"][0]["match"] == "lan"
+        assert c.post("/api/admin/tailscale/pair", json={"devices": "x"}, headers=H).status_code == 422
 
 
 def test_tailscale_monitor_uses_tailscale_field():

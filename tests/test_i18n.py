@@ -28,7 +28,7 @@ def test_reason_and_issue_codes_are_translated():
     assert {"this_host", "via_tailscale", "away_from_site"} <= reasons
     assert {"parent_cycle", "yaml_error", "password_too_short", "subnet_too_large", "scan_running",
             "scan_failed", "alert_ha_service_missing", "port_scan_not_private", "port_scan_failed",
-            "port_scan_running", "port_scan_mode"} <= issues
+            "port_scan_running", "port_scan_mode", "subnet_unreachable"} <= issues
     assert {"alert_sent", "alert_rejected"} <= reasons
     for path in LOCALES.glob("*.json"):
         msgs = json.loads(path.read_text())

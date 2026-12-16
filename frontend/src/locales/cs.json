@@ -195,7 +195,8 @@
     "port_scan_not_private": "Prohledat jde jen adresy ve vaší síti nebo tailnetu.",
     "port_scan_running": "Už běží jiný sken portů; počkejte, až skončí.",
     "port_scan_mode": "Neznámý režim skenu.",
-    "port_scan_failed": "Sken portů selhal."
+    "port_scan_failed": "Sken portů selhal.",
+    "subnet_unreachable": "LuNeta běží na {host} a do sítě {subnet} nevidí: není to její místní síť a nevede tam žádná trasa (např. přes Tailscale). Sken běží na tomto serveru, ne ve vašem prohlížeči, takže nejspíš nic nenajde. Pokud do té sítě vede trasa přes váš router, zkusit to můžete."
   },
   "common": {
     "back": "Zpět",
@@ -322,7 +323,15 @@
       "lead": "Tailscale propojuje vaše zařízení do soukromé sítě, ať jsou kdekoli. LuNeta umí ukázat, která jsou online.",
       "question": "Používáte Tailscale?",
       "address": "Tailscale IP nebo hostname",
-      "devices_hint": "Vyberte zařízení ze seznamu nahoře, nebo je přidejte ručně (adresu najdete v aplikaci Tailscale)."
+      "devices_hint": "Vyberte zařízení ze seznamu nahoře, nebo je přidejte ručně (adresu najdete v aplikaci Tailscale).",
+      "pairing": "Hledám nalezená zařízení ve vašem tailnetu…",
+      "pair_title": "Nalezená zařízení, která jsou i v Tailscale",
+      "pair_hint": "Zaškrtněte dvojice, které sedí. Zařízení zůstane tam, kde ho sken našel, a dostane čáru z Tailscale a svůj stav ve VPN. Nic se neuloží před posledním krokem.",
+      "pair_selected": "Propojit vybraná ({count})",
+      "paired": "Propojeno: {count}.",
+      "paired_with": "v Tailscale jako {ip}",
+      "unpair": "Zrušit propojení",
+      "only_title": "Další zařízení ve vašem tailnetu"
     },
     "integrations": {
       "title": "Připojte své služby (nepovinné)",
@@ -480,6 +489,7 @@
     "phase_details": "Zjišťuji, co jsou zač… {done} / {total}",
     "found": "Nalezeno {count} zařízení za {seconds} s.",
     "found_none": "Žádné zařízení neodpovědělo. Zkontrolujte rozsah – nebo LuNeta vaši síť nevidí (viz níže).",
+    "found_none_unreachable": "Žádné zařízení neodpovědělo.",
     "container_warning": "LuNeta běží v kontejneru s vlastní interní sítí, takže vaši domácí síť nevidí. Pro hledání spusťte kontejner se sítí hostitele (network_mode: host). Zařízení můžete dál přidávat ručně.",
     "known": "už je na mapě",
     "no_ping": "neodpovídá na ping",
@@ -530,6 +540,9 @@
     "hint": "Propojte je s vrstvou Tailscale: mapa pak ukáže každé zařízení jen jednou, tam kde opravdu je, s čarou z Tailscale a jeho stavem ve VPN.",
     "duplicate": "je „{peer}“ ve vašem tailnetu, které je na mapě ještě zvlášť jako „{dup}“ ve skupině Tailscale",
     "same_name": "vypadá jako „{peer}“ ({ip}) ve vašem tailnetu",
+    "same_lan": "je „{peer}“ ({ip}) ve vašem tailnetu: do Tailscale se připojuje z této adresy",
+    "same_hostname": "má stejný název hostitele jako „{peer}“ ({ip}) ve vašem tailnetu",
+    "same_linked": "je „{peer}“ ({ip}) ve vašem tailnetu",
     "merge": "Sloučit",
     "link": "Propojit",
     "ignore": "Není to totéž"

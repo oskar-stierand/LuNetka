@@ -79,6 +79,8 @@ export const api = {
   scanJob: (id) => request('GET', `/api/admin/discover/lan/${encodeURIComponent(id)}`),
   tailscaleDevices: () => request('GET', '/api/admin/discover/tailscale'),
   tailscaleMatches: () => request('GET', '/api/admin/tailscale/matches'),
+  tailscalePair: (devices) => request('POST', '/api/admin/tailscale/pair', { devices }),
+  reach: (subnet) => request('GET', `/api/admin/discover/reach?subnet=${encodeURIComponent(subnet)}`),
   siteWidth: (id, width) => request('PUT', `/api/admin/sites/${encodeURIComponent(id)}/width`, { width }),
   haEntities: (verifyTls = true) => request('GET', `/api/admin/integrations/home_assistant/entities?verify_tls=${verifyTls}`),
   ports: (id) => request('GET', `/api/admin/ports/${encodeURIComponent(id)}`),

@@ -539,6 +539,22 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             addrs += [n.address for n in runtime.loaded.config.nodes if n.type == "router" and n.address]
         return discovery.suggest_subnets(addrs)
 
+    def reach_view(net) -> dict:
+        """Can LuNeta's host see this network? `issues` carries subnet_unreachable."""
+        r = discovery.subnet_reach(net)
+        issues = [Issue("subnet_unreachable", "subnet", subnet=str(net), host=r["host"] or "")] \
+            if r["reach"] == "unreachable" else []
+        return {"subnet": str(net), **r, "issues": issues}
+
+    @app.get("/api/admin/discover/reach", dependencies=[Depends(admin)])
+    def admin_discover_reach(subnet: str = Query(...)):
+        """Checked before a scan, so the UI can warn about a network the scan cannot see."""
+        try:
+            net = discovery.parse_subnet(subnet)
+        except discovery.SubnetError as e:
+            return _issues_response([Issue(str(e), "subnet")])
+        return reach_view(net)
+
     @app.post("/api/admin/discover/lan", dependencies=[Depends(admin)])
     async def admin_discover_lan(data: dict = Body(...)):
         try:
@@ -549,6 +565,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             return _issues_response([Issue("scan_running")], 409)
         gateway = data.get("gateway") or None
         job = discovery.ScanJob(subnet=str(net), gateway=gateway)
+        job.warning = next(iter(reach_view(net)["issues"]), None)
         # keep only the latest few jobs
         for old in sorted(scans.values(), key=lambda j: j.started)[:-4]:
             scans.pop(old.id, None)
@@ -576,6 +593,19 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             reason, params = ts.error or ("tailscale_error", {"error": ""})
             return {"available": False, "reason": reason, "params": params, "matches": []}
         return {"available": True, "matches": tailnet.matches(cfg, ts) if cfg else []}
+
+    @app.post("/api/admin/tailscale/pair", dependencies=[Depends(admin)])
+    async def admin_tailscale_pair(data: dict = Body(...)):
+        """The wizard's devices (not saved yet) that are also in the tailnet."""
+        devices = data.get("devices")
+        if not isinstance(devices, list):
+            return _issues_response([Issue("invalid_field", "devices", message="devices")])
+        await runtime.tailscale.refresh()
+        ts = runtime.tailscale
+        if not ts.available:
+            reason, params = ts.error or ("tailscale_error", {"error": ""})
+            return {"available": False, "reason": reason, "params": params, "pairs": []}
+        return {"available": True, "pairs": tailnet.wizard_pairs(devices[:2000], ts)}
 
     @app.get("/api/admin/discover/tailscale", dependencies=[Depends(admin)])
     async def admin_discover_tailscale():

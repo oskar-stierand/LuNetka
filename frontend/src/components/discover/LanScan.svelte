@@ -24,6 +24,28 @@
   let error = $state('');
   let addedMsg = $state('');
   let timer = null;
+  // can LuNeta's host see the subnet? The scan runs there, not in this browser.
+  let reachWarning = $state(null); // issue {code: subnet_unreachable, params} | null
+  let reachTimer = null;
+  let reachFor = '';
+
+  async function checkReach(value) {
+    const s = value.trim();
+    reachFor = s;
+    if (!/^\d+\.\d+\.\d+\.\d+(\/\d+)?$/.test(s)) return (reachWarning = null);
+    try {
+      const res = await api.reach(s);
+      if (reachFor === s) reachWarning = res.issues?.[0] || null;
+    } catch {
+      if (reachFor === s) reachWarning = null; // invalid ranges are reported when scanning
+    }
+  }
+
+  $effect(() => {
+    const s = subnet;
+    clearTimeout(reachTimer);
+    reachTimer = setTimeout(() => checkReach(s), 350);
+  });
 
   onMount(async () => {
     try {
@@ -34,9 +56,15 @@
     } catch {
       /* suggestions are optional */
     }
-    if (autostart && subnet.trim() && !containerNetwork) start();
+    if (autostart && subnet.trim() && !containerNetwork) {
+      await checkReach(subnet);
+      if (!reachWarning) start(); // never start on its own into a network LuNeta cannot see
+    }
   });
-  onDestroy(() => clearTimeout(timer));
+  onDestroy(() => {
+    clearTimeout(timer);
+    clearTimeout(reachTimer);
+  });
 
   const running = $derived(job?.state === 'running');
 
@@ -74,6 +102,8 @@
   }
 
   const picked = $derived(rows.filter((r) => r.pick));
+  // a finished scan of a network LuNeta cannot see that found nothing: say why
+  const emptyUnreachable = $derived(job?.state === 'done' && !rows.length && !!job.warning);
 
   function selectAllNew() {
     for (const r of rows) if (!r.known) r.pick = true;
@@ -113,6 +143,10 @@
   {/if}
   <p class="hint">{t('discover.subnet_hint')}</p>
 
+  {#if reachWarning && !running && !(emptyUnreachable && job.warning.params?.subnet === reachWarning.params?.subnet)}
+    <p class="warn" role="status">{issueText(reachWarning)}</p>
+  {/if}
+
   {#if running}
     <div class="progress" role="status">
       <div class="meter"><div style="width: {job.total ? Math.round((job.done / job.total) * 100) : 0}%"></div></div>
@@ -122,8 +156,13 @@
   {#if error}<p class="problems" role="alert">{error}</p>{/if}
 
   {#if job?.state === 'done'}
-    <p class="hint">{rows.length ? t('discover.found', { count: rows.length, seconds: job.seconds }) : t('discover.found_none')}
-      {#if preselect && rows.length}{t('discover.preselect_hint')}{/if}</p>
+    {#if emptyUnreachable}
+      <p class="warn" role="status">{t('discover.found_none_unreachable')}
+        {issueText(job.warning)}</p>
+    {:else}
+      <p class="hint">{rows.length ? t('discover.found', { count: rows.length, seconds: job.seconds }) : t('discover.found_none')}
+        {#if preselect && rows.length}{t('discover.preselect_hint')}{/if}</p>
+    {/if}
     {#if rows.length}
       <div class="list">
         {#each rows as r (r.ip)}

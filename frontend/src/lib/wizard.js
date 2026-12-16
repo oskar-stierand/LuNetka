@@ -46,6 +46,8 @@ export function buildConfig(answers, labels) {
   const nodes = [];
   const sites = [];
   const pingIf = (address) => (clean(address) ? { type: 'ping' } : undefined);
+  // paired with a tailnet device in the Tailscale step (only kept when Tailscale is on)
+  const ts = (x) => (answers.tailscale.enabled && clean(x.tailscale)) || undefined;
 
   for (const s of answers.sites) {
     const siteName = clean(s.name) || labels.site;
@@ -63,6 +65,7 @@ export function buildConfig(answers, labels) {
       id: router, type: 'router', name: clean(s.router.name) || labels.router, parent: net,
       link: drop({ kind: 'internet', label: clean(s.internet.speed) || undefined }),
       address: clean(s.router.address) || undefined, hub: true, monitor: pingIf(s.router.address),
+      tailscale: ts(s.router),
     }));
 
     let sw = null;
@@ -71,7 +74,7 @@ export function buildConfig(answers, labels) {
       nodes.push(drop({
         id: sw, type: 'switch', name: clean(s.switch.name) || labels.switch, parent: router,
         link: { kind: 'cable' }, address: clean(s.switch.address) || undefined,
-        hub: true, monitor: pingIf(s.switch.address),
+        hub: true, monitor: pingIf(s.switch.address), tailscale: ts(s.switch),
       }));
     }
 
@@ -81,6 +84,7 @@ export function buildConfig(answers, labels) {
       nodes.push(drop({
         id: ap, type: 'ap', name: clean(s.ap.name) || labels.ap, parent: sw || router,
         link: { kind: 'cable' }, address: clean(s.ap.address) || undefined, monitor: pingIf(s.ap.address),
+        tailscale: ts(s.ap),
       }));
     }
 
@@ -94,6 +98,7 @@ export function buildConfig(answers, labels) {
         address: clean(d.address) || undefined,
         // from a scan: a TCP port for devices that do not answer ping, or no check at all
         monitor: d.noCheck ? undefined : d.port && clean(d.address) ? { type: 'ping', port: d.port } : pingIf(d.address),
+        tailscale: ts(d),
       }));
     }
   }
