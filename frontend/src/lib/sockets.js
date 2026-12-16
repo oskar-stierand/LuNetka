@@ -16,8 +16,9 @@ const wired = (kind) => kind === 'cable' || kind === 'internet';
  * device has no port count (the card is drawn as before).
  *
  * - The device's own uplink (a cable or internet link to its parent) goes into
- *   the first WAN port of a router; on a switch or AP, or a router without a WAN
- *   port, it takes LAN port 1.
+ *   the first WAN port of a router (drawn on the card's top edge); on a switch or
+ *   AP, or a router without a WAN port, it takes LAN port 1 (drawn in the bottom
+ *   row with the other LAN ports: there is no separate uplink port).
  * - Cable children fill the free LAN ports in config order (the order they are
  *   drawn in); those that do not fit end up in `over`.
  * - Wi-Fi children go to the antenna (`wifi`); Tailscale children take no port.

@@ -108,6 +108,19 @@ def test_layout_rows_follow_parents():
     assert {"a": "router", "b": "nas", "kind": "cable", "label": None} in view["edges"]
 
 
+def test_layout_groups_children_cable_first_then_wifi():
+    d = minimal()
+    d["nodes"] += [
+        {"id": "laptop", "name": "Laptop", "parent": "router", "link": {"kind": "wifi"}},
+        {"id": "tv", "name": "TV", "parent": "router"},
+        {"id": "vpn", "name": "VPN", "parent": "router", "link": {"kind": "tailscale"}},
+        {"id": "phone", "name": "Phone", "parent": "router", "link": {"kind": "wifi"}},
+        {"id": "pc", "name": "PC", "parent": "router", "link": {"kind": "cable"}},
+    ]
+    view = build_view(parse_config(d))
+    assert view["sites"][0]["levels"][2] == ["nas", "tv", "pc", "laptop", "phone", "vpn"]
+
+
 def test_layout_child_in_other_site_is_root_there():
     d = minimal()
     d["sites"].append({"id": "vpn", "name": "VPN", "position": "bottom"})

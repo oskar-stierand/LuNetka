@@ -81,7 +81,51 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 23:01: Port sockets drawn as RJ45 jacks, one size on every device (this commit)
+## 2026-12-16 23:13: Children grouped by link (cable, then Wi-Fi); switch uplink in the bottom row (this commit)
+
+**What changed**
+- `backend/layout.py`: the children of one device are ordered by link kind in
+  the tree rows. Cable (and internet) children come first, then Wi-Fi, then the
+  rest (Tailscale). Within each group the config order stays. This applies to
+  every device, with or without a port count.
+- `TopologyMap.svelte`: on a switch or AP, the uplink is now LAN port 1 in the
+  bottom row, drawn in the accent colour, and no longer a separate socket on
+  the top edge. Only a router's WAN port stays on the top edge. The parent's
+  line aims at port 1; it runs behind the card and visibly ends at the card's
+  top edge.
+
+**Why**
+- The user saw a tangle of lines under the Archer AX10. The children were drawn
+  in config order: TV, NAS, STUDY-PC (Wi-Fi), GAMING-PC (Wi-Fi), Apple TV (cable).
+  So the Apple TV cable line crossed both Wi-Fi lines on its way from socket 3.
+  Grouped, the cable children sit under the sockets on the left and the Wi-Fi
+  children sit towards the antenna on the right. The sockets fill in config
+  order among cable children, the same order the row now shows, so cable lines
+  do not cross each other either.
+  - Applied to all devices rather than only those with ports: the same tangle
+    happens below any router with mixed children. It does change the order of
+    some existing rows.
+- The HP 1410 16G has no separate uplink port. The uplink uses one of its 16
+  ports. Drawing it apart on top left an odd 15 below (8 + 7). Now the switch
+  shows 16 sockets in two rows of 8. A router's WAN is a real separate port,
+  so it stays on top.
+
+**Verified**
+- pytest 320, including a new test for the cable → Wi-Fi → Tailscale order in
+  a row. `npm test` 89 and the build pass.
+- Browser, on the scratch copy (port 8611, stopped afterwards):
+  - The Doma row is now TV, True NAS, Apple TV, STUDY-PC, GAMING-PC. The Wi-Fi
+    devices Vacuum and MacBook wrap to the next row.
+  - The Archer's cable lines run straight down-left and the Wi-Fi lines go
+    right from the antenna.
+  - The HP shows 8 + 8 with port 1 (NE200 uplink, accent) and ports 2–3 (Home
+    Assistant, Tapo H200) on the bottom edge.
+
+**Known limitations**
+- In a location with a fixed width, Wi-Fi children that wrap to a second row
+  still have lines running between the cards of the first row.
+
+## 2026-12-16 23:01: Port sockets drawn as RJ45 jacks, one size on every device (fe29773)
 
 **What changed** (`TopologyMap.svelte`, `lib/sockets.js`)
 - Each socket is a small RJ45 jack drawn as an inline SVG: the body, the

@@ -313,7 +313,7 @@
           {@const n = nodes[id]}
           {@const s = status[id]}
           {@const pl = plans[id]}
-          {@const lanDown = pl ? pl.lan.filter((x) => !x.up) : []}
+          {@const lanDown = pl ? pl.lan : []}
           {@const rows = socketRows(lanDown.length)}
           <button
             type="button"
@@ -344,17 +344,14 @@
                 ? ` · ${t('map.ports_over', { count: pl.over.length })}` : ''}</span>
             {/if}
             <span class="sdot {s?.state || 'pending'}"></span>
-            {#if pl && (pl.wan.length || pl.up === 'lan')}
-              <!-- the uplink: WAN on a router, port 1 on a switch / AP; on the top edge, towards the parent -->
+            {#if pl?.wan.length}
+              <!-- a router's WAN port(s): on the top edge, towards the parent. A switch / AP has no
+                   such port: its uplink is LAN port 1, in the bottom row with the others. -->
               <span class="uplinks" aria-hidden="true">
                 {#each pl.wan as w (w.n)}
                   <span class="sock wan" class:used={!!w.id} class:lit={w.id && sockLit(w.id, id)} data-sock="wan-{w.n}"
                     title={w.id ? t('map.port_wan', { name: nameOf(w.id) }) : t('map.port_wan_free')}>{@render rj45()}</span>
                 {/each}
-                {#if pl.up === 'lan'}
-                  <span class="sock used up" class:lit={sockLit(pl.lan[0].id, id)} data-sock="lan-1"
-                    title={t('map.port_up', { n: 1, name: nameOf(pl.lan[0].id) })}>{@render rj45()}</span>
-                {/if}
               </span>
             {/if}
             {#if pl}
@@ -364,9 +361,11 @@
                     {#each rows as [from, to] (from)}
                       <span class="prow">
                         {#each lanDown.slice(from, to) as x (x.n)}
-                          <span class="sock" class:used={!!x.id} class:lit={x.id && sockLit(id, x.id)}
-                            class:down={x.id && status[x.id]?.state === 'down'} data-sock="lan-{x.n}"
-                            title={x.id ? t('map.port', { n: x.n, name: nameOf(x.id) }) : t('map.port_free', { n: x.n })}>{@render rj45()}</span>
+                          <span class="sock" class:used={!!x.id} class:up={x.up}
+                            class:lit={x.id && (x.up ? sockLit(x.id, id) : sockLit(id, x.id))}
+                            class:down={x.id && !x.up && status[x.id]?.state === 'down'} data-sock="lan-{x.n}"
+                            title={x.up ? t('map.port_up', { n: x.n, name: nameOf(x.id) })
+                              : x.id ? t('map.port', { n: x.n, name: nameOf(x.id) }) : t('map.port_free', { n: x.n })}>{@render rj45()}</span>
                         {/each}
                       </span>
                     {/each}
@@ -487,9 +486,9 @@
   .sdot.unknown { background: var(--amber); } .sdot.static { background: var(--blue); }
   .node.dim { opacity: 0.3; }
 
-  /* Port sockets (node.ports): LAN along the bottom edge, the uplink (WAN or
-     switch port 1) on the top edge, the antenna for Wi-Fi children at the end
-     of the row. They straddle the border, so a line visibly plugs into them. */
+  /* Port sockets (node.ports): every LAN port along the bottom edge (on a
+     switch / AP port 1 is the uplink, highlighted), a router's WAN on the top
+     edge, the antenna for Wi-Fi children at the end of the row. They straddle the border, so a line visibly plugs into them. */
   /* every socket has the same size on every device (13 × 11 px); longer rows
      wrap after 8 (socketRows), so a 16-port switch gets two rows */
   .node.ported { padding-bottom: calc(8px + var(--prows, 1) * 14px); }
