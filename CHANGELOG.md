@@ -81,7 +81,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 23:13: Children grouped by link (cable, then Wi-Fi); switch uplink in the bottom row (this commit)
+## 2026-12-16 23:21: Version 0.9.2 (this commit, tag `v0.9.2`)
+
+**What changed**
+- Version 0.9.2 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.2`.
+
+**What 0.9.2 contains since 0.9.1**
+- Port counts on routers, switches and APs (`ports: {lan, wan}`). They are
+  drawn as sockets on the card, and lines end in their socket or at the
+  Wi-Fi antenna (`9d251fb`).
+- Sockets drawn as RJ45 jacks, one size on every device, 8 per row (`fe29773`).
+- Children grouped by link kind (cable, then Wi-Fi). On a switch or AP the
+  uplink is LAN port 1 in the bottom row (`879232d`).
+
+**Why**
+- The user asked for 0.9.2 so that the NAS can move back from `:edge` to
+  `:latest` with these changes. A minor bump (0.10.0) would also fit a new
+  feature; 0.9.2 is the user's choice.
+
+**Verified**
+- pytest 320, `npm test` 89, `check:i18n` (12 locales), build OK.
+
+## 2026-12-16 23:13: Children grouped by link (cable, then Wi-Fi); switch uplink in the bottom row (879232d)
 
 **What changed**
 - `backend/layout.py`: the children of one device are ordered by link kind in
