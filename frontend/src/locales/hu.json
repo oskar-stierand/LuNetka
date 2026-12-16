@@ -195,7 +195,8 @@
     "port_scan_not_private": "Csak a saját hálózat vagy tailnet címei vizsgálhatók.",
     "port_scan_running": "Már fut egy másik portvizsgálat; várja meg a végét.",
     "port_scan_mode": "Ismeretlen vizsgálati mód.",
-    "port_scan_failed": "A portvizsgálat nem sikerült."
+    "port_scan_failed": "A portvizsgálat nem sikerült.",
+    "subnet_unreachable": "A LuNeta a(z) {host} gépen fut, és nem látja a(z) {subnet} hálózatot: ez nem az egyik saját hálózata, és nem vezet oda útvonal (például Tailscale-en át). A keresés ezen a szerveren fut, nem a böngészőben, így valószínűleg semmit sem talál. Ha a routere útvonalat ad ebbe a hálózatba, azért megpróbálhatja."
   },
   "common": {
     "back": "Vissza",
@@ -322,7 +323,15 @@
       "lead": "A Tailscale magánhálózatba köti az eszközeidet, bárhol is vannak. A LuNeta megmutathatja, melyik van online.",
       "question": "Használsz Tailscale-t?",
       "address": "Tailscale IP vagy hosztnév",
-      "devices_hint": "Válassz eszközöket a fenti listából, vagy adj hozzá egyet kézzel (a címe a Tailscale alkalmazásban van)."
+      "devices_hint": "Válassz eszközöket a fenti listából, vagy adj hozzá egyet kézzel (a címe a Tailscale alkalmazásban van).",
+      "pairing": "A talált eszközök keresése a tailnetben…",
+      "pair_title": "Talált eszközök, amelyek a Tailscale-ben is megvannak",
+      "pair_hint": "Jelölje be a helyes párokat. Az eszköz ott marad, ahol a keresés megtalálta, és kap egy Tailscale-vonalat és VPN-állapotot. Az utolsó lépés előtt semmi sem mentődik.",
+      "pair_selected": "Kijelöltek összekapcsolása ({count})",
+      "paired": "Összekapcsolva: {count}.",
+      "paired_with": "a Tailscale-ben mint {ip}",
+      "unpair": "Szétkapcsolás",
+      "only_title": "További eszközök a tailnetben"
     },
     "integrations": {
       "title": "Szolgáltatások csatlakoztatása (nem kötelező)",
@@ -480,6 +489,7 @@
     "phase_details": "Annak ellenőrzése, mik az eszközök… {done} / {total}",
     "found": "{count} eszköz található {seconds} mp alatt.",
     "found_none": "Egy eszköz sem válaszolt. Ellenőrizd a tartományt, vagy lehet, hogy a LuNeta nem látja a hálózatodat (lásd lent).",
+    "found_none_unreachable": "Egyetlen eszköz sem válaszolt.",
     "container_warning": "A LuNeta saját belső hálózatú konténerben fut, ezért nem látja az otthoni hálózatodat. A kereséshez futtasd a konténert host hálózattal (network_mode: host). Eszközöket kézzel így is hozzáadhatsz.",
     "known": "már a térképen",
     "no_ping": "nem válaszol a pingre",
@@ -530,6 +540,9 @@
     "hint": "Kösd őket a Tailscale-réteghez: a térkép minden eszközt csak egyszer mutat, ott, ahol valóban van, Tailscale-vonallal és VPN-állapottal.",
     "duplicate": "a tailneted „{peer}” eszköze, amely a Tailscale csoportban külön is szerepel „{dup}” néven",
     "same_name": "úgy néz ki, mint a tailneted „{peer}” ({ip}) eszköze",
+    "same_lan": "ez a tailnet „{peer}” ({ip}) eszköze: erről a címről csatlakozik a Tailscale-hez",
+    "same_hostname": "ugyanaz a gépneve, mint a tailnet „{peer}” ({ip}) eszközének",
+    "same_linked": "ez a tailnet „{peer}” ({ip}) eszköze",
     "merge": "Összevonás",
     "link": "Összekapcsolás",
     "ignore": "Nem ugyanaz"

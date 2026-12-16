@@ -195,7 +195,8 @@
     "port_scan_not_private": "Vain oman verkon tai tailnetin osoitteita voi skannata.",
     "port_scan_running": "Toinen porttiskannaus on käynnissä; odota sen päättymistä.",
     "port_scan_mode": "Tuntematon skannaustila.",
-    "port_scan_failed": "Porttiskannaus epäonnistui."
+    "port_scan_failed": "Porttiskannaus epäonnistui.",
+    "subnet_unreachable": "LuNeta toimii laitteessa {host} eikä näe verkkoa {subnet}: se ei ole sen oma verkko eikä sinne johda reittiä (esimerkiksi Tailscalen kautta). Haku toimii tällä palvelimella, ei selaimessasi, joten se ei todennäköisesti löydä mitään. Jos reitittimesi reitittää tuohon verkkoon, voit silti kokeilla."
   },
   "common": {
     "back": "Takaisin",
@@ -322,7 +323,15 @@
       "lead": "Tailscale yhdistää laitteesi yksityiseksi verkoksi, missä ne ovatkin. LuNeta voi näyttää, mitkä niistä ovat online.",
       "question": "Käytätkö Tailscalea?",
       "address": "Tailscale-IP tai isäntänimi",
-      "devices_hint": "Valitse laitteet yllä olevasta luettelosta tai lisää laite käsin (osoite löytyy Tailscale-sovelluksesta)."
+      "devices_hint": "Valitse laitteet yllä olevasta luettelosta tai lisää laite käsin (osoite löytyy Tailscale-sovelluksesta).",
+      "pairing": "Etsitään löydettyjä laitteita tailnetistäsi…",
+      "pair_title": "Löydetyt laitteet, jotka ovat myös Tailscalessa",
+      "pair_hint": "Valitse parit, jotka pitävät paikkansa. Laite pysyy siellä, mistä haku sen löysi, ja saa Tailscale-viivan ja VPN-tilansa. Mitään ei tallenneta ennen viimeistä vaihetta.",
+      "pair_selected": "Yhdistä valitut ({count})",
+      "paired": "Yhdistetty: {count}.",
+      "paired_with": "Tailscalessa nimellä {ip}",
+      "unpair": "Poista yhdistäminen",
+      "only_title": "Muut laitteet tailnetissäsi"
     },
     "integrations": {
       "title": "Yhdistä palvelusi (valinnainen)",
@@ -480,6 +489,7 @@
     "phase_details": "Selvitetään, mitä laitteet ovat… {done} / {total}",
     "found": "Löytyi {count} laitetta {seconds} sekunnissa.",
     "found_none": "Mikään laite ei vastannut. Tarkista alue, tai LuNeta ei ehkä näe verkkoasi (katso alla).",
+    "found_none_unreachable": "Yksikään laite ei vastannut.",
     "container_warning": "LuNeta toimii kontissa, jolla on oma sisäinen verkko, joten se ei näe kotiverkkoasi. Hakua varten käynnistä kontti isännän verkolla (network_mode: host). Voit silti lisätä laitteita käsin.",
     "known": "jo kartalla",
     "no_ping": "ei vastaa pingiin",
@@ -530,6 +540,9 @@
     "hint": "Yhdistä ne Tailscale-kerrokseen: kartta näyttää silloin jokaisen laitteen vain kerran, siellä missä se oikeasti on, Tailscale-viivan ja VPN-tilan kanssa.",
     "duplicate": "on tailnetisi ”{peer}”, joka on piirretty myös erikseen nimellä ”{dup}” Tailscale-ryhmään",
     "same_name": "näyttää tailnetisi laitteelta ”{peer}” ({ip})",
+    "same_lan": "on tailnetisi ”{peer}” ({ip}): se yhdistää Tailscaleen tästä osoitteesta",
+    "same_hostname": "on samanniminen isäntä kuin ”{peer}” ({ip}) tailnetissäsi",
+    "same_linked": "on tailnetisi ”{peer}” ({ip})",
     "merge": "Yhdistä",
     "link": "Kytke",
     "ignore": "Ei sama"

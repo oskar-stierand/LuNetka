@@ -99,6 +99,79 @@ def suggest_subnets(addresses: list[str]) -> dict:
     return {"subnets": out, "container_network": container}
 
 
+# ---------------------------------------------------------------- can this host see a subnet?
+# The scan runs on the LuNeta host (the NAS), not in the browser. A network the
+# browser's laptop is on (an office Wi-Fi) is often invisible from there: say so
+# before scanning instead of returning an empty result with no explanation.
+TEST_NET = "192.0.2.1"  # TEST-NET-1: the route to it is the default route
+
+
+def route_source(ip: str) -> str | None:
+    """The source address the kernel would use to reach `ip` (no packet is sent).
+    Policy routing is included (Tailscale's subnet routes live in their own table)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((ip, 9))
+        return s.getsockname()[0]
+    except OSError:
+        return None
+    finally:
+        s.close()
+
+
+def parse_proc_route(text: str) -> list[ipaddress.IPv4Network]:
+    """Non-default routes of Linux's main table (/proc/net/route: little-endian hex)."""
+    out = []
+    for line in text.splitlines()[1:]:
+        f = line.split()
+        if len(f) < 8:
+            continue
+        try:
+            dest = ipaddress.IPv4Address(int(f[1], 16).to_bytes(4, "little"))
+            mask = ipaddress.IPv4Address(int(f[7], 16).to_bytes(4, "little"))
+            net = ipaddress.IPv4Network(f"{dest}/{mask}", strict=False)
+        except ValueError:
+            continue
+        if net.prefixlen:
+            out.append(net)
+    return out
+
+
+def host_routes() -> list[ipaddress.IPv4Network]:
+    try:
+        with open("/proc/net/route") as f:
+            return parse_proc_route(f.read())
+    except OSError:  # not Linux: the source-address test below still works
+        return []
+
+
+def subnet_reach(net: ipaddress.IPv4Network, source=None, routes=None, container: bool | None = None) -> dict:
+    """Whether this host can see `net`: {reach, host}.
+    reach = local (one of its own networks) | routed (a route leads there: a static
+    route, a VPN, a Tailscale subnet router) | unreachable (only the default route,
+    i.e. towards the internet, where a private network is not) | unknown.
+    A router with its own route to the network (site-to-site VPN) is invisible from
+    here, so `unreachable` is a warning, not a refusal."""
+    source = source or route_source
+    routes = host_routes() if routes is None else routes
+    probe = str(net.network_address + 1) if net.num_addresses > 1 else str(net.network_address)
+    src = source(probe)
+    default = source(TEST_NET)
+    host = default or src
+    if src and ipaddress.IPv4Address(src) in net:
+        return {"reach": "local", "host": src}
+    if any(r.overlaps(net) for r in routes):
+        return {"reach": "routed", "host": src or host}
+    if src and default and src != default:  # another interface (VPN, tailscale0)
+        return {"reach": "routed", "host": src}
+    container = in_container() if container is None else container
+    if container and host and ipaddress.IPv4Address(host) in ipaddress.IPv4Network("172.16.0.0/12"):
+        return {"reach": "unknown", "host": host}  # Docker bridge: the container warning covers it
+    if not src and not default:
+        return {"reach": "unknown", "host": None}  # no network at all
+    return {"reach": "unreachable", "host": host}
+
+
 # ---------------------------------------------------------------- ARP cache
 _MAC = re.compile(r"([0-9a-f]{1,2}(?::[0-9a-f]{1,2}){5})", re.I)
 
@@ -343,6 +416,7 @@ class ScanJob:
     total: int = 0
     results: list[dict] = field(default_factory=list)
     error: str | None = None        # issue code: subnet_* | scan_failed
+    warning: dict | None = None     # Issue subnet_unreachable: LuNeta has no way into the network
     detail: str | None = None
     started: float = field(default_factory=time.time)
     finished: float | None = None
@@ -350,6 +424,7 @@ class ScanJob:
     def view(self) -> dict:
         return {"id": self.id, "subnet": self.subnet, "state": self.state, "phase": self.phase,
                 "done": self.done, "total": self.total, "results": self.results, "error": self.error, "detail": self.detail,
+                "warning": self.warning,
                 "seconds": round((self.finished or time.time()) - self.started, 1)}
 
 
@@ -456,4 +531,5 @@ def tailscale_devices(ts: pollers.TailscaleCache) -> list[dict]:
 
 
 __all__ = ["ScanJob", "SubnetError", "parse_subnet", "run_lan_scan", "suggest_subnets", "tailscale_devices",
+           "subnet_reach", "parse_proc_route",
            "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description"]

@@ -195,7 +195,8 @@
     "port_scan_not_private": "Nur Adressen im eigenen Netz oder Tailnet können gescannt werden.",
     "port_scan_running": "Ein anderer Port-Scan läuft; bitte warten, bis er fertig ist.",
     "port_scan_mode": "Unbekannter Scan-Modus.",
-    "port_scan_failed": "Der Port-Scan ist fehlgeschlagen."
+    "port_scan_failed": "Der Port-Scan ist fehlgeschlagen.",
+    "subnet_unreachable": "LuNeta läuft auf {host} und sieht {subnet} nicht: Es ist keines ihrer eigenen Netze, und keine Route führt dorthin (zum Beispiel über Tailscale). Der Scan läuft auf diesem Server, nicht in Ihrem Browser, und findet daher sehr wahrscheinlich nichts. Wenn Ihr Router in dieses Netz routet, können Sie es trotzdem versuchen."
   },
   "common": {
     "back": "Zurück",
@@ -322,7 +323,15 @@
       "lead": "Tailscale verbindet deine Geräte zu einem privaten Netzwerk, egal wo sie sind. LuNeta kann zeigen, welche davon online sind.",
       "question": "Nutzt du Tailscale?",
       "address": "Tailscale-IP oder Hostname",
-      "devices_hint": "Wähle Geräte aus der Liste oben oder füge eines von Hand hinzu (die Adresse steht in der Tailscale-App)."
+      "devices_hint": "Wähle Geräte aus der Liste oben oder füge eines von Hand hinzu (die Adresse steht in der Tailscale-App).",
+      "pairing": "Gefundene Geräte werden in Ihrem Tailnet gesucht…",
+      "pair_title": "Gefundene Geräte, die auch in Tailscale sind",
+      "pair_hint": "Haken Sie die Paare an, die stimmen. Das Gerät bleibt dort, wo der Scan es gefunden hat, und bekommt eine Tailscale-Linie und seinen VPN-Status. Vor dem letzten Schritt wird nichts gespeichert.",
+      "pair_selected": "Ausgewählte verbinden ({count})",
+      "paired": "Verbunden: {count}.",
+      "paired_with": "in Tailscale als {ip}",
+      "unpair": "Trennen",
+      "only_title": "Weitere Geräte in Ihrem Tailnet"
     },
     "integrations": {
       "title": "Dienste verbinden (optional)",
@@ -480,6 +489,7 @@
     "phase_details": "Prüfe, was die Geräte sind… {done} / {total}",
     "found": "{count} Geräte in {seconds} s gefunden.",
     "found_none": "Kein Gerät hat geantwortet. Prüfe den Bereich, oder LuNeta sieht dein Netzwerk nicht (siehe unten).",
+    "found_none_unreachable": "Kein Gerät hat geantwortet.",
     "container_warning": "LuNeta läuft in einem Container mit eigenem internen Netzwerk und sieht daher dein Heimnetz nicht. Für die Suche starte den Container mit Host-Netzwerk (network_mode: host). Geräte kannst du trotzdem von Hand hinzufügen.",
     "known": "schon auf der Karte",
     "no_ping": "antwortet nicht auf Ping",
@@ -530,6 +540,9 @@
     "hint": "Verbinde sie mit der Tailscale-Ebene: Die Karte zeigt dann jedes Gerät nur einmal, dort wo es wirklich steht, mit einer Tailscale-Linie und seinem VPN-Zustand.",
     "duplicate": "ist „{peer}“ in deinem Tailnet, das zusätzlich als „{dup}“ in der Tailscale-Gruppe gezeichnet ist",
     "same_name": "sieht aus wie „{peer}“ ({ip}) in deinem Tailnet",
+    "same_lan": "ist „{peer}“ ({ip}) in Ihrem Tailnet: Es verbindet sich von dieser Adresse mit Tailscale",
+    "same_hostname": "hat denselben Hostnamen wie „{peer}“ ({ip}) in Ihrem Tailnet",
+    "same_linked": "ist „{peer}“ ({ip}) in Ihrem Tailnet",
     "merge": "Zusammenführen",
     "link": "Verbinden",
     "ignore": "Nicht dasselbe"

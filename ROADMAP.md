@@ -237,9 +237,14 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       přejmenovat, změnit typ a „připojeno k“. Hotovou mapu pak doladím sám
 - [x] **Nové umístění stejně:** „+ Přidat umístění“ nabídne sken té sítě
       (běží-li tam LuNeta, nebo přes Tailscale subnet router) a návrh stromu
-- [ ] Další krok průvodce po skenu: „Máte Tailscale?“ (krok už je; chybí
-      spárování zařízení z tailnetu s nalezenými zařízeními přímo v průvodci,
-      zatím to dělá až nabídka „Tato zařízení jsou i v Tailscale“ v Nastavení)
+- [x] Další krok průvodce po skenu: „Máte Tailscale?“ se spárováním zařízení
+      z tailnetu s nalezenými zařízeními přímo v průvodci (podle adresy v LAN,
+      ze které se zařízení do Tailscale připojuje, názvu hostitele nebo jména);
+      zbylá zařízení z tailnetu jde přidat zvlášť
+- [x] Varování při skenu sítě, kam LuNeta nevidí: sken běží na hostiteli
+      LuNety (NAS), ne v prohlížeči. Když podsíť není místní ani dosažitelná
+      přes trasu (např. pracovní síť notebooku), říct to předem, místo
+      prázdného výsledku bez vysvětlení
 - [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
       první pokus odhalil chyby, opravené v 0.4.0)
 

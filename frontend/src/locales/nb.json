@@ -195,7 +195,8 @@
     "port_scan_not_private": "Bare adresser i ditt eget nettverk eller tailnet kan skannes.",
     "port_scan_running": "En annen portskanning pågår; vent til den er ferdig.",
     "port_scan_mode": "Ukjent skannemodus.",
-    "port_scan_failed": "Portskanningen mislyktes."
+    "port_scan_failed": "Portskanningen mislyktes.",
+    "subnet_unreachable": "LuNeta kjører på {host} og ser ikke {subnet}: det er ikke et av dens egne nettverk, og ingen rute fører dit (for eksempel gjennom Tailscale). Skanningen kjører på den serveren, ikke i nettleseren din, så den finner mest sannsynlig ingenting. Hvis ruteren din ruter til det nettverket, kan du likevel prøve."
   },
   "common": {
     "back": "Tilbake",
@@ -322,7 +323,15 @@
       "lead": "Tailscale knytter enhetene dine sammen i et privat nettverk, uansett hvor de er. LuNeta kan vise hvilke som er tilkoblet.",
       "question": "Bruker du Tailscale?",
       "address": "Tailscale-IP eller vertsnavn",
-      "devices_hint": "Velg enheter fra listen over, eller legg til en manuelt (adressen står i Tailscale-appen)."
+      "devices_hint": "Velg enheter fra listen over, eller legg til en manuelt (adressen står i Tailscale-appen).",
+      "pairing": "Ser etter de funne enhetene i tailnettet ditt…",
+      "pair_title": "Funne enheter som også er i Tailscale",
+      "pair_hint": "Kryss av parene som stemmer. Enheten blir der skanningen fant den og får en Tailscale-linje og VPN-status. Ingenting lagres før siste steg.",
+      "pair_selected": "Koble valgte ({count})",
+      "paired": "Koblet: {count}.",
+      "paired_with": "i Tailscale som {ip}",
+      "unpair": "Koble fra",
+      "only_title": "Andre enheter i tailnettet ditt"
     },
     "integrations": {
       "title": "Koble til tjenestene dine (valgfritt)",
@@ -480,6 +489,7 @@
     "phase_details": "Sjekker hva enhetene er… {done} / {total}",
     "found": "Fant {count} enheter på {seconds} s.",
     "found_none": "Ingen enheter svarte. Sjekk området, eller kanskje LuNeta ikke ser nettverket ditt (se nedenfor).",
+    "found_none_unreachable": "Ingen enheter svarte.",
     "container_warning": "LuNeta kjører i en container med sitt eget interne nettverk og ser derfor ikke hjemmenettverket ditt. For å søke, start containeren med vertsnettverk (network_mode: host). Du kan fortsatt legge til enheter manuelt.",
     "known": "allerede på kartet",
     "no_ping": "svarer ikke på ping",
@@ -530,6 +540,9 @@
     "hint": "Koble dem til Tailscale-laget: kartet viser da hver enhet bare én gang, der den faktisk står, med en Tailscale-linje og VPN-status.",
     "duplicate": "er «{peer}» i tailnettet ditt, som også er tegnet separat som «{dup}» i Tailscale-gruppen",
     "same_name": "ser ut som «{peer}» ({ip}) i tailnettet ditt",
+    "same_lan": "er «{peer}» ({ip}) i tailnettet ditt: den kobler seg til Tailscale fra denne adressen",
+    "same_hostname": "har samme vertsnavn som «{peer}» ({ip}) i tailnettet ditt",
+    "same_linked": "er «{peer}» ({ip}) i tailnettet ditt",
     "merge": "Slå sammen",
     "link": "Koble",
     "ignore": "Ikke den samme"

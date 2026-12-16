@@ -195,7 +195,8 @@
     "port_scan_not_private": "スキャンできるのは自分のネットワークまたは tailnet のアドレスだけです。",
     "port_scan_running": "別のポートスキャンが実行中です。終わるまでお待ちください。",
     "port_scan_mode": "不明なスキャンモードです。",
-    "port_scan_failed": "ポートスキャンに失敗しました。"
+    "port_scan_failed": "ポートスキャンに失敗しました。",
+    "subnet_unreachable": "LuNeta は {host} で動いており、{subnet} は見えません。自分のネットワークではなく、そこへの経路 (Tailscale 経由など) もありません。スキャンはブラウザーではなくそのサーバーで実行されるため、おそらく何も見つかりません。ルーターがそのネットワークへルーティングしている場合は試すこともできます。"
   },
   "common": {
     "back": "戻る",
@@ -322,7 +323,15 @@
       "lead": "Tailscale は、どこにあるデバイスもプライベートネットワークでつなぎます。LuNeta はどれがオンラインかを表示できます。",
       "question": "Tailscale を使っていますか?",
       "address": "Tailscale IP またはホスト名",
-      "devices_hint": "上の一覧からデバイスを選ぶか、手動で追加してください (アドレスは Tailscale アプリで確認できます)。"
+      "devices_hint": "上の一覧からデバイスを選ぶか、手動で追加してください (アドレスは Tailscale アプリで確認できます)。",
+      "pairing": "見つかったデバイスを tailnet で探しています…",
+      "pair_title": "Tailscale にもある見つかったデバイス",
+      "pair_hint": "正しい組み合わせにチェックを入れてください。デバイスはスキャンで見つかった場所に残り、Tailscale の線と VPN 状態が付きます。最後のステップまで何も保存されません。",
+      "pair_selected": "選択したものを接続 ({count})",
+      "paired": "接続済み: {count}",
+      "paired_with": "Tailscale では {ip}",
+      "unpair": "接続を解除",
+      "only_title": "tailnet のその他のデバイス"
     },
     "integrations": {
       "title": "サービスを接続 (任意)",
@@ -480,6 +489,7 @@
     "phase_details": "デバイスの種類を確認中… {done} / {total}",
     "found": "{seconds} 秒で {count} 台のデバイスが見つかりました。",
     "found_none": "応答したデバイスはありませんでした。範囲を確認してください。LuNeta からネットワークが見えていない可能性もあります (下記参照)。",
+    "found_none_unreachable": "応答したデバイスはありませんでした。",
     "container_warning": "LuNeta は独自の内部ネットワークを持つコンテナーで動作しているため、家庭のネットワークが見えません。検索するにはホストネットワーク (network_mode: host) でコンテナーを起動してください。デバイスは手動でも追加できます。",
     "known": "マップに登録済み",
     "no_ping": "ping に応答しません",
@@ -530,6 +540,9 @@
     "hint": "Tailscale レイヤーに接続すると、各デバイスは実際の場所に 1 回だけ表示され、Tailscale の線と VPN の状態が付きます。",
     "duplicate": "tailnet の「{peer}」で、Tailscale グループにも「{dup}」として別に描かれています",
     "same_name": "tailnet の「{peer}」({ip}) と思われます",
+    "same_lan": "tailnet の「{peer}」({ip}) です。このアドレスから Tailscale に接続しています",
+    "same_hostname": "tailnet の「{peer}」({ip}) と同じホスト名です",
+    "same_linked": "tailnet の「{peer}」({ip}) です",
     "merge": "統合",
     "link": "接続",
     "ignore": "別物"

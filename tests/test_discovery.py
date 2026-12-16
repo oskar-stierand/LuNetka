@@ -1,4 +1,5 @@
 import asyncio
+import ipaddress
 import time
 
 import pytest
@@ -158,6 +159,81 @@ def test_tailscale_devices():
         ("truenas", "100.1.1.3", "nas", False, False),
     ]
     assert devs[1]["hostname"] == "phone-sam.tail.ts.net"
+
+
+# ------------------------------------------------------------------ can this host see the subnet?
+ROUTE = """Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT
+eno1\t00000000\t0100A8C0\t0003\t0\t0\t0\t00000000\t0\t0\t0
+eno1\t0000A8C0\t00000000\t0001\t0\t0\t0\t00FFFFFF\t0\t0\t0
+wg0\t0000010A\t00000000\t0001\t0\t0\t0\t0000FFFF\t0\t0\t0
+"""
+
+
+def test_parse_proc_route():
+    assert [str(n) for n in d.parse_proc_route(ROUTE)] == ["192.168.0.0/24", "10.1.0.0/16"]
+    assert d.parse_proc_route("header\nbroken line\n") == []
+
+
+def src_from(table):
+    """A fake route_source: the first matching prefix wins, else the default route."""
+    def source(ip):
+        for net, src in table.items():
+            if net and ipaddress.IPv4Address(ip) in ipaddress.IPv4Network(net):
+                return src
+        return table.get("")
+    return source
+
+
+HOME = src_from({"192.168.0.0/24": "192.168.0.10", "": "192.168.0.10"})
+
+
+@pytest.mark.parametrize("subnet, routes, source, reach", [
+    ("192.168.0.0/24", [], HOME, "local"),
+    # the office network of the laptop running the browser: only the default route
+    ("172.16.200.0/22", [], HOME, "unreachable"),
+    # a static route / VPN in the main table
+    ("10.1.4.0/24", d.parse_proc_route(ROUTE), HOME, "routed"),
+    # a Tailscale subnet route (its own table, other source address)
+    ("192.168.50.0/24", [], src_from({"192.168.50.0/24": "100.70.10.10", "": "192.168.0.10"}), "routed"),
+    # no network at all
+    ("192.168.5.0/24", [], lambda ip: None, "unknown"),
+])
+def test_subnet_reach(subnet, routes, source, reach):
+    r = d.subnet_reach(ipaddress.IPv4Network(subnet), source=source, routes=routes, container=False)
+    assert r["reach"] == reach
+
+
+def test_subnet_reach_docker_bridge_is_unknown():
+    bridge = src_from({"": "172.17.0.2"})
+    r = d.subnet_reach(ipaddress.IPv4Network("192.168.0.0/24"), source=bridge, routes=[], container=True)
+    assert r == {"reach": "unknown", "host": "172.17.0.2"}
+
+
+def test_reach_api_and_scan_warning(tmp_path, monkeypatch):
+    async def fake_scan(job, **_):
+        job.state, job.phase = "done", "done"
+
+    monkeypatch.setattr(d, "run_lan_scan", fake_scan)
+    monkeypatch.setattr(d, "route_source", HOME)
+    monkeypatch.setattr(d, "host_routes", lambda: [])
+    monkeypatch.setattr(d, "in_container", lambda: False)
+    with make(tmp_path) as c:
+        assert c.get("/api/admin/discover/reach", params={"subnet": "192.168.0.0/24"}).status_code == 401
+        setup_admin(c)
+        r = c.get("/api/admin/discover/reach", params={"subnet": "192.168.0.0/24"}).json()
+        assert r["reach"] == "local" and r["issues"] == []
+        r = c.get("/api/admin/discover/reach", params={"subnet": "172.16.200.0/22"}).json()
+        assert r["reach"] == "unreachable"
+        assert r["issues"] == [{"code": "subnet_unreachable", "path": "subnet",
+                                "params": {"subnet": "172.16.200.0/22", "host": "192.168.0.10"}}]
+        bad = c.get("/api/admin/discover/reach", params={"subnet": "nonsense"})
+        assert bad.status_code == 422 and bad.json()["issues"][0]["code"] == "subnet_invalid"
+        # the scan still runs (a router may have its own route there), but carries the warning
+        job = c.post("/api/admin/discover/lan", json={"subnet": "172.16.200.0/22"}, headers=H).json()
+        assert job["warning"]["code"] == "subnet_unreachable" and job["warning"]["params"]["subnet"] == "172.16.200.0/22"
+        time.sleep(0.05)
+        job = c.post("/api/admin/discover/lan", json={"subnet": "192.168.0.0/24"}, headers=H).json()
+        assert job["warning"] is None
 
 
 # ------------------------------------------------------------------ API

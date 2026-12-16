@@ -110,6 +110,7 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
   if (router) {
     if (!site.router.address.trim()) site.router.address = router.ip;
     if (!site.router.name.trim()) site.router.name = router.name;
+    if (router.hostname && site.router.address.trim() === router.ip) site.router.hostname = router.hostname;
   }
   const have = new Set([site.router.address, site.switch.address, site.ap.address, ...site.devices.map((d) => d.address)]
     .map(norm).filter(Boolean));
@@ -117,12 +118,12 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
     if (f === router || have.has(norm(f.ip))) continue;
     const slot = f.type === 'switch' ? site.switch : f.type === 'ap' ? site.ap : null;
     if (slot && !slot.enabled) {
-      Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip });
+      Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip, ...(f.hostname ? { hostname: f.hostname } : {}) });
       continue;
     }
     const check = checkFor(f);
     site.devices.push({ ...newDevice('router'), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
-      link: linkForFound(f), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }) });
+      link: linkForFound(f), ...(f.hostname ? { hostname: f.hostname } : {}), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }) });
   }
   return site;
 }

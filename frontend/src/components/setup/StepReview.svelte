@@ -19,6 +19,7 @@
     <b>{n.name}</b>
     {#if n.address}<code>{n.address}</code>{/if}
     {#if n.monitor}<span class="tag">{t(`monitor.${n.monitor.type}`)}</span>{/if}
+    {#if n.tailscale}<span class="tag ts" title={n.tailscale}>Tailscale {n.tailscale}</span>{/if}
     {#if children[n.id]}
       <ul>{#each children[n.id] as c (c.id)}{@render branch(c)}{/each}</ul>
     {/if}
@@ -43,5 +44,6 @@
   .ic { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; color: var(--muted); margin-right: 4px; }
   .ic :global(svg) { width: 100%; height: 100%; }
   code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--muted); margin-left: 6px; }
+  .tag.ts { color: var(--accent); border-color: var(--accent); }
   .tag { font-size: 10.5px; border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; margin-left: 6px; color: var(--muted); }
 </style>

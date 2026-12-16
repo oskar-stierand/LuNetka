@@ -14,6 +14,7 @@ here and register it in POLLERS.
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import re
@@ -235,6 +236,24 @@ def _status_json(raw: bytes) -> tuple[dict | None, str | None]:
     return data, None
 
 
+def lan_endpoints(d: dict) -> list[str]:
+    """Private IPv4 addresses a tailnet device connects from (`Addrs`, `CurAddr`:
+    "ip:port" UDP endpoints): its address in the local network. Tailscale's own
+    status has no MAC addresses, so this and the name are what pairs a tailnet
+    device with a device found by a LAN scan."""
+    out = []
+    for ep in [*(d.get("Addrs") or []), d.get("CurAddr") or ""]:
+        host = str(ep).rsplit(":", 1)[0] if ep and not str(ep).startswith("[") else ""
+        try:
+            ip = ipaddress.IPv4Address(host)
+        except ValueError:
+            continue
+        if ip.is_private and not ip.is_loopback and ip not in ipaddress.IPv4Network("100.64.0.0/10") \
+                and str(ip) not in out:
+            out.append(str(ip))
+    return out
+
+
 class TailscaleCache:
     def __init__(self):
         self.peers: dict[str, dict] = {}
@@ -259,7 +278,8 @@ class TailscaleCache:
             dev = {
                 "name": d.get("HostName") or "", "dns": (d.get("DNSName") or "").rstrip(".") or None,
                 "ips": list(d.get("TailscaleIPs") or []), "os": d.get("OS") or "",
-                "online": True if is_self else bool(d.get("Online")), "self": is_self}
+                "online": True if is_self else bool(d.get("Online")), "self": is_self,
+                "lan": lan_endpoints(d)}
             self.devices.append(dev)
             return dev
 

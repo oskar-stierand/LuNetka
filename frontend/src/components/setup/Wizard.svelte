@@ -230,7 +230,7 @@
   {:else if step.id === 'tailscale'}
     <h2>{t('wizard.tailscale.title')}</h2>
     <p class="lead">{t('wizard.tailscale.lead')}</p>
-    <StepTailscale bind:tailscale={answers.tailscale} />
+    <StepTailscale bind:tailscale={answers.tailscale} bind:sites={answers.sites} />
 
   {:else if step.id === 'integrations'}
     <h2>{t('wizard.integrations.title')}</h2>
