@@ -378,7 +378,7 @@ def app_client(tmp_path):
 def test_speedtest_api_end_to_end(tmp_path, monkeypatch):
     # TestClient's client address is "testclient"; let that be the PC's address
     monkeypatch.setattr(ls, "normalize_ip", lambda ip: "testclient")
-    H = {"X-Hlaska": "1"}
+    H = {"X-LuNetka": "1"}
     with app_client(tmp_path) as c:
         assert c.get("/api/speedtest/whoami").json() == {"ip": "testclient", "node": "pc", "local": False}
         assert c.post("/api/speedtest").status_code == 403  # CSRF header required
@@ -404,7 +404,7 @@ def test_speedtest_api_end_to_end(tmp_path, monkeypatch):
 def test_speedtest_busy_and_unknown_token(tmp_path, monkeypatch):
     ips = iter(f"10.0.0.{i}" for i in range(1, 100))
     monkeypatch.setattr(ls, "normalize_ip", lambda ip: next(ips))
-    H = {"X-Hlaska": "1"}
+    H = {"X-LuNetka": "1"}
     with app_client(tmp_path) as c:
         assert c.post("/api/speedtest", headers=H).status_code == 200
         assert c.post("/api/speedtest", headers=H).status_code == 200
@@ -415,7 +415,7 @@ def test_speedtest_busy_and_unknown_token(tmp_path, monkeypatch):
 
 def test_local_speedtest_is_not_stored(tmp_path, monkeypatch):
     monkeypatch.setattr(ls, "normalize_ip", lambda ip: "127.0.0.1")
-    H = {"X-Hlaska": "1"}
+    H = {"X-LuNetka": "1"}
     with app_client(tmp_path) as c:
         tok = c.post("/api/speedtest", headers=H).json()["token"]
         c.get(f"/api/speedtest/{tok}/down?bytes=1000000")
@@ -447,7 +447,7 @@ def test_status_carries_link_values(tmp_path, monkeypatch):
 
 
 def test_speedtest_from_the_host_node_is_local(tmp_path, monkeypatch):
-    # Hlaska's own machine reached over another of its addresses (e.g. Tailscale)
+    # LuNetka's own machine reached over another of its addresses (e.g. Tailscale)
     monkeypatch.setattr(ls, "normalize_ip", lambda ip: "testclient")
     monkeypatch.setattr(ls, "host_addresses", lambda: {"testclient-not", "pc-own"})
     monkeypatch.setattr(ls, "find_host_node", lambda cfg, status, own: "pc")

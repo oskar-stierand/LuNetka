@@ -36,7 +36,7 @@ export const LANGUAGES = [
 const MESSAGES = { en, cs, de, es, fr, it, hu, nb, pl, fi, ja, zh };
 // browser tags that mean a language we have under another code
 const ALIASES = { no: 'nb', nn: 'nb' };
-const STORAGE_KEY = 'hlaska.lang';
+const STORAGE_KEY = 'lunetka.lang';
 const FALLBACK = 'en';
 
 export const i18n = $state({ lang: FALLBACK });

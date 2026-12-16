@@ -10,8 +10,8 @@ these values, every one with its source and a timestamp (`at`, Unix seconds):
                         truenas                     (the NAS's NIC, TrueNAS API)
                         upnp_wan                    (the router's WAN, UPnP IGD)
     measured    {down_mbit, up_mbit, source, at}
-                source: browser (a test between a browser and Hlaska) or
-                iperf3 (Hlaska ↔ an iperf3 server on the device); both measure
+                source: browser (a test between a browser and LuNetka) or
+                iperf3 (LuNetka ↔ an iperf3 server on the device); both measure
                 the whole path, so they give the bottleneck's speed
     estimate    {mbit | None, reason, source: "ping_slope", at, params}
                 a rough estimate from ping round-trip times by packet size
@@ -52,7 +52,7 @@ from .discovery import SSDP_ADDR, SSDP_PORT, local_ipv4, parse_ssdp_response
 from .schema import Config, Node
 from .store import Secrets, _atomic_write
 
-log = logging.getLogger("hlaska.linkspeed")
+log = logging.getLogger("lunetka.linkspeed")
 
 HOST_INTERVAL = 300        # s between reads of this machine's link (system_profiler takes seconds)
 IGD_DISCOVER_INTERVAL = 600  # s between searches for the router when none answered
@@ -1026,7 +1026,7 @@ class LinkSpeed:
             log.exception("TrueNAS link refresh failed")
 
     async def measure_iperf3(self, node_id: str, host: str, exe: str | None = None) -> dict:
-        """Both directions against `iperf3 -s` on the device: Hlaska → device is the
+        """Both directions against `iperf3 -s` on the device: LuNetka → device is the
         device's download, `-R` its upload. One run at a time."""
         import shutil
         exe = exe or shutil.which("iperf3")

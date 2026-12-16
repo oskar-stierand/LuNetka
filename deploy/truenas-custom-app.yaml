@@ -1,28 +1,28 @@
-# Hlaska as a TrueNAS Custom App (TrueNAS 24.10 and newer, tested on 25.10).
+# LuNetka as a TrueNAS Custom App (TrueNAS 24.10 and newer, tested on 25.10).
 # Apps → Discover Apps → ⋮ → Install via YAML → paste this, then change the
 # lines marked CHANGE. Step-by-step guide: README.md, "Install on TrueNAS".
 services:
-  hlaska:
-    image: ghcr.io/oskar-stierand/hlaska:latest   # or a fixed version, e.g. :0.8.1
+  lunetka:
+    image: ghcr.io/oskar-stierand/lunetka:latest   # or a fixed version, e.g. :0.9.0
     # Check for a newer image every time the app starts (Save, restart,
     # NAS reboot). Without it TrueNAS keeps the copy of `latest` it pulled at
     # install and never updates a Custom App.
     pull_policy: always
     restart: unless-stopped
 
-    # Host network: Hlaska sees your LAN directly. Needed for "Find devices",
+    # Host network: LuNetka sees your LAN directly. Needed for "Find devices",
     # UPnP (router speed), the NAS's real network card speed, and for knowing
-    # which network it is in. There is no port mapping: Hlaska listens on
-    # HLASKA_PORT of the NAS itself (http://<nas-ip>:8467/).
+    # which network it is in. There is no port mapping: LuNetka listens on
+    # LUNETKA_PORT of the NAS itself (http://<nas-ip>:8467/).
     network_mode: host
 
     environment:
-      HLASKA_PORT: "8467"      # CHANGE if 8467 is taken on the NAS
+      LUNETKA_PORT: "8467"      # CHANGE if 8467 is taken on the NAS
       TZ: Europe/Prague        # CHANGE to your time zone (history and alerts use it)
 
     volumes:
-      # CHANGE: an empty dataset for Hlaska's data (config, password, history).
-      - /mnt/tank/apps/hlaska:/data
+      # CHANGE: an empty dataset for LuNetka's data (config, password, history).
+      - /mnt/tank/apps/lunetka:/data
       # Optional, Tailscale status: the same host path that the TrueNAS
       # Tailscale app uses as its "Tailscale Socket Storage". Delete this line
       # if you do not use Tailscale.

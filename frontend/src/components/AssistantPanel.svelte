@@ -14,7 +14,7 @@
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
     drawerOpen = false } = $props();
 
-  const STORE = 'hlaska.assistant';
+  const STORE = 'lunetka.assistant';
   const saved = (() => {
     try { return JSON.parse(sessionStorage.getItem(STORE)) || {}; } catch { return {}; }
   })();

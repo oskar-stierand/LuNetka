@@ -1,5 +1,5 @@
 // "Změřit spojení": a few seconds of download and upload between this browser
-// and the Hlaska server (backend/speedtest.py). The server caps everything;
+// and the LuNetka server (backend/speedtest.py). The server caps everything;
 // this file only decides how long to run and how big the upload is.
 
 export const DOWN_SECONDS = 4;
@@ -34,7 +34,7 @@ class SpeedTestFailed extends Error {
 }
 
 async function post(path, body, headers = {}) {
-  const r = await fetch(path, { method: 'POST', cache: 'no-store', headers: { 'X-Hlaska': '1', ...headers }, body });
+  const r = await fetch(path, { method: 'POST', cache: 'no-store', headers: { 'X-LuNetka': '1', ...headers }, body });
   let data = null;
   try {
     data = await r.json();

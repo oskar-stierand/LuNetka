@@ -6,7 +6,7 @@
   import { applyScanToSite, knownAddresses } from '../../lib/discover.js';
 
   // scanFirst: the "find devices" path: the search comes first and its result
-  // becomes the proposed map; autostart: search right away (only where Hlaska is)
+  // becomes the proposed map; autostart: search right away (only where LuNetka is)
   let { site = $bindable(), scanFirst = false, autostart = false } = $props();
 
   const QUICK = [

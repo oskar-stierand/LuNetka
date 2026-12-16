@@ -2,8 +2,8 @@
 
 /**
  * The address Prometheus should scrape, from the page's own address: works at
- * the root and under a reverse-proxy subpath alike (`https://h/hlaska/#/settings`
- * → `https://h/hlaska/metrics`), like the API's relative URLs.
+ * the root and under a reverse-proxy subpath alike (`https://h/lunetka/#/settings`
+ * → `https://h/lunetka/metrics`), like the API's relative URLs.
  * @param {string} href  location.href
  */
 export function metricsUrl(href) {

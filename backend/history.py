@@ -32,7 +32,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
-log = logging.getLogger("hlaska.history")
+log = logging.getLogger("lunetka.history")
 
 RAW_DAYS = 7
 HOURLY_DAYS = 90

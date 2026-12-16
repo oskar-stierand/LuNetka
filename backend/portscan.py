@@ -123,7 +123,7 @@ APPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("prowlarr", ("prowlarr",)),
     ("lidarr", ("lidarr",)),
     ("cups", ("cups",)),
-    ("hlaska", ("hlaska",)),
+    ("lunetka", ("lunetka",)),
 )
 
 
@@ -492,7 +492,7 @@ async def run_scan(job: PortScanJob, ports: list[int] | None = None, previous: d
         job.phase, job.done, job.total = "identify", 0, min(len(found), MAX_OPEN)
         sem = asyncio.Semaphore(IDENTIFY_CONCURRENCY)
         async with httpx.AsyncClient(verify=False, follow_redirects=False,
-                                     headers={"User-Agent": "Hlaska port scan"}) as client:
+                                     headers={"User-Agent": "LuNetka port scan"}) as client:
             async def one(port: int) -> dict:
                 async with sem:
                     try:

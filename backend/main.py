@@ -1,4 +1,4 @@
-"""Hlaska — live network topology map.
+"""LuNetka — live network topology map.
 
 Loads the topology from the data directory, polls every node's monitor on a
 schedule and serves the topology, live statuses, the setup/admin API and the
@@ -19,7 +19,7 @@ Setup (only while no admin password exists):
     POST /api/setup/password
 Session:
     POST /api/login  /api/logout
-Admin (session cookie + `X-Hlaska: 1` header):
+Admin (session cookie + `X-LuNetka: 1` header):
     GET/PUT /api/admin/config      full config incl. monitors / replace it
     POST    /api/admin/check       run one check now (the "Test" button)
     GET/PUT /api/admin/secrets     integration credentials (tokens never returned)
@@ -68,7 +68,7 @@ from .store import LoadResult, Secrets, Store, dump_config
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = ROOT / "frontend" / "dist"
-log = logging.getLogger("hlaska")
+log = logging.getLogger("lunetka")
 STALE_FACTOR = 4   # /api/healthz: polling counts as stuck after this many refresh intervals…
 STALE_MIN_S = 120  # …but never sooner (a slow cycle with many timeouts is not stuck)
 
@@ -258,7 +258,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         await runtime.linkspeed.close()
         runtime.history.close()
 
-    app = FastAPI(title="Hlaska", lifespan=lifespan)
+    app = FastAPI(title="LuNetka", lifespan=lifespan)
     app.state.runtime = runtime
     app.state.assistant = ai
     app.state.auth = auth
@@ -272,8 +272,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                             samesite="strict", secure=request.url.scheme == "https", path="/")
 
     def csrf(request: Request) -> None:
-        if request.headers.get("x-hlaska") != "1":
-            raise HTTPException(403, "missing X-Hlaska header")
+        if request.headers.get("x-lunetka") != "1":
+            raise HTTPException(403, "missing X-LuNetka header")
 
     def admin(request: Request) -> None:
         if not logged_in(request):
@@ -318,7 +318,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         age = round(now - runtime.last_poll, 1) if runtime.last_poll else None
         limit = max(STALE_MIN_S, STALE_FACTOR * cfg.refresh_seconds) if cfg else None
         stale = bool(cfg) and now - (runtime.last_poll or runtime.started) > limit
-        body = {"ok": not stale, "version": os.environ.get("HLASKA_VERSION", "dev"), "state": runtime.loaded.state,
+        body = {"ok": not stale, "version": os.environ.get("LUNETKA_VERSION", "dev"), "state": runtime.loaded.state,
                 "nodes": len(cfg.nodes) if cfg else 0,
                 "polled": len(runtime.status), "last_poll_age_s": age, "stale_after_s": limit,
                 "linkspeed": runtime.linkspeed.diag}
@@ -331,7 +331,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if not s.metrics_enabled:
             raise HTTPException(404, "metrics disabled")
         if not metrics.token_ok(s.metrics_token, request.headers.get("authorization")):
-            raise HTTPException(401, "bearer token required", headers={"WWW-Authenticate": 'Bearer realm="hlaska"'})
+            raise HTTPException(401, "bearer token required", headers={"WWW-Authenticate": 'Bearer realm="lunetka"'})
         return Response(metrics.render(runtime), media_type=metrics.CONTENT_TYPE,
                         headers={"Cache-Control": "no-store"})
 
@@ -500,7 +500,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if not ld.config:
             raise HTTPException(409, "no valid configuration to export")
         return Response(dump_config(ld.config), media_type="application/x-yaml",
-                        headers={"Content-Disposition": 'attachment; filename="hlaska-config.yaml"'})
+                        headers={"Content-Disposition": 'attachment; filename="lunetka-config.yaml"'})
 
     @app.post("/api/admin/config/import", dependencies=[Depends(admin)])
     def admin_import_config(data: dict = Body(...)):
@@ -540,7 +540,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return discovery.suggest_subnets(addrs)
 
     def reach_view(net) -> dict:
-        """Can Hlaska's host see this network? `issues` carries subnet_unreachable."""
+        """Can LuNetka's host see this network? `issues` carries subnet_unreachable."""
         r = discovery.subnet_reach(net)
         issues = [Issue("subnet_unreachable", "subnet", subnet=str(net), host=r["host"] or "")] \
             if r["reach"] == "unreachable" else []
@@ -847,7 +847,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     else:
         @app.get("/", response_class=HTMLResponse)
         def no_frontend():
-            return ("<h1>Hlaska</h1><p>The frontend is not built. Run "
+            return ("<h1>LuNetka</h1><p>The frontend is not built. Run "
                     "<code>npm ci && npm run build</code> in <code>frontend/</code>, "
                     "or use the Vite dev server (<code>npm run dev</code>).</p>")
 

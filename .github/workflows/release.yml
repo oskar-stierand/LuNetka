@@ -1,9 +1,9 @@
 # Publishes the Docker image to GitHub Container Registry (ghcr.io).
 #
 #   git tag v0.3.0 && git push origin v0.3.0
-#     → ghcr.io/<owner>/hlaska:0.3.0, :0.3 and :latest
+#     → ghcr.io/<owner>/lunetka:0.3.0, :0.3 and :latest
 #   push to main
-#     → ghcr.io/<owner>/hlaska:edge (the newest code, not a release)
+#     → ghcr.io/<owner>/lunetka:edge (the newest code, not a release)
 #   Actions → Release image → Run workflow
 #     → rebuilds :edge from the chosen branch
 #
@@ -39,7 +39,7 @@ jobs:
 
       # GHCR names must be lowercase; the owner may not be
       - id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/hlaska" >> "$GITHUB_OUTPUT"
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/lunetka" >> "$GITHUB_OUTPUT"
 
       - id: meta
         uses: docker/metadata-action@v5
@@ -52,7 +52,7 @@ jobs:
             type=edge,branch=main
             type=raw,value=edge,enable=${{ github.event_name == 'workflow_dispatch' }}
           labels: |
-            org.opencontainers.image.title=Hlaska
+            org.opencontainers.image.title=LuNetka
             org.opencontainers.image.description=Live network topology map with monitoring
 
       - uses: docker/setup-qemu-action@v3
@@ -81,6 +81,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            HLASKA_VERSION=${{ steps.meta.outputs.version }}
+            LUNETKA_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

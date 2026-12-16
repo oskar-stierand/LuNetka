@@ -94,7 +94,7 @@ def test_clean_banner_and_recognise():
 
 
 def test_tailscale_whois_page_is_not_the_scanner():
-    """Tailscale's whois page echoes the asking device: Hlaska on a NAS named
+    """Tailscale's whois page echoes the asking device: LuNetka on a NAS named
     "truenas" must not take that for a TrueNAS UI."""
     body = ("<h1>Hello, Alex (100.70.10.10)</h1>This is my Tailscale device. "
             "Your device is truenas.<p>You are the owner of this node.")
@@ -354,12 +354,12 @@ def test_upnp_port_keeps_its_name(monkeypatch):
 
 def test_share_apps_between_web_pairs():
     ports = [{"port": 80, "http": {"status": 302}}, {"port": 443, "http": {"status": 302}, "app": "truenas"},
-             {"port": 445}, {"port": 8080, "http": {"status": 200}, "app": "hlaska"},
+             {"port": 445}, {"port": 8080, "http": {"status": 200}, "app": "lunetka"},
              {"port": 8443, "http": {"status": 200}, "app": "unifi"}]
     portscan.share_apps(ports)
     assert ports[0]["app"] == "truenas"
     assert "app" not in ports[2]
-    assert (ports[3]["app"], ports[4]["app"]) == ("hlaska", "unifi")  # both known: kept
+    assert (ports[3]["app"], ports[4]["app"]) == ("lunetka", "unifi")  # both known: kept
     only_80 = [{"port": 80}, {"port": 443, "http": {}, "app": "x"}]  # 80 without HTTP: nothing shared
     portscan.share_apps(only_80)
     assert "app" not in only_80[0]

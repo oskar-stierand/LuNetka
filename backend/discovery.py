@@ -76,7 +76,7 @@ def in_container() -> bool:
 
 def suggest_subnets(addresses: list[str]) -> dict:
     """Subnets worth scanning: /24 around router addresses from the config and around
-    this machine's own address. `container_network` warns that Hlaska probably only
+    this machine's own address. `container_network` warns that LuNetka probably only
     sees a Docker bridge network."""
     out: list[dict] = []
 
@@ -100,7 +100,7 @@ def suggest_subnets(addresses: list[str]) -> dict:
 
 
 # ---------------------------------------------------------------- can this host see a subnet?
-# The scan runs on the Hlaska host (the NAS), not in the browser. A network the
+# The scan runs on the LuNetka host (the NAS), not in the browser. A network the
 # browser's laptop is on (an office Wi-Fi) is often invisible from there: say so
 # before scanning instead of returning an empty result with no explanation.
 TEST_NET = "192.0.2.1"  # TEST-NET-1: the route to it is the default route
@@ -416,7 +416,7 @@ class ScanJob:
     total: int = 0
     results: list[dict] = field(default_factory=list)
     error: str | None = None        # issue code: subnet_* | scan_failed
-    warning: dict | None = None     # Issue subnet_unreachable: Hlaska has no way into the network
+    warning: dict | None = None     # Issue subnet_unreachable: LuNetka has no way into the network
     detail: str | None = None
     started: float = field(default_factory=time.time)
     finished: float | None = None

@@ -6,7 +6,7 @@ How a state change is detected (`Tracker`, pure and synchronous, so it is easy t
     one good check resets the counter, so a single lost ping is not an alert.
   * `unknown` results (integration not configured, Tailscale CLI missing, poll error)
     carry no information: they neither count as a failure nor reset the counter.
-  * The first time a device is seen (Hlaska has just started, the device is new or its
+  * The first time a device is seen (LuNetka has just started, the device is new or its
     monitor/address changed in a config save) its current state is the baseline and no
     message is sent. A device that is already down then stays silent until it recovers
     (and the recovery is silent too, as its outage was never announced).
@@ -45,7 +45,7 @@ from .pollers import result
 from .schema import ALERT_CHANNELS, Config, Node
 from .store import Secrets, Store
 
-log = logging.getLogger("hlaska.alerts")
+log = logging.getLogger("lunetka.alerts")
 
 # ------------------------------------------------------------------ texts
 # {name} device, {site} its location, {count} number of devices, {names} a list of
@@ -53,51 +53,51 @@ log = logging.getLogger("hlaska.alerts")
 TEXTS: dict[str, dict[str, str]] = {
     "en": {"down": "{name} is down", "down_many": "{count} devices are down",
            "up": "{name} is back online", "up_many": "{count} devices are back online",
-           "was_down": "Down for {duration}", "test_title": "Hlaska test",
+           "was_down": "Down for {duration}", "test_title": "LuNetka test",
            "test_body": "Alerts from {title} work."},
     "cs": {"down": "{name} nefunguje", "down_many": "Nefunguje {count} zařízení",
            "up": "{name} zase funguje", "up_many": "Zase funguje {count} zařízení",
-           "was_down": "Výpadek trval {duration}", "test_title": "Test Hlasky",
+           "was_down": "Výpadek trval {duration}", "test_title": "Test LuNetky",
            "test_body": "Upozornění ze sítě {title} fungují."},
     "de": {"down": "{name} ist ausgefallen", "down_many": "{count} Geräte sind ausgefallen",
            "up": "{name} ist wieder online", "up_many": "{count} Geräte sind wieder online",
-           "was_down": "Ausfall dauerte {duration}", "test_title": "Hlaska-Test",
+           "was_down": "Ausfall dauerte {duration}", "test_title": "LuNetka-Test",
            "test_body": "Benachrichtigungen von {title} funktionieren."},
     "es": {"down": "{name} no responde", "down_many": "{count} dispositivos no responden",
            "up": "{name} vuelve a estar en línea", "up_many": "{count} dispositivos vuelven a estar en línea",
-           "was_down": "Caído durante {duration}", "test_title": "Prueba de Hlaska",
+           "was_down": "Caído durante {duration}", "test_title": "Prueba de LuNetka",
            "test_body": "Las alertas de {title} funcionan."},
     "fr": {"down": "{name} est hors service", "down_many": "{count} appareils sont hors service",
            "up": "{name} est de nouveau en ligne", "up_many": "{count} appareils sont de nouveau en ligne",
-           "was_down": "Panne de {duration}", "test_title": "Test Hlaska",
+           "was_down": "Panne de {duration}", "test_title": "Test LuNetka",
            "test_body": "Les alertes de {title} fonctionnent."},
     "it": {"down": "{name} non risponde", "down_many": "{count} dispositivi non rispondono",
            "up": "{name} è di nuovo online", "up_many": "{count} dispositivi sono di nuovo online",
-           "was_down": "Fuori servizio per {duration}", "test_title": "Test di Hlaska",
+           "was_down": "Fuori servizio per {duration}", "test_title": "Test di LuNetka",
            "test_body": "Gli avvisi di {title} funzionano."},
     "hu": {"down": "{name} nem elérhető", "down_many": "{count} eszköz nem elérhető",
            "up": "{name} újra elérhető", "up_many": "{count} eszköz újra elérhető",
-           "was_down": "Kiesés időtartama: {duration}", "test_title": "Hlaska teszt",
+           "was_down": "Kiesés időtartama: {duration}", "test_title": "LuNetka teszt",
            "test_body": "A(z) {title} értesítései működnek."},
     "nb": {"down": "{name} er nede", "down_many": "{count} enheter er nede",
            "up": "{name} er oppe igjen", "up_many": "{count} enheter er oppe igjen",
-           "was_down": "Nede i {duration}", "test_title": "Hlaska-test",
+           "was_down": "Nede i {duration}", "test_title": "LuNetka-test",
            "test_body": "Varsler fra {title} virker."},
     "pl": {"down": "{name} nie działa", "down_many": "Nie działa urządzeń: {count}",
            "up": "{name} znów działa", "up_many": "Znów działa urządzeń: {count}",
-           "was_down": "Awaria trwała {duration}", "test_title": "Test Hlasky",
+           "was_down": "Awaria trwała {duration}", "test_title": "Test LuNetky",
            "test_body": "Powiadomienia z sieci {title} działają."},
     "fi": {"down": "{name} ei vastaa", "down_many": "{count} laitetta ei vastaa",
            "up": "{name} on taas verkossa", "up_many": "{count} laitetta on taas verkossa",
-           "was_down": "Katko kesti {duration}", "test_title": "Hlaskan testi",
+           "was_down": "Katko kesti {duration}", "test_title": "LuNetkan testi",
            "test_body": "Verkon {title} hälytykset toimivat."},
     "ja": {"down": "{name} が停止しています", "down_many": "{count} 台のデバイスが停止しています",
            "up": "{name} が復旧しました", "up_many": "{count} 台のデバイスが復旧しました",
-           "was_down": "停止時間: {duration}", "test_title": "Hlaska テスト",
+           "was_down": "停止時間: {duration}", "test_title": "LuNetka テスト",
            "test_body": "{title} からの通知は正常です。"},
     "zh": {"down": "{name} 已离线", "down_many": "{count} 台设备已离线",
            "up": "{name} 已恢复在线", "up_many": "{count} 台设备已恢复在线",
-           "was_down": "离线时长：{duration}", "test_title": "Hlaska 测试",
+           "was_down": "离线时长：{duration}", "test_title": "LuNetka 测试",
            "test_body": "来自 {title} 的通知工作正常。"},
 }
 
@@ -138,7 +138,7 @@ class Message:
 
     def webhook_payload(self) -> dict:
         return {
-            "source": "hlaska", "event": self.event, "title": self.title, "message": self.body,
+            "source": "lunetka", "event": self.event, "title": self.title, "message": self.body,
             "language": self.language, "network": self.network, "time": int(time.time()),
             "nodes": [{"id": e.node, "name": e.name, "site": e.site, "state": e.status.get("state"),
                        "reason": e.status.get("reason"), "params": e.status.get("params") or {},

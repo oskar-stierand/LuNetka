@@ -52,4 +52,4 @@ jobs:
         with:
           context: .
           push: false
-          tags: hlaska:ci
+          tags: lunetka:ci

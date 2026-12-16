@@ -27,11 +27,11 @@
 
   const sample = $derived([
     'scrape_configs:',
-    '  - job_name: hlaska',
+    '  - job_name: lunetka',
     `    scheme: ${target.scheme}`,
     `    metrics_path: ${target.path}`,
     ...(st.token_set || token.trim()
-      ? ['    authorization:', '      type: Bearer', '      credentials_file: /etc/prometheus/hlaska.token']
+      ? ['    authorization:', '      type: Bearer', '      credentials_file: /etc/prometheus/lunetka.token']
       : []),
     '    static_configs:',
     `      - targets: ['${target.target}']`,

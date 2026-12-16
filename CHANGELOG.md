@@ -1,8 +1,8 @@
-# Changelog: Hlaska
+# Changelog: LuNetka
 
 This file is the project's memory. It records **what** was built, **when** and
 **why**, in enough detail that anyone, human or AI model, can understand the
-context and history of Hlaska without reading the whole git log or the
+context and history of LuNetka without reading the whole git log or the
 conversations that produced it.
 
 **Rules for writing it** (also in `CLAUDE.md`):
@@ -19,7 +19,7 @@ conversations that produced it.
 
 ## Project overview (read this first)
 
-**Hlaska** is a self-hosted live map of a home network. It draws a topology tree
+**LuNetka** is a self-hosted live map of a home network. It draws a topology tree
 (internet → router → switch / AP → devices) for one or more locations, plus a
 **Tailscale** group, and shows live status for each device (ping, HTTP, Tailscale,
 Home Assistant entity, TrueNAS API). Target user: a homelab owner. Target
@@ -56,7 +56,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
-| `frontend/src/components/Logo.svelte` | The Hlaska mark (same drawing as `frontend/public/favicon.svg`) |
+| `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
@@ -74,14 +74,61 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Secrets (HA token, TrueNAS key) stay on the server; the UI only sees
   "is set / is not set".
 - The map is public and read-only; every change needs the admin password plus
-  the `X-Hlaska: 1` header (CSRF).
+  the `X-LuNetka: 1` header (CSRF).
 - No extra dependencies when the standard library is enough (scrypt, SSDP,
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
 ---
 
-## 2026-12-16 21:38: Version 0.8.1 (this commit, tag `v0.8.1`)
+## 2026-12-16 21:41: Renamed to LuNetka, original logo back, version 0.9.0 (this commit, tag `v0.9.0`)
+
+**What changed**
+- The name is now **LuNetka** everywhere the previous step said "Hlaska":
+  - UI texts in all 12 locales, with their declined forms: cs *LuNetky,
+    LuNetku, LuNetkou, LuNetce*; pl *LuNetki, LuNetką*; fi *LuNetkan,
+    LuNetkaa…*; hu *LuNetkát…*;
+  - README, ROADMAP, CLAUDE.md, the project overview here, and code comments
+    and identifiers.
+- **Changed for an existing install:**
+  - image `ghcr.io/oskar-stierand/lunetka`;
+  - environment variables `LUNETKA_PORT`, `LUNETKA_HOST`, `LUNETKA_VERSION`;
+  - CSRF header `X-LuNetka`;
+  - session cookie `lunetka_session`;
+  - browser storage keys `lunetka.*`;
+  - Prometheus metrics `lunetka_*`.
+  The data directory format is still unchanged.
+- **Logo and design back to the original:** the crescent moon with three
+  linked nodes (`Logo.svelte`, `public/favicon.svg` restored from `acd2afe`).
+  The header wordmark is again split, with "Lu" plain and "Netka" in the
+  blue → violet gradient. The watchtower logo is gone.
+- `docs/brand/social-preview.png` and `logo-512.png` re-rendered with the
+  crescent and "LuNetka".
+- GitHub repository renamed from `hlaska` to `lunetka`. GitHub keeps
+  redirecting the older URLs.
+- The Hlaska-era entries below (0.8.0, 0.8.1) are left as they were written:
+  they record what happened. The older history was rewritten to the current
+  name, as in the previous rename.
+
+**Why**
+- The user did not like Hlaska in the end. They chose the diminutive of the
+  original name: it keeps the logo, the colours and the "Lu + Net" idea, and
+  `lunetka.com`, `.net`, `.io` and `.dev` were free on 2026-12-16.
+- The original logo comes back because the name now fits it again. Luna, the
+  moon, is in the name.
+
+**Verified**
+- pytest 306, npm test 81, check:i18n (12 locales), build OK.
+- Scratch server on port 8094 with an empty data dir: the header shows the
+  crescent and "Lu**Netka**", and the wizard says "Vítejte v LuNetce".
+
+**Known limitations**
+- The GHCR package `hlaska` (image 0.8.1) and the old package from before
+  0.8.0 are still on GitHub; deleting them is the owner's call.
+- The local checkout folder and the Claude memory folder still have the
+  original name until they are moved.
+
+## 2026-12-16 21:38: Version 0.8.1 (`49f39a0`, tag `v0.8.1`)
 
 **What changed**
 - Version 0.8.1 in `frontend/package.json` and the lock. The examples in
@@ -100,8 +147,9 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   published tag. **There is no 0.8.0 image; 0.8.1 is the first Hlaska image.**
 
 **Verified**
-- CI on `3e91e08` passed, including the Docker build. The release result is
-  in the next entry.
+- CI on `3e91e08` passed, including the Docker build. The `v0.8.1` release
+  built `ghcr.io/oskar-stierand/hlaska:0.8.1`, and an anonymous pull of its
+  manifest worked (HTTP 200).
 
 ## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (`3e91e08`)
 
@@ -214,7 +262,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Prometheus `/metrics`, off by default, optional bearer token (`413a068`).
 - Phase 10 done: Tailscale pairing of scanned devices in the first-run
   wizard, and a `subnet_unreachable` warning when scanning a network the
-  Hlaska host cannot reach (`aca9abe`).
+  LuNetka host cannot reach (`aca9abe`).
 
 **Why**
 - Minor version: two new features and a new setting, no change to the
@@ -226,7 +274,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - pytest 306, npm test 81, check:i18n (12 locales), build OK.
 - Not verified yet: the image on the NAS, `/metrics` with a real Prometheus.
 
-## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network Hlaska cannot see (`aca9abe`)
+## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network LuNetka cannot see (`aca9abe`)
 
 **What changed**
 
@@ -256,7 +304,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   - Settings: a `lan` / `hostname` match is offered like a name match
     (`needsAction` is now `!linked`), with its own wording ("connects to
     Tailscale from this address", "has the same host name").
-- *Warning for a network Hlaska cannot see.* `discovery.subnet_reach()` tells
+- *Warning for a network LuNetka cannot see.* `discovery.subnet_reach()` tells
   local / routed / unreachable / unknown. `GET /api/admin/discover/reach?subnet=`
   returns it with an `issues` list (`subnet_unreachable`, params `subnet`,
   `host`), and a scan job carries the same issue as `warning`. `LanScan.svelte`
@@ -282,7 +330,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   names like "Phone .131"). Reverse-DNS host names are the second sure signal;
   a look-alike name is only suggested (not ticked).
 - The user scanned the office network 172.16.200.0/22 from a laptop while
-  Hlaska runs on the NAS at home, and got an empty result with no hint. The
+  LuNetka runs on the NAS at home, and got an empty result with no hint. The
   scan runs on the host, so the host's routes decide.
 - How reach is decided: the kernel's choice of source address for an address in
   the range (a UDP `connect`, no packet; includes policy routing, so Tailscale
@@ -326,16 +374,16 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 **What changed**
 - New `backend/metrics.py`: `GET /metrics` in the Prometheus text exposition
   format 0.0.4, written by hand (no `prometheus_client`). Series:
-  `hlaska_node_up` (1/0, no sample while unknown), `hlaska_node_state{state}`
-  (online/down/unknown state set), `hlaska_node_latency_seconds`,
-  `hlaska_link_speed_bits_per_second{source}` (negotiated: SNMP port, UPnP
-  WAN, NIC, TrueNAS), `hlaska_link_traffic_bits_per_second{direction,source}`
-  (SNMP / UPnP counters), `hlaska_link_measured_bits_per_second{direction,source}`
-  + `_timestamp_seconds` (browser / iperf3 test), `hlaska_polls_total`,
-  `hlaska_poll_errors_total`, `hlaska_poll_duration_seconds`,
-  `hlaska_last_poll_timestamp_seconds`, `hlaska_last_poll_age_seconds`,
-  `hlaska_build_info{version}`, `hlaska_config_ready`, `hlaska_nodes`,
-  `hlaska_start_time_seconds`. Per-device labels: `node` (id), `name`, `site`
+  `lunetka_node_up` (1/0, no sample while unknown), `lunetka_node_state{state}`
+  (online/down/unknown state set), `lunetka_node_latency_seconds`,
+  `lunetka_link_speed_bits_per_second{source}` (negotiated: SNMP port, UPnP
+  WAN, NIC, TrueNAS), `lunetka_link_traffic_bits_per_second{direction,source}`
+  (SNMP / UPnP counters), `lunetka_link_measured_bits_per_second{direction,source}`
+  + `_timestamp_seconds` (browser / iperf3 test), `lunetka_polls_total`,
+  `lunetka_poll_errors_total`, `lunetka_poll_duration_seconds`,
+  `lunetka_last_poll_timestamp_seconds`, `lunetka_last_poll_age_seconds`,
+  `lunetka_build_info{version}`, `lunetka_config_ready`, `lunetka_nodes`,
+  `lunetka_start_time_seconds`. Per-device labels: `node` (id), `name`, `site`
   (location name, inherited from the parent), `type`, `monitor` (check type or
   `none`).
 - `backend/main.py`: the route; `Runtime` counts finished and failed poll
@@ -367,15 +415,15 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   would be one more secret to manage. No environment-variable fallback, so
   only an explicit choice in the UI exposes it.
 - **Subpath:** nothing to configure. The proxy strips the prefix as for the
-  UI, so Prometheus scrapes `/hlaska/metrics` and Hlaska sees `/metrics`. The
+  UI, so Prometheus scrapes `/lunetka/metrics` and LuNetka sees `/metrics`. The
   route sits at the root (`/metrics`, Prometheus' default `metrics_path`), not
   under `/api`, and is registered before the frontend mount. The Settings box
   shows the address from the page URL, so it includes the subpath.
 - **Cardinality:** a handful of series per device, labels from the config
   only (no IPs, reasons or error strings as labels). No per-device "last
   check age": all devices are checked in one cycle, so it would equal
-  `hlaska_last_poll_age_seconds` for every device. `unknown` gives no
-  `hlaska_node_up` sample, so an `== 0` alert does not fire on a missing
+  `lunetka_last_poll_age_seconds` for every device. `unknown` gives no
+  `lunetka_node_up` sample, so an `== 0` alert does not fire on a missing
   Home Assistant token; the state set shows it.
 - Units follow Prometheus conventions (seconds, bits per second), so the
   backend's ms / Mbit values are converted.
@@ -396,9 +444,9 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Scratch copy on :8197 (throwaway data dir in the session scratchpad, a
   test config with loopback ping / self HTTP / unreachable ping) behind a
   throwaway prefix-stripping proxy on :8198/:8199: 404 while disabled; 401
-  without the token and 200 with it, directly and via `/hlaska/metrics`; real
-  values incl. `host_wifi` link speed. In the browser via `/hlaska/`:
-  Settings → General shows `http://127.0.0.1:8199/hlaska/metrics` and the
+  without the token and 200 with it, directly and via `/lunetka/metrics`; real
+  values incl. `host_wifi` link speed. In the browser via `/lunetka/`:
+  Settings → General shows `http://127.0.0.1:8199/lunetka/metrics` and the
   matching sample; Generate + Save showed the token once and it worked for a
   scrape; the secrets API never contained it; "Remove token" made `/metrics`
   public again.
@@ -409,7 +457,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   series (the `node` id label stays stable for joins).
 - Link values are the winning source only (the same one the map shows);
   per-source values are not exported.
-- Counters reset when Hlaska restarts (normal for Prometheus counters).
+- Counters reset when LuNetka restarts (normal for Prometheus counters).
 
 
 ## 2026-12-15 09:54: Version 0.6.1 (`a3040bc`, tag `v0.6.1`)
@@ -428,7 +476,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **Why**
 - The user's NAS runs `:latest`, which only moves with a version tag; both
-  fixes came from using Hlaska on the NAS. Patch version: fixes and a small
+  fixes came from using LuNetka on the NAS. Patch version: fixes and a small
   form field, no change to the config format.
 
 **Verified**
@@ -457,7 +505,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   `down_states` since phase 1, but the form had no field for it, so the
   default list (with `off`) applied and a quiet siren meant "down". The only
   workaround was picking an entity that is never `off`. Showing the list also
-  tells the user what Hlaska treats as an outage.
+  tells the user what LuNetka treats as an outage.
 - Prefilled rather than empty: an empty field falls back to the default
   anyway, and a visible default is easier to edit than a hidden one.
 
@@ -490,7 +538,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 - The first real scan of Home Assistant (over its Tailscale address) showed
   port 36931 as "TrueNAS". That port serves a Tailscale whois page, which
-  greets the device asking: "Your device is truenas". Hlaska runs on the NAS
+  greets the device asking: "Your device is truenas". LuNetka runs on the NAS
   named `truenas`, so it found its own hostname in the page and took the page
   for a TrueNAS UI. The Tailscale rule comes first because this page contains
   whatever name the scanning device has.
@@ -514,7 +562,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **What changed**
 - Version 0.6.0 (`frontend/package.json` and lock; the image gets it from the
-  tag through `HLASKA_VERSION`). Examples of a fixed tag in
+  tag through `LUNETKA_VERSION`). Examples of a fixed tag in
   `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
   say `:0.6.0`.
 - Before it, `main` (open-port scan, 0.5.0, 0.5.1) was merged into the
@@ -542,7 +590,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 ## 2026-12-14 23:00: AI assistant, read-only (phase 6, step 1) (`80c7a22`)
 
 **What changed**
-- `backend/assistant.py`: a chat about the user's own network. Hlaska runs
+- `backend/assistant.py`: a chat about the user's own network. LuNetka runs
   the tool loop itself on the Anthropic Messages API (streaming, Python SDK
   `anthropic>=2.21`, new in `requirements.txt`). Four fixed read-only tools:
   `get_config`, `get_status(node?)`, `get_tailscale_peers` (direct or DERP
@@ -680,7 +728,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **What changed**
 - Version 0.5.0 (`frontend/package.json` and lock; the image gets it from the
-  tag through `HLASKA_VERSION`). Examples of a fixed tag in
+  tag through `LUNETKA_VERSION`). Examples of a fixed tag in
   `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
   say `:0.5.0`.
 
@@ -819,7 +867,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **What changed**
 - Version 0.4.0 (`frontend/package.json` and lock; the image gets it from the
-  tag through `HLASKA_VERSION`). Examples of a fixed tag in
+  tag through `LUNETKA_VERSION`). Examples of a fixed tag in
   `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
   say `:0.4.0`.
 - ROADMAP phase 10: "verify the scan on a real network" ticked.
@@ -884,7 +932,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 ## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (`1edd4c0`)
 
 **What changed**
-- ROADMAP phase 9: new item for a proper Hlaska icon in TrueNAS Apps (the
+- ROADMAP phase 9: new item for a proper LuNetka icon in TrueNAS Apps (the
   web UI logo, `frontend/public/favicon.svg`) in the catalog app's metadata.
 
 **Why**
@@ -984,7 +1032,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Vendor data offline: nothing leaves the network (a principle since phase
   2). The IEEE file is the source of truth; the user approved downloading it.
   IEEE answers 418 to browser-like requests, plain clients work.
-- Autostart only for the first location: Hlaska can only search the network
+- Autostart only for the first location: LuNetka can only search the network
   it sits in (or one reachable over VPN); scanning automatically for the
   second location would propose the first location's devices again.
 - Switch/AP into the site's places: otherwise a found AP was just another
@@ -1014,7 +1062,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 ## 2026-12-14 21:04: New README screenshot from the TrueNAS install (`10b999b`)
 
 **What changed**
-- `docs/map-preview.webp` replaced by the user's screenshot of Hlaska running
+- `docs/map-preview.webp` replaced by the user's screenshot of LuNetka running
   on their TrueNAS (two sites, Tailscale group, measured link speeds,
   `this device`, `away_from_site`); README text under it describes what it
   shows instead of `config.example.yaml`.
@@ -1027,7 +1075,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - The screenshot shows real device names and Tailscale (100.x) addresses of
   the user's network; the user chose to publish it.
 
-## 2026-12-14 21:00: Hlaska verified on the user's TrueNAS; phase 3 done (`3e50cde`)
+## 2026-12-14 21:00: LuNetka verified on the user's TrueNAS; phase 3 done (`3e50cde`)
 
 **What changed**
 - ROADMAP phase 3: every item ticked (GHCR image, verified Custom App YAML,
@@ -1044,8 +1092,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **Verified (on the NAS, TrueNAS 25.10.8, installed by the user via
 Install via YAML from `deploy/truenas-custom-app.yaml`)**
-- App `hlaska` RUNNING from `ghcr.io/oskar-stierand/hlaska:latest`, host
-  network, `/mnt/ssd-data/apps/hlaska:/data`,
+- App `lunetka` RUNNING from `ghcr.io/oskar-stierand/lunetka:latest`, host
+  network, `/mnt/ssd-data/apps/lunetka:/data`,
   `/mnt/ssd-data/apps/tailscale-socket:/var/run/tailscale`. The package is
   public; TrueNAS pulled it without credentials.
 - The Tailscale app's socket storage is a host path; `tailscaled.sock`
@@ -1078,7 +1126,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Verified**
 - The release workflow on main (`fad551b`) passed the tests and pushed
-  `ghcr.io/oskar-stierand/hlaska:edge` for amd64 and arm64.
+  `ghcr.io/oskar-stierand/lunetka:edge` for amd64 and arm64.
 
 ## 2026-12-14 09:31: Loopback counts as a local network on Linux (`fad551b`)
 
@@ -1090,7 +1138,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - CI (ubuntu) failed since `286914b`: `test_status_after_poll` and
   `test_api_history_after_poll` poll a device at 127.0.0.1 and expect
   "down", but got "unknown" (`away_from_site`). The loopback route lives in
-  the kernel's `local` table, not in `/proc/net/route`, so on Linux Hlaska
+  the kernel's `local` table, not in `/proc/net/route`, so on Linux LuNetka
   thought it was outside the "network" of 127.0.0.1. macOS `ifconfig` lists
   `lo0`, which is why it passed locally. The failing tests also blocked the
   first image release (the release workflow runs them first).
@@ -1104,14 +1152,14 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **What changed**
 - `.github/workflows/release.yml`: builds and pushes
-  `ghcr.io/oskar-stierand/hlaska` for linux/amd64 + linux/arm64 after the CI
+  `ghcr.io/oskar-stierand/lunetka` for linux/amd64 + linux/arm64 after the CI
   tests pass (`ci.yml` is now also `workflow_call`). Tag `vX.Y.Z` →
   `X.Y.Z`, `X.Y`, `latest`; push to main (or a manual run) → `edge`. The
   frontend stage builds on the runner's own platform (`$BUILDPLATFORM`), so
-  only the Python stage is emulated for arm64. `HLASKA_VERSION` build arg →
+  only the Python stage is emulated for arm64. `LUNETKA_VERSION` build arg →
   `/api/healthz` `version`. App version 0.3.0.
 - `deploy/truenas-custom-app.yaml` for TrueNAS → Install via YAML: published
-  image, host network, `HLASKA_PORT`, `TZ`, a dataset for `/data`, and the
+  image, host network, `LUNETKA_PORT`, `TZ`, a dataset for `/data`, and the
   Tailscale app's socket directory at `/var/run/tailscale`. README: "Install
   on TrueNAS", a step-by-step guide in the TrueNAS UI; Quick start now uses
   the published image (`docker-compose.yml` has `image:` plus `build: .`).
@@ -1162,11 +1210,11 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Known limitations**
 - Anything that can open the shared socket can control the NAS's Tailscale
-  node (TrueNAS says so on the option); Hlaska only reads status.
+  node (TrueNAS says so on the option); LuNetka only reads status.
 - TrueNAS needs an existing host path for the socket, so the guide has the
   user create a small dataset for it.
 
-## 2026-12-14 09:02: Correct states when Hlaska runs away from home (`286914b`)
+## 2026-12-14 09:02: Correct states when LuNetka runs away from home (`286914b`)
 
 **What changed**
 - New `backend/presence.py`, applied in `poll_once` after the Tailscale overlay:
@@ -1186,7 +1234,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   Tailscale line on the card of this machine.
 
 **Why**
-- Seen from work: the MacBook running Hlaska showed every home device, the
+- Seen from work: the MacBook running LuNetka showed every home device, the
   router and itself as unreachable, and the TrueNAS as unreachable although
   it answered over Tailscale. With alerts on, leaving home would have sent a
   "down" message for every device. The Tailscale state was only shown as a
@@ -1202,11 +1250,11 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   npm test 53 passed; check:i18n clean; build OK.
 - On a copy of the user's config from the office network (172.16.202.0/22):
   TrueNAS "reachable via Tailscale · 30.6 ms", MacBook "this device", home
-  devices and the Chalupa Tapo "unknown · Hlaska is not in the … network now",
+  devices and the Chalupa Tapo "unknown · LuNetka is not in the … network now",
   tailnet devices unchanged.
 
 **Known limitations**
-- A site Hlaska never has an address in and whose devices it cannot reach
+- A site LuNetka never has an address in and whose devices it cannot reach
   (the Tapo at Chalupa) is always "unknown", also from home.
 - The Tailscale fallback is a ping only: for a device watched by an HTTP or
   API check it proves the machine is up, not the service.
@@ -1226,7 +1274,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Known limitations**
 - None of the new sources ran on real hardware: the HP 1410-16G switch has no
-  SNMP, Hlaska has no TrueNAS API key and iperf3 is not installed on the
+  SNMP, LuNetka has no TrueNAS API key and iperf3 is not installed on the
   MacBook. SNMP was tested against a fake agent only.
 
 ## 2026-12-13 22:12: Link speed, optional part: SNMP, TrueNAS, iperf3, traffic flow (`c37412c`)
@@ -1255,7 +1303,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   monitor's `verify_tls`.
 - **iperf3:** a node gets `iperf3: true` (runs `iperf3 -s`). Logged-in users
   get "Změřit přes iperf3" in the device detail → `POST /api/admin/iperf3/{id}`
-  runs `iperf3 -c <address> -J -t 3` both ways (Hlaska → device = its
+  runs `iperf3 -c <address> -J -t 3` both ways (LuNetka → device = its
   download, `-R` = its upload), one run at a time, and stores `measured` with
   source `iperf3`. Reasons `iperf3_missing`, `iperf3_failed`, `iperf3_busy`,
   `iperf3_not_enabled`. The Docker image installs `iperf3`.
@@ -1308,12 +1356,12 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Known limitations**
 - Not run against real hardware: the user's HP 1410-16G is unmanaged (no
-  SNMP), no TrueNAS API key is configured in Hlaska, and iperf3 is not
+  SNMP), no TrueNAS API key is configured in LuNetka, and iperf3 is not
   installed on the MacBook (the iperf3 JSON shape comes from its documented
   output). The TrueNAS field names follow the v2.0 REST API.
 - SNMP v2c only (no v3); the agent port is fixed at 161.
 - TrueNAS gives no traffic here (its reporting API is not used).
-- iperf3 runs from wherever Hlaska runs, so it measures that path, not the
+- iperf3 runs from wherever LuNetka runs, so it measures that path, not the
   device's own uplink alone.
 
 ## 2026-12-13 22:04: Merge phase 8 (link speed) into main (`40ed81e`)
@@ -1367,9 +1415,9 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   `POST …/{token}/up` (timed by the server), `POST …/{token}/done`.
   Caps (`backend/speedtest.py`): 2 tests at a time, one start per address per
   10 s, token TTL 60 s, 1 GB download / 300 MB upload per test, 8 s per
-  download stream, 15 s per upload; POSTs need the `X-Hlaska` header. The
+  download stream, 15 s per upload; POSTs need the `X-LuNetka` header. The
   result is stored at the node whose address (or Tailscale address, or
-  resolved host name) is the browser's address. A browser on the Hlaska
+  resolved host name) is the browser's address. A browser on the LuNetka
   machine itself (loopback, own address, or the host node's other addresses)
   only measures loopback: shown, not stored.
 - **Ping estimate:** for ICMP-ping-monitored nodes (not the host), every
@@ -1442,7 +1490,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - The browser test is attributed by the client address as the server sees it:
   behind a reverse proxy or Docker port mapping with NAT, the address may be
   the proxy's (no `X-Forwarded-For` is trusted). It was not run from another
-  device in this session (only from the Hlaska machine itself).
+  device in this session (only from the LuNetka machine itself).
 - UPnP from Docker needs the router to answer unicast M-SEARCH (the AX10 does);
   routers with UPnP off show `upnp_not_found` on the router's link.
 - On TrueNAS in Docker the host link is `host_link_virtual`; the NAS NIC speed
@@ -1454,8 +1502,8 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 **What changed**
 - Records merge commit `0253635`, which brought branch
   `claude/port-and-subpath-80bf82` (`5454be0`, built in a parallel session)
-  into main without conflicts: `HLASKA_PORT` / `HLASKA_HOST`, default port
-  8467 instead of 8080 for Docker, relative asset URLs so Hlaska works under a
+  into main without conflicts: `LUNETKA_PORT` / `LUNETKA_HOST`, default port
+  8467 instead of 8080 for Docker, relative asset URLs so LuNetka works under a
   subpath behind a reverse proxy. The merge commit itself was pushed without
   its changelog entry because the script that writes it failed; this commit
   adds it.
@@ -1469,24 +1517,24 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 ## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (`5454be0`)
 
 **What changed**
-- `Dockerfile`: the listen port and bind address come from `HLASKA_PORT`
-  (default **8467**) and `HLASKA_HOST` (default `0.0.0.0`). `CMD` is now shell
-  form, `exec uvicorn ... --host "$HLASKA_HOST" --port "$HLASKA_PORT"` (`exec`
+- `Dockerfile`: the listen port and bind address come from `LUNETKA_PORT`
+  (default **8467**) and `LUNETKA_HOST` (default `0.0.0.0`). `CMD` is now shell
+  form, `exec uvicorn ... --host "$LUNETKA_HOST" --port "$LUNETKA_PORT"` (`exec`
   keeps uvicorn as PID 1 so it gets SIGTERM directly); the `HEALTHCHECK` curls
-  `127.0.0.1:${HLASKA_PORT}`; `EXPOSE 8467`. No entrypoint script, no new
+  `127.0.0.1:${LUNETKA_PORT}`; `EXPOSE 8467`. No entrypoint script, no new
   packages.
-- `docker-compose.yml`: `8467:8467` and `HLASKA_PORT` in `environment:`; the
-  host-network comment says the port is set with `HLASKA_PORT` there.
+- `docker-compose.yml`: `8467:8467` and `LUNETKA_PORT` in `environment:`; the
+  host-network comment says the port is set with `LUNETKA_PORT` there.
 - `frontend/vite.config.js`: `base: './'`, so every URL in the built
   `index.html` (script, CSS, favicon) is relative. Dev proxy default
-  (`HLASKA_API`) is now `http://127.0.0.1:8467`.
+  (`LUNETKA_API`) is now `http://127.0.0.1:8467`.
 - `frontend/index.html`: a one-line inline script adds the trailing slash when
-  the page is opened as `/hlaska` (otherwise relative URLs resolve against `/`).
+  the page is opened as `/lunetka` (otherwise relative URLs resolve against `/`).
 - README: new "Port" and "Behind a reverse proxy (also under a subpath)"
   sections (Caddy, Nginx / Nginx Proxy Manager, Traefik, Tailscale Serve
-  `--set-path /hlaska`, a TrueNAS note, cookie/`FORWARDED_ALLOW_IPS` notes);
-  quick start and development use 8467 and explain `HLASKA_API`.
-- ROADMAP phase 3: the "port" install parameter just sets `HLASKA_PORT`; port
+  `--set-path /lunetka`, a TrueNAS note, cookie/`FORWARDED_ALLOW_IPS` notes);
+  quick start and development use 8467 and explain `LUNETKA_API`.
+- ROADMAP phase 3: the "port" install parameter just sets `LUNETKA_PORT`; port
   and subpath items ticked.
 - New `tests/test_packaging.py`: Dockerfile/compose/vite use the env port and
   the new default, the API client uses relative URLs, a built `index.html` has
@@ -1495,7 +1543,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Why / decisions**
 - Discovery needs `network_mode: host`, where Docker port mapping does not
-  exist, so the port must be configurable inside the image or Hlaska collides
+  exist, so the port must be configurable inside the image or LuNetka collides
   with whatever else owns 8080 on the NAS.
 - Why 8467: 8080 is the default of qBittorrent, many web UIs and every
   "alt HTTP" setup. 8467 has no IANA registration (checked 2026-12-13) and is
@@ -1507,35 +1555,35 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   TrueNAS catalog apps get by default. Alternatives: 8585 (unregistered but a
   common "another web UI" pick), 6868 and 4747 (IANA-registered), the
   phone-keypad "LUNE" 5863 (registered, and in the VNC 5800–5900 neighbourhood).
-- Existing users keep their address with `HLASKA_PORT=8080`. The user's own
+- Existing users keep their address with `LUNETKA_PORT=8080`. The user's own
   local `uvicorn --port 8080` is unaffected (an explicit `--port` wins).
 - Subpath: relative URLs instead of a configurable base path / FastAPI
   `root_path`, so one build works at the root and under any prefix with no
   setting. The backend needs nothing: API paths, the cookie (path `/`), the
-  `X-Hlaska` header, the export download (`api/admin/config/export`) and hash
+  `X-LuNetka` header, the export download (`api/admin/config/export`) and hash
   routes were already prefix-agnostic. The only breakage was Vite's default
   `base: '/'`, which wrote `/assets/...` and `/favicon.svg` into `index.html`
   (blank page under a subpath).
 
 **Verified**
 - End to end in the built-in browser through a throwaway stdlib proxy on
-  :8096 that strips `/hlaska` (Hlaska on :8095, a copy of the config in a
-  scratch directory): `/hlaska` → `/hlaska/` redirect, map, first-run admin
+  :8096 that strips `/lunetka` (LuNetka on :8095, a copy of the config in a
+  scratch directory): `/lunetka` → `/lunetka/` redirect, map, first-run admin
   password, Settings, saving a change (title), config export (200,
   `Content-Disposition` attachment), device detail with history, reload on
-  `#/settings`, logout. All 17 requests went under `/hlaska/` and returned 200.
+  `#/settings`, logout. All 17 requests went under `/lunetka/` and returned 200.
 - The Dockerfile `CMD` line and healthcheck run through `sh` with
-  `HLASKA_PORT=8095`: uvicorn listened on 8095 as the exec'd process, the
+  `LUNETKA_PORT=8095`: uvicorn listened on 8095 as the exec'd process, the
   healthcheck passed, and failed (exit 1) for a wrong port.
 - pytest 164 passed (5 new); npm test 43 passed; check:i18n clean in all
   locales; build OK.
 
 **Not verified / limitations**
 - The Docker image was not built (Docker daemon not running here), so
-  `HLASKA_PORT` was not checked inside a real container; CI builds the image.
+  `LUNETKA_PORT` was not checked inside a real container; CI builds the image.
 - Caddy / Nginx Proxy Manager / Traefik / Tailscale Serve snippets are written
   from their docs, not run; nor on the user's TrueNAS.
-- Two Hlaska instances under different subpaths of one host share the cookie
+- Two LuNetka instances under different subpaths of one host share the cookie
   name (path `/`).
 
 ## 2026-12-13 21:36: Merge phase 4 (alerts) into main (`e62850d`)
@@ -1727,12 +1775,12 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 **What changed**
 - `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.
   The phase covers a menu-bar app with a bundled backend, data in
-  `~/Library/Application Support/Hlaska`, macOS local-network permission,
+  `~/Library/Application Support/LuNetka`, macOS local-network permission,
   the Tailscale CLI from Tailscale.app, a choice of who can see the map, and
   a signed, notarized `.dmg` with automatic updates.
 
 **Why**
-- The user wants Hlaska to be installable without GitHub, a terminal or
+- The user wants LuNetka to be installable without GitHub, a terminal or
   Docker, not only on TrueNAS. Docker and the TrueNAS app stay.
 - Signing and notarization need the Apple Developer Program (99 USD a year);
   without them macOS warns about or blocks the app.
@@ -1752,8 +1800,8 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 
 **Why**
 - The user wants an assistant for configuration, optimisation and monitoring.
-  Hlaska already holds the data it needs, so the plan builds on that.
-- Decisions recorded with it: the tool loop runs in the Hlaska backend, so
+  LuNetka already holds the data it needs, so the plan builds on that.
+- Decisions recorded with it: the tool loop runs in the LuNetka backend, so
   every change can wait for confirmation; it is off until the user enters an
   API key; whoever's key it is pays (a Claude Console account, not a claude.ai
   subscription); device names from discovery are untrusted input (prompt
@@ -1784,7 +1832,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   `{count}`) likely; it would show as raw text, so the check guards it.
 - Norwegian is bokmål, the written standard most people use; Chinese is
   Simplified (mainland). Traditional Chinese or nynorsk could be added later.
-- Brand names (Tailscale, Home Assistant, TrueNAS, Hlaska) stay untranslated.
+- Brand names (Tailscale, Home Assistant, TrueNAS, LuNetka) stay untranslated.
 
 **Verified**
 - `check:i18n`: 0 missing, 0 extra, 0 placeholder mismatches in all 11 locales.
@@ -1959,7 +2007,7 @@ dots inside the lines; Samsung TV, OFFICE-PC, GAMING-PC passive and full again o
 hover. On a copy of the config: "Done" with an empty entity stays open with
 the message, the entity field says HA is not configured.
 
-**Known limitations:** the user's Hlaska has no Home Assistant credentials yet
+**Known limitations:** the user's LuNetka has no Home Assistant credentials yet
 (Settings → Integrations), so the picker shows "not configured" until they are
 set. Existing devices keep their type; the Samsung TV and Apple TV have to be
 switched to TV by hand.
@@ -1998,7 +2046,7 @@ cheap, no per-frame script, re-measured lines just get new paths.
 links → 26 running animations, links to down devices (Samsung TV, offline
 tailnet PCs) have none, labels sit in the row gaps.
 
-**Known limitations:** the flow is decorative, not measured traffic (Hlaska has
+**Known limitations:** the flow is decorative, not measured traffic (LuNetka has
 no throughput data). Dots on blue cable lines are subtle.
 
 ## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (`7bafe40`)
@@ -2102,7 +2150,7 @@ know the new field (otherwise saving answers "Extra inputs are not permitted").
 Tailscale group with three or more children overflowed past the right edge
 and could not be reached. Done in a separate Claude session
 ("Fix topology map overflow on narrow screens"). The screenshot was added at the
-user's request so the README shows what Hlaska looks like.
+user's request so the README shows what LuNetka looks like.
 
 **Verified:** The session checked the map in the browser at mobile (375 px) and desktop width.
 pytest (102), `npm test` (14), `npm run check:i18n` and the build pass.
@@ -2181,7 +2229,7 @@ in the browser. Tests: 102 pytest, 14 node.
 - In Docker with the default bridge network, the LAN search sees nothing.
   `network_mode: host` is needed (noted in `docker-compose.yml`; to be solved in Phase 3).
 - On macOS a server started by an app without the "Local Network" permission finds only
-  a few devices (OS privacy feature, not a Hlaska bug).
+  a few devices (OS privacy feature, not a LuNetka bug).
 - Most devices have no reverse DNS name on a typical home router. mDNS names and an
   offline MAC-vendor table are listed as "later".
 
@@ -2204,11 +2252,11 @@ in the browser. Tests: 102 pytest, 14 node.
   otherwise `tailscale_error` with the last error.
 - Direct vs relay: `Relay` in the status JSON is the peer's **home DERP
   region and is always set**; a connection is direct only when `CurAddr` is
-  set. New reason `tailscale_self` for the machine Hlaska runs on.
+  set. New reason `tailscale_self` for the machine LuNetka runs on.
   `tailscale_relay` text: "online · no direct path now (relay {relay})".
 
 **Why:** The user pointed out that Tailscale **is** installed on their Mac, yet
-Hlaska reported it as missing. The App Store Tailscale app does not put the CLI on PATH.
+LuNetka reported it as missing. The App Store Tailscale app does not put the CLI on PATH.
 A follow-up request from another session asked to always try both PATH and full
 paths and fall back when one fails. Earlier code also wrongly reported every peer as
 "relay". Idle peers have no `CurAddr`, hence the cautious wording.
@@ -2229,8 +2277,8 @@ paths and fall back when one fails. Earlier code also wrongly reported every pee
 
   `lib/wizard.js` `buildConfig()` turns the answers into a v2 config.
 - **Auth** (`backend/auth.py`): scrypt hash in `data/auth.yaml` (mode 600),
-  HMAC-signed `hlaska_session` cookie (HttpOnly, SameSite=Strict, 30 days),
-  `X-Hlaska: 1` header required on mutating requests (CSRF), `LoginThrottle`
+  HMAC-signed `lunetka_session` cookie (HttpOnly, SameSite=Strict, 30 days),
+  `X-LuNetka: 1` header required on mutating requests (CSRF), `LoginThrottle`
   (5 failures → 60 s lock). Changing the password rotates the session key, which logs
   out other browsers. The map stays public and read-only.
 - **Admin API**: get or replace the config (validated, migrated, atomic save,
@@ -2246,7 +2294,7 @@ paths and fall back when one fails. Earlier code also wrongly reported every pee
 **Why and decisions:**
 - User's request: after start the user should see a UI to set up the
   topology and everything to monitor, with no YAML.
-- Password in the first wizard step: until it is set, whoever opens Hlaska first
+- Password in the first wizard step: until it is set, whoever opens LuNetka first
   creates it, so do the setup right after install (documented in README).
   Forgotten password: delete `data/auth.yaml`.
 - Dragging nodes between rows (from the original roadmap) was dropped: rows
@@ -2294,7 +2342,7 @@ phases 0–6. The README's Roadmap section points to it. The GitHub repository
 was switched to private for now.
 
 **Why:** The project was taken over as an MVP. The user wanted a clear goal and
-plan before further development. Also answered: Hlaska can become a TrueNAS
+plan before further development. Also answered: LuNetka can become a TrueNAS
 catalog app (community train, via a PR to `truenas/apps` once the repo is
 public; a Custom App until then). This is part of the roadmap.
 

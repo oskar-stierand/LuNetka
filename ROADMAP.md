@@ -1,4 +1,4 @@
-# Hlaska — cíl a roadmapa
+# LuNetka — cíl a roadmapa
 
 ## Cíl
 
@@ -50,7 +50,7 @@ Repo je zatím soukromé.
       router, switch / AP a důležitá zařízení → Tailscale → integrace →
       souhrn → uložit)
 - [x] **Heslo správce** v prvním kroku průvodce (scrypt, `data/auth.yaml`),
-      přihlášení přes HttpOnly cookie, ochrana proti CSRF (`X-Hlaska`
+      přihlášení přes HttpOnly cookie, ochrana proti CSRF (`X-LuNetka`
       hlavička + SameSite), omezení pokusů o přihlášení, změna hesla
       odhlásí ostatní prohlížeče. Mapa zůstává jen ke čtení pro všechny.
 - [x] API pro úpravy konfigurace (`/api/admin/*`)
@@ -81,33 +81,33 @@ Repo je zatím soukromé.
 
 ## Fáze 3: TrueNAS app
 
-- [x] Image publikovaný na GHCR (`ghcr.io/oskar-stierand/hlaska`, amd64 +
+- [x] Image publikovaný na GHCR (`ghcr.io/oskar-stierand/lunetka`, amd64 +
       arm64): tag `vX.Y.Z` → `X.Y.Z`, `X.Y`, `latest`; main → `edge`
       (`.github/workflows/release.yml`, nejdřív testy). Repo soukromé,
       balíček veřejný
 - [x] Ověřený YAML pro **Custom App** na vlastním TrueNASu (25.10.8):
       `deploy/truenas-custom-app.yaml`, návod „Install on TrueNAS“ v README
 - [x] Přístup k Tailscale: aplikace Tailscale sdílí socket přes „Tailscale
-      Socket Storage“ → Host Path, Hlaska ho má na `/var/run/tailscale` a čte
+      Socket Storage“ → Host Path, LuNetka ho má na `/var/run/tailscale` a čte
       stav přes LocalAPI (bez CLI v image). Bez sdíleného socketu jsou
       zařízení přes Tailscale „unknown“, zbytek funguje
 - [x] `/api/healthz` hlásí i stáří posledního měření a při zaseknutém měření
       (4 × interval, min. 120 s) vrací 503, takže kontejner je „unhealthy“
-- [x] Minimální instalační parametry: port (`HLASKA_PORT`, výchozí 8467),
+- [x] Minimální instalační parametry: port (`LUNETKA_PORT`, výchozí 8467),
       dataset pro `/data`, síť hostitele (výchozí, alternativa s mapováním
       portu v komentáři YAML); vše ostatní se nastaví v průvodci
-- [x] Port nastavitelný přes `HLASKA_PORT` (a `HLASKA_HOST`), výchozí 8467
+- [x] Port nastavitelný přes `LUNETKA_PORT` (a `LUNETKA_HOST`), výchozí 8467
       místo přeplněného 8080
-- [x] Funguje za reverzní proxy v podsložce (`https://proxy/hlaska/`) bez
+- [x] Funguje za reverzní proxy v podsložce (`https://proxy/lunetka/`) bez
       dalšího nastavení; návod pro Caddy, Nginx (Proxy Manager), Traefik a
       Tailscale Serve v README. TrueNAS aplikace podsložky samy neobsluhují,
-      podsložka tam znamená proxy aplikaci nebo Tailscale Serve před Hlaskou
+      podsložka tam znamená proxy aplikaci nebo Tailscale Serve před LuNetkou
 - [ ] Sekce „Aktualizace“ v README: na TrueNASu se nová verze stáhne
       restartem aplikace, jen když má YAML `pull_policy: always` (Docker
       jinak použije image z mezipaměti); jak ověřit verzi přes `/api/healthz`
 - [ ] Návod v README: Tailscale subnet router pro vzdálené lokality (např.
       add-on Tailscale v HA na chalupě nabídne 192.168.50.0/24, na TrueNASu
-      `--accept-routes`), aby Hlaska viděla zařízení tam přímo (ping, sken
+      `--accept-routes`), aby LuNetka viděla zařízení tam přímo (ping, sken
       sítě i portů) a ne jen přes entity HA
 
 ## Fáze 4: Upozornění
@@ -128,7 +128,7 @@ Repo je zatím soukromé.
 
 ## Fáze 6: AI asistent
 
-Volitelný asistent nad daty, která Hlaska už má (konfigurace, živé stavy,
+Volitelný asistent nad daty, která LuNetka už má (konfigurace, živé stavy,
 Tailscale, výsledky hledání, entity HA). Vypnutý, dokud ho uživatel sám
 nezapne a nezadá klíč k API.
 
@@ -150,14 +150,14 @@ nezapne a nezadá klíč k API.
 Rozhodnutí:
 
 - Backend (`backend/assistant.py`) s Anthropic Python SDK. Smyčku volání
-  nástrojů řídí Hlaska sama, aby šlo u každé změny čekat na potvrzení.
+  nástrojů řídí LuNetka sama, aby šlo u každé změny čekat na potvrzení.
 - Model si uživatel vybere v Integracích: **výchozí je vždy Claude Haiku 5.5**
   (nejlevnější), na výběr i Sonnet 5.5 a Opus 5.5. Haiku 5.5 i pro pravidelná
   shrnutí. Konfiguraci posílat jako cachovaný prefix.
 - Klíč k API v Integracích, jen na serveru, stejně jako token HA. Platí ten,
   čí klíč je zadaný (vlastní účet v Claude Console, předplacený kredit).
   Předplatné claude.ai se nepočítá. Po zveřejnění si každý zadá svůj klíč,
-  autor Hlasky nic neplatí.
+  autor LuNetky nic neplatí.
 - Soukromí: v UI jasně říct, co se odesílá (topologie, IP, jména zařízení).
 - Prompt injection: jména z hledání (SSDP, hostname) si nastaví kdokoli
   v síti. Předávat je modelu jako data, žádné libovolné příkazy, jen pevné
@@ -167,15 +167,15 @@ Rozhodnutí:
 
 ## Fáze 7: Aplikace pro macOS
 
-Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu Hlasku
+Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu LuNetku
 do Aplikací a spustím ji. Docker image a TrueNAS aplikace zůstávají.
 
-- [ ] Aplikace v menu baru (ikona Hlasky): stav sítě na první pohled,
+- [ ] Aplikace v menu baru (ikona LuNetky): stav sítě na první pohled,
       „Otevřít mapu“, „Spouštět po přihlášení“, ukončení. Mapa se otevře
       v okně aplikace nebo v prohlížeči.
-- [ ] Backend uvnitř aplikace: přibalený Python s Hlaskou (bez nutnosti
+- [ ] Backend uvnitř aplikace: přibalený Python s LuNetkou (bez nutnosti
       instalovat Python), spuštěný jako proces na pozadí na volném portu.
-- [ ] Data v `~/Library/Application Support/Hlaska` (konfigurace, tajné
+- [ ] Data v `~/Library/Application Support/LuNetka` (konfigurace, tajné
       klíče, později historie). Import ze stávající složky `data/`.
 - [ ] Oprávnění macOS: přístup k místní síti (hledání zařízení, ping)
       s vysvětlujícím textem; ověřit, že ping funguje bez roota.
@@ -192,13 +192,13 @@ nativnější aplikaci, Python méně kódu ve druhém jazyce.
 
 ## Fáze 8: Rychlost spojů
 
-Rychlost u propojek nemusím psát ručně. Hlaska ji zjistí sama a ukáže dvě
+Rychlost u propojek nemusím psát ručně. LuNetka ji zjistí sama a ukáže dvě
 věci: **kapacitu spoje** (domluvenou rychlost, jako ji ukazují Windows
 u síťovky) a **naměřenou propustnost**. Popisek pak může vypadat jako
 „1 Gbit · naměřeno 940 Mbit“. Ručně zadaná hodnota má vždy přednost,
 automatika jen doplní, co chybí.
 
-- [x] **Spoj Hlasky:** domluvená rychlost síťovky počítače, na kterém Hlaska
+- [x] **Spoj LuNetky:** domluvená rychlost síťovky počítače, na kterém LuNetka
       běží (macOS: `ifconfig` / `system_profiler` pro Wi-Fi vč. signálu;
       Linux: `/sys/class/net`, `iw`). V Dockeru se virtuální rozhraní
       nepoužije (jeho rychlost není skutečná).
@@ -207,7 +207,7 @@ automatika jen doplní, co chybí.
       fungují, ale rychlost WAN hlásí výchozích 8/4 Mbit (MiniUPnPd), takže se
       jako kapacita nepoužije.
 - [x] **„Změřit spojení“ v prohlížeči:** pár sekund stahování a odesílání mezi
-      prohlížečem a Hlaskou, výsledek se uloží k zařízení podle adresy
+      prohlížečem a LuNetkou, výsledek se uloží k zařízení podle adresy
       prohlížeče (měří celou cestu, tedy nejpomalejší spoj)
 - [x] **Odhad z pingu** (orientační, pro porovnání): z doby odezvy pingu
       různé velikosti, jen u zařízení hlídaných pingem, jednou za 30 minut.
@@ -215,7 +215,7 @@ automatika jen doplní, co chybí.
       Wi-Fi obvykle nic neukáže.
 - [x] TrueNAS: rychlost síťovky NASu přes API (jen když jsou zadané přístupové
       údaje; bridge / VLAN / LAGG se dohledají přes členy). Na skutečném
-      TrueNASu zatím neověřeno, klíč v Hlasce není.
+      TrueNASu zatím neověřeno, klíč v LuNetce není.
 - [x] Spravovatelné switche přes SNMP v2c: rychlost a provoz portů (u zařízení
       se zadá port switche, komunita v Integracích). Vlastní SNMP klient bez
       závislostí, ověřený proti net-snmp a falešnému switchi; skutečný
@@ -245,13 +245,13 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       a AP jako rozbočovače. Zobrazí se jako strom; zařízení jde odškrtnout,
       přejmenovat, změnit typ a „připojeno k“. Hotovou mapu pak doladím sám
 - [x] **Nové umístění stejně:** „+ Přidat umístění“ nabídne sken té sítě
-      (běží-li tam Hlaska, nebo přes Tailscale subnet router) a návrh stromu
+      (běží-li tam LuNetka, nebo přes Tailscale subnet router) a návrh stromu
 - [x] Další krok průvodce po skenu: „Máte Tailscale?“ se spárováním zařízení
       z tailnetu s nalezenými zařízeními přímo v průvodci (podle adresy v LAN,
       ze které se zařízení do Tailscale připojuje, názvu hostitele nebo jména);
       zbylá zařízení z tailnetu jde přidat zvlášť
-- [x] Varování při skenu sítě, kam Hlaska nevidí: sken běží na hostiteli
-      Hlasky (NAS), ne v prohlížeči. Když podsíť není místní ani dosažitelná
+- [x] Varování při skenu sítě, kam LuNetka nevidí: sken běží na hostiteli
+      LuNetky (NAS), ne v prohlížeči. Když podsíť není místní ani dosažitelná
       přes trasu (např. pracovní síť notebooku), říct to předem, místo
       prázdného výsledku bez vysvětlení
 - [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
@@ -284,15 +284,16 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 
 ## Fáze 9: Zveřejnění
 
-- [x] Nový název **Hlaska** (hláska = strážní věž na hradbách, která hlásí
-      nebezpečí) a nové logo: věž s cimbuřím a signálem (0.8.0)
-- [ ] Doména: koupit `hlaska.net` (případně i `hlaska.dev`), založit
-      organizaci `hlaska` na GitHubu, ověřit ochranné známky (ÚPV, EUIPO)
+- [x] Nový název **LuNetka**, zdrobnělina původního názvu, který je hojně
+      používaný a jeho domény jsou obsazené. Logo a vzhled zůstávají
+      (půlměsíc se sítí). Mezikrok „Hlaska“ (0.8.x) byl vrácen (0.9.0)
+- [ ] Doména: koupit `lunetka.com` (volné byly i .net, .io a .dev), založit
+      organizaci `lunetka` na GitHubu, ověřit ochranné známky (ÚPV, EUIPO)
 - [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
       osobní údaje (Tailscale IP, jména) z historie gitu
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [ ] Přepnout repo zpět na veřejné
-- [ ] Ikona aplikace v TrueNASu: logo Hlasky z webového UI
+- [ ] Ikona aplikace v TrueNASu: logo LuNetky z webového UI
       (`frontend/public/favicon.svg`) jako PNG/SVG v metadatech katalogové
       aplikace (`app.yaml` icon, screenshoty). Custom App z YAML vlastní ikonu
       nemá, ukazuje jen zástupnou. Zjištěno (krátce, 14. 12.): YAML Custom App
