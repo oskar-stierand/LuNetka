@@ -81,7 +81,32 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 ---
 
-## 2026-12-16 22:00: Version 0.9.1 (this commit, tag `v0.9.1`)
+## 2026-12-16 22:31: README screenshot shows LuNetka; GitHub avatar PNG (this commit)
+
+**What changed**
+- `docs/map-preview.webp` re-taken from the live map on the user's TrueNAS
+  (0.9.1, read-only view, English). The header now says "LuNetka" instead of
+  the old name. 2000×1040, the whole map with the Doma, Chalupa and Tailscale
+  groups.
+- README text under it quotes the speeds that are in the new picture
+  ("≈ 150 Mbit", "5 GHz · ≈ 59.1 Mbit").
+- `docs/brand/avatar-512.png`: the logo on the app's dark background with a
+  margin, for a GitHub profile or organisation picture. GitHub crops these
+  to a circle, and the transparent `logo-512.png` loses its light nodes on
+  white.
+
+**How the screenshot was taken**
+- Headless Chrome driven over the DevTools protocol with a throwaway
+  profile in the scratchpad:
+  - viewport 1920×1080 at device scale 1.0417, which gives 2000 px wide;
+  - `lunetka.lang` set to `en` in that profile's localStorage;
+  - wait 9 s for a status refresh, then crop the empty bottom.
+- The map is the public read-only view, so no login was involved.
+
+**Why**
+- The user noticed the README picture still showed the old name.
+
+## 2026-12-16 22:00: Version 0.9.1 (`71d4917`, tag `v0.9.1`)
 
 **What changed**
 - Version 0.9.1 in `frontend/package.json` and the lock. The examples in
