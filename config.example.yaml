@@ -132,7 +132,7 @@ nodes:
     type: hub
     name: Tapo H200
     parent: switch
-    link: {kind: cable, label: 1 Gbit}
+    link: {kind: cable, label: 100 Mbit}
     meta: "Smart home hub · mozek"
     fields: {Model: TP-Link Tapo H200, Role: "hub Tapo senzorů (integ. do HA)"}
 

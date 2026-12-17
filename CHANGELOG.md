@@ -79,6 +79,28 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
+
+## 2026-12-17 11:15: Tapo H200 link speed is 100 Mbit, not 1 Gbit (this commit)
+
+**What changed**
+- `config.example.yaml`: the `tapo-h200` node's `link` label changed from
+  `1 Gbit` to `100 Mbit`.
+
+**Why**
+- The Tapo H200 smart hub has a 10/100 Fast Ethernet port, not gigabit,
+  confirmed by TP-Link (community forum: "Tapo H200 has a 100M ethernet port").
+  The example map claimed 1 Gbit on the switch -> H200 link. Harmless in
+  practice (the hub carries only sensor state, a few kB/s), but the map should
+  state the real link speed.
+
+**Verified**
+- `config.example.yaml` still parses as YAML.
+- Example-config label only; no backend code, translations or frontend build
+  touched, so the full test suite was not run.
+
+**Limitations**
+- Only the shipped example; a user's own `config.yaml` or a scanned map is
+  unaffected.
 ---
 
 ## 2026-12-16 23:35: README screenshot with port sockets (this commit)
