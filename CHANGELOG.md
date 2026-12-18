@@ -80,7 +80,63 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-18 22:48: Device search asks Ubiquiti gear who it is (UDP 10001) (this commit)
+## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (this commit)
+
+**What changed**
+- `backend/discovery.py`: a seventh source for the LAN scan, built like the
+  UniFi probe (`98900e5`). Every live host gets TP-Link's discovery query on
+  UDP 20002, unicast: a bare 16-byte TDP header
+  (`02 00 00 01 00 00 00 00 00 00 00 00 46 3c b5 d3`, the query python-kasa
+  sent before it added an RSA key). The reply is a 16-byte header (version 2,
+  body length at bytes 4–5) and JSON with `device_type` (`SMART.TAPOPLUG`),
+  `device_model` (`P110(FR)`), `mac` (`78-8C-B5-…`) and `ip`.
+- The UDP send / resend / wait part of `unifi_probe` became `udp_query`, used
+  by both probes; `tplink_probe` + `parse_tplink_reply` are the TP-Link half.
+  Same bounds: 1.2 s per host with one resend, 64 hosts at a time, in the
+  details phase next to the port probe, nothing sent to hosts that did not
+  answer. When tests swap out `details` and give no `tplink`, nothing is probed.
+- In the scan result: name "Tapo P110 .4" (brand from the device type, model
+  without its region, last octet, as a home often has several identical plugs;
+  a UPnP friendlyName still wins), MAC, manufacturer "TP-Link", model
+  `P110(FR)`, type `other`, or `hub` for a `…HUB` device type ("Hub chytré
+  domácnosti"). Without this, the TP-Link MAC vendor would turn a plug into a
+  router / AP. A UniFi reply wins if a host somehow answers both.
+- No new codes or UI text (same result fields), so no locale changes.
+
+**Why**
+- On the cottage LAN (`192.168.50.0/24`, over a Tailscale subnet router) `.4`,
+  `.7` and `.13` were bare IPs with port 80. The user suspected Tapo plugs; the
+  probe confirmed three plugs: P110, P110M and P110 (all `SMART.TAPOPLUG`, `encrypt_type` TPAP).
+  The legacy Kasa protocol (XOR JSON on UDP 9999) was tried too and refused
+  by all three, so it is not implemented.
+- The device's own name (its nickname in the Tapo app) needs a login (KLAP /
+  TPAP), so the name is built from the model; the user renames on import.
+- No new "smart plug" device type: that touches the schema, icons and 12
+  locales, and is a separate decision.
+
+**Verified**
+- `tests/test_discovery.py`: the parser on a real 495-byte reply of the P110 at
+  `.4` (`tests/fixtures/tapo_p110.hex`; `device_id` and `owner`, an account
+  hash, zeroed with the same length so the header length stays right; the CRC
+  is stale and not checked), garbage, echoed query, cut JSON, non-object JSON,
+  `error_code` ≠ 0, wrong version, bad UTF-8, hub / Kasa / unknown brands, bad
+  MAC and IP; `tplink_probe` against a local UDP responder; `run_lan_scan`
+  filling in the identity, type `other`, asking only live hosts.
+- Real run: a LuNetka from this branch, scratch `DATA_DIR`, port 8593, scan of
+  `192.168.50.0/24` with gateway `.1`: done in 9.3 s; `.4` "Tapo P110 .4"
+  `78:8c:b5:00:00:04`, `.7` "Tapo P110M .7" `ec:75:0c:00:00:06`, `.13` "Tapo
+  P110 .13" `78:8c:b5:00:00:05`, all TP-Link, type `other`; the nanoHD at `.11`
+  unchanged.
+- pytest, `npm test`, `npm run check:i18n`, `npm run build`.
+
+**Limitations**
+- Older Kasa devices that answer only UDP 9999 are not asked (none on hand to
+  verify). Firmware that ignores the bare query and wants python-kasa's newer
+  RSA-key query would stay silent; these P110 / P110M answer the bare one.
+- No nickname, firmware or power data: those need the device login.
+
+
+## 2026-12-18 22:48: Device search asks Ubiquiti gear who it is (UDP 10001) (`98900e5`)
 
 **What changed**
 - `backend/discovery.py`: a sixth source for the LAN scan. Every live host

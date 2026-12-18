@@ -10,12 +10,15 @@ and dependency-free; nothing needs root):
   6. Ubiquiti discovery (UDP 10001, unicast to live hosts only): name, MAC and
      model of UniFi / airMAX gear, also across routed or Tailscale subnets where
      ARP gives no MAC
+  7. TP-Link discovery (UDP 20002, unicast to live hosts only): model, MAC and
+     kind of Tapo / Kasa smart devices (plugs, bulbs, hubs, cameras)
 No data leaves the local network (no MAC-vendor web lookups).
 """
 from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
 import os
 import re
 import socket
@@ -39,6 +42,8 @@ UNIFI_PORT = 10001
 UNIFI_CONCURRENCY = 64
 UNIFI_TIMEOUT = 1.2        # whole probe; the packet is sent twice within it
 UNIFI_PROBE = b"\x01\x00\x00\x00"  # discovery v1 request
+TPLINK_PORT = 20002
+TPLINK_PROBE = bytes.fromhex("020000010000000000000000463cb5d3")  # TDP v2 header, empty body
 
 # port → what it suggests (used for the type guess and shown as hints)
 PROBE_PORTS = {
@@ -388,7 +393,7 @@ def unifi_type(info: dict) -> str | None:
     return None
 
 
-class _UnifiProtocol(asyncio.DatagramProtocol):
+class _ReplyProtocol(asyncio.DatagramProtocol):
     def __init__(self):
         self.reply: asyncio.Future = asyncio.get_running_loop().create_future()
 
@@ -401,23 +406,23 @@ class _UnifiProtocol(asyncio.DatagramProtocol):
             self.reply.set_result(None)
 
 
-async def unifi_probe(ip: str, sem: asyncio.Semaphore | None = None,
-                      timeout: float = UNIFI_TIMEOUT, port: int = UNIFI_PORT) -> dict | None:
-    """Ask one host for its Ubiquiti identity; None when it does not answer."""
+async def udp_query(ip: str, port: int, payload: bytes, timeout: float,
+                    sem: asyncio.Semaphore | None = None) -> bytes | None:
+    """Send `payload` to ip:port (connected socket: only that host's reply counts),
+    resend once halfway through; the first reply, or None (timeout, port closed)."""
     async def run():
         loop = asyncio.get_running_loop()
         try:
-            transport, proto = await loop.create_datagram_endpoint(_UnifiProtocol, remote_addr=(ip, port))
+            transport, proto = await loop.create_datagram_endpoint(_ReplyProtocol, remote_addr=(ip, port))
         except OSError:
             return None
         try:
-            for attempt in range(2):  # UDP: one resend halfway through
-                transport.sendto(UNIFI_PROBE)
+            for _ in range(2):  # UDP: one resend halfway through
+                transport.sendto(payload)
                 try:
-                    data = await asyncio.wait_for(asyncio.shield(proto.reply), timeout / 2)
+                    return await asyncio.wait_for(asyncio.shield(proto.reply), timeout / 2)
                 except asyncio.TimeoutError:
                     continue
-                return parse_unifi_reply(data) if data else None
             return None
         finally:
             transport.close()
@@ -425,6 +430,73 @@ async def unifi_probe(ip: str, sem: asyncio.Semaphore | None = None,
         return await run()
     async with sem:
         return await run()
+
+
+async def unifi_probe(ip: str, sem: asyncio.Semaphore | None = None,
+                      timeout: float = UNIFI_TIMEOUT, port: int = UNIFI_PORT) -> dict | None:
+    """Ask one host for its Ubiquiti identity; None when it does not answer."""
+    data = await udp_query(ip, port, UNIFI_PROBE, timeout, sem)
+    return parse_unifi_reply(data) if data else None
+
+
+# ---------------------------------------------------------------- TP-Link (Tapo / Kasa) discovery
+# Tapo and newer Kasa devices answer a 16-byte TDP header on UDP 20002 (the query
+# python-kasa used before it added an RSA key) with a 16-byte header and JSON:
+# device_type (SMART.TAPOPLUG …), device_model ("P110(FR)"), mac ("78-8C-B5-…"),
+# ip. The device's own name (nickname) needs a login, so it is not here.
+# Seen on the user's cottage network: three P110 / P110M plugs that showed only
+# port 80 answered this over the Tailscale subnet router.
+TPLINK_MAX_JSON = 8 * 1024
+
+# device_type suffix → LuNetka type (no smart-plug type: plugs, bulbs, cameras → other)
+TPLINK_TYPES = {"HUB": "hub"}
+
+
+def parse_tplink_reply(data: bytes) -> dict | None:
+    """A TDP reply → {brand, kind, model, mac, ip}; None if it is not one."""
+    if len(data) < 16 or data[0] != 2:
+        return None
+    size = int.from_bytes(data[4:6], "big")
+    body = data[16:16 + size]
+    if not body or size > TPLINK_MAX_JSON or len(body) < size:
+        return None
+    try:
+        msg = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    res = msg.get("result") if isinstance(msg, dict) else None
+    if not isinstance(res, dict) or msg.get("error_code", 0) != 0:
+        return None
+    dtype = str(res.get("device_type") or "").upper()   # SMART.TAPOPLUG, IOT.SMARTPLUGSWITCH …
+    model = str(res.get("device_model") or "").strip()[:40]
+    if not dtype and not model:
+        return None
+    kind = dtype.rsplit(".", 1)[-1]                      # TAPOPLUG
+    brand = "Tapo" if "TAPO" in kind else "Kasa" if ("KASA" in kind or dtype.startswith("IOT.")) else None
+    mac = _norm_mac(str(res.get("mac") or "").replace("-", ":"))
+    ip = res.get("ip")
+    try:
+        ip = str(ipaddress.IPv4Address(ip))
+    except (ValueError, TypeError):
+        ip = None
+    family = next((t for suffix, t in TPLINK_TYPES.items() if kind.endswith(suffix)), None)
+    return {"brand": brand, "device_type": dtype or None, "model": model or None, "mac": mac, "ip": ip,
+            "type": family}
+
+
+def tplink_name(info: dict, ip: str) -> str:
+    """"Tapo P110 .4": the model without its region, plus the last octet, since a
+    home often has several identical plugs."""
+    base = re.sub(r"\(.*?\)$", "", info.get("model") or "").strip()
+    label = " ".join(x for x in (info.get("brand") or "TP-Link", base) if x)
+    return f"{label} .{ip.rsplit('.', 1)[-1]}"
+
+
+async def tplink_probe(ip: str, sem: asyncio.Semaphore | None = None,
+                       timeout: float = UNIFI_TIMEOUT, port: int = TPLINK_PORT) -> dict | None:
+    """Ask one host for its TP-Link smart-device identity; None when it does not answer."""
+    data = await udp_query(ip, port, TPLINK_PROBE, timeout, sem)
+    return parse_tplink_reply(data) if data else None
 
 
 # ---------------------------------------------------------------- per-host details
@@ -552,14 +624,18 @@ class ScanJob:
                 "seconds": round((self.finished or time.time()) - self.started, 1)}
 
 
-async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None, unifi=None) -> None:
+async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None, unifi=None,
+                       tplink=None) -> None:
     """Fill `job` in place. The steps can be swapped out (tests); with `details`
-    swapped out and no `unifi`, nothing is sent to the hosts."""
+    swapped out and no `unifi` / `tplink`, nothing is sent to the hosts."""
     ping = ping or (lambda ip: pollers._icmp_ping(ip, PING_TIMEOUT))
     arp = arp or read_arp_cache
     unifi_sem = asyncio.Semaphore(UNIFI_CONCURRENCY)
     if unifi is None and details is None:
         unifi = lambda ip: unifi_probe(ip, unifi_sem)  # noqa: E731
+    tplink_sem = asyncio.Semaphore(UNIFI_CONCURRENCY)
+    if tplink is None and details is None:
+        tplink = lambda ip: tplink_probe(ip, tplink_sem)  # noqa: E731
     try:
         net = parse_subnet(job.subnet)
         hosts = [str(h) for h in net.hosts()]
@@ -595,10 +671,12 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
 
         async def describe(ip: str):
             ubnt_call = unifi(ip) if unifi else no_unifi()
+            tp_call = tplink(ip) if tplink else no_unifi()
             if details:
-                (ports, hostname), ubnt = await asyncio.gather(details(ip), ubnt_call)
+                (ports, hostname), ubnt, tp = await asyncio.gather(details(ip), ubnt_call, tp_call)
             else:
-                ports, hostname, ubnt = await asyncio.gather(open_ports(ip, port_sem), reverse_dns(ip), ubnt_call)
+                ports, hostname, ubnt, tp = await asyncio.gather(
+                    open_ports(ip, port_sem), reverse_dns(ip), ubnt_call, tp_call)
             info = upnp.get(ip, {})
             mac = arp_table.get(ip)
             if ubnt:  # UniFi identity: fills in what ARP and UPnP did not give
@@ -607,10 +685,18 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                         "modelName": ubnt.get("model") or ubnt.get("short_model")} | \
                     {k: v for k, v in info.items() if v}
                 info = {k: v for k, v in info.items() if v}
-            vendor = oui.vendor(mac) or ("Ubiquiti" if ubnt else None)
+            if tp and not ubnt:  # Tapo / Kasa identity
+                mac = mac or tp.get("mac")
+                info = {"friendlyName": tplink_name(tp, ip), "manufacturer": "TP-Link",
+                        "modelName": tp.get("model")} | {k: v for k, v in info.items() if v}
+                info = {k: v for k, v in info.items() if v}
+            vendor = oui.vendor(mac) or ("Ubiquiti" if ubnt else "TP-Link" if tp else None)
             kind = guess_type(ip, ports, info, hostname, job.gateway, mac)
             if ubnt and ip != job.gateway:
                 kind = unifi_type(ubnt) or kind
+            elif tp and ip != job.gateway:
+                # the TP-Link vendor would otherwise say router/AP; a plug is not one
+                kind = tp.get("type") or "other"
             job.done += 1
             return {
                 "ip": ip,
@@ -674,4 +760,4 @@ def tailscale_devices(ts: pollers.TailscaleCache) -> list[dict]:
 __all__ = ["ScanJob", "SubnetError", "parse_subnet", "run_lan_scan", "suggest_subnets", "tailscale_devices",
            "subnet_reach", "parse_proc_route",
            "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description",
-           "parse_unifi_reply", "unifi_probe", "unifi_type"]
+           "parse_unifi_reply", "unifi_probe", "unifi_type", "parse_tplink_reply", "tplink_probe"]

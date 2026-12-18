@@ -491,3 +491,98 @@ def test_run_lan_scan_fills_in_unifi_identity():
     r = {x["ip"]: x for x in job.view()["results"]}["192.168.50.11"]
     assert (r["name"], r["mac"], r["vendor"], r["manufacturer"], r["model"], r["type"]) == (
         "Cabin AP nanoHD", "d0:21:f9:00:00:03", "Ubiquiti", "Ubiquiti", "UAP-nanoHD", "ap")
+
+
+# ------------------------------------------------------------------ TP-Link discovery (UDP 20002)
+# A real reply of a Tapo P110 plug on the user's cottage network, captured over the
+# Tailscale subnet router. device_id and owner (an account hash) are zeroed; the
+# header's CRC is therefore stale, which the parser does not check.
+P110 = bytes.fromhex((Path(__file__).parent / "fixtures" / "tapo_p110.hex").read_text().strip())
+
+
+def _tdp(body: bytes, version: int = 2) -> bytes:
+    return bytes([version, 0, 0, 1]) + len(body).to_bytes(2, "big") + b"\x02\x00" + b"\x00" * 8 + body
+
+
+def test_parse_tplink_reply_real_p110():
+    info = d.parse_tplink_reply(P110)
+    assert info == {"brand": "Tapo", "device_type": "SMART.TAPOPLUG", "model": "P110(FR)",
+                    "mac": "78:8c:b5:00:00:04", "ip": "192.168.50.4", "type": None}
+    assert d.tplink_name(info, "192.168.50.4") == "Tapo P110 .4"
+    assert b"88B8D7" not in P110  # the account hash stays out of the repo
+
+
+def test_parse_tplink_reply_rejects_garbage():
+    assert d.parse_tplink_reply(b"") is None
+    assert d.parse_tplink_reply(d.TPLINK_PROBE) is None                      # our own query echoed
+    assert d.parse_tplink_reply(P110[:40]) is None                           # JSON cut short
+    assert d.parse_tplink_reply(_tdp(b"not json")) is None
+    assert d.parse_tplink_reply(_tdp(b"[1, 2]")) is None
+    assert d.parse_tplink_reply(_tdp(b'{"error_code": -1, "result": {"device_model": "P110"}}')) is None
+    assert d.parse_tplink_reply(_tdp(b'{"result": {"ip": "1.2.3.4"}}')) is None  # no type, no model
+    assert d.parse_tplink_reply(_tdp(b'{"result": {"device_model": "P110"}}', version=1)) is None
+    assert d.parse_tplink_reply(_tdp(b"\xff\xfe{}")) is None
+
+
+def test_parse_tplink_reply_kinds_and_odd_values():
+    hub = d.parse_tplink_reply(_tdp(b'{"result": {"device_type": "SMART.TAPOHUB", "device_model": "H100(EU)",'
+                                    b' "mac": "zz", "ip": "nope"}, "error_code": 0}'))
+    assert (hub["brand"], hub["type"], hub["mac"], hub["ip"]) == ("Tapo", "hub", None, None)
+    kasa = d.parse_tplink_reply(_tdp(b'{"result": {"device_type": "SMART.KASAPLUG", "device_model": "KP125M(US)"}}'))
+    assert kasa["brand"] == "Kasa" and d.tplink_name(kasa, "10.0.0.9") == "Kasa KP125M .9"
+    other = d.parse_tplink_reply(_tdp(b'{"result": {"device_model": "X1"}}'))
+    assert other["brand"] is None and d.tplink_name(other, "10.0.0.2") == "TP-Link X1 .2"
+
+
+def test_tplink_probe_against_a_local_responder():
+    async def main():
+        loop = asyncio.get_running_loop()
+        got = []
+
+        class Responder(asyncio.DatagramProtocol):
+            def connection_made(self, t):
+                self.t = t
+
+            def datagram_received(self, data, addr):
+                got.append(data)
+                self.t.sendto(P110, addr)
+
+        t, _ = await loop.create_datagram_endpoint(Responder, local_addr=("127.0.0.1", 0))
+        try:
+            info = await d.tplink_probe("127.0.0.1", timeout=1, port=t.get_extra_info("sockname")[1])
+        finally:
+            t.close()
+        return info, got
+
+    info, got = asyncio.run(main())
+    assert got == [d.TPLINK_PROBE] and info["model"] == "P110(FR)"
+
+
+def test_run_lan_scan_fills_in_tapo_identity():
+    """Across a subnet router: no ARP, only port 80; the TDP reply gives name, MAC,
+    vendor and model, and the type stays `other` (not router/AP from the vendor)."""
+    asked = []
+
+    async def ping(ip):
+        return ip in ("192.168.50.1", "192.168.50.4"), 20.0
+
+    async def arp():
+        return {}
+
+    async def ssdp(client):
+        return {}
+
+    async def details(ip):
+        return [80], None
+
+    async def tplink(ip):
+        asked.append(ip)
+        return d.parse_tplink_reply(P110) if ip == "192.168.50.4" else None
+
+    job = d.ScanJob(subnet="192.168.50.0/24", gateway="192.168.50.1")
+    asyncio.run(d.run_lan_scan(job, ping=ping, arp=arp, ssdp=ssdp, details=details, tplink=tplink))
+    assert sorted(asked) == ["192.168.50.1", "192.168.50.4"]
+    r = {x["ip"]: x for x in job.view()["results"]}["192.168.50.4"]
+    assert (r["name"], r["mac"], r["manufacturer"], r["model"], r["type"]) == (
+        "Tapo P110 .4", "78:8c:b5:00:00:04", "TP-Link", "P110(FR)", "other")
+    assert r["vendor"]  # from the OUI table (TP-Link), or the TP-Link fallback
