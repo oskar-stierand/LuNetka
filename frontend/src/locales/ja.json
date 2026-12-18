@@ -697,7 +697,8 @@
     "key_hint": "console.anthropic.com で取得したご自身のキー（前払いクレジット。claude.ai のサブスクリプションは対象外）。キーは LuNetka サーバー上にのみ保存されます。",
     "privacy_long": "質問ごとに Anthropic に送信されるもの：設定（機器、その名前、IP アドレス、接続方法）と、アシスタントが読み取るライブ状態。機器名はネットワーク由来のため、指示ではなくデータとして扱われます。",
     "clear_key": "キーを削除",
-    "save": "AI 設定を保存"
+    "save": "AI 設定を保存",
+    "tool_get_review": "ネットワーク診断を読み込み中…"
   },
   "metrics": {
     "title": "Prometheus メトリクス",
@@ -712,5 +713,37 @@
     "sample": "prometheus.yml の例",
     "clear_token": "トークンを削除",
     "save": "保存"
+  },
+  "review": {
+    "open": "診断",
+    "title": "ネットワーク診断",
+    "intro": "LuNetka の固定ルールが、トポロジー、最新のチェック、過去 {days} 日間の履歴を確認しました。",
+    "checked": "最終チェック {time}。",
+    "refresh": "再チェック",
+    "loading": "チェック中…",
+    "error": "診断を読み込めませんでした。",
+    "empty_title": "問題なし",
+    "empty": "ルールによる問題は見つかりませんでした。ネットワークは良好です。",
+    "explain": "AI で説明",
+    "explain_hint": "AI がこれらの指摘を説明し、対処を提案します。新しい問題は探しません。",
+    "ai_prompt": "ネットワーク診断（get_review を呼び出して）を説明してください。各指摘の意味と対処法を、重要なものから簡潔に。",
+    "severity": {
+      "problem": "問題",
+      "warning": "警告",
+      "info": "ヒント"
+    },
+    "code": {
+      "single_point_of_failure": "{count} 台のデバイスが {name} に依存しています。これが故障すると、他の経路がないため全てオフラインになります。",
+      "wifi_stationary": "{name}（{type}）は Wi-Fi 接続です。据え置きのデバイスはケーブルの方が速く安定します。",
+      "wifi_stationary_parent": "{name}（{type}）は Wi-Fi 接続で、その先にさらに {count} 台が接続されています。ケーブルにすれば全てが速く安定します。",
+      "tailscale_relayed": "{name} は Tailscale にリレー（{relay}）経由で接続しており、直接ではないため遅くなります。多くは厳しい NAT や CGNAT、またはどちらかの側で送信 UDP をブロックするファイアウォールが原因です。",
+      "unmonitored": "チェックのないデバイス: {count}。LuNetka は動作しているか判断できません。設定でチェックを追加してください。",
+      "frequent_outages": "{name} は常時稼働のはずですが、過去 {days} 日間で到達できたのは {availability} % だけでした。",
+      "flapping": "{name} は過去 {days} 日間で {flaps} 回オフラインになり復帰しました（可用性 {availability} %）。ケーブル、省電力設定、電波を確認してください。",
+      "slow_link_label": "{name} のケーブルは {speed} でしかリンクしていませんが、ラベルは {expected} です。ケーブルとポート、またはデバイスが 100 Mbit のみ対応か確認してください。",
+      "slow_link_parent": "{name} は {parent} との間で {speed} しか出ていませんが、相手側の回線は {expected} です。その先の全てが遅くなります。",
+      "port_overflow": "{name} の LAN ポートは {ports} 個ですが、ケーブル接続のデバイスが {cables} 台あります（{over} 台が収まりません）。設定でポート数かトポロジーを修正してください。",
+      "site_away": "{site} は不明です。LuNetka はそのネットワーク内になく到達できません。その拠点に Tailscale サブネットルーターを置くと解決します（README: Remote sites over Tailscale）。"
+    }
   }
 }

@@ -141,9 +141,13 @@ nezapne a nezadá klíč k API.
 - [ ] Návrhy změn konfigurace: AI nic neukládá, změnu připraví jako neuložené
       změny v Nastavení a uživatel ji potvrdí. Také návrh typů a zapojení
       z výsledků hledání a srozumitelné vysvětlení chyb konfigurace.
-- [ ] Rozbor sítě na vyžádání: jediná místa selhání, zařízení na Wi-Fi, která
+- [x] Rozbor sítě na vyžádání: jediná místa selhání, zařízení na Wi-Fi, která
       patří na kabel, Tailscale přes relay (NAT, blokovaný UDP), nehlídaná
-      zařízení.
+      zařízení. Hotovo: pevná pravidla v `backend/review.py` (navíc časté
+      výpadky z historie, pomalé spojení proti popisku, přeplněné porty,
+      nedosažitelná lokalita), tlačítko „Rozbor“ na mapě pro správce, odkazy
+      na zařízení, „Vysvětlit pomocí AI“ (nástroj `get_review`). AI problémy
+      nehledá, jen vysvětluje.
 - [ ] Sledování v čase (až po fázích 4 a 5): týdenní shrnutí a vysvětlení
       opakovaných výpadků. Problémy hledají pravidla, AI je jen vysvětluje.
 

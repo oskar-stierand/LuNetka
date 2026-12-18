@@ -697,7 +697,8 @@
     "key_hint": "A saját kulcsod a console.anthropic.com oldalról (előre fizetett egyenleg; a claude.ai-előfizetés nem számít). A LuNetka szerverén marad.",
     "privacy_long": "Mit küld minden kérdéssel az Anthropicnak: a konfigurációt (eszközök, nevük, IP-címük, hogyan vannak bekötve) és az élő állapotokat, amelyeket az asszisztens elolvas. Az eszközök nevei a hálózatból származnak, és adatként kezeljük őket, soha nem utasításként.",
     "clear_key": "Kulcs eltávolítása",
-    "save": "AI-beállítások mentése"
+    "save": "AI-beállítások mentése",
+    "tool_get_review": "a hálózatelemzés olvasása…"
   },
   "metrics": {
     "title": "Prometheus-metrikák",
@@ -712,5 +713,37 @@
     "sample": "Minta prometheus.yml",
     "clear_token": "Token eltávolítása",
     "save": "Mentés"
+  },
+  "review": {
+    "open": "Elemzés",
+    "title": "Hálózatelemzés",
+    "intro": "A LuNetka rögzített szabályai átnézték a topológiát, az utolsó ellenőrzést és az elmúlt {days} nap előzményeit.",
+    "checked": "Utolsó ellenőrzés: {time}.",
+    "refresh": "Újraellenőrzés",
+    "loading": "Ellenőrzés…",
+    "error": "Az elemzést nem sikerült betölteni.",
+    "empty_title": "Nincs találat",
+    "empty": "A szabályok nem találtak problémát. A hálózat rendben van.",
+    "explain": "Magyarázat AI-val",
+    "explain_hint": "Az AI elmagyarázza ezeket a megállapításokat és javaslatot tesz; újakat nem keres.",
+    "ai_prompt": "Magyarázd el a hálózatelemzést (hívd meg a get_review eszközt): mit jelent az egyes megállapítás, és mit tehetek, a legfontosabbal kezdve. Röviden.",
+    "severity": {
+      "problem": "Problémák",
+      "warning": "Figyelmeztetések",
+      "info": "Tippek"
+    },
+    "code": {
+      "single_point_of_failure": "{count} eszköz függ ettől: {name}. Ha kiesik, mind offline lesz, mert nincs másik útvonal.",
+      "wifi_stationary": "{name} ({type}) Wi-Fin van. Egy helyben álló eszköz kábelen gyorsabb és stabilabb.",
+      "wifi_stationary_parent": "{name} ({type}) Wi-Fin van, és mögötte további {count} eszköz csatlakozik. Kábellel mind gyorsabb és stabilabb lenne.",
+      "tailscale_relayed": "{name} relayen ({relay}) keresztül éri el a Tailscale-t, nem közvetlenül, ami lassabb. Általában szigorú NAT vagy CGNAT, vagy egy tűzfal blokkolja a kimenő UDP-t az egyik oldalon.",
+      "unmonitored": "Ellenőrzés nélküli eszközök: {count}. A LuNetka nem tudja, működnek-e; a Beállításokban adhat hozzá ellenőrzést.",
+      "frequent_outages": "{name} állandóan működne, de az elmúlt {days} napban csak az idő {availability} %-ában volt elérhető.",
+      "flapping": "{name} az elmúlt {days} napban {flaps}× esett ki és jött vissza (elérhetőség {availability} %). Érdemes ellenőrizni a kábelt, az energiatakarékos módot vagy a jelet.",
+      "slow_link_label": "{name} kábele csak {speed} sebességet egyeztetett, a címkéje szerint {expected}. Ellenőrizze a kábelt és a portot, vagy hogy az eszköz csak 100 Mbitet tud-e.",
+      "slow_link_parent": "{name} csak {speed} sebességet egyeztetett a(z) {parent} felé, amelynek saját kapcsolata {expected}. Lelassít mindent, ami mögötte van.",
+      "port_overflow": "{name} eszköznek {ports} LAN portja van, de {cables} eszköz csatlakozik hozzá kábellel ({over} nem fér el). Javítsa a portszámot vagy a topológiát a Beállításokban.",
+      "site_away": "{site} ismeretlen: a LuNetka nincs a hálózatában, és nem éri el. Egy Tailscale subnet router azon a helyszínen megoldja (README: Remote sites over Tailscale)."
+    }
   }
 }

@@ -100,6 +100,13 @@ TrueNAS in it.
   5.5 is the default model (a question costs a fraction of a cent), Sonnet
   5.5 and Opus 5.5 can be picked. Each question sends the topology, IP
   addresses and device names to Anthropic.
+- **Network review** — the "Review" button (admin) runs fixed rules over the
+  topology, the last check and 7 days of history: single points of failure,
+  stationary devices on Wi-Fi, Tailscale over a relay, devices without a
+  check, frequent outages, cables slower than their label, more cables than
+  ports, sites LuNetka cannot reach. Each finding links to its devices. With
+  the AI assistant on, "Explain with AI" has it explain the findings and
+  suggest what to do; the rules find the problems, the AI only explains.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
 - **Single container**, `docker compose up`.
@@ -530,8 +537,8 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 
 See [ROADMAP.md](ROADMAP.md) (in Czech). Done: setup in the browser, device
 discovery, TrueNAS app, alerts, history, link speeds, open ports, the
-read-only AI assistant and Prometheus metrics. Next: the AI assistant
-proposing config changes and reviewing the network, a macOS app, and
+read-only AI assistant, the network review and Prometheus metrics. Next: the
+AI assistant proposing config changes, a macOS app, and
 publishing (a TrueNAS catalog app).
 
 ## Contributing

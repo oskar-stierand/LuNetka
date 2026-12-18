@@ -697,7 +697,8 @@
     "key_hint": "Your own key from console.anthropic.com (prepaid credit; a claude.ai subscription does not count). It stays on the LuNetka server.",
     "privacy_long": "What is sent to Anthropic with each question: the configuration (devices, their names, IP addresses, how they are connected) and the live states the assistant reads. Device names come from the network and are treated as data, never as instructions.",
     "clear_key": "Remove key",
-    "save": "Save AI settings"
+    "save": "Save AI settings",
+    "tool_get_review": "reading the network review…"
   },
   "metrics": {
     "title": "Prometheus metrics",
@@ -712,5 +713,37 @@
     "sample": "Sample prometheus.yml",
     "clear_token": "Remove token",
     "save": "Save"
+  },
+  "review": {
+    "open": "Review",
+    "title": "Network review",
+    "intro": "LuNetka's fixed rules checked the topology, the last check and the last {days} days of history.",
+    "checked": "Last check at {time}.",
+    "refresh": "Check again",
+    "loading": "Checking…",
+    "error": "The review could not be loaded.",
+    "empty_title": "Nothing found",
+    "empty": "The rules found no problems. Your network looks good.",
+    "explain": "Explain with AI",
+    "explain_hint": "The AI explains these findings and suggests what to do; it does not look for new ones.",
+    "ai_prompt": "Explain the network review (call get_review): what each finding means and what I can do about it, most important first. Keep it short.",
+    "severity": {
+      "problem": "Problems",
+      "warning": "Warnings",
+      "info": "Tips"
+    },
+    "code": {
+      "single_point_of_failure": "{count} devices depend on {name}. If it fails, all of them go offline, as there is no other path.",
+      "wifi_stationary": "{name} ({type}) is on Wi-Fi. A device that stays in one place is faster and steadier on a cable.",
+      "wifi_stationary_parent": "{name} ({type}) is on Wi-Fi and {count} more devices are connected behind it. A cable would make all of them faster and steadier.",
+      "tailscale_relayed": "{name} reaches Tailscale over a relay ({relay}), not directly, which is slower. Usually strict NAT or CGNAT, or a firewall blocking outgoing UDP on one side.",
+      "unmonitored": "Devices without any check: {count}. LuNetka cannot tell whether they work; add a check in Settings.",
+      "frequent_outages": "{name} should be on all the time, but was reachable only {availability} % of the last {days} days.",
+      "flapping": "{name} went offline and back {flaps}× in the last {days} days (available {availability} %). Check the cable, power saving or the signal.",
+      "slow_link_label": "The cable of {name} negotiated only {speed}, but its label says {expected}. Check the cable and the port, or whether the device only does 100 Mbit.",
+      "slow_link_parent": "{name} negotiated only {speed} to {parent}, whose own uplink has {expected}. It slows down everything behind it.",
+      "port_overflow": "{name} has {ports} LAN ports, but {cables} devices are connected to it by cable ({over} do not fit). Fix the port count or the topology in Settings.",
+      "site_away": "{site} is unknown: LuNetka is not in its network and cannot reach it. A Tailscale subnet router at that site fixes this (README: Remote sites over Tailscale)."
+    }
   }
 }

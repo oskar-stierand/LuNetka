@@ -697,7 +697,8 @@
     "key_hint": "Oma avaimesi osoitteesta console.anthropic.com (ennakkoon maksettu saldo; claude.ai-tilaus ei käy). Se pysyy LuNetka-palvelimella.",
     "privacy_long": "Mitä jokaisen kysymyksen mukana lähetetään Anthropicille: asetukset (laitteet, niiden nimet, IP-osoitteet, miten ne on kytketty) ja reaaliaikaiset tilat, jotka avustaja lukee. Laitteiden nimet tulevat verkosta, ja niitä käsitellään tietona, ei koskaan ohjeina.",
     "clear_key": "Poista avain",
-    "save": "Tallenna tekoälyasetukset"
+    "save": "Tallenna tekoälyasetukset",
+    "tool_get_review": "luetaan verkon katsausta…"
   },
   "metrics": {
     "title": "Prometheus-mittarit",
@@ -712,5 +713,37 @@
     "sample": "Esimerkki prometheus.yml",
     "clear_token": "Poista tunniste",
     "save": "Tallenna"
+  },
+  "review": {
+    "open": "Katsaus",
+    "title": "Verkon katsaus",
+    "intro": "LuNetka-sovelluksen kiinteät säännöt kävivät läpi topologian, viimeisimmän tarkistuksen ja viimeisten {days} päivän historian.",
+    "checked": "Viimeisin tarkistus klo {time}.",
+    "refresh": "Tarkista uudelleen",
+    "loading": "Tarkistetaan…",
+    "error": "Katsausta ei voitu ladata.",
+    "empty_title": "Ei löydöksiä",
+    "empty": "Säännöt eivät löytäneet ongelmia. Verkko näyttää hyvältä.",
+    "explain": "Selitä tekoälyllä",
+    "explain_hint": "Tekoäly selittää löydökset ja ehdottaa toimia; se ei etsi uusia.",
+    "ai_prompt": "Selitä verkon katsaus (kutsu get_review): mitä kukin löydös tarkoittaa ja mitä voin tehdä, tärkein ensin. Lyhyesti.",
+    "severity": {
+      "problem": "Ongelmat",
+      "warning": "Varoitukset",
+      "info": "Vinkit"
+    },
+    "code": {
+      "single_point_of_failure": "Laitteesta {name} riippuu {count} laitetta. Jos se vikaantuu, kaikki katkeavat, koska muuta reittiä ei ole.",
+      "wifi_stationary": "{name} ({type}) on Wi-Fi-yhteydellä. Paikallaan pysyvä laite on kaapelilla nopeampi ja vakaampi.",
+      "wifi_stationary_parent": "{name} ({type}) on Wi-Fi-yhteydellä, ja sen takana on vielä {count} laitetta. Kaapeli tekisi niistä kaikista nopeampia ja vakaampia.",
+      "tailscale_relayed": "{name} yhdistää Tailscaleen välityspalvelimen ({relay}) kautta eikä suoraan, mikä on hitaampaa. Syynä on yleensä tiukka NAT tai CGNAT tai palomuuri, joka estää lähtevän UDP:n toisella puolella.",
+      "unmonitored": "Laitteet ilman tarkistusta: {count}. LuNetka ei tiedä, toimivatko ne; lisää tarkistus Asetuksissa.",
+      "frequent_outages": "Laitteen {name} pitäisi olla aina päällä, mutta se oli tavoitettavissa vain {availability} % viimeisten {days} päivän ajasta.",
+      "flapping": "{name} katosi ja palasi {flaps}× viimeisten {days} päivän aikana (saatavuus {availability} %). Tarkista kaapeli, virransäästö tai signaali.",
+      "slow_link_label": "Laitteen {name} kaapeli neuvotteli vain {speed}, vaikka merkintä sanoo {expected}. Tarkista kaapeli ja portti tai tukeeko laite vain 100 Mbit.",
+      "slow_link_parent": "{name} neuvotteli vain {speed} kohti laitetta {parent}, jonka oma yhteys on {expected}. Se hidastaa kaikkea takanaan.",
+      "port_overflow": "Laitteessa {name} on {ports} LAN-porttia, mutta siihen on kytketty kaapelilla {cables} laitetta ({over} ei mahdu). Korjaa porttien määrä tai topologia Asetuksissa.",
+      "site_away": "{site}: tila tuntematon. LuNetka ei ole sen verkossa eikä tavoita sitä. Tailscale subnet router siinä paikassa korjaa tämän (README: Remote sites over Tailscale)."
+    }
   }
 }

@@ -697,7 +697,8 @@
     "key_hint": "Votre propre clé de console.anthropic.com (crédit prépayé ; un abonnement claude.ai ne compte pas). Elle reste sur le serveur LuNetka.",
     "privacy_long": "Ce qui est envoyé à Anthropic à chaque question : la configuration (appareils, leurs noms, adresses IP, leur raccordement) et les états en direct que l’assistant lit. Les noms des appareils viennent du réseau et sont traités comme des données, jamais comme des instructions.",
     "clear_key": "Supprimer la clé",
-    "save": "Enregistrer les réglages IA"
+    "save": "Enregistrer les réglages IA",
+    "tool_get_review": "lecture de l'analyse du réseau…"
   },
   "metrics": {
     "title": "Métriques Prometheus",
@@ -712,5 +713,37 @@
     "sample": "Exemple de prometheus.yml",
     "clear_token": "Supprimer le jeton",
     "save": "Enregistrer"
+  },
+  "review": {
+    "open": "Analyse",
+    "title": "Analyse du réseau",
+    "intro": "Les règles fixes de LuNetka ont examiné la topologie, la dernière vérification et l'historique des {days} derniers jours.",
+    "checked": "Dernière vérification à {time}.",
+    "refresh": "Vérifier à nouveau",
+    "loading": "Vérification…",
+    "error": "Impossible de charger l'analyse.",
+    "empty_title": "Rien trouvé",
+    "empty": "Les règles n'ont trouvé aucun problème. Votre réseau a l'air en bon état.",
+    "explain": "Expliquer avec l'IA",
+    "explain_hint": "L'IA explique ces constats et propose quoi faire ; elle n'en cherche pas de nouveaux.",
+    "ai_prompt": "Explique l'analyse du réseau (appelle get_review) : ce que signifie chaque constat et ce que je peux faire, le plus important d'abord. Reste bref.",
+    "severity": {
+      "problem": "Problèmes",
+      "warning": "Avertissements",
+      "info": "Conseils"
+    },
+    "code": {
+      "single_point_of_failure": "{count} appareils dépendent de {name}. S'il tombe en panne, tous sont hors ligne, faute d'autre chemin.",
+      "wifi_stationary": "{name} ({type}) est en Wi-Fi. Un appareil qui ne bouge pas est plus rapide et plus stable par câble.",
+      "wifi_stationary_parent": "{name} ({type}) est en Wi-Fi et {count} autres appareils sont branchés derrière. Un câble les rendrait tous plus rapides et plus stables.",
+      "tailscale_relayed": "{name} rejoint Tailscale via un relais ({relay}), pas en direct, ce qui est plus lent. Souvent un NAT strict ou un CGNAT, ou un pare-feu qui bloque l'UDP sortant d'un côté.",
+      "unmonitored": "Appareils sans aucune vérification : {count}. LuNetka ne peut pas savoir s'ils fonctionnent ; ajoutez une vérification dans les Réglages.",
+      "frequent_outages": "{name} devrait être allumé en permanence, mais n'a été joignable que {availability} % des {days} derniers jours.",
+      "flapping": "{name} a été hors ligne puis de retour {flaps}× ces {days} derniers jours (disponible {availability} %). Vérifiez le câble, l'économie d'énergie ou le signal.",
+      "slow_link_label": "Le câble de {name} n'a négocié que {speed}, alors que son étiquette indique {expected}. Vérifiez le câble et le port, ou si l'appareil ne fait que 100 Mbit.",
+      "slow_link_parent": "{name} n'a négocié que {speed} avec {parent}, dont la propre liaison a {expected}. Il ralentit tout ce qui se trouve derrière.",
+      "port_overflow": "{name} a {ports} ports LAN, mais {cables} appareils y sont branchés par câble ({over} en trop). Corrigez le nombre de ports ou la topologie dans les Réglages.",
+      "site_away": "{site} est inconnu : LuNetka n'est pas sur son réseau et ne peut pas l'atteindre. Un subnet router Tailscale sur ce site règle le problème (README : Remote sites over Tailscale)."
+    }
   }
 }
