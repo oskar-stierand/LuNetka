@@ -265,6 +265,11 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       broadcast) a z odpovědi vezme jméno, MAC, model a typ (UAP → Wi-Fi AP,
       USW → switch, UDM/UXG/USG → router). Funguje i přes Tailscale subnet
       router, kde ARP nedá MAC (ověřeno na nanoHD na chalupě)
+- [x] **Tapo / Kasa zařízení stejně:** dotaz TP-Link discovery (UDP 20002,
+      přímo na adresu) vrátí model, MAC a druh zařízení, takže se z holé IP
+      stane „Tapo P110 .4“ (typ Jiné, hub chytré domácnosti jako hub).
+      Ověřeno na třech zásuvkách P110 / P110M na chalupě; jméno z aplikace
+      Tapo vyžaduje přihlášení, takže se nenačítá
 
 ## Fáze 11: Otevřené porty
 
