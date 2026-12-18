@@ -61,7 +61,10 @@
     "ports_usage": "{used} i bruk · {free} ledige (av {total})",
     "ports_wan": "WAN",
     "port_free": "ledig",
-    "ports_over": "Ingen ledig port"
+    "ports_over": "Ingen ledig port",
+    "socket": "Port",
+    "socket_on": "port {n} på {name}",
+    "socket_uplink": "opplink"
   },
   "history": {
     "title": "Historikk",
@@ -203,7 +206,11 @@
     "port_scan_failed": "Portskanningen mislyktes.",
     "subnet_unreachable": "LuNetka kjører på {host} og ser ikke {subnet}: det er ikke et av dens egne nettverk, og ingen rute fører dit (for eksempel gjennom Tailscale). Skanningen kjører på den serveren, ikke i nettleseren din, så den finner mest sannsynlig ingenting. Hvis ruteren din ruter til det nettverket, kan du likevel prøve.",
     "ports_wrong_type": "Enhet «{node}»: bare en ruter, svitsj eller et tilgangspunkt kan ha et antall porter.",
-    "ports_wan_router_only": "Enhet «{node}»: bare en ruter har WAN-porter."
+    "ports_wan_router_only": "Enhet «{node}»: bare en ruter har WAN-porter.",
+    "socket_not_cable": "Enhet «{node}»: et portnummer kan bare angis for en kabeltilkobling.",
+    "socket_without_ports": "Enhet «{node}»: {parent} har ikke noe antall porter, så det er ingen port å velge.",
+    "socket_out_of_range": "Enhet «{node}»: {parent} har {max} porter, så port {socket} finnes ikke.",
+    "socket_taken": "Enhet «{node}»: port {socket} på {parent} er allerede tatt av {other}."
   },
   "common": {
     "back": "Tilbake",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Slett sted og enheter ({count})",
     "ports_lan": "LAN-porter",
     "ports_wan": "WAN-porter",
-    "ports_hint": "Tegnes som kontakter på enhetens kort i kartet. Enheter koblet til med kabel fyller dem i rekkefølge; på en svitsj eller et tilgangspunkt tar kabelen til overordnet enhet port 1, på en ruter WAN-porten. La stå tomt for ingen kontakter."
+    "ports_hint": "Tegnes som kontakter på enhetens kort i kartet. Enheter koblet til med kabel fyller dem i rekkefølge, med mindre en port er valgt på enheten; på en svitsj eller et tilgangspunkt tar kabelen til overordnet enhet den laveste ledige porten (port 1), på en ruter WAN-porten. La stå tomt for ingen kontakter.",
+    "link_socket": "Port på {name}",
+    "link_socket_auto": "Automatisk (neste ledige port)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (nå {name})",
+    "link_socket_hint": "Porten kabelen står i. En enhet som står der automatisk nå, flyttes til neste ledige port."
   },
   "discover": {
     "find": "Finn enheter i nettverket",

@@ -153,7 +153,7 @@
     return {
       ...structuredClone($state.snapshot(n)),
       parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '',
-      link: { kind: n.link?.kind || 'cable', label: n.link?.label || '', port: n.link?.port || '' },
+      link: { kind: n.link?.kind || 'cable', label: n.link?.label || '', port: n.link?.port || '', socket: n.link?.socket ?? '' },
       monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
       ports: { lan: n.ports?.lan ?? '', wan: n.ports?.wan ?? '' },
     };

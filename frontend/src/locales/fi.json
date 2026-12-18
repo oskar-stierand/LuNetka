@@ -61,7 +61,10 @@
     "ports_usage": "{used} käytössä · {free} vapaana ({total}:stä)",
     "ports_wan": "WAN",
     "port_free": "vapaa",
-    "ports_over": "Ei vapaata porttia"
+    "ports_over": "Ei vapaata porttia",
+    "socket": "Portti",
+    "socket_on": "portti {n} laitteessa {name}",
+    "socket_uplink": "ylävirtayhteys"
   },
   "history": {
     "title": "Historia",
@@ -203,7 +206,11 @@
     "port_scan_failed": "Porttiskannaus epäonnistui.",
     "subnet_unreachable": "LuNetka toimii laitteessa {host} eikä näe verkkoa {subnet}: se ei ole sen oma verkko eikä sinne johda reittiä (esimerkiksi Tailscalen kautta). Haku toimii tällä palvelimella, ei selaimessasi, joten se ei todennäköisesti löydä mitään. Jos reitittimesi reitittää tuohon verkkoon, voit silti kokeilla.",
     "ports_wrong_type": "Laite ”{node}”: porttimäärä voi olla vain reitittimellä, kytkimellä tai tukiasemalla.",
-    "ports_wan_router_only": "Laite ”{node}”: WAN-portteja on vain reitittimellä."
+    "ports_wan_router_only": "Laite ”{node}”: WAN-portteja on vain reitittimellä.",
+    "socket_not_cable": "Laite ”{node}”: porttinumeron voi antaa vain kaapeliyhteydelle.",
+    "socket_without_ports": "Laite ”{node}”: laitteelle {parent} ei ole annettu porttien määrää, joten porttinumeroa ei voi valita.",
+    "socket_out_of_range": "Laite ”{node}”: laitteessa {parent} on {max} porttia, joten porttia {socket} ei ole.",
+    "socket_taken": "Laite ”{node}”: portti {socket} laitteessa {parent} on jo laitteen {other} käytössä."
   },
   "common": {
     "back": "Takaisin",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Poista sijainti ja laitteet ({count})",
     "ports_lan": "LAN-portit",
     "ports_wan": "WAN-portit",
-    "ports_hint": "Piirretään liitäntöinä laitteen korttiin kartalla. Kaapelilla liitetyt laitteet täyttävät ne järjestyksessä; kytkimessä tai tukiasemassa kaapeli ylempään laitteeseen vie portin 1, reitittimessä WAN-portin. Jätä tyhjäksi, jos et halua liitäntöjä."
+    "ports_hint": "Piirretään liitäntöinä laitteen korttiin kartalla. Kaapelilla kytketyt laitteet täyttävät ne järjestyksessä, ellei laitteelle ole valittu porttia; kytkimessä tai tukiasemassa kaapeli ylempään laitteeseen vie alimman vapaan portin (portin 1), reitittimessä WAN-portin. Jätä tyhjäksi, jos liitäntöjä ei tarvita.",
+    "link_socket": "Portti laitteessa {name}",
+    "link_socket_auto": "Automaattinen (seuraava vapaa portti)",
+    "link_socket_n": "Portti {n}",
+    "link_socket_now": "Portti {n} (nyt {name})",
+    "link_socket_hint": "Portti, johon kaapeli on kytketty. Laite, joka on siinä nyt automaattisesti, siirtyy seuraavaan vapaaseen porttiin."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",

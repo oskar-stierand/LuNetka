@@ -1,7 +1,7 @@
 <script>
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES } from '../../lib/sockets.js';
+  import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, socketChoices } from '../../lib/sockets.js';
   import { cleanMonitor, defaultParent, descendants, monitorProblem, siteOf } from '../../lib/editing.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -33,6 +33,16 @@
   const hasChildren = $derived(nodes.some((n) => n.parent === node.id));
   // where the switch port of this link is read over SNMP: on the parent, or on this device
   const snmpSide = $derived(nodes.find((n) => n.id === node.parent)?.snmp ? 'parent' : node.snmp ? 'self' : null);
+  // "Port on <parent>": a cable into a parent with a port count can be pinned to one of
+  // its LAN ports (link.socket); empty = the next free port, as before
+  const parentNode = $derived(nodes.find((n) => n.id === node.parent) || null);
+  const sockets = $derived((node.link?.kind || 'cable') === 'cable' ? socketChoices(parentNode, nodes, node.id) : []);
+  const nameIn = (id) => nodes.find((n) => n.id === id)?.name || id;
+  // a pin that no longer fits (other parent, Wi-Fi, port taken) goes back to automatic
+  $effect(() => {
+    const cur = Number(node.link?.socket);
+    if (node.link && node.link.socket !== '' && node.link.socket != null && !sockets.some((c) => c.n === cur)) node.link.socket = '';
+  });
   const testNode = $derived({ name: node.name || node.id, address: node.address, monitor: cleanMonitor($state.snapshot(node.monitor)) });
 </script>
 
@@ -71,6 +81,16 @@
         <input class="input" bind:value={node.link.label} placeholder="1 Gbit" />
         <small>{t('settings.link_label_hint')}</small></label>
     </div>
+    {#if sockets.length}
+      <label class="field"><span>{t('settings.link_socket', { name: parentNode?.name || '' })}</span>
+        <select class="input" bind:value={node.link.socket}>
+          <option value="">{t('settings.link_socket_auto')}</option>
+          {#each sockets as c (c.n)}
+            <option value={c.n}>{c.by ? t('settings.link_socket_now', { n: c.n, name: nameIn(c.by) }) : t('settings.link_socket_n', { n: c.n })}</option>
+          {/each}
+        </select>
+        <small>{t('settings.link_socket_hint')}</small></label>
+    {/if}
     {#if snmpSide}
       <label class="field"><span>{t('settings.link_port')}</span>
         <input class="input" bind:value={node.link.port} placeholder="Gi1/0/5" />

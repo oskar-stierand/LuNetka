@@ -61,7 +61,10 @@
     "ports_usage": "{used} foglalt · {free} szabad (összesen {total})",
     "ports_wan": "WAN",
     "port_free": "szabad",
-    "ports_over": "Nincs szabad port"
+    "ports_over": "Nincs szabad port",
+    "socket": "Port",
+    "socket_on": "{n}. port ezen: {name}",
+    "socket_uplink": "uplink"
   },
   "history": {
     "title": "Előzmények",
@@ -203,7 +206,11 @@
     "port_scan_failed": "A portvizsgálat nem sikerült.",
     "subnet_unreachable": "A LuNetka a(z) {host} gépen fut, és nem látja a(z) {subnet} hálózatot: ez nem az egyik saját hálózata, és nem vezet oda útvonal (például Tailscale-en át). A keresés ezen a szerveren fut, nem a böngészőben, így valószínűleg semmit sem talál. Ha a routere útvonalat ad ebbe a hálózatba, azért megpróbálhatja.",
     "ports_wrong_type": "„{node}” eszköz: portszáma csak routernek, switchnek vagy hozzáférési pontnak lehet.",
-    "ports_wan_router_only": "„{node}” eszköz: WAN portja csak routernek van."
+    "ports_wan_router_only": "„{node}” eszköz: WAN portja csak routernek van.",
+    "socket_not_cable": "„{node}” eszköz: portszámot csak kábeles kapcsolatnál lehet megadni.",
+    "socket_without_ports": "„{node}” eszköz: {parent} esetében nincs megadva a portok száma, így nincs mit választani.",
+    "socket_out_of_range": "„{node}” eszköz: {parent} {max} portos, így nincs {socket}. port.",
+    "socket_taken": "„{node}” eszköz: {parent} {socket}. portját már {other} foglalja."
   },
   "common": {
     "back": "Vissza",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Hely és eszközök törlése ({count})",
     "ports_lan": "LAN portok",
     "ports_wan": "WAN portok",
-    "ports_hint": "A térképen az eszköz kártyáján aljzatként jelenik meg. A kábellel csatlakozó eszközök sorban foglalják el őket; switchen vagy hozzáférési ponton a szülőeszköz felé menő kábel az 1. portot foglalja, routeren a WAN portot. Hagyja üresen, ha nem kér aljzatokat."
+    "ports_hint": "Aljzatokként jelennek meg az eszköz kártyáján a térképen. A kábellel csatlakozó eszközök sorban foglalják el őket, hacsak nincs portszám választva az eszköznél; switchnél és hozzáférési pontnál a szülőeszköz felé menő kábel a legalacsonyabb szabad portot (az 1-est) foglalja, routernél a WAN-portot. Üresen hagyva nincsenek aljzatok.",
+    "link_socket": "Port ezen: {name}",
+    "link_socket_auto": "Automatikus (következő szabad port)",
+    "link_socket_n": "{n}. port",
+    "link_socket_now": "{n}. port (most: {name})",
+    "link_socket_hint": "A port, amelybe a kábel csatlakozik. Az az eszköz, amely most automatikusan ott van, a következő szabad portra kerül."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",

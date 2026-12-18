@@ -61,7 +61,10 @@
     "ports_usage": "{used} zajętych · {free} wolnych (z {total})",
     "ports_wan": "WAN",
     "port_free": "wolny",
-    "ports_over": "Brak wolnego portu"
+    "ports_over": "Brak wolnego portu",
+    "socket": "Port",
+    "socket_on": "port {n} w {name}",
+    "socket_uplink": "uplink"
   },
   "history": {
     "title": "Historia",
@@ -203,7 +206,11 @@
     "port_scan_failed": "Skanowanie portów nie powiodło się.",
     "subnet_unreachable": "LuNetka działa na {host} i nie widzi sieci {subnet}: to nie jest żadna z jej sieci i nie prowadzi tam żadna trasa (np. przez Tailscale). Skanowanie działa na tym serwerze, nie w Twojej przeglądarce, więc najpewniej nic nie znajdzie. Jeśli Twój router kieruje ruch do tej sieci, możesz mimo to spróbować.",
     "ports_wrong_type": "Urządzenie „{node}”: liczbę portów może mieć tylko router, switch lub punkt dostępowy.",
-    "ports_wan_router_only": "Urządzenie „{node}”: porty WAN ma tylko router."
+    "ports_wan_router_only": "Urządzenie „{node}”: porty WAN ma tylko router.",
+    "socket_not_cable": "Urządzenie „{node}”: numer portu można podać tylko przy połączeniu kablowym.",
+    "socket_without_ports": "Urządzenie „{node}”: {parent} nie ma podanej liczby portów, więc nie ma z czego wybrać.",
+    "socket_out_of_range": "Urządzenie „{node}”: {parent} ma {max} portów, więc port {socket} nie istnieje.",
+    "socket_taken": "Urządzenie „{node}”: port {socket} w {parent} zajmuje już {other}."
   },
   "common": {
     "back": "Wstecz",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Usuń lokalizację i urządzenia ({count})",
     "ports_lan": "Porty LAN",
     "ports_wan": "Porty WAN",
-    "ports_hint": "Rysowane jako gniazda na karcie urządzenia na mapie. Urządzenia podłączone kablem zajmują je po kolei; w switchu lub punkcie dostępowym kabel do urządzenia nadrzędnego zajmuje port 1, w routerze port WAN. Zostaw puste, aby nie pokazywać gniazd."
+    "ports_hint": "Rysowane jako gniazda na karcie urządzenia na mapie. Urządzenia podłączone kablem zajmują je po kolei, chyba że przy urządzeniu wybrano port; w switchu lub punkcie dostępowym kabel do urządzenia nadrzędnego zajmuje najniższy wolny port (port 1), w routerze port WAN. Puste = bez gniazd.",
+    "link_socket": "Port w {name}",
+    "link_socket_auto": "Automatycznie (następny wolny port)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (teraz {name})",
+    "link_socket_hint": "Port, do którego wpięty jest kabel. Urządzenie, które jest w nim teraz automatycznie, przejdzie na następny wolny port."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",

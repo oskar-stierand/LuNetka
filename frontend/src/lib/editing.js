@@ -1,6 +1,6 @@
 // Helpers for the settings editor (pure functions; tested with `npm test`).
 
-import { cleanPorts } from './sockets.js';
+import { cleanPorts, cleanSocket } from './sockets.js';
 
 export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas'];
 
@@ -61,6 +61,8 @@ export function cleanNode(n) {
     const link = { kind: n.link?.kind || 'cable' };
     if (n.link?.label?.trim()) link.label = n.link.label.trim();
     if (String(n.link?.port ?? '').trim()) link.port = String(n.link.port).trim();
+    const socket = cleanSocket(link.kind, n.link?.socket);
+    if (socket) link.socket = socket;
     out.link = link;
   } else {
     out.site = n.site;

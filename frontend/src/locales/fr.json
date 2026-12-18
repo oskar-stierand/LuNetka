@@ -61,7 +61,10 @@
     "ports_usage": "{used} occupés · {free} libres (sur {total})",
     "ports_wan": "WAN",
     "port_free": "libre",
-    "ports_over": "Aucun port libre"
+    "ports_over": "Aucun port libre",
+    "socket": "Port",
+    "socket_on": "port {n} sur {name}",
+    "socket_uplink": "liaison montante"
   },
   "history": {
     "title": "Historique",
@@ -203,7 +206,11 @@
     "port_scan_failed": "L'analyse des ports a échoué.",
     "subnet_unreachable": "LuNetka tourne sur {host} et ne voit pas {subnet} : ce n’est pas l’un de ses réseaux et aucune route n’y mène (par exemple via Tailscale). L’analyse s’exécute sur ce serveur, pas dans votre navigateur, elle ne trouvera donc probablement rien. Si votre routeur achemine vers ce réseau, vous pouvez quand même essayer.",
     "ports_wrong_type": "Appareil « {node} » : seul un routeur, un switch ou un point d'accès peut avoir un nombre de ports.",
-    "ports_wan_router_only": "Appareil « {node} » : seul un routeur a des ports WAN."
+    "ports_wan_router_only": "Appareil « {node} » : seul un routeur a des ports WAN.",
+    "socket_not_cable": "Appareil « {node} » : un numéro de port ne peut être indiqué que pour une connexion par câble.",
+    "socket_without_ports": "Appareil « {node} » : {parent} n’a pas de nombre de ports, il n’y a donc pas de port à choisir.",
+    "socket_out_of_range": "Appareil « {node} » : {parent} a {max} ports, le port {socket} n’existe donc pas.",
+    "socket_taken": "Appareil « {node} » : le port {socket} de {parent} est déjà occupé par {other}."
   },
   "common": {
     "back": "Retour",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Supprimer l’emplacement et les appareils ({count})",
     "ports_lan": "Ports LAN",
     "ports_wan": "Ports WAN",
-    "ports_hint": "Dessinés comme des prises sur la carte de l'appareil. Les appareils reliés par câble les occupent dans l'ordre ; sur un switch ou un point d'accès, le câble vers l'appareil parent prend le port 1, sur un routeur le port WAN. Laissez vide pour aucune prise."
+    "ports_hint": "Dessinés comme des prises sur la carte de l’appareil. Les appareils reliés par câble les occupent dans l’ordre, sauf si un port est choisi pour l’appareil ; sur un switch ou un point d’accès, le câble vers l’appareil parent occupe le plus petit port libre (le port 1), sur un routeur le port WAN. Laisser vide pour ne pas afficher de prises.",
+    "link_socket": "Port sur {name}",
+    "link_socket_auto": "Automatique (prochain port libre)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (actuellement {name})",
+    "link_socket_hint": "Le port où le câble est branché. Un appareil qui s’y trouve automatiquement passe au prochain port libre."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",

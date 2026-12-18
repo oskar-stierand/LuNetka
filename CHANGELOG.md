@@ -80,7 +80,79 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-18 21:43: README: Updating, and remote sites over a Tailscale subnet router (this commit)
+## 2026-12-18 21:48: Pin a cable device to a port number (d9998ce)
+
+**What changed**
+- Config: `link.socket` (int, 1..52), the LAN port of the parent this cable is
+  plugged into, e.g. `link: {kind: cable, label: 1 Gbit, socket: 5}`.
+  Omitted = automatic, as before.
+- `backend/schema.py`: new `Issue` codes `socket_not_cable`,
+  `socket_without_ports` (parent has no port count or is not a router / switch
+  / AP), `socket_out_of_range` (beyond `parent.ports.lan`) and `socket_taken`
+  (two children pinned to the same port; the later one in config order is
+  reported). Their params carry device **names**, not ids, since the message is
+  read next to the device form.
+- `backend/layout.py`: `assign_sockets(cfg)` computes every cable child's
+  socket with the same rules as the frontend; the children of a device are now
+  drawn in socket order (then overflow, then Wi-Fi), so lines into the sockets
+  do not cross.
+- `frontend/src/lib/sockets.js`: `portPlan` takes pins first (`lan[].pinned`),
+  then the uplink, then fills the rest in config order; overflow ("+N") is
+  unchanged. New `pinOf`, `socketOf`, `socketChoices` (form select) and
+  `cleanSocket` (form → config).
+- Settings device form: "Port on <parent>" select (cable link into a parent with
+  a port count only). Lists "Automatic", every port not pinned by another
+  device, and who sits in a port now ("Port 1 (now NE200)"). A pin that no longer
+  fits (other parent, Wi-Fi, port taken) resets to automatic.
+- Drawer: a device shows "port N on <parent>"; a device with a port count lists
+  which device is in which LAN port (uplink marked).
+- The `settings.ports_hint` text now mentions picking a port. All new strings in
+  all 12 locales.
+
+**Why / decisions**
+- `link.port` already exists: the SNMP interface name (`Gi1/0/5`, ifDescr or
+  ifIndex) used to read speed and traffic. Reusing it for a socket number would
+  mix two meanings (an ifIndex is often not the front-panel number), so the new
+  field is `socket`, the word the card code already uses (`data-sock`,
+  `sockets.js`). It sits on the child's link, next to `kind` and `label`,
+  because the cable is the child's; the parent keeps only its count
+  (`ports: {lan, wan}`).
+- Port 1 on a switch / AP: a child **may** pin it. The uplink then takes the
+  lowest port left after all pins (port 1 when nobody pinned it, so existing
+  maps look the same). Alternatives were forbidding port 1 (wrong for real
+  switches, whose uplink is often the last port) or a separate `uplink_socket`
+  setting on the switch (more config for a rare case). A router's uplink stays
+  in the WAN socket, so all its LAN ports are free for pins; a router without a
+  WAN port behaves like a switch.
+- The frontend treats an invalid pin as no pin instead of failing, so a map
+  never breaks on a half-edited config; the backend refuses to save it.
+
+**Verified**
+- `.venv/bin/pytest` (330 passed; 10 new tests for the schema codes,
+  `assign_sockets` and the draw order); `npm test` (95 passed, new tests for
+  pins, port 1 + uplink move, invalid pins, overflow, `socketChoices`,
+  `cleanSocket`, `cleanNode`); `npm run check:i18n`; `npm run build`.
+- Browser check on a scratch copy of the user's config (spare port, scratch
+  `DATA_DIR`) with port counts added (Archer AX10 4 + WAN, HP 1410 16G 16):
+  Home Assistant pinned to 5 and Tapo H200 to 12 in YAML, Apple TV to LAN 4
+  through the new Settings select (saved as `socket: 4`). At 1200 px and at
+  375 px (mobile) the line ends measured 0 px from the centres of Archer LAN 4,
+  HP 5, HP 12 and HP 1 (uplink); free sockets carry no line. Hover titles read
+  "Port 12: Tapo H200", "Port 7: volný". The drawer shows "port 12 na HP 1410
+  16G" and the HP's list (1 NE200 · uplink, 5, 12).
+
+**Limitations**
+- Lowering a parent's port count below a pinned port is refused on save
+  (`socket_out_of_range`); the form does not clear the pin for you.
+- No SNMP: the pins are what the user says, not read from the switch (still a
+  later Phase 12 item). `link.port` (SNMP) and `link.socket` are independent;
+  setting one does not fill the other.
+- The HP 1410 card still draws ports 1-8 in the bottom row and 9-16 on top, not
+  the odd / even layout of the real front panel.
+
+---
+
+## 2026-12-18 21:43: README: Updating, and remote sites over a Tailscale subnet router (999d453)
 
 **What changed** (`README.md`, `ROADMAP.md`)
 - New **Updating** section. It covers:
@@ -131,7 +203,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   documentation as of now. The user has not yet done the steps, so the guide
   is not proven end to end on this network.
 
-## 2026-12-17 11:15: Tapo H200 link speed is 100 Mbit, not 1 Gbit (this commit)
+## 2026-12-17 11:15: Tapo H200 link speed is 100 Mbit, not 1 Gbit (3305634)
 
 **What changed**
 - `config.example.yaml`: the `tapo-h200` node's `link` label changed from
@@ -154,7 +226,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   unaffected.
 ---
 
-## 2026-12-16 23:35: README screenshot with port sockets (this commit)
+## 2026-12-16 23:35: README screenshot with port sockets (8e4543c)
 
 **What changed**
 - `docs/screenshot-map.webp` replaced by `docs/map-ports.webp`, the user's
@@ -168,7 +240,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - The user finds it more representative now that port sockets exist (0.9.2).
 - A new file name, because GitHub and browsers cache images by URL.
 
-## 2026-12-16 23:21: Version 0.9.2 (this commit, tag `v0.9.2`)
+## 2026-12-16 23:21: Version 0.9.2 (eab826e, tag `v0.9.2`)
 
 **What changed**
 - Version 0.9.2 in `frontend/package.json` and the lock. The examples in

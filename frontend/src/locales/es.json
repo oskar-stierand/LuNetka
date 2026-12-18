@@ -61,7 +61,10 @@
     "ports_usage": "{used} ocupados · {free} libres (de {total})",
     "ports_wan": "WAN",
     "port_free": "libre",
-    "ports_over": "Sin puerto libre"
+    "ports_over": "Sin puerto libre",
+    "socket": "Puerto",
+    "socket_on": "puerto {n} en {name}",
+    "socket_uplink": "enlace superior"
   },
   "history": {
     "title": "Historial",
@@ -203,7 +206,11 @@
     "port_scan_failed": "El escaneo de puertos falló.",
     "subnet_unreachable": "LuNetka se ejecuta en {host} y no ve {subnet}: no es una de sus redes y ninguna ruta lleva allí (por ejemplo, a través de Tailscale). El escaneo se ejecuta en ese servidor, no en tu navegador, así que lo más probable es que no encuentre nada. Si tu router enruta hacia esa red, puedes intentarlo igualmente.",
     "ports_wrong_type": "Dispositivo «{node}»: solo un router, un switch o un punto de acceso pueden tener número de puertos.",
-    "ports_wan_router_only": "Dispositivo «{node}»: solo un router tiene puertos WAN."
+    "ports_wan_router_only": "Dispositivo «{node}»: solo un router tiene puertos WAN.",
+    "socket_not_cable": "Dispositivo «{node}»: el número de puerto solo se puede indicar en una conexión por cable.",
+    "socket_without_ports": "Dispositivo «{node}»: {parent} no tiene número de puertos, así que no hay puerto que elegir.",
+    "socket_out_of_range": "Dispositivo «{node}»: {parent} tiene {max} puertos, así que no existe el puerto {socket}.",
+    "socket_taken": "Dispositivo «{node}»: el puerto {socket} de {parent} ya lo ocupa {other}."
   },
   "common": {
     "back": "Atrás",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Eliminar ubicación y dispositivos ({count})",
     "ports_lan": "Puertos LAN",
     "ports_wan": "Puertos WAN",
-    "ports_hint": "Se dibujan como conectores en la tarjeta del dispositivo en el mapa. Los dispositivos conectados por cable los ocupan en orden; en un switch o punto de acceso el cable a su dispositivo superior ocupa el puerto 1, en un router el puerto WAN. Déjalo vacío para no mostrar conectores."
+    "ports_hint": "Se dibujan como tomas en la tarjeta del dispositivo en el mapa. Los dispositivos conectados por cable las ocupan en orden, salvo que se elija un puerto en el dispositivo; en un switch o punto de acceso el cable hacia su dispositivo superior ocupa el puerto libre más bajo (el puerto 1), en un router el puerto WAN. Déjalo vacío para no mostrar tomas.",
+    "link_socket": "Puerto en {name}",
+    "link_socket_auto": "Automático (siguiente puerto libre)",
+    "link_socket_n": "Puerto {n}",
+    "link_socket_now": "Puerto {n} (ahora {name})",
+    "link_socket_hint": "El puerto donde está enchufado el cable. Un dispositivo que esté ahí automáticamente pasa al siguiente puerto libre."
   },
   "discover": {
     "find": "Buscar dispositivos en la red",

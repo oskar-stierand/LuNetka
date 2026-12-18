@@ -61,7 +61,10 @@
     "ports_usage": "{used} obsazeno · {free} volno (z {total})",
     "ports_wan": "WAN",
     "port_free": "volný",
-    "ports_over": "Bez volného portu"
+    "ports_over": "Bez volného portu",
+    "socket": "Port",
+    "socket_on": "port {n} na {name}",
+    "socket_uplink": "uplink"
   },
   "history": {
     "title": "Historie",
@@ -203,7 +206,11 @@
     "port_scan_failed": "Sken portů selhal.",
     "subnet_unreachable": "LuNetka běží na {host} a do sítě {subnet} nevidí: není to její místní síť a nevede tam žádná trasa (např. přes Tailscale). Sken běží na tomto serveru, ne ve vašem prohlížeči, takže nejspíš nic nenajde. Pokud do té sítě vede trasa přes váš router, zkusit to můžete.",
     "ports_wrong_type": "Zařízení „{node}“: počet portů může mít jen router, switch nebo přístupový bod.",
-    "ports_wan_router_only": "Zařízení „{node}“: porty WAN má jen router."
+    "ports_wan_router_only": "Zařízení „{node}“: porty WAN má jen router.",
+    "socket_not_cable": "Zařízení „{node}“: číslo portu lze zadat jen u připojení kabelem.",
+    "socket_without_ports": "Zařízení „{node}“: {parent} nemá zadaný počet portů, takže není z čeho vybrat číslo portu.",
+    "socket_out_of_range": "Zařízení „{node}“: {parent} má {max} portů, port {socket} tedy neexistuje.",
+    "socket_taken": "Zařízení „{node}“: port {socket} na {parent} už zabírá {other}."
   },
   "common": {
     "back": "Zpět",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Smazat lokalitu i zařízení ({count})",
     "ports_lan": "LAN porty",
     "ports_wan": "WAN porty",
-    "ports_hint": "Na kartě zařízení v mapě se nakreslí jako zásuvky. Zařízení připojená kabelem je obsazují popořadě; u switche a přístupového bodu zabere kabel k nadřazenému zařízení port 1, u routeru port WAN. Prázdné = bez zásuvek."
+    "ports_hint": "Na kartě zařízení v mapě se nakreslí jako zásuvky. Zařízení připojená kabelem je obsazují popořadě, pokud u nich není vybraný port; u switche a přístupového bodu zabere kabel k nadřazenému zařízení nejnižší volný port (port 1), u routeru port WAN. Prázdné = bez zásuvek.",
+    "link_socket": "Port na {name}",
+    "link_socket_auto": "Automaticky (další volný port)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (teď {name})",
+    "link_socket_hint": "Port, do kterého vede kabel. Zařízení, které v něm teď je automaticky, se přesune na další volný port."
   },
   "discover": {
     "find": "Najít zařízení v síti",
