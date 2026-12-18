@@ -86,6 +86,7 @@ export const api = {
   ports: (id) => request('GET', `/api/admin/ports/${encodeURIComponent(id)}`),
   scanPorts: (id, mode) => request('POST', `/api/admin/ports/${encodeURIComponent(id)}`, { mode }),
   stopPorts: (id) => request('DELETE', `/api/admin/ports/${encodeURIComponent(id)}`),
+  review: () => request('GET', '/api/admin/review'),
   iperf3: (id) => request('POST', `/api/admin/iperf3/${encodeURIComponent(id)}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',

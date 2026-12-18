@@ -697,7 +697,8 @@
     "key_hint": "Twój własny klucz z console.anthropic.com (kredyt przedpłacony; subskrypcja claude.ai się nie liczy). Zostaje na serwerze LuNetka.",
     "privacy_long": "Co jest wysyłane do Anthropic z każdym pytaniem: konfiguracja (urządzenia, ich nazwy, adresy IP, sposób podłączenia) i stany na żywo, które czyta asystent. Nazwy urządzeń pochodzą z sieci i są traktowane jako dane, nigdy jako polecenia.",
     "clear_key": "Usuń klucz",
-    "save": "Zapisz ustawienia AI"
+    "save": "Zapisz ustawienia AI",
+    "tool_get_review": "czytam przegląd sieci…"
   },
   "metrics": {
     "title": "Metryki Prometheus",
@@ -712,5 +713,37 @@
     "sample": "Przykładowy prometheus.yml",
     "clear_token": "Usuń token",
     "save": "Zapisz"
+  },
+  "review": {
+    "open": "Przegląd",
+    "title": "Przegląd sieci",
+    "intro": "Stałe reguły LuNetka sprawdziły topologię, ostatni test i historię z ostatnich {days} dni.",
+    "checked": "Ostatni test o {time}.",
+    "refresh": "Sprawdź ponownie",
+    "loading": "Sprawdzanie…",
+    "error": "Nie udało się wczytać przeglądu.",
+    "empty_title": "Nic nie znaleziono",
+    "empty": "Reguły nie znalazły problemów. Sieć wygląda dobrze.",
+    "explain": "Wyjaśnij z AI",
+    "explain_hint": "AI wyjaśni te ustalenia i podpowie, co zrobić; nie szuka nowych.",
+    "ai_prompt": "Wyjaśnij przegląd sieci (wywołaj get_review): co oznacza każde ustalenie i co mogę zrobić, od najważniejszego. Krótko.",
+    "severity": {
+      "problem": "Problemy",
+      "warning": "Ostrzeżenia",
+      "info": "Wskazówki"
+    },
+    "code": {
+      "single_point_of_failure": "Od urządzenia {name} zależy urządzeń: {count}. Gdy przestanie działać, wszystkie będą offline, bo nie ma innej drogi.",
+      "wifi_stationary": "{name} ({type}) jest na Wi-Fi. Urządzenie, które stoi w jednym miejscu, jest szybsze i stabilniejsze na kablu.",
+      "wifi_stationary_parent": "{name} ({type}) jest na Wi-Fi, a za nim są podłączone kolejne urządzenia: {count}. Kabel przyspieszyłby i ustabilizował je wszystkie.",
+      "tailscale_relayed": "{name} łączy się z Tailscale przez relay ({relay}), nie bezpośrednio, co jest wolniejsze. Zwykle to restrykcyjny NAT lub CGNAT albo zapora blokująca wychodzące UDP po jednej stronie.",
+      "unmonitored": "Urządzenia bez żadnego testu: {count}. LuNetka nie wie, czy działają; dodaj test w Ustawieniach.",
+      "frequent_outages": "Urządzenie {name} powinno działać cały czas, ale w ostatnich {days} dniach było dostępne tylko {availability} % czasu.",
+      "flapping": "Urządzenie {name} w ostatnich {days} dniach {flaps}× znikało i wracało (dostępność {availability} %). Sprawdź kabel, oszczędzanie energii lub sygnał.",
+      "slow_link_label": "Kabel urządzenia {name} wynegocjował tylko {speed}, a etykieta mówi {expected}. Sprawdź kabel i port albo czy urządzenie obsługuje tylko 100 Mbit.",
+      "slow_link_parent": "Urządzenie {name} wynegocjowało tylko {speed} do {parent}, którego własne łącze ma {expected}. Spowalnia wszystko za sobą.",
+      "port_overflow": "{name} ma portów LAN: {ports}, ale kablem podłączono urządzeń: {cables} (nie mieści się: {over}). Popraw liczbę portów lub topologię w Ustawieniach.",
+      "site_away": "{site} ma stan nieznany: LuNetka nie jest w tej sieci i nie może jej osiągnąć. Pomoże subnet router Tailscale w tej lokalizacji (README: Remote sites over Tailscale)."
+    }
   }
 }

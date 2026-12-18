@@ -697,7 +697,8 @@
     "key_hint": "Din egen nøkkel fra console.anthropic.com (forhåndsbetalt kreditt; et claude.ai-abonnement teller ikke). Den blir på LuNetka-serveren.",
     "privacy_long": "Dette sendes til Anthropic med hvert spørsmål: konfigurasjonen (enheter, navnene deres, IP-adresser, hvordan de er koblet) og live-statusene assistenten leser. Enhetsnavn kommer fra nettverket og behandles som data, aldri som instruksjoner.",
     "clear_key": "Fjern nøkkel",
-    "save": "Lagre KI-innstillinger"
+    "save": "Lagre KI-innstillinger",
+    "tool_get_review": "leser nettverksgjennomgangen…"
   },
   "metrics": {
     "title": "Prometheus-målinger",
@@ -712,5 +713,37 @@
     "sample": "Eksempel på prometheus.yml",
     "clear_token": "Fjern token",
     "save": "Lagre"
+  },
+  "review": {
+    "open": "Gjennomgang",
+    "title": "Nettverksgjennomgang",
+    "intro": "De faste reglene i LuNetka har gått gjennom topologien, siste sjekk og historikken for de siste {days} dagene.",
+    "checked": "Siste sjekk kl. {time}.",
+    "refresh": "Sjekk på nytt",
+    "loading": "Sjekker…",
+    "error": "Kunne ikke laste gjennomgangen.",
+    "empty_title": "Ingenting funnet",
+    "empty": "Reglene fant ingen problemer. Nettverket ser bra ut.",
+    "explain": "Forklar med KI",
+    "explain_hint": "KI-en forklarer funnene og foreslår hva du kan gjøre; den leter ikke etter nye.",
+    "ai_prompt": "Forklar nettverksgjennomgangen (kall get_review): hva hvert funn betyr og hva jeg kan gjøre, det viktigste først. Hold det kort.",
+    "severity": {
+      "problem": "Problemer",
+      "warning": "Advarsler",
+      "info": "Tips"
+    },
+    "code": {
+      "single_point_of_failure": "{count} enheter er avhengige av {name}. Feiler den, går alle offline, for det finnes ingen annen vei.",
+      "wifi_stationary": "{name} ({type}) er på Wi-Fi. En enhet som står på ett sted, er raskere og stabilere med kabel.",
+      "wifi_stationary_parent": "{name} ({type}) er på Wi-Fi, og {count} enheter til er koblet bak den. En kabel ville gjort alle raskere og stabilere.",
+      "tailscale_relayed": "{name} når Tailscale via et relé ({relay}), ikke direkte, og det er tregere. Som regel streng NAT eller CGNAT, eller en brannmur som blokkerer utgående UDP på én side.",
+      "unmonitored": "Enheter uten noen sjekk: {count}. LuNetka kan ikke vite om de virker; legg til en sjekk i Innstillinger.",
+      "frequent_outages": "{name} skal alltid være på, men var bare tilgjengelig {availability} % av de siste {days} dagene.",
+      "flapping": "{name} gikk offline og kom tilbake {flaps}× de siste {days} dagene (tilgjengelig {availability} %). Sjekk kabelen, strømsparing eller signalet.",
+      "slow_link_label": "Kabelen til {name} forhandlet bare {speed}, men etiketten sier {expected}. Sjekk kabel og port, eller om enheten bare klarer 100 Mbit.",
+      "slow_link_parent": "{name} forhandlet bare {speed} mot {parent}, som selv har {expected}. Den bremser alt bak seg.",
+      "port_overflow": "{name} har {ports} LAN-porter, men {cables} enheter er koblet til med kabel ({over} får ikke plass). Rett portantallet eller topologien i Innstillinger.",
+      "site_away": "{site} er ukjent: LuNetka er ikke på nettverket der og når det ikke. En Tailscale subnet router på stedet løser det (README: Remote sites over Tailscale)."
+    }
   }
 }

@@ -80,6 +80,87 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-18 22:09: Network review on demand (this commit)
+
+**What changed**
+- `backend/review.py` (new): deterministic rules, each a pure function over the
+  config, the last poll (`Runtime.status`, incl. the Tailscale layer and link
+  speeds) and a history summary. Findings are
+  `{code, severity: problem|warning|info, nodes: [ids], params}`: codes, ids
+  and numbers only, never names or text. Rules and codes:
+  - `single_point_of_failure` (info): a router / switch / AP / modem with 3+
+    devices behind it and no extra cable / Wi-Fi link bypassing it. The site's
+    gateway (the device right under the internet node) is skipped.
+  - `wifi_stationary` (info; warning when devices hang behind it): NAS, server,
+    desktop, TV, streamer or Pi on Wi-Fi.
+  - `tailscale_relayed` (info): the device's own Tailscale check or its VPN
+    layer says `tailscale_relay`.
+  - `unmonitored` (info): one finding listing devices with no check (internet
+    and Tailscale group nodes excluded).
+  - `frequent_outages` (< 99 % warning, < 90 % problem) and `flapping` (≥ 6
+    down episodes, availability fine) over 7 days, at least 60 samples, only for
+    devices meant to be always on (not desktop, laptop, phone, TV, streamer).
+  - `slow_link_label` (warning): a cable negotiated ≤ half of the speed in its
+    label; `slow_link_parent` (warning): network gear without a label that
+    negotiated ≤ half of its parent's uplink. Measured / estimated throughput
+    is not used.
+  - `port_overflow` (warning): more cable children than LAN ports (the "+N"),
+    using `layout.assign_sockets`.
+  - `site_away` (warning): devices that are `away_from_site`.
+- `History.summary(days)`: online / down counts and down episodes per node from
+  the raw samples (a `lag()` window; unknown samples skipped).
+- `Runtime.review()` and the admin-only `GET /api/admin/review`
+  (`{checked_at, days, findings}`).
+- AI assistant: read-only tool `get_review`. It returns the findings plus
+  `names` / `sites` maps as data; the tool description carries an English
+  meaning of every code (model-facing, `review.CODE_MEANINGS`) and tells the
+  model to explain only what the rules reported.
+- UI: "◎ Review" header button for the logged-in admin opens a panel above the
+  map: findings grouped by severity, translated, each with its devices as
+  buttons that open the device drawer; refresh; a friendly "Nothing found"
+  state. "Explain with AI" (only when the assistant is on) opens the assistant
+  with a new chat and a prepared question in the UI language
+  (`AssistantPanel` got a `prompt` prop). `frontend/src/lib/review.js` turns
+  findings into keys and params (names by id, speeds, locale numbers).
+- New strings in all 12 locales (`review.*`, `assistant.tool_get_review`).
+- ROADMAP item ticked; README Features and Roadmap mention the review.
+
+**Why / decisions**
+- Rules find, AI explains (the roadmap's stance): the result is the same with
+  or without a key, testable, and a device named like an instruction cannot
+  add or hide a finding. Names stay out of params for the same reason.
+- Conservative thresholds, since a review that flags every router or a desktop
+  switched off at night gets ignored: the gateway is never a SPOF finding,
+  user-powered device types never get outage findings.
+- Slow links compare only the *negotiated* rate with the label the user typed
+  (the label wins, as on the map); a measured throughput is a path bottleneck
+  and would give false alarms. Without a label only network gear is compared
+  with its parent, because a 100 Mbit TV under a gigabit router is normal.
+- A header button instead of a Settings section: the findings link to devices
+  on the map, and the drawer is the map's.
+- `frequent_outages` text leaves out the episode count ("0 outages" read oddly
+  for a device that was down the whole time); it stays in params for the AI.
+
+**Verified**
+- `.venv/bin/pytest` 345 passed (15 new in `tests/test_review.py`: each rule
+  on a small fixture, `History.summary`, the endpoint's admin check, the AI
+  tool and the translations); `npm test` 99 passed (4 new);
+  `npm run check:i18n`; `npm run build`.
+- Browser check on a scratch copy of the user's config, history and
+  links.json (spare port 8611, no secrets read, a fake Anthropic client): 11
+  findings (2 problems, 2 warnings, 7 tips), device buttons open the drawer,
+  "Explain with AI" sends the Czech prompt, the fake model calls `get_review`
+  and gets all 11 findings. Desktop 1280 px and mobile 375 px (no horizontal
+  overflow); empty state on a second scratch config.
+
+**Limitations**
+- No redundancy beyond `links` is known (no STP / mesh), so a SPOF is judged
+  only on the config.
+- Outages use 7 days of raw history: a device fixed today (e.g. after adding a
+  subnet router) keeps its finding until the bad days age out.
+- The review is computed on request, not stored or alerted on; a weekly
+  summary is the later "Sledování v čase" item.
+
 ## 2026-12-18 21:54: Version 0.9.3 (this commit, tag `v0.9.3`)
 
 **What changed**

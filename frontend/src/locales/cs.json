@@ -697,7 +697,8 @@
     "key_hint": "Tvůj vlastní klíč z console.anthropic.com (předplacený kredit; předplatné claude.ai se nepočítá). Zůstává jen na serveru LuNetka.",
     "privacy_long": "Co se s každou otázkou posílá do Anthropicu: konfigurace (zařízení, jejich jména, IP adresy, jak jsou zapojená) a živé stavy, které si asistent přečte. Jména zařízení pocházejí ze sítě a berou se jako data, nikdy jako pokyny.",
     "clear_key": "Odebrat klíč",
-    "save": "Uložit nastavení AI"
+    "save": "Uložit nastavení AI",
+    "tool_get_review": "čtu rozbor sítě…"
   },
   "metrics": {
     "title": "Metriky pro Prometheus",
@@ -712,5 +713,37 @@
     "sample": "Ukázka prometheus.yml",
     "clear_token": "Odebrat token",
     "save": "Uložit"
+  },
+  "review": {
+    "open": "Rozbor",
+    "title": "Rozbor sítě",
+    "intro": "Pevná pravidla LuNetka prošla topologii, poslední kontrolu a historii za posledních {days} dní.",
+    "checked": "Poslední kontrola v {time}.",
+    "refresh": "Zkontrolovat znovu",
+    "loading": "Kontroluje se…",
+    "error": "Rozbor se nepodařilo načíst.",
+    "empty_title": "Nic nenalezeno",
+    "empty": "Pravidla nenašla žádný problém. Síť vypadá dobře.",
+    "explain": "Vysvětlit pomocí AI",
+    "explain_hint": "AI tato zjištění vysvětlí a navrhne, co s nimi; nové problémy nehledá.",
+    "ai_prompt": "Vysvětli rozbor sítě (zavolej get_review): co které zjištění znamená a co s ním můžu udělat, od nejdůležitějšího. Stručně.",
+    "severity": {
+      "problem": "Problémy",
+      "warning": "Upozornění",
+      "info": "Tipy"
+    },
+    "code": {
+      "single_point_of_failure": "Na zařízení {name} závisí {count} zařízení. Když vypadne, odpojí se všechna, jiná cesta neexistuje.",
+      "wifi_stationary": "{name} ({type}) je na Wi-Fi. Zařízení, které stojí na jednom místě, je na kabelu rychlejší a stabilnější.",
+      "wifi_stationary_parent": "{name} ({type}) je na Wi-Fi a za ním jsou připojena další zařízení: {count}. Kabel by zrychlil a zpevnil všechna.",
+      "tailscale_relayed": "{name} se do Tailscale připojuje přes relay ({relay}), ne napřímo, což je pomalejší. Obvykle za tím je přísný NAT či CGNAT nebo firewall blokující odchozí UDP na jedné straně.",
+      "unmonitored": "Zařízení bez jakékoli kontroly: {count}. LuNetka nepozná, jestli fungují; kontrolu lze přidat v Nastavení.",
+      "frequent_outages": "Zařízení {name} má běžet pořád, ale za posledních {days} dní bylo dostupné jen {availability} % času.",
+      "flapping": "Zařízení {name} za posledních {days} dní {flaps}× vypadlo a zase naskočilo (dostupnost {availability} %). Stojí za to zkontrolovat kabel, úsporný režim nebo signál.",
+      "slow_link_label": "Kabel k zařízení {name} se domluvil jen na {speed}, ale popisek říká {expected}. Stojí za to zkontrolovat kabel a port, případně zda zařízení neumí jen 100 Mbit.",
+      "slow_link_parent": "Zařízení {name} se se zařízením {parent} domluvilo jen na {speed}, ačkoli přípojka nad ním má {expected}. Brzdí vše, co je za ním.",
+      "port_overflow": "{name} má {ports} LAN portů, ale kabelem je k němu připojeno {cables} zařízení ({over} se nevejde). Počet portů nebo topologii lze opravit v Nastavení.",
+      "site_away": "Lokalita {site} je neznámá: LuNetka není v její síti a nedosáhne na ni. Pomůže Tailscale subnet router v té lokalitě (README: Remote sites over Tailscale)."
+    }
   }
 }

@@ -4,15 +4,17 @@
   // on a phone it covers the screen and App keeps only one panel open at a time.
   // The chat is kept in sessionStorage (this tab only); the server keeps the
   // conversation in memory and answers `assistant_expired` after a restart.
+  import { untrack } from 'svelte';
   import { api, ApiError } from '../lib/api.js';
   import { i18n, t } from '../lib/i18n.svelte.js';
   import { MODEL_NAMES, SUGGESTIONS, formatCost, renderMarkdown, toolLabel } from '../lib/assistant.js';
 
   /** open; node: the device in context (object) or null; nameOf(id); onclose;
    *  onback: phone only, return to the device detail this was opened from;
-   *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first */
+   *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first;
+   *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again) */
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
-    drawerOpen = false } = $props();
+    drawerOpen = false, prompt = null } = $props();
 
   const STORE = 'lunetka.assistant';
   const saved = (() => {
@@ -88,6 +90,27 @@
       await ask(text, false, t('assistant.restarted'));
     }
   }
+
+  // a prompt from outside (the network review): stop any answer, then a new chat
+  let lastPrompt = null;
+  let pending = $state(null);
+  $effect(() => {
+    if (!prompt || prompt.n === lastPrompt) return;
+    lastPrompt = prompt.n;
+    pending = prompt.text;
+    untrack(stop);
+  });
+  $effect(() => {
+    if (!open || !pending || busy) return;
+    const text = pending;
+    pending = null;
+    untrack(() => {
+      messages = [];
+      conversation = null;
+      model = null;
+      send(text);
+    });
+  });
 
   function stop() {
     controller?.abort();

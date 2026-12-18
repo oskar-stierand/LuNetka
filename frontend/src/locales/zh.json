@@ -697,7 +697,8 @@
     "key_hint": "你自己在 console.anthropic.com 获取的密钥（预付额度；claude.ai 订阅不适用）。密钥只保存在 LuNetka 服务器上。",
     "privacy_long": "每次提问发送给 Anthropic 的内容：配置（设备、名称、IP 地址、连接方式）以及助手读取的实时状态。设备名称来自网络，只作为数据处理，绝不作为指令。",
     "clear_key": "删除密钥",
-    "save": "保存 AI 设置"
+    "save": "保存 AI 设置",
+    "tool_get_review": "正在读取网络诊断…"
   },
   "metrics": {
     "title": "Prometheus 指标",
@@ -712,5 +713,37 @@
     "sample": "prometheus.yml 示例",
     "clear_token": "移除令牌",
     "save": "保存"
+  },
+  "review": {
+    "open": "诊断",
+    "title": "网络诊断",
+    "intro": "LuNetka 的固定规则检查了拓扑、最近一次检测以及过去 {days} 天的历史记录。",
+    "checked": "最近检测于 {time}。",
+    "refresh": "重新检查",
+    "loading": "正在检查…",
+    "error": "无法加载网络诊断。",
+    "empty_title": "未发现问题",
+    "empty": "规则没有发现任何问题，你的网络状况良好。",
+    "explain": "用 AI 解释",
+    "explain_hint": "AI 会解释这些发现并给出建议，但不会寻找新的问题。",
+    "ai_prompt": "请解释网络诊断（调用 get_review）：每项发现的含义以及我可以怎么做，从最重要的开始，简明扼要。",
+    "severity": {
+      "problem": "问题",
+      "warning": "警告",
+      "info": "提示"
+    },
+    "code": {
+      "single_point_of_failure": "{count} 台设备依赖 {name}。它一旦故障，由于没有其他路径，这些设备都会离线。",
+      "wifi_stationary": "{name}（{type}）通过 Wi-Fi 连接。固定位置的设备用网线会更快、更稳定。",
+      "wifi_stationary_parent": "{name}（{type}）通过 Wi-Fi 连接，后面还连着 {count} 台设备。换成网线能让它们都更快、更稳定。",
+      "tailscale_relayed": "{name} 通过中继（{relay}）而不是直连接入 Tailscale，速度较慢。通常是严格的 NAT 或 CGNAT，或某一端的防火墙阻止了出站 UDP。",
+      "unmonitored": "没有任何检测的设备：{count}。LuNetka 无法判断它们是否正常，请在设置中添加检测。",
+      "frequent_outages": "{name} 应该始终在线，但过去 {days} 天只有 {availability} % 的时间可达。",
+      "flapping": "{name} 在过去 {days} 天内离线又恢复了 {flaps} 次（可用率 {availability} %）。请检查网线、节能设置或信号。",
+      "slow_link_label": "{name} 的网线只协商到 {speed}，但标签写的是 {expected}。请检查网线和端口，或设备是否只支持 100 Mbit。",
+      "slow_link_parent": "{name} 到 {parent} 只协商到 {speed}，而对方自身的上行是 {expected}。它拖慢了后面的所有设备。",
+      "port_overflow": "{name} 有 {ports} 个 LAN 口，但有 {cables} 台设备用网线连接（{over} 台放不下）。请在设置中修正端口数或拓扑。",
+      "site_away": "{site} 状态未知：LuNetka 不在该网络中，也无法访问。在该地点设置 Tailscale 子网路由即可解决（README: Remote sites over Tailscale）。"
+    }
   }
 }

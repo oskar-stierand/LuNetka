@@ -15,6 +15,7 @@
   import { whoami } from './lib/speedtest.js';
   import SpeedTest from './components/SpeedTest.svelte';
   import AssistantPanel from './components/AssistantPanel.svelte';
+  import ReviewPanel from './components/ReviewPanel.svelte';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -34,6 +35,8 @@
   let aiOpen = $state(false);
   let aiNode = $state(null);
   let aiBack = $state(null);
+  let aiPrompt = $state(null); // {text, n}: a question the panel sends at once (the review's "Explain with AI")
+  let reviewOpen = $state(false);
   const canAsk = $derived(!!(auth?.logged_in && auth?.assistant));
   const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
@@ -45,6 +48,11 @@
       selected = null;
     }
     aiOpen = true;
+  }
+
+  function explainReview() {
+    aiPrompt = { text: t('review.ai_prompt'), n: Date.now() };
+    openAssistant(null);
   }
 
   function selectNode(id) {
@@ -167,6 +175,10 @@
     <button class="hbtn" type="button" aria-expanded={aiOpen}
       onclick={() => (aiOpen ? (aiOpen = false) : openAssistant(null))}>✦ {t('assistant.open')}</button>
   {/if}
+  {#if phase === 'ready' && screen === 'ready' && auth.logged_in}
+    <button class="hbtn" type="button" aria-expanded={reviewOpen}
+      onclick={() => (reviewOpen = !reviewOpen)}>◎ {t('review.open')}</button>
+  {/if}
   {#if phase === 'ready' && screen === 'ready'}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
   {/if}
@@ -212,6 +224,10 @@
       <SpeedTest {nameOf} ondone={loadStatus} />
     </div>
   {/if}
+  {#if reviewOpen && auth.logged_in}
+    <ReviewPanel {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
+      onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={() => (reviewOpen = false)} />
+  {/if}
   <Legend />
   <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
     canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))}
@@ -226,7 +242,7 @@
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
     onask={canAsk ? openAssistant : null} />
   {#if canAsk}
-    <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected}
+    <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected} prompt={aiPrompt}
       onclose={() => { aiOpen = false; aiBack = null; }} onclearnode={() => { aiNode = null; aiBack = null; }}
       onback={aiBack ? () => { selected = aiBack; aiOpen = false; aiBack = null; } : null} />
   {/if}

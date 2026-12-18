@@ -27,6 +27,7 @@ Admin (session cookie + `X-LuNetka: 1` header):
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
+    GET     /api/admin/review        the network review: rule findings (backend/review.py)
     POST    /api/admin/assistant/chat    one AI assistant turn, streamed as NDJSON (backend/assistant.py)
     POST    /api/admin/ports/{node_id}   start an open-port scan of the device {mode: common|full}
     GET     /api/admin/ports/{node_id}   the running scan or the last stored one (ports.json)
@@ -57,7 +58,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, tailnet
+from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, review, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -183,6 +184,18 @@ class Runtime:
                 await self.tailscale.refresh()
                 ctx.tailscale = self.tailscale
             return await pollers.poll_node(n, ctx)
+
+    def review(self) -> dict:
+        """The network review (backend/review.py): findings from the config, the last
+        poll and the history. Reads SQLite: call it off the event loop."""
+        cfg = self.loaded.config
+        try:
+            uptime = self.history.summary(review.HISTORY_DAYS)
+        except Exception:  # a broken history file must not break the review
+            log.exception("history summary failed")
+            uptime = {}
+        return {"checked_at": self.last_poll, "days": review.HISTORY_DAYS,
+                "findings": review.run(cfg, self.status, uptime)}
 
     def public_config(self) -> dict:
         """Config for the map: monitors reduced to their type."""
@@ -812,6 +825,11 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             with contextlib.suppress(asyncio.CancelledError):
                 await task
         return await admin_port_result(node_id)
+
+    @app.get("/api/admin/review", dependencies=[Depends(admin)])
+    def admin_review():
+        """The network review: {checked_at, days, findings: [{code, severity, nodes, params}]}."""
+        return runtime.review()
 
     @app.post("/api/admin/assistant/chat", dependencies=[Depends(admin)])
     async def admin_assistant_chat(data: dict = Body(...)):
