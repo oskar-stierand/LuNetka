@@ -115,8 +115,7 @@ curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/lunetka/main/docker
 docker compose up -d
 ```
 
-To update later: `docker compose pull && docker compose up -d` (your data in
-`./data` stays).
+To update later see [Updating](#updating).
 
 (Or in a clone of this repository, `docker compose up -d --build` builds the
 image from source.) On TrueNAS see [Install on TrueNAS](#install-on-truenas).
@@ -172,14 +171,7 @@ the paths below replace `tank` with the name of your pool.
    add a TrueNAS API key in *Settings → Integrations* (create it in TrueNAS
    under your user menu → *API Keys*).
 
-**Updates.** The YAML uses the `latest` tag with `pull_policy: always`: every
-time the app starts, TrueNAS checks for a newer image. To update, restart the
-app (*Apps* → `lunetka` → *Restart*, or *Edit* → *Save*); a NAS reboot does the
-same. TrueNAS does not offer *Update* for a Custom App, and without
-`pull_policy: always` it keeps the image it pulled at install for good. Your
-data stays in the dataset. To stay on one version, write it instead of
-`latest` (e.g. `:0.9.2`) and change it in *Edit* when you want to upgrade.
-`http://<your-nas>:8467/api/healthz` shows the running version.
+**Updates.** Restart the app; see [Updating](#updating).
 
 **Is it healthy?** The app shows *Healthy* when LuNetka answers and its checks
 are running; if polling gets stuck, `/api/healthz` returns 503 and the app
@@ -189,6 +181,96 @@ turns *Unhealthy*. Logs: *Apps* → `lunetka` → *Logs*.
 the device search, the router's speed over UPnP, the NAS's real network card
 speed, and knowing which network it is in all need it. The YAML's comments
 show the bridge alternative with a port mapping if you prefer it.
+
+### Updating
+
+Your data (`data/` or the TrueNAS dataset) is never touched by an update, and
+older configurations are migrated automatically. Before a bigger jump it does
+not hurt to download a backup: *Settings → General → Download configuration*.
+
+**Which image tag.** The image is published under three kinds of tags:
+
+| Tag | What it is |
+|---|---|
+| `latest` | the newest release (`vX.Y.Z`) — the default, recommended |
+| `0.9.2` (any version) | exactly that release, never changes |
+| `edge` | every change on `main`, built within minutes; for testing |
+
+**Docker Compose**
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+**TrueNAS.** The YAML from [Install on TrueNAS](#install-on-truenas) has
+`pull_policy: always`, so every start checks for a newer image: *Apps* →
+`lunetka` → *Restart* (or *Edit* → *Save*; a NAS reboot does the same).
+TrueNAS never shows *Update* for a Custom App. **Without `pull_policy: always`**
+(an install made from an older copy of the YAML) Docker keeps the image it
+pulled at install and a restart changes nothing: add the line in *Edit*, or
+write a fixed version instead of `latest` (e.g. `:0.9.2`) and change it in
+*Edit* to upgrade.
+
+**Which version is running?** `/api/healthz` answers with the running version
+and state:
+
+```bash
+curl http://<your-nas>:8467/api/healthz
+# {"ok":true,"version":"0.9.2","state":"ready","nodes":17,...}
+```
+
+`version` is the release number, or `edge` for the `edge` image (`dev` when run
+from source). If it still shows the old number after a restart, the image was
+not pulled (see `pull_policy` above); a hard reload in the browser
+(Cmd/Ctrl+Shift+R) makes sure the page is new too.
+
+### Remote sites over Tailscale (subnet router)
+
+A second site (a cottage, an office, family) is usually behind its own router,
+so LuNetka at home cannot reach its devices: they show "unknown", and only
+devices that are themselves in your tailnet or that you watch through Home
+Assistant entities give a real status. A **Tailscale subnet router** at that
+site fixes this: one device there offers its whole LAN to your tailnet, and
+LuNetka then pings, checks and scans the remote devices directly, as if they
+were at home.
+
+Example: Home Assistant at the cottage (LAN `192.168.50.0/24`) runs the
+Tailscale add-on, and LuNetka runs on TrueNAS at home (`192.168.0.0/24`).
+
+1. **Offer the cottage LAN.** In Home Assistant: *Settings → Apps* (add-ons) →
+   *Tailscale* → *Configuration* → *Advertise subnet routes*: leave the default
+   (`local_subnets`, the add-on offers the LAN Home Assistant is in) or enter
+   `192.168.50.0/24`. Save and restart the add-on. Any always-on device at
+   the site with Tailscale works the same way (a Linux box with
+   `tailscale up --advertise-routes=192.168.50.0/24`, a router with
+   Tailscale, an Apple TV).
+2. **Approve the route.** In the [Tailscale admin console](https://login.tailscale.com/admin/machines)
+   → the Home Assistant machine → **⋯** → *Edit route settings* → tick
+   `192.168.50.0/24`. Routes are not used until approved.
+3. **Accept routes where LuNetka runs.** On TrueNAS: *Apps* → *Tailscale* →
+   *Edit* → tick **Accept Routes** → *Update* (leave *Userspace* off: in
+   userspace mode the routes do not reach the system, so the LuNetka container
+   would not see them). On a Linux host: `sudo tailscale set --accept-routes`.
+   Do **not** accept routes on a device that is itself in `192.168.50.0/24`.
+4. **Check it.** From the NAS shell, `ping 192.168.50.1` (or any cottage
+   device) should answer. In LuNetka the cottage devices turn green on their
+   own addresses within a minute, and *Settings → Find devices* can now scan
+   `192.168.50.0/24`. Before the route works the search warns that it cannot
+   reach that network.
+
+Good to know:
+
+- **The two LANs must not overlap.** Two sites both on `192.168.0.0/24` cannot
+  be routed; renumber one of them (usually in its router's DHCP settings).
+- **What works across the route:** ping, HTTP and TCP-port checks, the device
+  search (ping sweep and reverse DNS names; UPnP is not seen
+  across), the open-port scan, link speed estimates. MAC addresses and vendor
+  names are only seen on the local LAN, so remote devices found by the search
+  have none.
+- The subnet router must be on for the route to work; when it is off, the
+  remote site goes back to "unknown" (not "down") and raises no alerts.
+- The add-on by default translates addresses (SNAT): the cottage devices see
+  the traffic coming from Home Assistant, which is fine for monitoring.
 
 ### Port
 

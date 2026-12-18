@@ -80,6 +80,57 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-18 21:43: README: Updating, and remote sites over a Tailscale subnet router (this commit)
+
+**What changed** (`README.md`, `ROADMAP.md`)
+- New **Updating** section. It covers:
+  - data and config migration are safe, plus a backup hint;
+  - a table of image tags (`latest`, `X.Y.Z`, `edge`);
+  - Docker Compose;
+  - TrueNAS: restart with `pull_policy: always`, and what to do on an install
+    without it;
+  - reading the running version from `/api/healthz` (`edge`, `dev`).
+- The Quick start and TrueNAS install sections now point to it instead of
+  each having its own update paragraph.
+- New **Remote sites over Tailscale (subnet router)** section, with the
+  user's real setup as the example:
+  - Home Assistant at the cottage runs the Tailscale add-on and advertises
+    `192.168.50.0/24`;
+  - the route is approved in the admin console;
+  - TrueNAS Tailscale app → *Accept Routes*, with *Userspace* off;
+  - how to check it.
+  - **Good to know:** the LANs must not overlap; ping, HTTP and TCP checks,
+    the device search and the port scan work across the route, MAC and vendor
+    do not; the site goes back to "unknown" when the router is off; and SNAT.
+- ROADMAP Phase 3: both README items ticked.
+
+**Why**
+- Two open Phase 3 items.
+- Updating a Custom App on TrueNAS was the most frequent question ("does
+  restart update it?", "which version runs?").
+- The cottage devices show "unknown" or come through HA entities only. A
+  subnet router is the way to monitor them directly.
+
+**Verified against the code and the live setup**
+- `/api/healthz` returns `LUNETKA_VERSION`, default `dev`.
+- The search does reverse DNS (`discovery.reverse_dns`) and warns about an
+  unreachable subnet (`subnet_reach`, which also counts Tailscale's
+  policy-routing table as routed).
+- `presence` marks a site "away" only when no device there answers, so routed
+  devices count as present.
+- The backup button is *Settings → General → Download configuration*.
+- The TrueNAS Tailscale app config, read only, has `accept_routes` and
+  `userspace` options; `accept_routes` is false now.
+- The HA Tailscale add-on is installed and running.
+- Nothing was changed on the NAS or in HA.
+- Docs only, so no test run beyond pytest.
+
+**Known limitations**
+- The HA add-on option names (`advertise_routes`, default `local_subnets`) and
+  the admin-console menu path are written from the add-on's and Tailscale's
+  documentation as of now. The user has not yet done the steps, so the guide
+  is not proven end to end on this network.
+
 ## 2026-12-17 11:15: Tapo H200 link speed is 100 Mbit, not 1 Gbit (this commit)
 
 **What changed**
