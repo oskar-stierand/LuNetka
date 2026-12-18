@@ -64,7 +64,12 @@
     "ports_over": "Aucun port libre",
     "socket": "Port",
     "socket_on": "port {n} sur {name}",
-    "socket_uplink": "liaison montante"
+    "socket_uplink": "liaison montante",
+    "model": "Modèle",
+    "firmware": "Firmware",
+    "uptime": "En marche depuis",
+    "last_reboot": "Dernier redémarrage",
+    "reboot_ran": "tournait depuis {duration}"
   },
   "history": {
     "title": "Historique",
@@ -87,7 +92,8 @@
     "http": "Vérification HTTP",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "L’assistant a échoué. Réessayez.",
     "assistant_refused": "Le modèle a refusé de répondre à cela.",
     "assistant_truncated": "La réponse était trop longue et a été coupée.",
-    "assistant_limit": "L’assistant a eu besoin de plus de {rounds} étapes et s’est arrêté. Posez une question plus précise."
+    "assistant_limit": "L’assistant a eu besoin de plus de {rounds} étapes et s’est arrêté. Posez une question plus précise.",
+    "unifi_up": "joignable · UniFi",
+    "unifi_no_reply": "pas de réponse à la découverte UniFi (UDP 10001)"
   },
   "setup": {
     "title": "Bienvenue dans LuNetka",
@@ -434,7 +442,8 @@
       "http": "Charge une adresse web et vérifie le code de réponse.",
       "tailscale": "Demande à Tailscale si l’appareil est en ligne (direct ou via relais).",
       "home_assistant": "Lit l’état d’une entité dans Home Assistant (identifiants sous Intégrations).",
-      "truenas": "Vérifie l’API TrueNAS (identifiants sous Intégrations)."
+      "truenas": "Vérifie l’API TrueNAS (identifiants sous Intégrations).",
+      "unifi": "Pour le matériel Ubiquiti (points d’accès, switchs et passerelles UniFi) : demande à l’appareil qui il est sur UDP 10001, sans mot de passe. Affiche le modèle, le firmware et la durée de fonctionnement, et repère un redémarrage."
     },
     "sites_hint": "Chaque site est un arbre sur la carte. Les arbres « en bas » occupent toute la largeur — pratique pour une couche Tailscale.",
     "position": "Position",
@@ -531,7 +540,9 @@
     "site_scan_hint": "« {site} » est vide : LuNetka propose toute sa carte à partir de la recherche, avec le routeur en haut et tout le reste relié à lui.",
     "add_as_site": "Créer la carte ({count})",
     "preselect_hint": " Sont cochés les appareils toujours allumés ; les téléphones, portables et appareils qui ne répondent pas au ping ne le sont pas, car ils vont et viennent et apparaîtraient surtout comme injoignables.",
-    "network_mapped": "Ce réseau est déjà sur la carte : routeur « {router} » dans « {site} ». Les appareils cochés y sont ajoutés, pas comme une seconde copie du réseau."
+    "network_mapped": "Ce réseau est déjà sur la carte : routeur « {router} » dans « {site} ». Les appareils cochés y sont ajoutés, pas comme une seconde copie du réseau.",
+    "firmware": "firmware {version}",
+    "uptime": "en marche depuis {duration}"
   },
   "backup": {
     "title": "Sauvegarde et import",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Notification Home Assistant",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Signaler aussi le redémarrage d’un appareil (vérification UniFi)"
   },
   "speedtest": {
     "title": "Mesurer la connexion",

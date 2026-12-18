@@ -21,6 +21,8 @@
 #   {type: tailscale}                 peer online + direct/relay, by `address` (TS IP or hostname)
 #   {type: home_assistant, entity: …} entity state via the HA API (needs HA credentials)
 #   {type: truenas}                   TrueNAS API reachability + version (needs TrueNAS credentials)
+#   {type: unifi}                     Ubiquiti gear: UniFi discovery on UDP 10001 (no password);
+#                                     model, firmware, uptime, and alerts when the device reboots
 #
 # link.kind: cable | wifi | internet | tailscale
 

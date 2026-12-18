@@ -1,4 +1,4 @@
-"""Alerts: notice when a monitored device goes down or comes back, and tell the user.
+"""Alerts: notice when a monitored device goes down, comes back or restarts, and tell the user.
 
 How a state change is detected (`Tracker`, pure and synchronous, so it is easy to test):
   * Only devices with a monitor count, minus `alerts.exclude`. Static devices never alert.
@@ -11,9 +11,13 @@ How a state change is detected (`Tracker`, pure and synchronous, so it is easy t
     message is sent. A device that is already down then stays silent until it recovers
     (and the recovery is silent too, as its outage was never announced).
   * A recovery message (`alerts.recovery`) is sent for every announced outage.
+  * A reboot (`alerts.reboot`, default on): a `unifi` check whose uptime dropped, found
+    by backend/reboots.py and marked as `status[id]["reboot"]`. A device that was down
+    long enough to be announced and comes back with a low uptime is a recovery, not a
+    reboot (reboots.py does not mark it), so one outage is never reported twice.
 
-All changes found in one poll cycle are sent as at most two messages per channel
-(one "down", one "back"), so a switch going down with ten devices behind it is one
+All changes found in one poll cycle are sent as at most three messages per channel
+(one "down", one "back", one "restarted"), so a switch going down with ten devices behind it is one
 push, not ten.
 
 Message text: the backend otherwise sends only codes, but a push notification has to be
@@ -27,7 +31,9 @@ Channels (credentials from secrets.yaml → `Secrets.alerts`):
                   optional access token as Bearer.
   telegram        Bot API sendMessage (bot token + chat id).
   home_assistant  POST /api/services/notify/<service> with the Integrations URL/token.
-  webhook         POST JSON {event, title, message, nodes: [...]} to any URL.
+  webhook         POST JSON {event, title, message, nodes: [...]} to any URL
+                  (event "down" | "up" | "reboot" | "test"; a reboot's nodes carry
+                  `rebooted_at` and `previous_uptime_s`).
 """
 from __future__ import annotations
 
@@ -49,54 +55,79 @@ log = logging.getLogger("lunetka.alerts")
 
 # ------------------------------------------------------------------ texts
 # {name} device, {site} its location, {count} number of devices, {names} a list of
-# names, {duration} how long it was down, {title} the network's name.
+# names, {duration} how long it was down (or, for a reboot, had been running),
+# {title} the network's name.
 TEXTS: dict[str, dict[str, str]] = {
     "en": {"down": "{name} is down", "down_many": "{count} devices are down",
            "up": "{name} is back online", "up_many": "{count} devices are back online",
+           "reboot": "{name} restarted", "reboot_many": "{count} devices restarted",
+           "was_up": "Had been running for {duration}",
            "was_down": "Down for {duration}", "test_title": "LuNetka test",
            "test_body": "Alerts from {title} work."},
     "cs": {"down": "{name} nefunguje", "down_many": "Nefunguje {count} zařízení",
            "up": "{name} zase funguje", "up_many": "Zase funguje {count} zařízení",
+           "reboot": "{name} – restart", "reboot_many": "Restart {count} zařízení",
+           "was_up": "Doba běhu před restartem: {duration}",
            "was_down": "Výpadek trval {duration}", "test_title": "LuNetka – test",
            "test_body": "Upozornění ze sítě {title} fungují."},
     "de": {"down": "{name} ist ausgefallen", "down_many": "{count} Geräte sind ausgefallen",
            "up": "{name} ist wieder online", "up_many": "{count} Geräte sind wieder online",
+           "reboot": "{name} wurde neu gestartet", "reboot_many": "{count} Geräte wurden neu gestartet",
+           "was_up": "Laufzeit davor: {duration}",
            "was_down": "Ausfall dauerte {duration}", "test_title": "LuNetka-Test",
            "test_body": "Benachrichtigungen von {title} funktionieren."},
     "es": {"down": "{name} no responde", "down_many": "{count} dispositivos no responden",
            "up": "{name} vuelve a estar en línea", "up_many": "{count} dispositivos vuelven a estar en línea",
+           "reboot": "{name} se ha reiniciado", "reboot_many": "{count} dispositivos se han reiniciado",
+           "was_up": "Tiempo en marcha antes: {duration}",
            "was_down": "Caído durante {duration}", "test_title": "Prueba de LuNetka",
            "test_body": "Las alertas de {title} funcionan."},
     "fr": {"down": "{name} est hors service", "down_many": "{count} appareils sont hors service",
            "up": "{name} est de nouveau en ligne", "up_many": "{count} appareils sont de nouveau en ligne",
+           "reboot": "{name} a redémarré", "reboot_many": "{count} appareils ont redémarré",
+           "was_up": "Durée de fonctionnement avant : {duration}",
            "was_down": "Panne de {duration}", "test_title": "Test LuNetka",
            "test_body": "Les alertes de {title} fonctionnent."},
     "it": {"down": "{name} non risponde", "down_many": "{count} dispositivi non rispondono",
            "up": "{name} è di nuovo online", "up_many": "{count} dispositivi sono di nuovo online",
+           "reboot": "Riavvio di {name}", "reboot_many": "{count} dispositivi si sono riavviati",
+           "was_up": "In funzione da {duration} prima del riavvio",
            "was_down": "Fuori servizio per {duration}", "test_title": "Test di LuNetka",
            "test_body": "Gli avvisi di {title} funzionano."},
     "hu": {"down": "{name} nem elérhető", "down_many": "{count} eszköz nem elérhető",
            "up": "{name} újra elérhető", "up_many": "{count} eszköz újra elérhető",
+           "reboot": "{name} újraindult", "reboot_many": "{count} eszköz újraindult",
+           "was_up": "Üzemidő előtte: {duration}",
            "was_down": "Kiesés időtartama: {duration}", "test_title": "LuNetka teszt",
            "test_body": "A(z) {title} értesítései működnek."},
     "nb": {"down": "{name} er nede", "down_many": "{count} enheter er nede",
            "up": "{name} er oppe igjen", "up_many": "{count} enheter er oppe igjen",
+           "reboot": "{name} har startet på nytt", "reboot_many": "{count} enheter har startet på nytt",
+           "was_up": "Oppetid før: {duration}",
            "was_down": "Nede i {duration}", "test_title": "LuNetka-test",
            "test_body": "Varsler fra {title} virker."},
     "pl": {"down": "{name} nie działa", "down_many": "Nie działa urządzeń: {count}",
            "up": "{name} znów działa", "up_many": "Znów działa urządzeń: {count}",
+           "reboot": "Restart: {name}", "reboot_many": "Ponownie uruchomione urządzenia: {count}",
+           "was_up": "Czas działania przedtem: {duration}",
            "was_down": "Awaria trwała {duration}", "test_title": "LuNetka – test",
            "test_body": "Powiadomienia z sieci {title} działają."},
     "fi": {"down": "{name} ei vastaa", "down_many": "{count} laitetta ei vastaa",
            "up": "{name} on taas verkossa", "up_many": "{count} laitetta on taas verkossa",
+           "reboot": "{name} käynnistyi uudelleen", "reboot_many": "{count} laitetta käynnistyi uudelleen",
+           "was_up": "Käyntiaika ennen: {duration}",
            "was_down": "Katko kesti {duration}", "test_title": "LuNetka-testi",
            "test_body": "Verkon {title} hälytykset toimivat."},
     "ja": {"down": "{name} が停止しています", "down_many": "{count} 台のデバイスが停止しています",
            "up": "{name} が復旧しました", "up_many": "{count} 台のデバイスが復旧しました",
+           "reboot": "{name} が再起動しました", "reboot_many": "{count} 台のデバイスが再起動しました",
+           "was_up": "再起動前の稼働時間: {duration}",
            "was_down": "停止時間: {duration}", "test_title": "LuNetka テスト",
            "test_body": "{title} からの通知は正常です。"},
     "zh": {"down": "{name} 已离线", "down_many": "{count} 台设备已离线",
            "up": "{name} 已恢复在线", "up_many": "{count} 台设备已恢复在线",
+           "reboot": "{name} 已重启", "reboot_many": "{count} 台设备已重启",
+           "was_up": "重启前已运行：{duration}",
            "was_down": "离线时长：{duration}", "test_title": "LuNetka 测试",
            "test_body": "来自 {title} 的通知工作正常。"},
 }
@@ -119,17 +150,19 @@ def format_duration(seconds: float) -> str:
 
 @dataclass
 class Event:
-    kind: str                 # "down" | "up"
+    kind: str                 # "down" | "up" | "reboot"
     node: str                 # node id
     name: str
     site: str | None
     status: dict
     duration_s: float | None = None   # for "up": how long it was down
+    previous_uptime_s: float | None = None  # for "reboot": how long it had been running
+    rebooted_at: float | None = None        # for "reboot": when it booted (Unix seconds)
 
 
 @dataclass
 class Message:
-    event: str                # "down" | "up" | "test"
+    event: str                # "down" | "up" | "reboot" | "test"
     title: str
     body: str
     language: str
@@ -142,7 +175,9 @@ class Message:
             "language": self.language, "network": self.network, "time": int(time.time()),
             "nodes": [{"id": e.node, "name": e.name, "site": e.site, "state": e.status.get("state"),
                        "reason": e.status.get("reason"), "params": e.status.get("params") or {},
-                       "duration_s": e.duration_s} for e in self.events],
+                       "duration_s": e.duration_s,
+                       **({"rebooted_at": e.rebooted_at, "previous_uptime_s": e.previous_uptime_s}
+                          if e.kind == "reboot" else {})} for e in self.events],
         }
 
 
@@ -162,6 +197,8 @@ def render(cfg: Config, kind: str, events: list[Event]) -> Message:
         parts = [sites.get(e.site or "", "")]
         if kind == "up" and e.duration_s is not None:
             parts.append(tx["was_down"].format(duration=format_duration(e.duration_s)))
+        if kind == "reboot" and e.previous_uptime_s is not None:
+            parts.append(tx["was_up"].format(duration=format_duration(e.previous_uptime_s)))
         body = " · ".join(p for p in parts if p) or e.name
     else:
         title = tx[f"{kind}_many"].format(count=len(events))
@@ -228,6 +265,11 @@ class Tracker:
                     tr.down = tr.announced = True
                     events.append(Event("down", n.id, n.name, cfg.site_of(n.id), st))
             # "unknown" (or anything else): no information, keep the counters
+            reboot = st.get("reboot")
+            if reboot and a.reboot:  # reboots.py: uptime dropped without an announced outage
+                events.append(Event("reboot", n.id, n.name, cfg.site_of(n.id), st,
+                                    previous_uptime_s=reboot.get("previous_uptime"),
+                                    rebooted_at=reboot.get("at")))
         for gone in set(self.tracks) - seen:
             del self.tracks[gone]
         return events
@@ -282,7 +324,8 @@ async def send(channel: str, msg: Message, cfg: Config, s: Secrets, client: http
     if channel == "ntfy":
         base, topic = _ntfy_target(c["url"])  # type: ignore[misc]
         payload: dict[str, Any] = {"topic": topic, "title": msg.title, "message": msg.body,
-                                   "tags": {"down": ["red_circle"], "up": ["green_circle"]}.get(msg.event, ["bell"]),
+                                   "tags": {"down": ["red_circle"], "up": ["green_circle"],
+                                            "reboot": ["arrows_counterclockwise"]}.get(msg.event, ["bell"]),
                                    "priority": 4 if msg.event == "down" else 3}
         headers = {"Authorization": f"Bearer {c['token']}"} if c.get("token") else {}
         return await _post(client, base, json=payload, headers=headers)
@@ -316,7 +359,7 @@ class Alerts:
             events = self.tracker.update(cfg, status)
             if not events or not cfg.alerts.channels:
                 return
-            msgs = [render(cfg, kind, [e for e in events if e.kind == kind]) for kind in ("down", "up")
+            msgs = [render(cfg, kind, [e for e in events if e.kind == kind]) for kind in ("down", "up", "reboot")
                     if any(e.kind == kind for e in events)]
             task = asyncio.create_task(self._deliver(cfg, msgs))
             self._tasks.add(task)

@@ -64,7 +64,12 @@
     "ports_over": "Bez volného portu",
     "socket": "Port",
     "socket_on": "port {n} na {name}",
-    "socket_uplink": "uplink"
+    "socket_uplink": "uplink",
+    "model": "Model",
+    "firmware": "Firmware",
+    "uptime": "Běží",
+    "last_reboot": "Poslední restart",
+    "reboot_ran": "předtím běželo {duration}"
   },
   "history": {
     "title": "Historie",
@@ -87,7 +92,8 @@
     "http": "HTTP kontrola",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "Asistent selhal. Zkus to znovu.",
     "assistant_refused": "Model na tohle odmítl odpovědět.",
     "assistant_truncated": "Odpověď byla příliš dlouhá a byla useknuta.",
-    "assistant_limit": "Asistent potřeboval víc než {rounds} kroků a zastavil se. Zkus užší otázku."
+    "assistant_limit": "Asistent potřeboval víc než {rounds} kroků a zastavil se. Zkus užší otázku.",
+    "unifi_up": "dostupné · UniFi",
+    "unifi_no_reply": "neodpovídá na dotaz UniFi (UDP 10001)"
   },
   "setup": {
     "title": "Vítejte v aplikaci LuNetka",
@@ -434,7 +442,8 @@
       "http": "Načte webovou adresu a zkontroluje kód odpovědi.",
       "tailscale": "Zeptá se Tailscale, jestli je zařízení online (přímo nebo přes relay).",
       "home_assistant": "Čte stav entity z Home Assistantu (přístup v záložce Integrace).",
-      "truenas": "Kontroluje API TrueNASu (přístup v záložce Integrace)."
+      "truenas": "Kontroluje API TrueNASu (přístup v záložce Integrace).",
+      "unifi": "Pro zařízení Ubiquiti (přístupové body, switche a brány UniFi): zeptá se zařízení na UDP 10001, kdo je, bez hesla. Ukáže model, firmware a dobu běhu a pozná restart."
     },
     "sites_hint": "Každá lokalita je na mapě jeden strom. Stromy „dole“ jsou přes celou šířku — hodí se pro Tailscale.",
     "position": "Umístění",
@@ -531,7 +540,9 @@
     "site_scan_hint": "„{site}“ je prázdné: LuNetka z hledání navrhne celou mapu, nahoře router a vše ostatní připojené k němu.",
     "add_as_site": "Vytvořit mapu ({count})",
     "preselect_hint": " Zaškrtnutá jsou zařízení, která běží pořád; telefony, notebooky a zařízení, která neodpovídají na ping, zaškrtnutá nejsou, protože přicházejí a odcházejí a většinou by svítila jako nedostupná.",
-    "network_mapped": "Tato síť už na mapě je: router „{router}“ v lokalitě „{site}“. Zaškrtnutá zařízení se přidají tam, ne jako druhá kopie sítě."
+    "network_mapped": "Tato síť už na mapě je: router „{router}“ v lokalitě „{site}“. Zaškrtnutá zařízení se přidají tam, ne jako druhá kopie sítě.",
+    "firmware": "firmware {version}",
+    "uptime": "běží {duration}"
   },
   "backup": {
     "title": "Záloha a import",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Notifikace Home Assistantu",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Hlásit i restart zařízení (kontrola UniFi)"
   },
   "speedtest": {
     "title": "Změřit spojení",

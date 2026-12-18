@@ -31,9 +31,12 @@ const HUB_TYPES = new Set(['router', 'modem5g', 'switch', 'ap', 'hub']);
 export const isTransient = (f) =>
   f?.type === 'phone' || f?.type === 'laptop' || !!f?.private_mac || f?.answers_ping === false;
 
-/** How to check a found device: ping if it answered ping, else a TCP connect
- * to one of its open services, else nothing (it would always look down). */
+/** How to check a found device: the UniFi check if it answered UniFi discovery
+ * (no password; adds firmware, uptime and reboots), else ping if it answered
+ * ping, else a TCP connect to one of its open services, else nothing (it would
+ * always look down). */
 export function checkFor(f) {
+  if (f?.unifi) return { type: 'unifi' };
   if (f?.answers_ping !== false) return { type: 'ping' };
   const port = (f.ports || [])[0];
   return port ? { type: 'ping', port } : undefined;
@@ -118,12 +121,14 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
     if (f === router || have.has(norm(f.ip))) continue;
     const slot = f.type === 'switch' ? site.switch : f.type === 'ap' ? site.ap : null;
     if (slot && !slot.enabled) {
-      Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip, ...(f.hostname ? { hostname: f.hostname } : {}) });
+      Object.assign(slot, { enabled: true, name: f.name || f.ip, address: f.ip, ...(f.hostname ? { hostname: f.hostname } : {}),
+        ...(f.unifi ? { unifi: true } : {}) });
       continue;
     }
     const check = checkFor(f);
     site.devices.push({ ...newDevice('router'), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
-      link: linkForFound(f), ...(f.hostname ? { hostname: f.hostname } : {}), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }) });
+      link: linkForFound(f), ...(f.hostname ? { hostname: f.hostname } : {}), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }),
+      ...(check?.type === 'unifi' ? { unifi: true } : {}) });
   }
   return site;
 }

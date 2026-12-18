@@ -75,11 +75,23 @@ class TrueNASMonitor(_Model):
     verify_tls: bool = True         # set false for a self-signed certificate
 
 
+class UnifiMonitor(_Model):
+    """Ubiquiti gear (UniFi APs, switches, gateways; airMAX): the UniFi discovery
+    request on UDP 10001, the same one the device search sends. No password: the
+    reply carries model, firmware and uptime, and an uptime that drops means the
+    device rebooted (backend/reboots.py). Target defaults to the node's address."""
+    type: Literal["unifi"]
+    target: str | None = None
+    timeout: float = Field(default=2, gt=0, le=30)
+
+
 Monitor = Annotated[
-    Union[PingMonitor, HttpMonitor, TailscaleMonitor, HomeAssistantMonitor, TrueNASMonitor],
+    Union[PingMonitor, HttpMonitor, TailscaleMonitor, HomeAssistantMonitor, TrueNASMonitor, UnifiMonitor],
     Field(discriminator="type"),
 ]
-MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas")
+MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas", "unifi")
+# checks that talk to an address: the monitor's `target`, else the node's address
+TARGET_MONITORS = ("ping", "tailscale", "unifi")
 
 
 # ---------------------------------------------------------------- topology
@@ -145,6 +157,7 @@ class AlertSettings(_Model):
     channels: list[AlertChannel] = Field(default_factory=list)  # empty = alerts off
     failures: int = Field(default=3, ge=1, le=20)  # failed checks in a row before "down"
     recovery: bool = True               # also report when a device is back
+    reboot: bool = True                 # report a device that restarted (`unifi` check: its uptime dropped)
     exclude: list[Id] = Field(default_factory=list)  # monitored devices that never alert
     language: Language | None = None    # message language; default = Config.language
     ha_service: str | None = Field(default=None, pattern=r"^(notify\.)?[a-z0-9_]+$")
@@ -236,7 +249,7 @@ def semantic_issues(cfg: Config) -> list[Issue]:
         elif not n.site:
             issues.append(Issue("node_without_site", f"{p}.site", node=n.id))
         m = n.monitor
-        if m is not None and m.type in ("ping", "tailscale") and not (
+        if m is not None and m.type in TARGET_MONITORS and not (
                 m.target or n.address or (m.type == "tailscale" and n.tailscale)):
             issues.append(Issue("monitor_needs_target", f"{p}.monitor", node=n.id, monitor=m.type))
         if n.ports is not None:

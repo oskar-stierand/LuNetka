@@ -116,6 +116,16 @@ Repo je zatím soukromé.
       po sobě)
 - [x] Kanály: ntfy, Telegram, notifikace Home Assistantu, obecný webhook
 - [x] Nastavení upozornění v UI
+- [x] **Kontrola UniFi bez hesla** (`unifi`): stejný dotaz UniFi discovery
+      (UDP 10001) jako při hledání zařízení; online + latence, v detailu model,
+      firmware, doba běhu a poslední restart. Když doba běhu klesne, zařízení
+      se restartovalo: upozornění „restart“ (dá se vypnout) a záznam v historii.
+      Výpadek dost dlouhý na hlášení „nefunguje“ je obnova, ne restart
+      (ověřeno na nanoHD na chalupě přes Tailscale)
+- [ ] Později: UniFi discovery v2 (`02 08 00 00`) pro zařízení, která
+      neodpovídají na v1
+- [ ] Později: UniFi Controller / Network API (klienti, provoz, stav portů;
+      potřebuje přihlášení do controlleru)
 
 ## Fáze 5: Historie
 

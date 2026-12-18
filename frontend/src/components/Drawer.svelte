@@ -4,6 +4,7 @@
   import NodeHistory from './NodeHistory.svelte';
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
+  import UnifiInfo from './UnifiInfo.svelte';
 
   // parent: the node this one is plugged into; mine: this browser is this device
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
@@ -32,6 +33,7 @@
       <span class="k">{t('drawer.monitor')}</span>
       <span class="v">{t(`monitor.${node.monitor?.type || 'none'}`)}</span>
     </div>
+    {#if node.monitor?.type === 'unifi'}<UnifiInfo nodeId={node.id} {status} />{/if}
     {#if status?.tailscale && node.monitor?.type !== 'tailscale'}
       <div class="row">
         <span class="k">Tailscale</span>

@@ -2,7 +2,9 @@
 
 import { cleanPorts, cleanSocket } from './sockets.js';
 
-export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas'];
+export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas', 'unifi'];
+// checks that talk to an address: their target, else the device's address (schema.TARGET_MONITORS)
+const TARGET_MONITORS = new Set(['ping', 'tailscale', 'unifi']);
 
 /** Default monitor of a given type (what the form starts with). */
 /** The backend's default (schema.HomeAssistantMonitor.down_states). */
@@ -20,6 +22,7 @@ export function newMonitor(type) {
     case 'tailscale': return { type, target: '' };
     case 'home_assistant': return { type, entity: '', down_states: HA_DOWN_STATES.join(', '), verify_tls: true };
     case 'truenas': return { type, verify_tls: true };
+    case 'unifi': return { type, target: '', timeout: 2 };
     default: return null;
   }
 }
@@ -79,8 +82,8 @@ export function cleanNode(n) {
     .map(([k, v]) => [String(k).trim(), String(v ?? '').trim()]).filter(([k]) => k));
   if (Object.keys(fields).length) out.fields = fields;
   const m = cleanMonitor(n.monitor);
-  // ping / tailscale need something to check; without an address the device is only drawn
-  const needsTarget = m && (m.type === 'ping' || m.type === 'tailscale');
+  // ping / tailscale / unifi need something to check; without an address the device is only drawn
+  const needsTarget = m && TARGET_MONITORS.has(m.type);
   if (m && !(needsTarget && !out.address && !m.target)) out.monitor = m;
   return out;
 }

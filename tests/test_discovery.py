@@ -120,7 +120,7 @@ def test_run_lan_scan_merges_sources():
     assert by_ip["192.168.5.1"] | {"latency_ms": None} == {
         "ip": "192.168.5.1", "mac": "aa:aa:aa:aa:aa:01", "vendor": None, "private_mac": True, "hostname": None, "name": "Archer AX10",
         "type": "router", "manufacturer": "TP-Link", "model": "Archer AX10", "ports": [],
-        "latency_ms": None, "answers_ping": True}
+        "latency_ms": None, "answers_ping": True, "unifi": None}
     assert by_ip["192.168.5.20"]["type"] == "nas"
     assert by_ip["192.168.5.30"]["name"] == "printer" and by_ip["192.168.5.30"]["answers_ping"] is False
 
@@ -491,3 +491,6 @@ def test_run_lan_scan_fills_in_unifi_identity():
     r = {x["ip"]: x for x in job.view()["results"]}["192.168.50.11"]
     assert (r["name"], r["mac"], r["vendor"], r["manufacturer"], r["model"], r["type"]) == (
         "Cabin AP nanoHD", "d0:21:f9:00:00:03", "Ubiquiti", "Ubiquiti", "UAP-nanoHD", "ap")
+    # firmware and uptime for the results list, and the hint to propose the `unifi` check
+    assert r["unifi"]["firmware"] == "BZ.mt7621_6.7.57+15670.260722.0519" and r["unifi"]["uptime"] == 2891313
+    assert {x["ip"]: x for x in job.view()["results"]}["192.168.50.1"]["unifi"] is None

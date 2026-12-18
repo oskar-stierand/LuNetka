@@ -64,7 +64,12 @@
     "ports_over": "Nincs szabad port",
     "socket": "Port",
     "socket_on": "{n}. port ezen: {name}",
-    "socket_uplink": "uplink"
+    "socket_uplink": "uplink",
+    "model": "Modell",
+    "firmware": "Firmware",
+    "uptime": "Üzemidő",
+    "last_reboot": "Utolsó újraindulás",
+    "reboot_ran": "előtte {duration} futott"
   },
   "history": {
     "title": "Előzmények",
@@ -87,7 +92,8 @@
     "http": "HTTP-ellenőrzés",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "Az asszisztens hibát jelzett. Próbáld újra.",
     "assistant_refused": "A modell nem volt hajlandó erre válaszolni.",
     "assistant_truncated": "A válasz túl hosszú volt, és levágtuk.",
-    "assistant_limit": "Az asszisztensnek több mint {rounds} lépés kellett volna, ezért leállt. Kérdezz szűkebben."
+    "assistant_limit": "Az asszisztensnek több mint {rounds} lépés kellett volna, ezért leállt. Kérdezz szűkebben.",
+    "unifi_up": "elérhető · UniFi",
+    "unifi_no_reply": "nem válaszol a UniFi felderítésre (UDP 10001)"
   },
   "setup": {
     "title": "Üdvözöl a LuNetka",
@@ -434,7 +442,8 @@
       "http": "Betölt egy webcímet, és ellenőrzi a válaszkódot.",
       "tailscale": "Megkérdezi a Tailscale-t, hogy az eszköz online-e (közvetlenül vagy reléen át).",
       "home_assistant": "Egy entitás állapotát olvassa a Home Assistantból (hitelesítés az Integrációknál).",
-      "truenas": "Ellenőrzi a TrueNAS API-t (hitelesítés az Integrációknál)."
+      "truenas": "Ellenőrzi a TrueNAS API-t (hitelesítés az Integrációknál).",
+      "unifi": "Ubiquiti eszközökhöz (UniFi hozzáférési pontok, switchek, átjárók): UDP 10001-en megkérdezi az eszközt, ki ő, jelszó nélkül. Mutatja a modellt, a firmware-t és az üzemidőt, és észreveszi az újraindulást."
     },
     "sites_hint": "Minden helyszín egy fa a térképen. Az „alul” lévő fák teljes szélességűek — jól jön egy Tailscale-réteghez.",
     "position": "Elhelyezés",
@@ -531,7 +540,9 @@
     "site_scan_hint": "„{site}” üres: a LuNetka a keresésből javasolja a teljes térképét, felül a routerrel, és minden más ahhoz csatlakozik.",
     "add_as_site": "Térkép létrehozása ({count})",
     "preselect_hint": " Be vannak jelölve a mindig bekapcsolt eszközök; a telefonok, laptopok és a pingre nem válaszoló eszközök nincsenek, mert jönnek-mennek, és többnyire elérhetetlennek látszanának.",
-    "network_mapped": "Ez a hálózat már a térképen van: „{router}” router a(z) „{site}” helyen. A bejelölt eszközök oda kerülnek, nem a hálózat második másolataként."
+    "network_mapped": "Ez a hálózat már a térképen van: „{router}” router a(z) „{site}” helyen. A bejelölt eszközök oda kerülnek, nem a hálózat második másolataként.",
+    "firmware": "firmware {version}",
+    "uptime": "üzemidő {duration}"
   },
   "backup": {
     "title": "Biztonsági mentés és importálás",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant értesítés",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Jelezze azt is, ha egy eszköz újraindul (UniFi ellenőrzés)"
   },
   "speedtest": {
     "title": "Kapcsolat mérése",

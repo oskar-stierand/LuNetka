@@ -4,7 +4,8 @@
   // user's edits to name and type.
   import { onDestroy, onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.js';
-  import { t } from '../../lib/i18n.svelte.js';
+  import { t, locale } from '../../lib/i18n.svelte.js';
+  import { firmwareVersion, humanUptime } from '../../lib/unifi.js';
   import { issueText } from '../../lib/status.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { isKnown, isTransient, nameForFound } from '../../lib/discover.js';
@@ -178,6 +179,8 @@
               <small><b>{r.ip}</b>{[
                   r.hostname,
                   [r.manufacturer, r.model].filter(Boolean).join(' '),
+                  r.unifi?.firmware ? t('discover.firmware', { version: firmwareVersion(r.unifi.firmware) }) : '',
+                  r.unifi?.uptime != null ? t('discover.uptime', { duration: humanUptime(r.unifi.uptime, locale()) }) : '',
                   r.private_mac ? t('discover.private_mac') : '',
                   r.ports.length ? `${t('discover.ports')}: ${r.ports.join(', ')}` : '',
                   r.answers_ping ? '' : t('discover.no_ping'),
