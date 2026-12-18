@@ -80,6 +80,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-18 21:54: Version 0.9.3 (this commit, tag `v0.9.3`)
+
+**What changed**
+- Version 0.9.3 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.3`.
+
+**What 0.9.3 contains since 0.9.2**
+- A cable device can be pinned to a port number on its router, switch or AP
+  (`link.socket`, "Port on …" in Settings, port shown in the drawer)
+  (`d9998ce`, merged in `91f5088`).
+- README: Updating section and remote sites over a Tailscale subnet router
+  (`999d453`).
+- Example config: Tapo H200 link is 100 Mbit (`3305634`); README screenshot
+  with port sockets (`8e4543c`).
+
+**Why**
+- The user asked for a version bump together with merging the port pinning.
+  A patch bump keeps the 0.9.x line the user has used so far for features.
+
+**Verified**
+- On the merged tree: pytest 330 passed, `npm test` 95 passed, `check:i18n`
+  (12 locales), build OK.
+
 ## 2026-12-18 21:48: Pin a cable device to a port number (d9998ce)
 
 **What changed**
