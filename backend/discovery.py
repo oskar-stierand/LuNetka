@@ -7,6 +7,9 @@ and dependency-free; nothing needs root):
   3. UPnP/SSDP — friendly name, manufacturer, model
   4. per host: reverse DNS and a few TCP ports, used to guess the device type
   5. MAC vendor from the offline IEEE table (`oui.py`), also for the type guess
+  6. Ubiquiti discovery (UDP 10001, unicast to live hosts only): name, MAC and
+     model of UniFi / airMAX gear, also across routed or Tailscale subnets where
+     ARP gives no MAC
 No data leaves the local network (no MAC-vendor web lookups).
 """
 from __future__ import annotations
@@ -32,6 +35,10 @@ PING_TIMEOUT = 1.0
 PORT_TIMEOUT = 0.4
 SSDP_ADDR, SSDP_PORT, SSDP_WAIT = "239.255.255.250", 1900, 2.5
 DESCRIPTION_MAX_BYTES = 64 * 1024
+UNIFI_PORT = 10001
+UNIFI_CONCURRENCY = 64
+UNIFI_TIMEOUT = 1.2        # whole probe; the packet is sent twice within it
+UNIFI_PROBE = b"\x01\x00\x00\x00"  # discovery v1 request
 
 # port → what it suggests (used for the type guess and shown as hints)
 PROBE_PORTS = {
@@ -303,6 +310,123 @@ async def ssdp_devices(client: httpx.AsyncClient, wait: float = SSDP_WAIT) -> di
     return by_ip
 
 
+# ---------------------------------------------------------------- Ubiquiti discovery
+# UniFi and airMAX devices answer `01 00 00 00` on UDP 10001 with their identity:
+# header (version 1, command, 2-byte payload length) and TLVs (1-byte type,
+# 2-byte big-endian length, value). Sent unicast to hosts that already answered,
+# so it works over routed and Tailscale subnet-router networks (no broadcast).
+# Seen on the user's cottage network: a UAP-nanoHD offered only dropbear SSH and
+# no ARP entry, but answered this with its name, MAC and model.
+_UNIFI_TEXT = {0x03: "firmware", 0x0B: "hostname", 0x0C: "short_model",
+               0x14: "model", 0x15: "model", 0x16: "version", 0x0D: "essid"}
+
+# model prefix → device type (first match wins; checked on model, then short model)
+UNIFI_TYPES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("router", ("UDM", "UDR", "UXG", "USG", "UCG", "UDW", "UX7", "UX-")),
+    ("switch", ("USW", "US-", "US8", "US16", "US24", "US48", "USMINI", "USL", "USF", "USC")),
+    ("ap", ("UAP", "U6", "U7", "UAL", "UAE", "UWB", "UK-")),
+)
+
+
+def _mac_str(b: bytes) -> str | None:
+    return _norm_mac(":".join(f"{x:02x}" for x in b)) if len(b) == 6 else None
+
+
+def parse_unifi_reply(data: bytes) -> dict | None:
+    """A discovery v1 reply → {mac, ips, macs, hostname, model, short_model, firmware,
+    version, uptime}; None if it is not one. A truncated TLV ends the parse (what was
+    read before it is kept); unknown types are skipped."""
+    if len(data) < 4 or data[0] != 1 or data[1] != 0:
+        return None
+    size = int.from_bytes(data[2:4], "big")
+    body = data[4:4 + size]
+    out: dict = {"ips": [], "macs": []}
+    i = 0
+    while i + 3 <= len(body):
+        t, n = body[i], int.from_bytes(body[i + 1:i + 3], "big")
+        v = body[i + 3:i + 3 + n]
+        if len(v) < n:
+            break
+        i += 3 + n
+        if t == 0x01:
+            if mac := _mac_str(v):
+                out.setdefault("hwaddr", mac)
+        elif t == 0x02 and n == 10:
+            mac = _mac_str(v[:6])
+            ip = str(ipaddress.IPv4Address(v[6:]))
+            if mac and mac not in out["macs"]:
+                out["macs"].append(mac)
+            if ip not in out["ips"]:
+                out["ips"].append(ip)
+            out.setdefault("pairs", []).append((mac, ip))
+        elif t == 0x0A and n == 4:
+            out["uptime"] = int.from_bytes(v, "big")
+        elif t in _UNIFI_TEXT:
+            text = v.decode("utf-8", errors="replace").strip("\x00 ").strip()
+            if text:
+                out.setdefault(_UNIFI_TEXT[t], text[:80])
+    known = set(out) - {"ips", "macs", "pairs"}
+    if not known and not out["macs"]:
+        return None  # a header with nothing useful in it
+    return out
+
+
+def unifi_mac(info: dict, ip: str) -> str | None:
+    """The MAC of the interface that has `ip`, else the device's hardware address."""
+    for mac, addr in info.get("pairs", []):
+        if addr == ip and mac:
+            return mac
+    return info.get("hwaddr") or (info.get("macs") or [None])[0]
+
+
+def unifi_type(info: dict) -> str | None:
+    for text in (info.get("model"), info.get("short_model")):
+        t = (text or "").upper()
+        for kind, prefixes in UNIFI_TYPES:
+            if t.startswith(prefixes):
+                return kind
+    return None
+
+
+class _UnifiProtocol(asyncio.DatagramProtocol):
+    def __init__(self):
+        self.reply: asyncio.Future = asyncio.get_running_loop().create_future()
+
+    def datagram_received(self, data, addr):
+        if not self.reply.done():
+            self.reply.set_result(data)
+
+    def error_received(self, exc):  # ICMP port unreachable: nothing listens there
+        if not self.reply.done():
+            self.reply.set_result(None)
+
+
+async def unifi_probe(ip: str, sem: asyncio.Semaphore | None = None,
+                      timeout: float = UNIFI_TIMEOUT, port: int = UNIFI_PORT) -> dict | None:
+    """Ask one host for its Ubiquiti identity; None when it does not answer."""
+    async def run():
+        loop = asyncio.get_running_loop()
+        try:
+            transport, proto = await loop.create_datagram_endpoint(_UnifiProtocol, remote_addr=(ip, port))
+        except OSError:
+            return None
+        try:
+            for attempt in range(2):  # UDP: one resend halfway through
+                transport.sendto(UNIFI_PROBE)
+                try:
+                    data = await asyncio.wait_for(asyncio.shield(proto.reply), timeout / 2)
+                except asyncio.TimeoutError:
+                    continue
+                return parse_unifi_reply(data) if data else None
+            return None
+        finally:
+            transport.close()
+    if sem is None:
+        return await run()
+    async with sem:
+        return await run()
+
+
 # ---------------------------------------------------------------- per-host details
 async def open_ports(ip: str, sem: asyncio.Semaphore) -> list[int]:
     async def one(port: int):
@@ -428,10 +552,14 @@ class ScanJob:
                 "seconds": round((self.finished or time.time()) - self.started, 1)}
 
 
-async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None) -> None:
-    """Fill `job` in place. The steps can be swapped out (tests)."""
+async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None, unifi=None) -> None:
+    """Fill `job` in place. The steps can be swapped out (tests); with `details`
+    swapped out and no `unifi`, nothing is sent to the hosts."""
     ping = ping or (lambda ip: pollers._icmp_ping(ip, PING_TIMEOUT))
     arp = arp or read_arp_cache
+    unifi_sem = asyncio.Semaphore(UNIFI_CONCURRENCY)
+    if unifi is None and details is None:
+        unifi = lambda ip: unifi_probe(ip, unifi_sem)  # noqa: E731
     try:
         net = parse_subnet(job.subnet)
         hosts = [str(h) for h in net.hosts()]
@@ -462,14 +590,27 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
         job.done, job.total = 0, len(alive)
         port_sem = asyncio.Semaphore(PORT_CONCURRENCY)
 
+        async def no_unifi():
+            return None
+
         async def describe(ip: str):
+            ubnt_call = unifi(ip) if unifi else no_unifi()
             if details:
-                ports, hostname = await details(ip)
+                (ports, hostname), ubnt = await asyncio.gather(details(ip), ubnt_call)
             else:
-                ports, hostname = await asyncio.gather(open_ports(ip, port_sem), reverse_dns(ip))
+                ports, hostname, ubnt = await asyncio.gather(open_ports(ip, port_sem), reverse_dns(ip), ubnt_call)
             info = upnp.get(ip, {})
             mac = arp_table.get(ip)
-            vendor = oui.vendor(mac)
+            if ubnt:  # UniFi identity: fills in what ARP and UPnP did not give
+                mac = mac or unifi_mac(ubnt, ip)
+                info = {"friendlyName": ubnt.get("hostname"), "manufacturer": "Ubiquiti",
+                        "modelName": ubnt.get("model") or ubnt.get("short_model")} | \
+                    {k: v for k, v in info.items() if v}
+                info = {k: v for k, v in info.items() if v}
+            vendor = oui.vendor(mac) or ("Ubiquiti" if ubnt else None)
+            kind = guess_type(ip, ports, info, hostname, job.gateway, mac)
+            if ubnt and ip != job.gateway:
+                kind = unifi_type(ubnt) or kind
             job.done += 1
             return {
                 "ip": ip,
@@ -478,7 +619,7 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                 "private_mac": oui.is_private(mac),
                 "hostname": hostname,
                 "name": suggest_name(ip, info, hostname, vendor),
-                "type": guess_type(ip, ports, info, hostname, job.gateway, mac),
+                "type": kind,
                 "manufacturer": info.get("manufacturer") or vendor,
                 "model": " ".join(x for x in (info.get("modelName"), info.get("modelNumber")) if x) or None,
                 "ports": ports,
@@ -532,4 +673,5 @@ def tailscale_devices(ts: pollers.TailscaleCache) -> list[dict]:
 
 __all__ = ["ScanJob", "SubnetError", "parse_subnet", "run_lan_scan", "suggest_subnets", "tailscale_devices",
            "subnet_reach", "parse_proc_route",
-           "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description"]
+           "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description",
+           "parse_unifi_reply", "unifi_probe", "unifi_type"]

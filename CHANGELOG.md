@@ -80,7 +80,68 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-18 22:09: Network review on demand (this commit)
+## 2026-12-18 22:48: Device search asks Ubiquiti gear who it is (UDP 10001) (this commit)
+
+**What changed**
+- `backend/discovery.py`: a sixth source for the LAN scan. Every live host
+  (answered ping, or is in the ARP cache / UPnP) gets the UniFi discovery v1
+  request `01 00 00 00` on UDP 10001, **unicast**, in the details phase next to
+  the port probe and reverse DNS. `unifi_probe` uses a connected datagram
+  endpoint: 1.2 s in all, the packet resent once halfway (UDP loss), an ICMP
+  "port unreachable" ends it at once, at most 64 hosts at a time.
+- `parse_unifi_reply`: header (version 1, command 0, 2-byte length) and TLVs
+  (1-byte type, 2-byte big-endian length, value): 0x01 hwaddr, 0x02 MAC+IP
+  (repeated per interface), 0x03 firmware, 0x0a uptime (u32 seconds), 0x0b
+  hostname, 0x0c short model (`U7NHD`), 0x14 / 0x15 model (`UAP-nanoHD`; first
+  one wins), 0x16 version, 0x0d ESSID. Unknown types are skipped; a TLV that
+  runs past the end stops the parse and keeps what was read; a header with
+  nothing useful, another version or wrong-sized values give `None` / are
+  ignored.
+- In the scan result the reply fills in what ARP and UPnP did not give: name
+  (the UniFi hostname, after a UPnP friendlyName), MAC (the one paired with the
+  scanned IP, else hwaddr), vendor and manufacturer "Ubiquiti", model, and the
+  type from the model prefix (`unifi_type`: UAP / U6 / U7 / UAL… → ap, USW /
+  US-… → switch, UDM / UXG / USG / UDR / UCG… → router). The configured gateway
+  still stays a router. Models without a known prefix (airMAX, e.g.
+  NanoStation) keep the old guess (Ubiquiti vendor → ap).
+- No new codes or UI text: the result has the same fields, the UI already shows
+  name, manufacturer and model.
+
+**Why**
+- On the cottage LAN `192.168.50.0/24`, reached over a Tailscale subnet router
+  (Home Assistant), ARP gives nothing and SSDP multicast does not cross the
+  router, so the nanoHD at `.11` showed up as a bare IP with dropbear SSH
+  (→ "server"). It does answer the UniFi discovery protocol with its full
+  identity. Unicast to hosts already known alive costs one small packet each,
+  needs no broadcast (which would not cross the router either) and sends
+  nothing to addresses that did not answer.
+- Run inside the details phase rather than as its own phase: no extra wait, and
+  the probe is bounded by its own timeout like the port probe.
+- When tests swap out `details` and give no `unifi`, nothing is probed, so the
+  existing scan tests send no packets to made-up addresses.
+
+**Verified**
+- `tests/test_discovery.py`: the parser on a real 307-byte reply of the nanoHD
+  captured from this Mac over Tailscale (`tests/fixtures/unifi_uap_nanohd.hex`:
+  model, short model, hostname, MAC, IP, firmware, uptime), garbage / echoed
+  request / other header, truncated TLVs, wrong-sized values, bad UTF-8,
+  several interfaces; the type table; `unifi_probe` against a local UDP
+  responder and a silent one (two packets, then gives up within the timeout);
+  `run_lan_scan` filling in the identity and asking only live hosts.
+- Real run: a LuNetka from this branch with a scratch `DATA_DIR` on port 8593,
+  `POST /api/admin/discover/lan` for `192.168.50.0/24`: done in 9.3 s,
+  `.11` → "Cabin AP nanoHD", `d0:21:f9:00:00:03`, Ubiquiti, `UAP-nanoHD`, type
+  `ap`. The other six hosts were unchanged (they do not answer on 10001).
+- pytest, `npm test`, `npm run check:i18n`, `npm run build`.
+
+**Limitations**
+- Only discovery v1. Devices that answer only v2 (`02 08 00 00`, some newer
+  firmware) are not asked; the ones seen so far answer v1.
+- The firmware and uptime are parsed but not shown or stored anywhere yet.
+- A device that answers neither ping nor ARP / UPnP is never asked (by design).
+
+
+## 2026-12-18 22:09: Network review on demand (`2f19c17`)
 
 **What changed**
 - `backend/review.py` (new): deterministic rules, each a pure function over the
