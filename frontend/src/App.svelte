@@ -6,7 +6,7 @@
   import Legend from './components/Legend.svelte';
   import TopologyMap from './components/TopologyMap.svelte';
   import Drawer from './components/Drawer.svelte';
-  import { portPlan } from './lib/sockets.js';
+  import { portPlan, socketOf } from './lib/sockets.js';
   import ConfigErrors from './components/ConfigErrors.svelte';
   import Login from './components/Login.svelte';
   import Wizard from './components/setup/Wizard.svelte';
@@ -219,6 +219,7 @@
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     ports={selected ? portPlan(nodes[selected], nodes) : null}
+    socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodes), selected) : null}
     parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && me?.node === selected && !me?.local}
     {nameOf} ondone={loadStatus}
     canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }}

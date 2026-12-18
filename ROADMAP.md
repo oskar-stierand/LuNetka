@@ -290,8 +290,12 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       uplink) zvlášť na horní hraně, anténa pro zařízení na Wi-Fi. Čáry od
       zařízení na kabelu končí v „jejich“ zásuvce, čáry z Wi-Fi v anténě;
       víc kabelů než portů = červené „+N“. V detailu zařízení obsazeno / volno.
-- [ ] Později: přiřadit zařízení ke konkrétnímu číslu portu (dnes se zásuvky
-      plní popořadě), případně převzít obsazení portů přes SNMP.
+- [x] **Číslo portu:** zařízení na kabelu lze přiřadit ke konkrétnímu portu
+      routeru, switche nebo AP (`link: {socket: 5}`, v Nastavení výběr „Port na
+      …“, prázdné = automaticky). Ostatní zásuvky se plní popořadě; uplink
+      switche / AP vezme nejnižší volný port. Čára končí v očíslované zásuvce,
+      v detailu „port N na …“ a u rodiče seznam, co je v kterém portu.
+- [ ] Později: převzít obsazení portů přes SNMP (který port má linku / jaké MAC).
 - [ ] Později možná: další druhy portů (SFP, PoE), kabel mezi dvěma zařízeními
       z „Spoje navíc“ jako obsazený port.
 

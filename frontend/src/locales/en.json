@@ -61,7 +61,10 @@
     "ports_usage": "{used} used · {free} free (of {total})",
     "ports_wan": "WAN",
     "port_free": "free",
-    "ports_over": "No free port"
+    "ports_over": "No free port",
+    "socket": "Port",
+    "socket_on": "port {n} on {name}",
+    "socket_uplink": "uplink"
   },
   "history": {
     "title": "History",
@@ -203,7 +206,11 @@
     "port_scan_failed": "The port scan failed.",
     "subnet_unreachable": "LuNetka runs on {host} and cannot see {subnet}: it is not one of its own networks and no route leads there (for example through Tailscale). The scan runs on that server, not in your browser, so it will most likely find nothing. If your router routes to that network, you can still try.",
     "ports_wrong_type": "Device “{node}”: only a router, switch or access point can have a port count.",
-    "ports_wan_router_only": "Device “{node}”: only a router has WAN ports."
+    "ports_wan_router_only": "Device “{node}”: only a router has WAN ports.",
+    "socket_not_cable": "Device “{node}”: a port number can only be set on a cable link.",
+    "socket_without_ports": "Device “{node}”: {parent} has no port count, so there is no port number to pick.",
+    "socket_out_of_range": "Device “{node}”: {parent} has {max} ports, so there is no port {socket}.",
+    "socket_taken": "Device “{node}”: port {socket} on {parent} is already taken by {other}."
   },
   "common": {
     "back": "Back",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Delete location and devices ({count})",
     "ports_lan": "LAN ports",
     "ports_wan": "WAN ports",
-    "ports_hint": "Drawn as sockets on the device's card on the map. Devices connected by cable fill them in order; on a switch or access point the cable to its parent takes port 1, on a router the WAN port. Leave empty for no sockets."
+    "ports_hint": "Drawn as sockets on the device's card on the map. Devices connected by cable fill them in order, unless a port is picked at the device; on a switch or access point the cable to its parent takes the lowest free port (port 1), on a router the WAN port. Leave empty for no sockets.",
+    "link_socket": "Port on {name}",
+    "link_socket_auto": "Automatic (next free port)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (now {name})",
+    "link_socket_hint": "The port the cable is plugged into. A device that sits there automatically now moves to the next free port."
   },
   "discover": {
     "find": "Find devices on the network",

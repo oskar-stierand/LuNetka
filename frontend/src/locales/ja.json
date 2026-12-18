@@ -61,7 +61,10 @@
     "ports_usage": "使用中 {used} · 空き {free}（全 {total}）",
     "ports_wan": "WAN",
     "port_free": "空き",
-    "ports_over": "空きポートなし"
+    "ports_over": "空きポートなし",
+    "socket": "ポート",
+    "socket_on": "{name} のポート {n}",
+    "socket_uplink": "アップリンク"
   },
   "history": {
     "title": "履歴",
@@ -203,7 +206,11 @@
     "port_scan_failed": "ポートスキャンに失敗しました。",
     "subnet_unreachable": "LuNetka は {host} で動いており、{subnet} は見えません。自分のネットワークではなく、そこへの経路 (Tailscale 経由など) もありません。スキャンはブラウザーではなくそのサーバーで実行されるため、おそらく何も見つかりません。ルーターがそのネットワークへルーティングしている場合は試すこともできます。",
     "ports_wrong_type": "デバイス「{node}」: ポート数を設定できるのはルーター、スイッチ、アクセスポイントだけです。",
-    "ports_wan_router_only": "デバイス「{node}」: WAN ポートがあるのはルーターだけです。"
+    "ports_wan_router_only": "デバイス「{node}」: WAN ポートがあるのはルーターだけです。",
+    "socket_not_cable": "デバイス「{node}」: ポート番号はケーブル接続でのみ指定できます。",
+    "socket_without_ports": "デバイス「{node}」: {parent} にポート数が設定されていないため、ポート番号を選べません。",
+    "socket_out_of_range": "デバイス「{node}」: {parent} のポートは {max} 個なので、ポート {socket} はありません。",
+    "socket_taken": "デバイス「{node}」: {parent} のポート {socket} はすでに {other} が使っています。"
   },
   "common": {
     "back": "戻る",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "拠点とデバイスを削除（{count}）",
     "ports_lan": "LAN ポート数",
     "ports_wan": "WAN ポート数",
-    "ports_hint": "マップ上のデバイスのカードにソケットとして描かれます。ケーブルで接続されたデバイスが順に埋めていきます。スイッチやアクセスポイントでは親デバイスへのケーブルがポート 1 を、ルーターでは WAN ポートを使います。ソケットが不要なら空欄にします。"
+    "ports_hint": "マップ上のデバイスのカードにソケットとして描かれます。ケーブルで接続されたデバイスが順に埋めていきます（デバイス側でポートを選んだ場合を除く）。スイッチやアクセスポイントでは親デバイスへのケーブルが最も小さい空きポート（ポート 1）を、ルーターでは WAN ポートを使います。ソケットが不要なら空欄にします。",
+    "link_socket": "{name} のポート",
+    "link_socket_auto": "自動（次の空きポート）",
+    "link_socket_n": "ポート {n}",
+    "link_socket_now": "ポート {n}（現在 {name}）",
+    "link_socket_hint": "ケーブルを差しているポートです。そこに自動で割り当てられているデバイスは次の空きポートに移ります。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",

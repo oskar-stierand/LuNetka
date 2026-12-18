@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanPorts, portPlan, portPlans, socketEnds, socketRows } from '../src/lib/sockets.js';
+import { cleanPorts, cleanSocket, pinOf, portPlan, portPlans, socketChoices, socketEnds, socketOf, socketRows } from '../src/lib/sockets.js';
 
 // the user's real network: Archer AX10 (4 LAN + WAN) and HP 1410 16G (16 ports)
 const home = [
@@ -34,7 +34,8 @@ test('router: uplink in WAN, cable children fill LAN in order, Wi-Fi to the ante
 test('switch: the uplink takes port 1, Tailscale children take none', () => {
   const p = portPlan(home.find((n) => n.id === 'hp'), home);
   assert.deepEqual(p.lan.slice(0, 4), [
-    { n: 1, id: 'ne200', up: true }, { n: 2, id: 'ha', up: false }, { n: 3, id: 'tapo', up: false }, { n: 4, id: null, up: false }]);
+    { n: 1, id: 'ne200', up: true, pinned: false }, { n: 2, id: 'ha', up: false, pinned: false },
+    { n: 3, id: 'tapo', up: false, pinned: false }, { n: 4, id: null, up: false, pinned: false }]);
   assert.equal(p.used, 3);
   assert.equal(p.free, 13);
   assert.equal(p.up, 'lan');
@@ -91,4 +92,62 @@ test('cleanPorts: form values to config', () => {
   assert.equal(cleanPorts('switch', '', ''), undefined);
   assert.equal(cleanPorts('switch', '0', ''), undefined);
   assert.equal(cleanPorts('nas', '4', ''), undefined);
+});
+
+// ---------------------------------------------------------------- pinned sockets (link.socket)
+const pin = (list, pins) => list.map((n) => (n.id in pins ? { ...n, link: { ...n.link, socket: pins[n.id] } } : n));
+
+test('pinned children take their sockets, the rest fill the free ones in order', () => {
+  const nodes = pin(home, { ha: 5, tapo: 12, appletv: 4 });
+  const hp = portPlan(nodes.find((n) => n.id === 'hp'), nodes);
+  assert.equal(socketOf(hp, 'ha'), 5);
+  assert.equal(socketOf(hp, 'tapo'), 12);
+  assert.deepEqual(hp.lan[0], { n: 1, id: 'ne200', up: true, pinned: false });
+  assert.equal(hp.lan[4].pinned, true);
+  assert.equal(hp.used, 3);
+  const archer = portPlan(nodes[1], nodes);
+  // Apple TV on LAN 4; tv and nas keep filling from LAN 1
+  assert.deepEqual(archer.lan.map((s) => s.id), ['tv', 'nas', null, 'appletv']);
+  assert.deepEqual(socketEnds({ archer }, 'archer', 'appletv'), { a: 'lan-4', b: null });
+  const plans = portPlans(nodes);
+  assert.deepEqual(socketEnds(plans, 'hp', 'tapo'), { a: 'lan-12', b: null });
+});
+
+test('a child pinned to port 1 of a switch moves the uplink to the lowest free socket', () => {
+  const nodes = pin(home, { tapo: 1 });
+  const hp = portPlan(nodes.find((n) => n.id === 'hp'), nodes);
+  assert.deepEqual(hp.lan.slice(0, 4).map((s) => [s.id, s.up]),
+    [['tapo', false], ['ne200', true], ['ha', false], [null, false]]);
+  assert.deepEqual(socketEnds(portPlans(nodes), 'ne200', 'hp'), { a: null, b: 'lan-2' });
+});
+
+test('invalid pins fall back to automatic; overflow still works', () => {
+  const nodes = [{ id: 's', type: 'switch', ports: { lan: 2 }, site: 'x' },
+    { id: 'a', parent: 's', link: { socket: 2 } }, { id: 'b', parent: 's', link: { socket: 2 } },
+    { id: 'c', parent: 's', link: { socket: 9 } }, { id: 'w', parent: 's', link: { kind: 'wifi', socket: 1 } }];
+  const p = portPlan(nodes[0], nodes);
+  assert.deepEqual(p.lan.map((s) => s.id), ['b', 'a']);
+  assert.deepEqual(p.over, ['c']);
+  assert.deepEqual(p.wifi, ['w']);
+  assert.equal(pinOf(nodes[4]), null);
+});
+
+test('socket choices: ports not pinned by another child, the current pin included', () => {
+  const nodes = pin(home, { ha: 5, tapo: 12 });
+  const hp = nodes.find((n) => n.id === 'hp');
+  const forTapo = socketChoices(hp, nodes, 'tapo');
+  assert.equal(forTapo.length, 15);
+  assert.ok(!forTapo.some((c) => c.n === 5));
+  assert.ok(forTapo.some((c) => c.n === 12));
+  // the uplink and unpinned children show where they are now
+  assert.deepEqual(forTapo[0], { n: 1, by: 'ne200' });
+  assert.deepEqual(socketChoices(home[0], home, 'x'), []);
+});
+
+test('cleanSocket: a number on a cable, else automatic', () => {
+  assert.equal(cleanSocket('cable', '5'), 5);
+  assert.equal(cleanSocket(undefined, 3), 3);
+  assert.equal(cleanSocket('cable', ''), undefined);
+  assert.equal(cleanSocket('wifi', '5'), undefined);
+  assert.equal(cleanSocket('cable', '0'), undefined);
 });

@@ -8,7 +8,8 @@
   // parent: the node this one is plugged into; mine: this browser is this device
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
   // ports: the device's port plan (lib/sockets.js), null without a port count
-  let { node = null, status = null, parent = null, ports = null, mine = false, nameOf = (id) => id, ondone = null,
+  // socket: the LAN port of the parent this device's cable is in (null = none / unknown)
+  let { node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onmonitor = null, canEdit = false, onask = null } = $props();
 
   function onkeydown(e) {
@@ -43,9 +44,20 @@
     {#if node.address}
       <div class="row"><span class="k">{t('drawer.address')}</span><span class="v mono">{node.address}</span></div>
     {/if}
+    {#if socket && parent}
+      <div class="row"><span class="k">{t('drawer.socket')}</span>
+        <span class="v">{t('drawer.socket_on', { n: socket, name: parent.name })}</span></div>
+    {/if}
     {#if ports}
       <div class="row"><span class="k">{t('drawer.ports_lan')}</span>
         <span class="v">{t('drawer.ports_usage', { used: ports.used, free: ports.free, total: ports.total })}</span></div>
+      {#if ports.used}
+        <ul class="socks">
+          {#each ports.lan.filter((x) => x.id) as x (x.n)}
+            <li><span class="sn">{x.n}</span>{nameOf(x.id)}{x.up ? ` · ${t('drawer.socket_uplink')}` : ''}</li>
+          {/each}
+        </ul>
+      {/if}
       {#each ports.wan as w (w.n)}
         <div class="row"><span class="k">{t('drawer.ports_wan')}{ports.wan.length > 1 ? ` ${w.n}` : ''}</span>
           <span class="v">{w.id ? nameOf(w.id) : t('drawer.port_free')}</span></div>
@@ -86,6 +98,11 @@
   .dsub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
   .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
   .k { color: var(--muted); }
+  /* which device is in which LAN port (a device with a port count) */
+  .socks { list-style: none; margin: 0; padding: 6px 0 8px; border-bottom: 1px solid var(--line); font-size: 12px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 3px 10px; }
+  .socks li { display: flex; gap: 6px; align-items: baseline; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sn { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 18px; text-align: right; }
   .v { text-align: right; }
   .mono { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; }
   .edit { margin-top: 18px; width: 100%; }

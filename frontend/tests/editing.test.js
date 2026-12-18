@@ -135,3 +135,10 @@ test('cleanNode keeps a port count only where it belongs', () => {
   assert.equal('ports' in cleanNode({ ...base, type: 'router', ports: { lan: '', wan: '' } }), false);
   assert.equal('ports' in cleanNode({ ...base, type: 'router' }), false);
 });
+
+test('cleanNode keeps a pinned socket on a cable only', () => {
+  const base = { id: 'ha', type: 'pi', name: 'HA', parent: 'hp' };
+  assert.deepEqual(cleanNode({ ...base, link: { kind: 'cable', label: '', socket: '5' } }).link, { kind: 'cable', socket: 5 });
+  assert.deepEqual(cleanNode({ ...base, link: { kind: 'cable', socket: '' } }).link, { kind: 'cable' });
+  assert.deepEqual(cleanNode({ ...base, link: { kind: 'wifi', socket: 5 } }).link, { kind: 'wifi' });
+});

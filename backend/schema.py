@@ -89,6 +89,9 @@ class Link(_Model):
     # switch port of this link (ifName like "Gi1/0/5", ifDescr, or ifIndex): read
     # over SNMP from the parent if it has `snmp`, else from this node
     port: str | None = Field(default=None, max_length=64)
+    # number of the parent's LAN socket this cable is plugged into (1..parent.ports.lan);
+    # omitted = the next free socket, in config order (see layout.assign_sockets)
+    socket: int | None = Field(default=None, ge=1, le=MAX_LAN_PORTS)
 
 
 class ExtraLink(_Model):
@@ -244,6 +247,28 @@ def semantic_issues(cfg: Config) -> list[Issue]:
         for feature in ("snmp", "iperf3"):
             if getattr(n, feature) and not n.address:
                 issues.append(Issue("feature_needs_address", f"{p}.{feature}", node=n.id, feature=feature))
+
+    # pinned sockets (link.socket): only on a cable into a parent with a port count,
+    # within its LAN ports, one device per socket
+    taken: dict[tuple[str, int], str] = {}
+    for i, n in enumerate(cfg.nodes):
+        sock = n.link.socket if n.link else None
+        if sock is None or not n.parent or n.parent not in nodes:
+            continue
+        p = f"nodes.{i}.link.socket"
+        parent = nodes[n.parent]
+        # names, not ids: the message is read next to the device form
+        who = {"node": n.name, "parent": parent.name}
+        if n.link.kind != "cable":
+            issues.append(Issue("socket_not_cable", p, node=n.name))
+        elif parent.ports is None or parent.type not in PORT_TYPES:
+            issues.append(Issue("socket_without_ports", p, **who))
+        elif sock > parent.ports.lan:
+            issues.append(Issue("socket_out_of_range", p, **who, socket=sock, max=parent.ports.lan))
+        elif (parent.id, sock) in taken:
+            issues.append(Issue("socket_taken", p, **who, socket=sock, other=taken[(parent.id, sock)]))
+        else:
+            taken[(parent.id, sock)] = n.name
 
     # cycles in parent chains
     reported: set[str] = set()

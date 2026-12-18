@@ -61,7 +61,10 @@
     "ports_usage": "{used} occupate · {free} libere (su {total})",
     "ports_wan": "WAN",
     "port_free": "libera",
-    "ports_over": "Nessuna porta libera"
+    "ports_over": "Nessuna porta libera",
+    "socket": "Porta",
+    "socket_on": "porta {n} su {name}",
+    "socket_uplink": "uplink"
   },
   "history": {
     "title": "Cronologia",
@@ -203,7 +206,11 @@
     "port_scan_failed": "La scansione delle porte non è riuscita.",
     "subnet_unreachable": "LuNetka gira su {host} e non vede {subnet}: non è una delle sue reti e nessuna rotta porta lì (per esempio tramite Tailscale). La scansione gira su quel server, non nel tuo browser, quindi molto probabilmente non troverà nulla. Se il tuo router instrada verso quella rete, puoi comunque provare.",
     "ports_wrong_type": "Dispositivo «{node}»: solo un router, uno switch o un access point possono avere un numero di porte.",
-    "ports_wan_router_only": "Dispositivo «{node}»: solo un router ha porte WAN."
+    "ports_wan_router_only": "Dispositivo «{node}»: solo un router ha porte WAN.",
+    "socket_not_cable": "Dispositivo «{node}»: il numero di porta si può indicare solo per un collegamento via cavo.",
+    "socket_without_ports": "Dispositivo «{node}»: {parent} non ha un numero di porte, quindi non c’è una porta da scegliere.",
+    "socket_out_of_range": "Dispositivo «{node}»: {parent} ha {max} porte, quindi la porta {socket} non esiste.",
+    "socket_taken": "Dispositivo «{node}»: la porta {socket} di {parent} è già occupata da {other}."
   },
   "common": {
     "back": "Indietro",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Elimina posizione e dispositivi ({count})",
     "ports_lan": "Porte LAN",
     "ports_wan": "Porte WAN",
-    "ports_hint": "Disegnate come prese sulla scheda del dispositivo nella mappa. I dispositivi collegati via cavo le occupano in ordine; su uno switch o un access point il cavo verso il dispositivo superiore occupa la porta 1, su un router la porta WAN. Lascia vuoto per nessuna presa."
+    "ports_hint": "Disegnate come prese sulla scheda del dispositivo nella mappa. I dispositivi collegati via cavo le occupano in ordine, a meno che sul dispositivo non sia scelta una porta; su uno switch o un access point il cavo verso il dispositivo superiore occupa la porta libera più bassa (la porta 1), su un router la porta WAN. Lascia vuoto per non mostrare prese.",
+    "link_socket": "Porta su {name}",
+    "link_socket_auto": "Automatica (prossima porta libera)",
+    "link_socket_n": "Porta {n}",
+    "link_socket_now": "Porta {n} (ora {name})",
+    "link_socket_hint": "La porta in cui è inserito il cavo. Un dispositivo che ora vi si trova automaticamente passa alla prossima porta libera."
   },
   "discover": {
     "find": "Trova dispositivi nella rete",

@@ -1,17 +1,63 @@
 """Derive the drawable view (trees with rows + edges) from a validated Config."""
 from __future__ import annotations
 
-from .schema import Config
+from .schema import MAX_LAN_PORTS, PORT_TYPES, Config, Node
+
+WIRED = ("cable", "internet")
+
+
+def _kind(n: Node) -> str:
+    return n.link.kind if n.link else "cable"
+
+
+def assign_sockets(cfg: Config) -> dict[str, int]:
+    """LAN socket of every cable child of a device with a port count: {child id: n}.
+    The same rules as `portPlan` in frontend/src/lib/sockets.js:
+    1. children with `link.socket` take that socket;
+    2. the device's own uplink (switch / AP, or a router without a WAN port)
+       takes the lowest socket left;
+    3. the other cable children fill the free sockets in config order; those
+       that do not fit get none (the "+N" on the card)."""
+    out: dict[str, int] = {}
+    for d in cfg.nodes:
+        if d.ports is None or d.type not in PORT_TYPES:
+            continue
+        total = min(MAX_LAN_PORTS, d.ports.lan)
+        kids = [c for c in cfg.nodes if c.parent == d.id and c.id != d.id and _kind(c) in WIRED]
+        used: set[int] = set()
+        for c in kids:
+            s = c.link.socket if c.link and _kind(c) == "cable" else None
+            if s and s <= total and s not in used:
+                used.add(s)
+                out[c.id] = s
+        if d.parent and _kind(d) in WIRED and not (d.type == "router" and d.ports.wan):
+            free = next((i for i in range(1, total + 1) if i not in used), None)
+            if free:
+                used.add(free)
+        nxt = 1
+        for c in kids:
+            if c.id in out:
+                continue
+            while nxt in used:
+                nxt += 1
+            if nxt > total:
+                break
+            used.add(nxt)
+            out[c.id] = nxt
+    return out
 
 
 def build_view(cfg: Config) -> dict:
     order = {n.id: i for i, n in enumerate(cfg.nodes)}
+    sockets = assign_sockets(cfg)
     # Children of one device are drawn grouped by how they are connected:
-    # cable first (the order their port sockets fill in), then Wi-Fi (towards
-    # the antenna, at the right end of the socket row), then the rest. Within a
-    # group the config order stays, so lines from a parent do not cross.
+    # cable first (by the socket they sit in, so lines into a card's sockets do
+    # not cross; overflow and devices without a port count in config order),
+    # then Wi-Fi (towards the antenna, at the right end of the socket row),
+    # then the rest.
     group = {"cable": 0, "internet": 0, "wifi": 1}
-    rank = {n.id: (group.get(n.link.kind if n.link else "cable", 2), order[n.id]) for n in cfg.nodes}
+    rank = {n.id: (group.get(_kind(n), 2), sockets.get(n.id, MAX_LAN_PORTS + 1), order[n.id])
+            for n in cfg.nodes}
     site_of = {n.id: cfg.site_of(n.id) for n in cfg.nodes}
     children: dict[str, list[str]] = {}
     for n in cfg.nodes:

@@ -61,7 +61,10 @@
     "ports_usage": "{used} belegt · {free} frei (von {total})",
     "ports_wan": "WAN",
     "port_free": "frei",
-    "ports_over": "Kein freier Port"
+    "ports_over": "Kein freier Port",
+    "socket": "Port",
+    "socket_on": "Port {n} an {name}",
+    "socket_uplink": "Uplink"
   },
   "history": {
     "title": "Verlauf",
@@ -203,7 +206,11 @@
     "port_scan_failed": "Der Port-Scan ist fehlgeschlagen.",
     "subnet_unreachable": "LuNetka läuft auf {host} und sieht {subnet} nicht: Es ist keines ihrer eigenen Netze, und keine Route führt dorthin (zum Beispiel über Tailscale). Der Scan läuft auf diesem Server, nicht in Ihrem Browser, und findet daher sehr wahrscheinlich nichts. Wenn Ihr Router in dieses Netz routet, können Sie es trotzdem versuchen.",
     "ports_wrong_type": "Gerät „{node}“: nur ein Router, Switch oder Access Point kann eine Portanzahl haben.",
-    "ports_wan_router_only": "Gerät „{node}“: nur ein Router hat WAN-Ports."
+    "ports_wan_router_only": "Gerät „{node}“: nur ein Router hat WAN-Ports.",
+    "socket_not_cable": "Gerät „{node}“: Eine Portnummer gibt es nur bei einer Kabelverbindung.",
+    "socket_without_ports": "Gerät „{node}“: {parent} hat keine Portanzahl, daher gibt es keine Portnummer zur Auswahl.",
+    "socket_out_of_range": "Gerät „{node}“: {parent} hat {max} Ports, Port {socket} gibt es also nicht.",
+    "socket_taken": "Gerät „{node}“: Port {socket} an {parent} ist schon durch {other} belegt."
   },
   "common": {
     "back": "Zurück",
@@ -479,7 +486,12 @@
     "site_delete_confirm": "Standort und Geräte löschen ({count})",
     "ports_lan": "LAN-Ports",
     "ports_wan": "WAN-Ports",
-    "ports_hint": "Wird auf der Karte des Geräts als Buchsen gezeichnet. Per Kabel verbundene Geräte belegen sie der Reihe nach; bei einem Switch oder Access Point belegt das Kabel zum übergeordneten Gerät Port 1, bei einem Router den WAN-Port. Leer lassen für keine Buchsen."
+    "ports_hint": "Wird auf der Karte des Geräts als Buchsen gezeichnet. Per Kabel verbundene Geräte belegen sie der Reihe nach, außer beim Gerät ist ein Port gewählt; bei einem Switch oder Access Point belegt das Kabel zum übergeordneten Gerät den niedrigsten freien Port (Port 1), bei einem Router den WAN-Port. Leer lassen für keine Buchsen.",
+    "link_socket": "Port an {name}",
+    "link_socket_auto": "Automatisch (nächster freier Port)",
+    "link_socket_n": "Port {n}",
+    "link_socket_now": "Port {n} (jetzt {name})",
+    "link_socket_hint": "Der Port, in dem das Kabel steckt. Ein Gerät, das dort gerade automatisch sitzt, rückt auf den nächsten freien Port."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
