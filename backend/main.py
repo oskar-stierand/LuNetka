@@ -58,7 +58,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, review, tailnet
+from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, reboots, review, tailnet
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
 from .layout import build_view
@@ -112,6 +112,7 @@ class Runtime:
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
+        self.reboots = reboots.RebootWatch()   # `unifi` checks: uptime that dropped
         self.linkspeed = linkspeed.LinkSpeed(store.data_dir, enabled=linkspeed_enabled)
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
         self._wake: asyncio.Event | None = None
@@ -145,6 +146,8 @@ class Runtime:
         # link speeds: background work is only started here, never awaited
         await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)
+        # reboots: marks status[id]["reboot"] for this cycle; alerts and history read it
+        self.reboots.update(cfg, status)
         self.status = status
         await self.alerts.observe(cfg, status)
         self.last_poll = time.time()

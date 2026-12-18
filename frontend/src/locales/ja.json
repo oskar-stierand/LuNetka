@@ -64,7 +64,12 @@
     "ports_over": "空きポートなし",
     "socket": "ポート",
     "socket_on": "{name} のポート {n}",
-    "socket_uplink": "アップリンク"
+    "socket_uplink": "アップリンク",
+    "model": "モデル",
+    "firmware": "ファームウェア",
+    "uptime": "稼働時間",
+    "last_reboot": "最終再起動",
+    "reboot_ran": "それまでの稼働 {duration}"
   },
   "history": {
     "title": "履歴",
@@ -87,7 +92,8 @@
     "http": "HTTP チェック",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "アシスタントでエラーが発生しました。もう一度お試しください。",
     "assistant_refused": "モデルはこの質問への回答を拒否しました。",
     "assistant_truncated": "回答が長すぎたため途中で切れました。",
-    "assistant_limit": "アシスタントは {rounds} ステップを超えたため停止しました。質問を絞ってください。"
+    "assistant_limit": "アシスタントは {rounds} ステップを超えたため停止しました。質問を絞ってください。",
+    "unifi_up": "到達可能 · UniFi",
+    "unifi_no_reply": "UniFi 検出（UDP 10001）に応答なし"
   },
   "setup": {
     "title": "LuNetka へようこそ",
@@ -434,7 +442,8 @@
       "http": "Web アドレスを読み込み、応答コードを確認します。",
       "tailscale": "デバイスがオンラインか Tailscale に問い合わせます (直接またはリレー経由)。",
       "home_assistant": "Home Assistant のエンティティの状態を読み取ります (認証情報は「連携」で設定)。",
-      "truenas": "TrueNAS の API を確認します (認証情報は「連携」で設定)。"
+      "truenas": "TrueNAS の API を確認します (認証情報は「連携」で設定)。",
+      "unifi": "Ubiquiti 機器（UniFi のアクセスポイント、スイッチ、ゲートウェイ）向け：UDP 10001 で機器に問い合わせます（パスワード不要）。モデル、ファームウェア、稼働時間を表示し、再起動を検知します。"
     },
     "sites_hint": "拠点はそれぞれマップ上の 1 つのツリーです。「下」のツリーは全幅を使います — Tailscale レイヤーに便利です。",
     "position": "配置",
@@ -531,7 +540,9 @@
     "site_scan_hint": "「{site}」は空です。検索結果からマップ全体を提案します（上にルーター、その他はすべてルーターに接続）。",
     "add_as_site": "マップを作成（{count}）",
     "preselect_hint": " チェック済みなのは常時オンの機器です。スマホ、ノート PC、ping に応答しない機器は出入りがあり、ほとんど「到達不能」と表示されるため、チェックしていません。",
-    "network_mapped": "このネットワークはすでにマップにあります：「{site}」のルーター「{router}」。チェックした機器はネットワークを二重に作らず、そこに追加されます。"
+    "network_mapped": "このネットワークはすでにマップにあります：「{site}」のルーター「{router}」。チェックした機器はネットワークを二重に作らず、そこに追加されます。",
+    "firmware": "ファームウェア {version}",
+    "uptime": "稼働 {duration}"
   },
   "backup": {
     "title": "バックアップとインポート",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "機器の再起動も通知する（UniFi チェック）"
   },
   "speedtest": {
     "title": "接続を測定",

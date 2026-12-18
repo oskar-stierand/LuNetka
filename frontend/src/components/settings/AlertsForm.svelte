@@ -75,6 +75,7 @@
       </select></label>
   </div>
   <label class="check"><input type="checkbox" checked={a.recovery} onchange={(e) => set('recovery', e.currentTarget.checked)} />{t('alerts.recovery')}</label>
+  <label class="check"><input type="checkbox" checked={a.reboot !== false} onchange={(e) => set('reboot', e.currentTarget.checked)} />{t('alerts.reboot')}</label>
 </div>
 
 <h3>{t('alerts.channels')}</h3>

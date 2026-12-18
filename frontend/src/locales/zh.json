@@ -64,7 +64,12 @@
     "ports_over": "没有空闲端口",
     "socket": "端口",
     "socket_on": "{name} 的端口 {n}",
-    "socket_uplink": "上行链路"
+    "socket_uplink": "上行链路",
+    "model": "型号",
+    "firmware": "固件",
+    "uptime": "已运行",
+    "last_reboot": "上次重启",
+    "reboot_ran": "此前已运行 {duration}"
   },
   "history": {
     "title": "历史",
@@ -87,7 +92,8 @@
     "http": "HTTP 检测",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "助手出错了。请重试。",
     "assistant_refused": "模型拒绝回答此问题。",
     "assistant_truncated": "回答过长，已被截断。",
-    "assistant_limit": "助手需要超过 {rounds} 个步骤，已停止。请缩小问题范围。"
+    "assistant_limit": "助手需要超过 {rounds} 个步骤，已停止。请缩小问题范围。",
+    "unifi_up": "可达 · UniFi",
+    "unifi_no_reply": "UniFi 发现（UDP 10001）无响应"
   },
   "setup": {
     "title": "欢迎使用 LuNetka",
@@ -434,7 +442,8 @@
       "http": "加载一个网址并检查响应码。",
       "tailscale": "向 Tailscale 查询设备是否在线（直连或经中继）。",
       "home_assistant": "从 Home Assistant 读取实体状态（凭据在“集成”中设置）。",
-      "truenas": "检测 TrueNAS API（凭据在“集成”中设置）。"
+      "truenas": "检测 TrueNAS API（凭据在“集成”中设置）。",
+      "unifi": "适用于 Ubiquiti 设备（UniFi 接入点、交换机、网关）：通过 UDP 10001 询问设备身份，无需密码。显示型号、固件和运行时间，并能发现重启。"
     },
     "sites_hint": "每个地点是地图上的一棵树。“底部”的树占据整个宽度 — 适合用作 Tailscale 层。",
     "position": "位置",
@@ -531,7 +540,9 @@
     "site_scan_hint": "“{site}”为空：LuNetka 会根据搜索结果给出整张地图，路由器在顶部，其他设备都连接到它。",
     "add_as_site": "创建地图（{count}）",
     "preselect_hint": " 已勾选的是常开设备；手机、笔记本和不响应 ping 的设备未勾选，因为它们来来去去，大多会显示为不可达。",
-    "network_mapped": "此网络已在地图上：“{site}”中的路由器“{router}”。勾选的设备会添加到那里，而不是再建一份网络副本。"
+    "network_mapped": "此网络已在地图上：“{site}”中的路由器“{router}”。勾选的设备会添加到那里，而不是再建一份网络副本。",
+    "firmware": "固件 {version}",
+    "uptime": "已运行 {duration}"
   },
   "backup": {
     "title": "备份与导入",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "设备重启时也通知（UniFi 检查）"
   },
   "speedtest": {
     "title": "测量连接",

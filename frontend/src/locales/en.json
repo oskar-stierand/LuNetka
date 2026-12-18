@@ -64,7 +64,12 @@
     "ports_over": "No free port",
     "socket": "Port",
     "socket_on": "port {n} on {name}",
-    "socket_uplink": "uplink"
+    "socket_uplink": "uplink",
+    "model": "Model",
+    "firmware": "Firmware",
+    "uptime": "Running for",
+    "last_reboot": "Last reboot",
+    "reboot_ran": "had been running for {duration}"
   },
   "history": {
     "title": "History",
@@ -87,7 +92,8 @@
     "http": "HTTP check",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "The assistant failed. Try again.",
     "assistant_refused": "The model declined to answer this.",
     "assistant_truncated": "The answer was too long and was cut off.",
-    "assistant_limit": "The assistant needed more than {rounds} steps and stopped. Try a narrower question."
+    "assistant_limit": "The assistant needed more than {rounds} steps and stopped. Try a narrower question.",
+    "unifi_up": "reachable · UniFi",
+    "unifi_no_reply": "no answer to UniFi discovery (UDP 10001)"
   },
   "setup": {
     "title": "Welcome to LuNetka",
@@ -434,7 +442,8 @@
       "http": "Loads a web address and checks the response code.",
       "tailscale": "Asks Tailscale whether the device is online (direct or via relay).",
       "home_assistant": "Reads an entity's state from Home Assistant (credentials under Integrations).",
-      "truenas": "Checks the TrueNAS API (credentials under Integrations)."
+      "truenas": "Checks the TrueNAS API (credentials under Integrations).",
+      "unifi": "For Ubiquiti gear (UniFi access points, switches, gateways): asks the device who it is on UDP 10001, no password. Shows model, firmware and uptime, and notices a reboot."
     },
     "sites_hint": "Each location is one tree on the map. “Bottom” trees span the full width — handy for a Tailscale overlay.",
     "position": "Position",
@@ -531,7 +540,9 @@
     "site_scan_hint": "“{site}” is empty: LuNetka proposes its whole map from the search, with the router at the top and everything else connected to it.",
     "add_as_site": "Create the map ({count})",
     "preselect_hint": " Ticked are the devices that are always on; phones, laptops and devices that do not answer ping are not ticked, because they come and go and would mostly show as down.",
-    "network_mapped": "This network is already on the map: router “{router}” in “{site}”. The devices you tick are added there, not as a second copy of the network."
+    "network_mapped": "This network is already on the map: router “{router}” in “{site}”. The devices you tick are added there, not as a second copy of the network.",
+    "firmware": "firmware {version}",
+    "uptime": "running for {duration}"
   },
   "backup": {
     "title": "Backup & import",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant notification",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Also report when a device restarts (UniFi check)"
   },
   "speedtest": {
     "title": "Measure the connection",

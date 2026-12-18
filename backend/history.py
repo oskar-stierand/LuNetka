@@ -10,6 +10,10 @@ Two tables, both keyed by an integer per node id (`nodes` maps id → integer):
   the latency sum, count and maximum, kept for HOURLY_DAYS (90 days). Updated
   on every write (an upsert), so there is no separate downsampling job and the
   7 d / 30 d views never scan raw samples.
+- `events`: things that happen once rather than per cycle, kept for HOURLY_DAYS.
+  So far one kind: `reboot` (a `unifi` check whose uptime dropped, see
+  backend/reboots.py): ts = when the device booted, value = how long it had
+  been running before (seconds). The drawer shows the latest as "last reboot".
 
 Writes run on one background thread (a single-worker executor) so the poll loop
 never waits for the disk; readers open their own connection (WAL mode lets them
@@ -57,7 +61,11 @@ CREATE TABLE IF NOT EXISTS hourly (
     up INTEGER NOT NULL DEFAULT 0, down INTEGER NOT NULL DEFAULT 0, unknown INTEGER NOT NULL DEFAULT 0,
     lat_sum REAL NOT NULL DEFAULT 0, lat_n INTEGER NOT NULL DEFAULT 0, lat_max REAL,
     PRIMARY KEY (node, hour)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS events (
+    node INTEGER NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL, value REAL,
+    PRIMARY KEY (node, kind, ts)) WITHOUT ROWID;
 """
+EVENT_KINDS = ("reboot",)
 
 UPSERT_HOURLY = """
 INSERT INTO hourly (node, hour, up, down, unknown, lat_sum, lat_n, lat_max)
@@ -113,12 +121,15 @@ class History:
         ts = time.time() if ts is None else ts
         rows = [(nid, STATES[s["state"]], s.get("latency_ms"))
                 for nid, s in status.items() if s.get("state") in STATES]
+        # a reboot found this cycle (reboots.py marks the status)
+        events = [(nid, int(r["at"]), "reboot", r.get("previous_uptime"))
+                  for nid, s in status.items() if isinstance(r := s.get("reboot"), dict) and "at" in r]
         if not rows:
             return
         with self._lock:
             if self._executor is None:
                 self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="history")
-            self._pending = self._executor.submit(self._write_safe, rows, ts)
+            self._pending = self._executor.submit(self._write_safe, rows, ts, events)
 
     def flush(self) -> None:
         """Wait for queued writes (tests, shutdown)."""
@@ -139,9 +150,9 @@ class History:
             self._conn.close()
             self._conn = None
 
-    def _write_safe(self, rows, ts) -> None:
+    def _write_safe(self, rows, ts, events=()) -> None:
         try:
-            self.write(rows, ts)
+            self.write(rows, ts, events)
             self.failed = False
         except Exception:
             if not self.failed:
@@ -156,8 +167,10 @@ class History:
             self._node_ids[key] = nid
         return nid
 
-    def write(self, rows: list[tuple[str, int, float | None]], ts: float) -> None:
-        """Store one cycle: rows of (node id, state code, latency ms). Runs on the writer thread."""
+    def write(self, rows: list[tuple[str, int, float | None]], ts: float,
+              events: list[tuple[str, int, str, float | None]] | tuple = ()) -> None:
+        """Store one cycle: rows of (node id, state code, latency ms) and events of
+        (node id, time, kind, value). Runs on the writer thread."""
         conn = self._writer()
         t = int(ts)
         hour = t - t % 3600
@@ -171,6 +184,8 @@ class History:
                                lat or 0.0, int(lat is not None), lat))
             conn.executemany("INSERT OR REPLACE INTO samples VALUES (?, ?, ?, ?)", samples)
             conn.executemany(UPSERT_HOURLY, hourly)
+            conn.executemany("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?)",
+                             [(self._node_id(conn, key), t_, kind, value) for key, t_, kind, value in events])
         if ts - self._last_prune >= PRUNE_EVERY:
             self.prune(ts)
 
@@ -181,8 +196,9 @@ class History:
         with conn:
             conn.execute("DELETE FROM samples WHERE ts < ?", (int(now - self.raw_days * 86400),))
             conn.execute("DELETE FROM hourly WHERE hour < ?", (int(now - self.hourly_days * 86400),))
+            conn.execute("DELETE FROM events WHERE ts < ?", (int(now - self.hourly_days * 86400),))
             conn.execute("DELETE FROM nodes WHERE id NOT IN (SELECT node FROM hourly) "
-                         "AND id NOT IN (SELECT node FROM samples)")
+                         "AND id NOT IN (SELECT node FROM samples) AND id NOT IN (SELECT node FROM events)")
         self._node_ids.clear()
         conn.execute("PRAGMA incremental_vacuum")
         self._last_prune = now
@@ -195,7 +211,8 @@ class History:
         end = now - now % bucket + bucket  # the last bucket holds "now"
         start = end - length
         out: dict = {"range": range_, "start": start, "end": end, "bucket_s": bucket, "points": [],
-                     "uptime": {r: None for r in RANGES}, "latency": {"avg": None, "max": None}}
+                     "uptime": {r: None for r in RANGES}, "latency": {"avg": None, "max": None},
+                     "last_reboot": None}
         if not self.path.exists():
             return out
         conn = self._connect()
@@ -229,6 +246,15 @@ class History:
                 if mx is not None:
                     lat_max = mx if lat_max is None else max(lat_max, mx)
             out["latency"] = {"avg": _r(lat_sum / lat_n) if lat_n else None, "max": _r(lat_max)}
+            # the latest reboot, whatever the range: {"at": boot time, "previous_uptime": seconds}
+            try:
+                reboot = conn.execute("SELECT ts, value FROM events WHERE node = ? AND kind = 'reboot' "
+                                      "ORDER BY ts DESC LIMIT 1", (nid,)).fetchone()
+            except sqlite3.OperationalError:  # a file from before the events table, not yet written to
+                reboot = None
+            if reboot:
+                out["last_reboot"] = {"at": reboot[0],
+                                      "previous_uptime": int(reboot[1]) if reboot[1] is not None else None}
             # availability for every range, independent of the one shown
             up, down = conn.execute(
                 "SELECT coalesce(sum(state = 1), 0), coalesce(sum(state = 0), 0) FROM samples "

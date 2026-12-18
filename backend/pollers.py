@@ -350,12 +350,27 @@ async def poll_tailscale(node: Node, m, ctx: PollContext) -> dict:
     return ctx.tailscale.lookup(m.target or node.tailscale or node.address)
 
 
+# ---------- UniFi discovery (UDP 10001, no password) ----------
+async def poll_unifi(node: Node, m, ctx: PollContext) -> dict:
+    """The discovery v1 request the device search sends (discovery.unifi_request).
+    A reply = online, latency = its round trip; params carry model, short model,
+    hostname, firmware and uptime (seconds) as data. No reply = down. Reboots are
+    found from the uptime between cycles, in backend/reboots.py, not here: a
+    poller keeps no state."""
+    from . import discovery  # discovery imports this module; import at call time
+    info, rtt = await discovery.unifi_request(m.target or node.address, timeout=m.timeout, port=discovery.UNIFI_PORT)
+    if info is None:
+        return result("down", "unifi_no_reply")
+    return result("online", "unifi_up", rtt, **discovery.unifi_summary(info))
+
+
 POLLERS = {
     "ping": poll_ping,
     "http": poll_http,
     "tailscale": poll_tailscale,
     "home_assistant": poll_home_assistant,
     "truenas": poll_truenas,
+    "unifi": poll_unifi,
 }
 
 

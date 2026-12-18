@@ -74,6 +74,13 @@
     {:else}<small>{t('settings.down_states_hint')}</small>{/if}
   </label>
   <label class="check"><input type="checkbox" bind:checked={monitor.verify_tls} />{t('integrations.verify_tls')}</label>
+{:else if monitor?.type === 'unifi'}
+  <div class="grid2">
+    <label class="field"><span>{t('settings.target')}</span>
+      <input class="input" bind:value={monitor.target} placeholder={address || '192.168.1.20'} /></label>
+    <label class="field"><span>{t('settings.timeout')}</span>
+      <input class="input" type="number" min="0.1" step="0.5" bind:value={monitor.timeout} /></label>
+  </div>
 {:else if monitor?.type === 'truenas'}
   <label class="check"><input type="checkbox" bind:checked={monitor.verify_tls} />{t('integrations.verify_tls')}</label>
 {/if}

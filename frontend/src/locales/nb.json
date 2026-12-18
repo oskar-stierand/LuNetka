@@ -64,7 +64,12 @@
     "ports_over": "Ingen ledig port",
     "socket": "Port",
     "socket_on": "port {n} på {name}",
-    "socket_uplink": "opplink"
+    "socket_uplink": "opplink",
+    "model": "Modell",
+    "firmware": "Fastvare",
+    "uptime": "Oppetid",
+    "last_reboot": "Siste omstart",
+    "reboot_ran": "hadde gått i {duration}"
   },
   "history": {
     "title": "Historikk",
@@ -87,7 +92,8 @@
     "http": "HTTP-sjekk",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "Assistenten feilet. Prøv igjen.",
     "assistant_refused": "Modellen avslo å svare på dette.",
     "assistant_truncated": "Svaret ble for langt og ble kuttet.",
-    "assistant_limit": "Assistenten trengte mer enn {rounds} steg og stoppet. Prøv et smalere spørsmål."
+    "assistant_limit": "Assistenten trengte mer enn {rounds} steg og stoppet. Prøv et smalere spørsmål.",
+    "unifi_up": "nås · UniFi",
+    "unifi_no_reply": "svarer ikke på UniFi-oppdagelse (UDP 10001)"
   },
   "setup": {
     "title": "Velkommen til LuNetka",
@@ -434,7 +442,8 @@
       "http": "Laster en nettadresse og sjekker svarkoden.",
       "tailscale": "Spør Tailscale om enheten er tilkoblet (direkte eller via relé).",
       "home_assistant": "Leser tilstanden til en entitet i Home Assistant (påloggingsdata under Integrasjoner).",
-      "truenas": "Sjekker TrueNAS-API-et (påloggingsdata under Integrasjoner)."
+      "truenas": "Sjekker TrueNAS-API-et (påloggingsdata under Integrasjoner).",
+      "unifi": "For Ubiquiti-utstyr (UniFi-tilgangspunkter, -svitsjer, -gatewayer): spør enheten hvem den er på UDP 10001, uten passord. Viser modell, fastvare og oppetid, og merker en omstart."
     },
     "sites_hint": "Hvert sted er ett tre på kartet. «Nederst»-trær bruker hele bredden — nyttig for et Tailscale-lag.",
     "position": "Plassering",
@@ -531,7 +540,9 @@
     "site_scan_hint": "«{site}» er tom: LuNetka foreslår hele kartet fra søket, med ruteren øverst og alt annet koblet til den.",
     "add_as_site": "Lag kartet ({count})",
     "preselect_hint": " Krysset av er enheter som alltid er på; telefoner, bærbare og enheter som ikke svarer på ping er ikke det, fordi de kommer og går og stort sett ville vist som utilgjengelige.",
-    "network_mapped": "Dette nettverket er allerede på kartet: ruteren «{router}» i «{site}». Enhetene du krysser av legges til der, ikke som en ny kopi av nettverket."
+    "network_mapped": "Dette nettverket er allerede på kartet: ruteren «{router}» i «{site}». Enhetene du krysser av legges til der, ikke som en ny kopi av nettverket.",
+    "firmware": "fastvare {version}",
+    "uptime": "oppetid {duration}"
   },
   "backup": {
     "title": "Sikkerhetskopi og import",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant-varsel",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Varsle også når en enhet starter på nytt (UniFi-sjekk)"
   },
   "speedtest": {
     "title": "Mål forbindelsen",

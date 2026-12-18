@@ -64,7 +64,12 @@
     "ports_over": "Kein freier Port",
     "socket": "Port",
     "socket_on": "Port {n} an {name}",
-    "socket_uplink": "Uplink"
+    "socket_uplink": "Uplink",
+    "model": "Modell",
+    "firmware": "Firmware",
+    "uptime": "Läuft seit",
+    "last_reboot": "Letzter Neustart",
+    "reboot_ran": "lief davor {duration}"
   },
   "history": {
     "title": "Verlauf",
@@ -87,7 +92,8 @@
     "http": "HTTP-Prüfung",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "Der Assistent ist fehlgeschlagen. Versuch es noch einmal.",
     "assistant_refused": "Das Modell hat die Antwort darauf abgelehnt.",
     "assistant_truncated": "Die Antwort war zu lang und wurde abgeschnitten.",
-    "assistant_limit": "Der Assistent brauchte mehr als {rounds} Schritte und hat aufgehört. Stell eine engere Frage."
+    "assistant_limit": "Der Assistent brauchte mehr als {rounds} Schritte und hat aufgehört. Stell eine engere Frage.",
+    "unifi_up": "erreichbar · UniFi",
+    "unifi_no_reply": "keine Antwort auf die UniFi-Erkennung (UDP 10001)"
   },
   "setup": {
     "title": "Willkommen bei LuNetka",
@@ -434,7 +442,8 @@
       "http": "Lädt eine Webadresse und prüft den Antwortcode.",
       "tailscale": "Fragt Tailscale, ob das Gerät online ist (direkt oder über Relay).",
       "home_assistant": "Liest den Zustand einer Entität aus Home Assistant (Zugangsdaten unter Integrationen).",
-      "truenas": "Prüft die TrueNAS-API (Zugangsdaten unter Integrationen)."
+      "truenas": "Prüft die TrueNAS-API (Zugangsdaten unter Integrationen).",
+      "unifi": "Für Ubiquiti-Geräte (UniFi-Access-Points, -Switches, -Gateways): fragt das Gerät über UDP 10001, wer es ist, ohne Passwort. Zeigt Modell, Firmware und Laufzeit und erkennt einen Neustart."
     },
     "sites_hint": "Jeder Standort ist ein Baum auf der Karte. „Unten“-Bäume nutzen die volle Breite — praktisch für eine Tailscale-Ebene.",
     "position": "Position",
@@ -531,7 +540,9 @@
     "site_scan_hint": "„{site}“ ist leer: LuNetka schlägt aus der Suche die ganze Karte vor, oben der Router und alles andere daran angeschlossen.",
     "add_as_site": "Karte erstellen ({count})",
     "preselect_hint": " Angehakt sind Geräte, die immer laufen; Telefone, Laptops und Geräte, die nicht auf Ping antworten, sind es nicht, weil sie kommen und gehen und meist als nicht erreichbar erscheinen würden.",
-    "network_mapped": "Dieses Netzwerk ist bereits auf der Karte: Router „{router}“ in „{site}“. Die angehakten Geräte werden dort hinzugefügt, nicht als zweite Kopie des Netzwerks."
+    "network_mapped": "Dieses Netzwerk ist bereits auf der Karte: Router „{router}“ in „{site}“. Die angehakten Geräte werden dort hinzugefügt, nicht als zweite Kopie des Netzwerks.",
+    "firmware": "Firmware {version}",
+    "uptime": "läuft seit {duration}"
   },
   "backup": {
     "title": "Sicherung & Import",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home-Assistant-Benachrichtigung",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Auch melden, wenn ein Gerät neu startet (UniFi-Prüfung)"
   },
   "speedtest": {
     "title": "Verbindung messen",

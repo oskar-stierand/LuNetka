@@ -46,8 +46,9 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/migrate.py` | v1 (groups/levels) → v2 conversion on load |
 | `backend/layout.py` | `build_view(cfg)`: derives levels of each site's tree and the edges for the frontend |
 | `backend/store.py` | `DATA_DIR` storage: `config.yaml`, `secrets.yaml` (mode 600), atomic writes + `.bak`; env fallback for secrets |
-| `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
-| `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d), written off the event loop; series + availability for `/api/history/{id}` |
+| `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas, unifi) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
+| `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d) + events (reboots, 90 d), written off the event loop; series, availability and last reboot for `/api/history/{id}` |
+| `backend/reboots.py` | Reboot detection for `unifi` checks: the uptime dropped between two replies (not after an announced outage) → `status[id]["reboot"]` for alerts and history |
 | `backend/linkspeed.py` | Link speed per node uplink: host NIC rate (macOS/Linux parsers), router WAN + traffic over UPnP IGD, ping-slope estimate; `<DATA_DIR>/links.json`; attached to `/api/status` as `status[id].link` |
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
 | `backend/metrics.py` | Prometheus `/metrics` (off until enabled, optional bearer token): hand-written text exposition from the in-memory statuses, link view and poll counters |
@@ -80,7 +81,120 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (this commit)
+## 2026-12-18 23:13: UniFi check without a password: firmware, uptime, reboots (this commit)
+
+**What changed**
+- New check type `unifi` (`backend/schema.py` `UnifiMonitor`: optional `target`,
+  default the node's address, `timeout` 2 s). `pollers.poll_unifi` sends the
+  same discovery v1 request as the device search, through
+  `discovery.unifi_request`. That builds on `udp_exchange`, which is the shared
+  UDP send/resend of the UniFi and TP-Link probes (`udp_query`), extended to
+  also return the round trip, timed from the send that was answered. A reply means online,
+  with latency = round trip and reason `unifi_up`. The params hold model, short
+  model, hostname, firmware and uptime (`discovery.unifi_summary`) as data. No
+  reply, or a reply that does not parse, means down with `unifi_no_reply`. It
+  needs a target or address (`monitor_needs_target`, now driven by
+  `TARGET_MONITORS`).
+- Reboot detection, `backend/reboots.py` `RebootWatch` (pure, like the alert
+  Tracker), runs once per poll cycle in `Runtime.poll_once`. Per node it keeps
+  the last uptime and the monotonic time of that reply.
+  - It is a reboot when `uptime + 30 s + 1 % of the elapsed time < previous
+    uptime + elapsed`. The watch then sets `status[id]["reboot"] = {at: boot
+    time, previous_uptime}` for that cycle.
+  - When the device had `alerts.failures` or more "down" results in a row
+    before the low uptime, it is **not** a reboot. The Tracker already
+    announced the outage and sends "back online", so reporting a reboot as
+    well would report the same outage twice.
+  - `unknown` results neither count nor reset. A changed monitor or address
+    starts a new baseline.
+- Alerts (`backend/alerts.py`):
+  - New event kind `reboot`, switched by `alerts.reboot` (default on; a
+    checkbox under "When to alert", `lib/alerts.js` keeps it in `cleanAlerts`).
+  - Texts `reboot` / `reboot_many` / `was_up` in all 12 languages; the body
+    says how long the device had been running.
+  - ntfy gets the tag `arrows_counterclockwise` and priority 3. The webhook
+    gets `event: "reboot"`, and each of its nodes carries `rebooted_at` and
+    `previous_uptime_s`.
+  - Reboots go out as their own message, so a cycle sends at most three
+    messages per channel.
+- History: a new `events` table `(node, ts, kind, value)`. A reboot is stored
+  with ts = boot time and value = previous uptime, kept as long as the hourly
+  rows (90 d). `/api/history/{id}` returns `last_reboot`. A file from an older
+  version without the table answers `null` until the writer creates the table.
+- UI:
+  - The drawer has a new `UnifiInfo.svelte` that shows model (+ short model),
+    firmware (the x.y.z out of the build string, the whole string on hover),
+    "Running for" ("33 days", from Intl unit names) and "Last reboot" (the boot
+    time from the uptime, plus "had been running for …" when the history
+    recorded that boot).
+  - The search results show firmware and uptime for devices that answered
+    UniFi discovery (the scan result has a new `unifi` field).
+  - `checkFor` proposes the `unifi` check for them in Settings, in the
+    wizard's AP/switch slots and in its device rows.
+  - The device form lists `unifi` with a short hint, a target and a timeout.
+  - Helpers live in `lib/unifi.js`.
+- README, `config.example.yaml`, ROADMAP (phase 4: item ticked; protocol v2
+  and the UniFi controller API noted for later).
+
+**Why**
+- The cottage's UAP-nanoHD is reachable only over a Tailscale subnet router
+  and offers only SSH. Ping says it is there. The discovery reply also says
+  what it runs and since when, without a password or a controller, and the
+  device search already speaks the protocol. Reusing `unifi_request` keeps
+  one implementation for both.
+- Reboots are found outside the poller because a poller is stateless by
+  design. A separate pure watch keeps the state machine testable and lets the
+  alerts and the history read one marker. The alternative was to fold it
+  into the alert Tracker, but then the history would miss reboots of
+  excluded devices or with alerts off.
+- The "outage, not reboot" rule uses the same threshold as the Tracker
+  (`alerts.failures`), so every outage is reported exactly once. A short gap
+  is never announced as down, so it reports the reboot. A long gap reports
+  down + back.
+- A monotonic clock for the elapsed time means a wall-clock jump (NTP, DST)
+  cannot fake a reboot. The slack covers replies that arrive up to the
+  timeout late and a slow device clock.
+- "Last reboot" in the drawer comes from the uptime itself. The boot time is
+  always known, even for a reboot LuNetka did not see. The history adds the
+  previous run length when it recorded that boot.
+
+**Verified**
+- pytest (new `tests/test_unifi.py`):
+  - schema;
+  - the poller against a local UDP responder that sends the real nanoHD
+    reply (fixture), a silent one (two packets, then down) and garbage;
+  - reboot detection: drop, no drop, baseline, clock jitter and the 1 %
+    drift, a short gap (reboot), down for `failures` checks (recovery only,
+    and a reboot again with `failures` = 5), unknowns, a wall-clock jump, a
+    changed target, other monitors;
+  - Tracker + watch together (reboot alert, switch off, outage = down + up
+    only, excluded devices);
+  - message texts (en, cs) and all four channel payloads;
+  - `observe` sending `reboot` as its own message;
+  - history `last_reboot`, its retention and an old file without the table.
+- `npm test` (new `tests/unifi.test.js`: firmware version, human uptime,
+  model text, last reboot, `checkFor`, the wizard, the device form),
+  `npm run check:i18n`, `npm run build`.
+- Real run: a LuNetka from this branch with a scratch `DATA_DIR` on port 8597.
+  - "Cabin AP nanoHD" (`unifi` on 192.168.50.11, over Tailscale) showed
+    online, about 58–235 ms, `UAP-nanoHD (U7NHD)`, firmware 6.7.57,
+    "33 dnů", last reboot 15 Nov 2026 11:38. The device form's Test button
+    gave "dostupné · UniFi".
+  - The device search of 192.168.50.0/24 showed "firmware 6.7.57 · běží 33
+    dnů".
+  - A fake responder on 127.0.0.1:10001 that reset its uptime gave one
+    webhook `reboot` ("Fake AP – restart · Doba běhu před restartem: 11 d
+    23 h"), and the drawer showed "předtím běželo 11 dnů".
+  - The real device was not rebooted.
+
+**Limitations**
+- The watch lives in memory. A reboot while LuNetka itself was down is not
+  alerted (the drawer still shows the new boot time).
+- Only discovery v1, unicast. v2 and the controller API are on the roadmap.
+- The latency is the UDP round trip of the discovery reply. On a slow,
+  Tailscale-routed link it reads higher than ping.
+
+## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (`beb77ad`)
 
 **What changed**
 - `backend/discovery.py`: a seventh source for the LAN scan, built like the

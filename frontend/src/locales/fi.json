@@ -64,7 +64,12 @@
     "ports_over": "Ei vapaata porttia",
     "socket": "Portti",
     "socket_on": "portti {n} laitteessa {name}",
-    "socket_uplink": "ylävirtayhteys"
+    "socket_uplink": "ylävirtayhteys",
+    "model": "Malli",
+    "firmware": "Laiteohjelmisto",
+    "uptime": "Käynnissä",
+    "last_reboot": "Viimeisin uudelleenkäynnistys",
+    "reboot_ran": "oli ollut käynnissä {duration}"
   },
   "history": {
     "title": "Historia",
@@ -87,7 +92,8 @@
     "http": "HTTP-tarkistus",
     "tailscale": "Tailscale",
     "home_assistant": "Home Assistant",
-    "truenas": "TrueNAS"
+    "truenas": "TrueNAS",
+    "unifi": "UniFi"
   },
   "integration": {
     "home_assistant": "Home Assistant",
@@ -165,7 +171,9 @@
     "assistant_error": "Avustaja epäonnistui. Yritä uudelleen.",
     "assistant_refused": "Malli kieltäytyi vastaamasta tähän.",
     "assistant_truncated": "Vastaus oli liian pitkä ja katkaistiin.",
-    "assistant_limit": "Avustaja olisi tarvinnut yli {rounds} vaihetta ja pysähtyi. Kokeile rajatumpaa kysymystä."
+    "assistant_limit": "Avustaja olisi tarvinnut yli {rounds} vaihetta ja pysähtyi. Kokeile rajatumpaa kysymystä.",
+    "unifi_up": "tavoitettavissa · UniFi",
+    "unifi_no_reply": "ei vastaa UniFi-hakuun (UDP 10001)"
   },
   "setup": {
     "title": "Tervetuloa LuNetka-sovellukseen",
@@ -434,7 +442,8 @@
       "http": "Lataa verkko-osoitteen ja tarkistaa vastauskoodin.",
       "tailscale": "Kysyy Tailscalelta, onko laite online (suoraan tai relayn kautta).",
       "home_assistant": "Lukee entiteetin tilan Home Assistantista (tunnukset kohdassa Integraatiot).",
-      "truenas": "Tarkistaa TrueNASin API:n (tunnukset kohdassa Integraatiot)."
+      "truenas": "Tarkistaa TrueNASin API:n (tunnukset kohdassa Integraatiot).",
+      "unifi": "Ubiquiti-laitteille (UniFi-tukiasemat, -kytkimet, -yhdyskäytävät): kysyy laitteelta UDP 10001:n kautta, mikä se on, ilman salasanaa. Näyttää mallin, laiteohjelmiston ja käyntiajan ja huomaa uudelleenkäynnistyksen."
     },
     "sites_hint": "Jokainen sijainti on kartalla yksi puu. ”Alhaalla”-puut käyttävät koko leveyden — kätevää Tailscale-kerrokselle.",
     "position": "Sijoitus",
@@ -531,7 +540,9 @@
     "site_scan_hint": "”{site}” on tyhjä: LuNetka ehdottaa haun perusteella koko kartan, ylimpänä reititin ja kaikki muu siihen kytkettynä.",
     "add_as_site": "Luo kartta ({count})",
     "preselect_hint": " Valittuina ovat aina päällä olevat laitteet; puhelimia, kannettavia ja pingiin vastaamattomia laitteita ei ole valittu, koska ne tulevat ja menevät ja näkyisivät enimmäkseen tavoittamattomina.",
-    "network_mapped": "Tämä verkko on jo kartalla: reititin ”{router}” sijainnissa ”{site}”. Valitut laitteet lisätään sinne, ei verkon toisena kopiona."
+    "network_mapped": "Tämä verkko on jo kartalla: reititin ”{router}” sijainnissa ”{site}”. Valitut laitteet lisätään sinne, ei verkon toisena kopiona.",
+    "firmware": "laiteohjelmisto {version}",
+    "uptime": "käynnissä {duration}"
   },
   "backup": {
     "title": "Varmuuskopio ja tuonti",
@@ -616,7 +627,8 @@
       "telegram": "Telegram",
       "home_assistant": "Home Assistant -ilmoitus",
       "webhook": "Webhook"
-    }
+    },
+    "reboot": "Ilmoita myös, kun laite käynnistyy uudelleen (UniFi-tarkistus)"
   },
   "speedtest": {
     "title": "Mittaa yhteys",

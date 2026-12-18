@@ -384,6 +384,13 @@ def unifi_mac(info: dict, ip: str) -> str | None:
     return info.get("hwaddr") or (info.get("macs") or [None])[0]
 
 
+def unifi_summary(info: dict) -> dict:
+    """What a UniFi reply says about the device, as data (no text): model, short
+    model, hostname, firmware, uptime in seconds. Shared by the LAN scan result and
+    the `unifi` check's status params."""
+    return {k: info[k] for k in ("model", "short_model", "hostname", "firmware", "uptime") if info.get(k) is not None}
+
+
 def unifi_type(info: dict) -> str | None:
     for text in (info.get("model"), info.get("short_model")):
         t = (text or "").upper()
@@ -406,30 +413,46 @@ class _ReplyProtocol(asyncio.DatagramProtocol):
             self.reply.set_result(None)
 
 
+async def udp_exchange(ip: str, port: int, payload: bytes, timeout: float) -> tuple[bytes | None, float | None]:
+    """Send `payload` to ip:port (connected socket: only that host's reply counts),
+    resend once halfway through → (the first reply, its round trip in ms, timed from
+    the send that was answered), or (None, None) (timeout, port closed)."""
+    loop = asyncio.get_running_loop()
+    try:
+        transport, proto = await loop.create_datagram_endpoint(_ReplyProtocol, remote_addr=(ip, port))
+    except OSError:
+        return None, None
+    try:
+        for _ in range(2):  # UDP: one resend halfway through
+            sent = time.perf_counter()
+            transport.sendto(payload)
+            try:
+                data = await asyncio.wait_for(asyncio.shield(proto.reply), timeout / 2)
+            except asyncio.TimeoutError:
+                continue
+            return (data, round((time.perf_counter() - sent) * 1000, 1)) if data else (None, None)
+        return None, None
+    finally:
+        transport.close()
+
+
 async def udp_query(ip: str, port: int, payload: bytes, timeout: float,
                     sem: asyncio.Semaphore | None = None) -> bytes | None:
-    """Send `payload` to ip:port (connected socket: only that host's reply counts),
-    resend once halfway through; the first reply, or None (timeout, port closed)."""
-    async def run():
-        loop = asyncio.get_running_loop()
-        try:
-            transport, proto = await loop.create_datagram_endpoint(_ReplyProtocol, remote_addr=(ip, port))
-        except OSError:
-            return None
-        try:
-            for _ in range(2):  # UDP: one resend halfway through
-                transport.sendto(payload)
-                try:
-                    return await asyncio.wait_for(asyncio.shield(proto.reply), timeout / 2)
-                except asyncio.TimeoutError:
-                    continue
-            return None
-        finally:
-            transport.close()
+    """`udp_exchange` without the timing, optionally bounded by `sem`: the reply or None."""
     if sem is None:
-        return await run()
+        return (await udp_exchange(ip, port, payload, timeout))[0]
     async with sem:
-        return await run()
+        return (await udp_exchange(ip, port, payload, timeout))[0]
+
+
+async def unifi_request(ip: str, timeout: float = UNIFI_TIMEOUT,
+                        port: int = UNIFI_PORT) -> tuple[dict | None, float | None]:
+    """Ask one host for its Ubiquiti identity → (parsed reply, round trip in ms);
+    (None, None) when it does not answer or the reply does not parse. Used by the
+    `unifi` check (pollers.poll_unifi); the LAN scan uses `unifi_probe`."""
+    data, rtt = await udp_exchange(ip, port, UNIFI_PROBE, timeout)
+    info = parse_unifi_reply(data) if data else None
+    return (info, rtt) if info else (None, None)
 
 
 async def unifi_probe(ip: str, sem: asyncio.Semaphore | None = None,
@@ -711,6 +734,8 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                 "ports": ports,
                 "latency_ms": alive[ip]["latency_ms"],
                 "answers_ping": alive[ip]["pinged"],
+                # answered UniFi discovery: the UI shows firmware and uptime and proposes the `unifi` check
+                "unifi": unifi_summary(ubnt) if ubnt else None,
             }
 
         results = await asyncio.gather(*(describe(ip) for ip in alive))
@@ -760,4 +785,5 @@ def tailscale_devices(ts: pollers.TailscaleCache) -> list[dict]:
 __all__ = ["ScanJob", "SubnetError", "parse_subnet", "run_lan_scan", "suggest_subnets", "tailscale_devices",
            "subnet_reach", "parse_proc_route",
            "guess_type", "guess_tailscale_type", "parse_proc_arp", "parse_arp_an", "parse_description",
-           "parse_unifi_reply", "unifi_probe", "unifi_type", "parse_tplink_reply", "tplink_probe"]
+           "parse_unifi_reply", "unifi_probe", "unifi_request", "unifi_summary", "unifi_type",
+           "parse_tplink_reply", "tplink_probe", "udp_exchange", "udp_query"]

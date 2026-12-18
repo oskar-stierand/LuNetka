@@ -67,8 +67,12 @@ TrueNAS in it.
   - `tailscale` — reads tailscaled's status (its socket or the CLI): online + direct-vs-relay
   - `home_assistant` — any HA entity's state via the REST API
   - `truenas` — TrueNAS CE / SCALE system API reachability + version
+  - `unifi` — Ubiquiti APs, switches and gateways over the UniFi discovery
+    protocol (UDP 10001, no password): model, firmware, uptime, and a reboot
+    is noticed when the uptime drops
 - **Alerts** — a device is reported down after N failed checks in a row
-  (default 3), and back up when it recovers. Channels: **ntfy**, **Telegram**,
+  (default 3), and back up when it recovers; a `unifi`-checked device that
+  restarted is reported too (can be turned off). Channels: **ntfy**, **Telegram**,
   **Home Assistant** notifications and a generic **webhook** (JSON). Set up
   in *Settings → Alerts*, with a test message; single devices can be left out.
 - **History** — every check's state and latency go to `data/history.sqlite`

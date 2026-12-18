@@ -1,13 +1,13 @@
 // Pure helpers for the Alerts tab in Settings (tested with node --test).
 //
 // Config (`draft.alerts`, saved with the main Save button):
-//   {channels: [...], failures, recovery, exclude: [node ids], language, ha_service, verify_tls}
+//   {channels: [...], failures, recovery, reboot, exclude: [node ids], language, ha_service, verify_tls}
 // Channel credentials (secrets.yaml, saved with the tab's own button):
 //   {ntfy: {url, token}, telegram: {bot_token, chat_id}, webhook: {url}}
 
 export const ALERT_CHANNELS = ['ntfy', 'telegram', 'home_assistant', 'webhook'];
 
-export const defaultAlerts = () => ({ channels: [], failures: 3, recovery: true, exclude: [], verify_tls: true });
+export const defaultAlerts = () => ({ channels: [], failures: 3, recovery: true, reboot: true, exclude: [], verify_tls: true });
 
 /** The settings with every default filled in (old configs have no `alerts`). */
 export const withDefaults = (alerts) => ({ ...defaultAlerts(), ...(alerts || {}) });
@@ -36,7 +36,7 @@ export function setNodeAlert(exclude, nodes, id, on) {
 export function cleanAlerts(alerts, nodes) {
   const a = withDefaults(alerts);
   const ids = new Set((nodes || []).map((n) => n.id));
-  const out = { channels: a.channels, failures: Number(a.failures) || 3, recovery: !!a.recovery,
+  const out = { channels: a.channels, failures: Number(a.failures) || 3, recovery: !!a.recovery, reboot: a.reboot !== false,
     exclude: (a.exclude || []).filter((x) => ids.has(x)), verify_tls: !!a.verify_tls };
   if (a.language) out.language = a.language;
   const svc = (a.ha_service || '').trim();

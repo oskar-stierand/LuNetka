@@ -20,7 +20,8 @@ test('which devices alert', () => {
 
 test('cleanAlerts drops empty values and unknown devices', () => {
   assert.deepEqual(cleanAlerts({ channels: ['ntfy'], failures: '4', exclude: ['pc', 'gone'], language: '', ha_service: ' ' }, nodes),
-    { channels: ['ntfy'], failures: 4, recovery: true, exclude: ['pc'], verify_tls: true });
+    { channels: ['ntfy'], failures: 4, recovery: true, reboot: true, exclude: ['pc'], verify_tls: true });
+  assert.equal(cleanAlerts({ reboot: false }, nodes).reboot, false); // reboot alerts turned off
   assert.equal(cleanAlerts({ ha_service: ' notify.x ', language: 'cs' }, nodes).ha_service, 'notify.x');
 });
 
