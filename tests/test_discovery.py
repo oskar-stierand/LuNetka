@@ -336,3 +336,158 @@ def test_import_rejects(tmp_path, text, code):
 ])
 def test_guess_tv(ports, ssdp, host, expected):
     assert d.guess_type("192.168.0.50", ports, ssdp, host, "192.168.0.1") == expected
+
+
+# ------------------------------------------------------------------ Ubiquiti discovery (UDP 10001)
+# A real reply of the UAP-nanoHD on the user's cottage network, captured over a
+# Tailscale subnet router (where ARP gave no MAC and UPnP was not seen).
+from pathlib import Path  # noqa: E402
+
+NANOHD = bytes.fromhex((Path(__file__).parent / "fixtures" / "unifi_uap_nanohd.hex").read_text().strip())
+
+
+def _tlv(t: int, v: bytes) -> bytes:
+    return bytes([t]) + len(v).to_bytes(2, "big") + v
+
+
+def _reply(*tlvs: bytes) -> bytes:
+    body = b"".join(tlvs)
+    return b"\x01\x00" + len(body).to_bytes(2, "big") + body
+
+
+def test_parse_unifi_reply_real_nanohd():
+    info = d.parse_unifi_reply(NANOHD)
+    assert info["model"] == "UAP-nanoHD"
+    assert info["short_model"] == "U7NHD"
+    assert info["hostname"] == "Cabin AP nanoHD"
+    assert info["hwaddr"] == "d0:21:f9:00:00:03"
+    assert info["ips"] == ["192.168.50.11"] and info["macs"] == ["d0:21:f9:00:00:03"]
+    assert info["firmware"] == "BZ.mt7621_6.7.57+15670.260722.0519"
+    assert info["uptime"] == 2891313
+    assert d.unifi_mac(info, "192.168.50.11") == "d0:21:f9:00:00:03"
+    assert d.unifi_type(info) == "ap"
+
+
+def test_parse_unifi_reply_rejects_garbage():
+    assert d.parse_unifi_reply(b"") is None
+    assert d.parse_unifi_reply(b"\x01\x00") is None
+    assert d.parse_unifi_reply(b"\x01\x00\x00\x00") is None            # our own request echoed
+    assert d.parse_unifi_reply(b"\x02\x06\x00\x10" + b"\x00" * 16) is None  # v2 or unknown header
+    assert d.parse_unifi_reply(b"HTTP/1.1 400 Bad Request\r\n\r\n") is None
+    assert d.parse_unifi_reply(_reply(_tlv(0x99, b"xyz"))) is None     # only unknown types
+
+
+def test_parse_unifi_reply_truncated_keeps_what_was_read():
+    cut = NANOHD[:NANOHD.index(b"Cabin AP") + 4]  # the hostname TLV is cut short
+    info = d.parse_unifi_reply(cut)
+    assert info["hwaddr"] == "d0:21:f9:00:00:03" and info["uptime"] == 2891313
+    assert "hostname" not in info and "model" not in info
+    # a header that claims more than arrived reads only what is there
+    short = _reply(_tlv(0x0B, b"ap"))[:-1]
+    assert d.parse_unifi_reply(short) is None
+    # a TLV header cut in the middle
+    assert d.parse_unifi_reply(_reply(_tlv(0x0B, b"ap")) + b"\x0c\x00")["hostname"] == "ap"
+
+
+def test_parse_unifi_reply_odd_values():
+    info = d.parse_unifi_reply(_reply(
+        _tlv(0x02, b"\x00" * 3),                       # wrong length: ignored
+        _tlv(0x01, b"\xff" * 6),                       # broadcast MAC: ignored
+        _tlv(0x0A, b"\x01"),                           # uptime of a wrong size: ignored
+        _tlv(0x0B, b"\xff\xfeswitch\x00"),             # bad UTF-8 and NUL padding
+        _tlv(0x15, b"USW-Lite-8-PoE"),
+        _tlv(0x14, b"later model TLV loses"),
+        _tlv(0x02, bytes.fromhex("aabbccddee01") + bytes([10, 0, 0, 2])),
+        _tlv(0x02, bytes.fromhex("aabbccddee02") + bytes([192, 168, 1, 2])),
+    ))
+    assert info["model"] == "USW-Lite-8-PoE" and "uptime" not in info and "hwaddr" not in info
+    assert info["hostname"].endswith("switch")
+    assert d.unifi_type(info) == "switch"
+    assert d.unifi_mac(info, "192.168.1.2") == "aa:bb:cc:dd:ee:02"
+    assert d.unifi_mac(info, "172.16.0.9") == "aa:bb:cc:dd:ee:01"  # no IP match: first MAC
+
+
+@pytest.mark.parametrize("model,short,kind", [
+    ("UAP-nanoHD", None, "ap"), ("U6-Lite", None, "ap"), (None, "U7PG2", "ap"),
+    ("USW-24-PoE", None, "switch"), ("US-8-60W", None, "switch"),
+    ("UDM-Pro", None, "router"), ("UXG-Lite", None, "router"), ("USG-3P", None, "router"),
+    ("NanoStation 5AC", "NS5AC", None), (None, None, None),
+])
+def test_unifi_type(model, short, kind):
+    assert d.unifi_type({"model": model, "short_model": short}) == kind
+
+
+def test_unifi_probe_against_a_local_responder():
+    async def main():
+        loop = asyncio.get_running_loop()
+        got = []
+
+        class Responder(asyncio.DatagramProtocol):
+            def connection_made(self, t):
+                self.t = t
+
+            def datagram_received(self, data, addr):
+                got.append(data)
+                self.t.sendto(NANOHD, addr)
+
+        t, _ = await loop.create_datagram_endpoint(Responder, local_addr=("127.0.0.1", 0))
+        port = t.get_extra_info("sockname")[1]
+        try:
+            info = await d.unifi_probe("127.0.0.1", asyncio.Semaphore(2), timeout=1, port=port)
+        finally:
+            t.close()
+        return info, got
+
+    info, got = asyncio.run(main())
+    assert got == [d.UNIFI_PROBE] and info["model"] == "UAP-nanoHD"
+
+
+def test_unifi_probe_silent_host_is_bounded():
+    async def main():
+        loop = asyncio.get_running_loop()
+        got = []
+
+        class Silent(asyncio.DatagramProtocol):
+            def datagram_received(self, data, addr):
+                got.append(data)
+
+        t, _ = await loop.create_datagram_endpoint(Silent, local_addr=("127.0.0.1", 0))
+        port = t.get_extra_info("sockname")[1]
+        start = time.monotonic()
+        try:
+            info = await d.unifi_probe("127.0.0.1", timeout=0.4, port=port)
+        finally:
+            t.close()
+        return info, got, time.monotonic() - start
+
+    info, got, took = asyncio.run(main())
+    assert info is None and len(got) == 2 and took < 1.0  # one resend, then give up
+
+
+def test_run_lan_scan_fills_in_unifi_identity():
+    """Across a subnet router: no ARP, no UPnP, only SSH open; the UniFi reply
+    gives name, MAC, vendor, model and type. Only live hosts are asked."""
+    asked = []
+
+    async def ping(ip):
+        return ip in ("192.168.50.1", "192.168.50.11"), 20.0
+
+    async def arp():
+        return {}
+
+    async def ssdp(client):
+        return {}
+
+    async def details(ip):
+        return ([22] if ip == "192.168.50.11" else [80]), None
+
+    async def unifi(ip):
+        asked.append(ip)
+        return d.parse_unifi_reply(NANOHD) if ip == "192.168.50.11" else None
+
+    job = d.ScanJob(subnet="192.168.50.0/24", gateway="192.168.50.1")
+    asyncio.run(d.run_lan_scan(job, ping=ping, arp=arp, ssdp=ssdp, details=details, unifi=unifi))
+    assert sorted(asked) == ["192.168.50.1", "192.168.50.11"]
+    r = {x["ip"]: x for x in job.view()["results"]}["192.168.50.11"]
+    assert (r["name"], r["mac"], r["vendor"], r["manufacturer"], r["model"], r["type"]) == (
+        "Cabin AP nanoHD", "d0:21:f9:00:00:03", "Ubiquiti", "Ubiquiti", "UAP-nanoHD", "ap")

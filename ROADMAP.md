@@ -260,6 +260,11 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       prázdného výsledku bez vysvětlení
 - [x] Ověřit sken a návrh na skutečné síti (z TrueNASu, image `:edge`;
       první pokus odhalil chyby, opravené v 0.4.0)
+- [x] **Ubiquiti zařízení se představí sama:** sken pošle každému živému
+      zařízení dotaz UniFi discovery (UDP 10001, přímo na jeho adresu, žádný
+      broadcast) a z odpovědi vezme jméno, MAC, model a typ (UAP → Wi-Fi AP,
+      USW → switch, UDM/UXG/USG → router). Funguje i přes Tailscale subnet
+      router, kde ARP nedá MAC (ověřeno na nanoHD na chalupě)
 
 ## Fáze 11: Otevřené porty
 
