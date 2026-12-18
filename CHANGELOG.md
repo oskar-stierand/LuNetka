@@ -81,7 +81,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-18 23:13: UniFi check without a password: firmware, uptime, reboots (this commit)
+## 2026-12-18 23:17: Version 0.9.4 (this commit, tag `v0.9.4`)
+
+**What changed**
+- Version 0.9.4 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.4`.
+
+**What 0.9.4 contains since 0.9.3**
+- Network review on demand: rules find problems in the map and the history,
+  and the AI explains them (`2f19c17`).
+- The device search asks Ubiquiti gear who it is, over UniFi discovery on
+  UDP 10001 (`98900e5`, merged in `3d5176e`).
+- The device search asks Tapo / Kasa devices who they are, over TP-Link
+  discovery on UDP 20002 (`beb77ad`, merged in `1fa5281`).
+- New check `unifi` that needs no password. It shows model, firmware, uptime
+  and the last reboot, and sends a "restarted" alert that can be turned off
+  (`db41a77`, merged in `479ce3d`).
+
+**Why**
+- The user asked for a new release after the UniFi check was merged. A patch
+  bump keeps the 0.9.x line, as for 0.9.3.
+
+**Verified**
+- On the release tree: pytest 393 passed, `npm test` 106 passed, `check:i18n`
+  (12 locales), build OK.
+
+## 2026-12-18 23:13: UniFi check without a password: firmware, uptime, reboots (`db41a77`, merged in `479ce3d`)
 
 **What changed**
 - New check type `unifi` (`backend/schema.py` `UnifiMonitor`: optional `target`,
@@ -194,7 +220,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - The latency is the UDP round trip of the discovery reply. On a slow,
   Tailscale-routed link it reads higher than ping.
 
-## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (`beb77ad`)
+## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (`beb77ad`, merged in `1fa5281`)
 
 **What changed**
 - `backend/discovery.py`: a seventh source for the LAN scan, built like the
