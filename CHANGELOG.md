@@ -81,6 +81,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (this commit)
+
+**What changed** (`ROADMAP.md`)
+- Phases 3, 4, 5, 8, 10, 11 and 12 get the ✅ in their heading. Every item
+  in them is done. What is left in 4, 11 and 12 are "Později" (later) ideas,
+  which do not keep a phase open: UniFi discovery v2 and the controller API,
+  periodic port scans and UDP services, SNMP port occupancy and SFP/PoE.
+- Still open: 6 (assistant proposing config changes, weekly summaries),
+  7 (macOS app) and 9 (publishing).
+
+**Housekeeping** (no file changes)
+- Removed the merged side branches and their worktrees:
+  - `claude/adoring-darwin-9208dd` (UniFi and Tapo discovery);
+  - `claude/blissful-jennings-42ba49` (port pinning);
+  - `claude/recursing-yalow-83548a` (network review);
+  - `claude/friendly-fermat-7e7172` (UniFi check, 0.9.4).
+- Each was checked to be an ancestor of `origin/main` with a clean worktree
+  before removal.
+- No `(this commit)` placeholders were left in older entries.
+
+**Verified**
+- pytest and the frontend checks, see the commit.
+- The release build of `v0.9.4` was still running when this was written.
+
 ## 2026-12-18 23:17: Version 0.9.4 (this commit, tag `v0.9.4`)
 
 **What changed**

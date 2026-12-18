@@ -79,7 +79,7 @@ Repo je zatím soukromé.
       nahrání souboru (i staršího formátu) s kontrolou a souhrnem před nahrazením
 - Později: mDNS jména (`.local`); offline tabulka výrobců je ve fázi 10
 
-## Fáze 3: TrueNAS app
+## Fáze 3: TrueNAS app ✅
 
 - [x] Image publikovaný na GHCR (`ghcr.io/oskar-stierand/lunetka`, amd64 +
       arm64): tag `vX.Y.Z` → `X.Y.Z`, `X.Y`, `latest`; main → `edge`
@@ -110,7 +110,7 @@ Repo je zatím soukromé.
       `--accept-routes`), aby LuNetka viděla zařízení tam přímo (ping, sken
       sítě i portů) a ne jen přes entity HA
 
-## Fáze 4: Upozornění
+## Fáze 4: Upozornění ✅
 
 - [x] Hlídání změny stavu s tolerancí (výpadek až po N neúspěšných měřeních
       po sobě)
@@ -127,7 +127,7 @@ Repo je zatím soukromé.
 - [ ] Později: UniFi Controller / Network API (klienti, provoz, stav portů;
       potřebuje přihlášení do controlleru)
 
-## Fáze 5: Historie
+## Fáze 5: Historie ✅
 
 - [x] Ukládání stavu a latence do SQLite v `/data`
 - [x] Sparklines a procento dostupnosti v detailu uzlu
@@ -204,7 +204,7 @@ Rozhodnutí k vyřešení: obal ve Swiftu (menu bar, WKWebView) nad přibaleným
 Pythonem, nebo čistě Python (py2app / PyInstaller + rumps). Swift dá
 nativnější aplikaci, Python méně kódu ve druhém jazyce.
 
-## Fáze 8: Rychlost spojů
+## Fáze 8: Rychlost spojů ✅
 
 Rychlost u propojek nemusím psát ručně. LuNetka ji zjistí sama a ukáže dvě
 věci: **kapacitu spoje** (domluvenou rychlost, jako ji ukazují Windows
@@ -239,7 +239,7 @@ automatika jen doplní, co chybí.
 - [x] Animace toku podle skutečného provozu (kde jsou čítače: UPnP routeru,
       porty switche)
 
-## Fáze 10: Chytrý první start (musí být hotová před vydáním v katalogu TrueNAS)
+## Fáze 10: Chytrý první start (musí být hotová před vydáním v katalogu TrueNAS) ✅
 
 Poznámky z první instalace na vlastním TrueNASu: přidávat zařízení jedno po
 druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec procházet.
@@ -281,7 +281,7 @@ druhém je zdlouhavé, a když už mám zálohu, nechci průvodce vůbec prochá
       Ověřeno na třech zásuvkách P110 / P110M na chalupě; jméno z aplikace
       Tapo vyžaduje přihlášení, takže se nenačítá
 
-## Fáze 11: Otevřené porty
+## Fáze 11: Otevřené porty ✅
 
 V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 (jen pro přihlášeného správce).
@@ -306,7 +306,7 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Později možná: UDP služby (DNS, mDNS, SNMP), rozpoznání aplikace podle
       favicony, převzetí aplikace z portu, který jen přesměrovává na jiný.
 
-## Fáze 12: Porty routerů a switchů
+## Fáze 12: Porty routerů a switchů ✅
 
 - [x] **Počet portů** u routeru, switche a Wi-Fi AP (`ports: {lan, wan}`, WAN
       jen u routeru), pole v Nastavení s nápovědou. Na kartě v mapě se porty
