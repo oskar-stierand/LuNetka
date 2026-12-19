@@ -16,10 +16,12 @@
    *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first;
    *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again);
    *  onproposal(id): open a config change proposal in Settings (null: no Settings, the demo);
-   *  oninteract: a pointer down or a key inside (App's peek from the left edge, lib/peek.js) */
+   *  oninteract: a pointer down or a key inside (App's peek from the left edge, lib/peek.js);
+   *  setup: null (the chat) | 'setup' (the assistant is off: how to turn it on, onsetup opens
+   *  Settings → Integrations) | 'login' (on, but for the admin only: onlogin) */
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
     drawerOpen = false, prompt = null, backLabel = '', onproposal = null,
-    oninteract = null } = $props();
+    oninteract = null, setup = null, onsetup = null, onlogin = null } = $props();
 
   const STORE = 'lunetka.assistant';
   const saved = (() => {
@@ -47,7 +49,7 @@
   });
 
   $effect(() => {
-    if (open) setTimeout(() => field?.focus(), 230); // after the slide-in
+    if (open && !setup) setTimeout(() => field?.focus(), 230); // after the slide-in
   });
 
   function errorText(reason, params = {}) {
@@ -165,12 +167,29 @@
         <h2>✦ {t('assistant.title')}</h2>
       {/if}
       <span class="spacer"></span>
-      {#if messages.length}
+      {#if messages.length && !setup}
         <button class="icon" type="button" onclick={newChat} title={t('assistant.new_chat')}
           aria-label={t('assistant.new_chat')}>↺</button>
       {/if}
       <button class="close" type="button" onclick={onclose} aria-label={t('drawer.close')}>×</button>
     </div>
+    {#if setup === 'login'}
+      <div class="setup">
+        <p>{t('assistant.setup_login')}</p>
+        <button class="btn" type="button" onclick={onlogin}>{t('assistant.setup_login_btn')}</button>
+      </div>
+    {:else if setup}
+      <div class="setup">
+        <p class="lead">{t('assistant.setup_off')}</p>
+        <p>{t('assistant.setup_intro')}</p>
+        <ol>
+          <li>{t('assistant.setup_step_key')}</li>
+          <li>{t('assistant.setup_step_enable')}</li>
+        </ol>
+        <p class="note">{t('assistant.setup_note')}</p>
+        <button class="btn" type="button" onclick={onsetup}>{t('assistant.setup_open')}</button>
+      </div>
+    {:else}
     {#if model}<div class="sub">{MODEL_NAMES[model] || model}</div>{/if}
 
     <div class="list" bind:this={list} aria-live="polite">
@@ -221,6 +240,7 @@
       </div>
       <p class="privacy">{t('assistant.privacy')}</p>
     </form>
+    {/if}
   {/if}
 </aside>
 
@@ -233,6 +253,12 @@
     display: flex; flex-direction: column;
   }
   .ai.open { transform: translateX(0); visibility: visible; }
+  .setup { padding: 14px 20px; font-size: 13.5px; line-height: 1.5; overflow: auto; }
+  .setup p { margin: 0 0 10px; }
+  .setup .lead { font-weight: 600; font-size: 14.5px; }
+  .setup ol { margin: 0 0 10px; padding-left: 20px; }
+  .setup li { margin-bottom: 6px; }
+  .setup .note { color: var(--muted); font-size: 12.5px; }
   .top { display: flex; align-items: center; gap: 6px; padding: 14px 12px 0 20px; }
   h2 { font-size: 16px; margin: 0; }
   .spacer { flex: 1; }

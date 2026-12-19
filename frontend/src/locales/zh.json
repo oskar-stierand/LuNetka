@@ -738,7 +738,15 @@
     "save": "保存 AI 设置",
     "tool_get_review": "正在读取网络诊断…",
     "tool_get_search_results": "正在读取设备搜索结果…",
-    "tool_propose_changes": "正在准备更改提议…"
+    "tool_propose_changes": "正在准备更改提议…",
+    "setup_off": "AI 助手尚未开启。",
+    "setup_intro": "它可以回答有关你网络的问题,并能准备配置更改。它需要你自己的 Claude API 密钥:",
+    "setup_step_key": "在 Claude Console(platform.claude.com)中创建 API 密钥并充值。",
+    "setup_step_enable": "在 设置 → 集成 → AI 助手 中粘贴密钥,开启助手并保存。",
+    "setup_note": "API 额度需单独付费:Claude 订阅(Pro、Max)不包含此费用。只有管理员可以设置助手。",
+    "setup_open": "打开 AI 设置",
+    "setup_login": "AI 助手已开启,但仅限管理员使用。请登录。",
+    "setup_login_btn": "登录"
   },
   "metrics": {
     "title": "Prometheus 指标",

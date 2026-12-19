@@ -738,7 +738,15 @@
     "save": "AI-beállítások mentése",
     "tool_get_review": "a hálózatelemzés olvasása…",
     "tool_get_search_results": "az eszközkeresés eredményeinek olvasása…",
-    "tool_propose_changes": "módosítási javaslat előkészítése…"
+    "tool_propose_changes": "módosítási javaslat előkészítése…",
+    "setup_off": "Az AI-asszisztens még nincs bekapcsolva.",
+    "setup_intro": "Válaszol a hálózatodra vonatkozó kérdésekre, és konfigurációs változtatásokat is elő tud készíteni. Saját Claude API-kulcsra van szüksége:",
+    "setup_step_key": "A Claude Console-ban (platform.claude.com) hozz létre egy API-kulcsot, és tölts fel egyenleget.",
+    "setup_step_enable": "A Beállítások → Integrációk → AI-asszisztens részben illeszd be a kulcsot, kapcsold be az asszisztenst, és mentsd.",
+    "setup_note": "Az API-egyenleget külön kell fizetni: a Claude-előfizetés (Pro, Max) nem fedezi. Az asszisztenst csak a rendszergazda állíthatja be.",
+    "setup_open": "AI-beállítások megnyitása",
+    "setup_login": "Az AI-asszisztens be van kapcsolva, de csak a rendszergazdának. Jelentkezz be.",
+    "setup_login_btn": "Bejelentkezés"
   },
   "metrics": {
     "title": "Prometheus-metrikák",

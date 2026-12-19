@@ -738,7 +738,15 @@
     "save": "KI-Einstellungen speichern",
     "tool_get_review": "lese die Netzwerkprüfung…",
     "tool_get_search_results": "lese die Ergebnisse der Gerätesuche…",
-    "tool_propose_changes": "bereite eine vorgeschlagene Änderung vor…"
+    "tool_propose_changes": "bereite eine vorgeschlagene Änderung vor…",
+    "setup_off": "Der KI-Assistent ist noch nicht eingeschaltet.",
+    "setup_intro": "Er beantwortet Fragen zu deinem Netzwerk und kann Konfigurationsänderungen vorbereiten. Er braucht einen eigenen Claude-API-Schlüssel:",
+    "setup_step_key": "Erstelle in der Claude Console (platform.claude.com) einen API-Schlüssel und lade Guthaben auf.",
+    "setup_step_enable": "Füge unter Einstellungen → Integrationen → KI-Assistent den Schlüssel ein, schalte den Assistenten ein und speichere.",
+    "setup_note": "API-Guthaben wird separat bezahlt: Ein Claude-Abo (Pro, Max) deckt es nicht ab. Nur der Admin kann den Assistenten einrichten.",
+    "setup_open": "KI-Einstellungen öffnen",
+    "setup_login": "Der KI-Assistent ist eingeschaltet, aber nur für den Admin. Bitte melde dich an.",
+    "setup_login_btn": "Anmelden"
   },
   "metrics": {
     "title": "Prometheus-Metriken",

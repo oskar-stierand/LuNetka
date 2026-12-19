@@ -738,7 +738,15 @@
     "save": "Uložit nastavení AI",
     "tool_get_review": "čtu rozbor sítě…",
     "tool_get_search_results": "čtení výsledků hledání zařízení…",
-    "tool_propose_changes": "příprava návrhu změny…"
+    "tool_propose_changes": "příprava návrhu změny…",
+    "setup_off": "AI asistent zatím není zapnutý.",
+    "setup_intro": "Odpovídá na otázky o tvé síti a umí připravit změny konfigurace. Potřebuje vlastní klíč k Claude API:",
+    "setup_step_key": "V Claude Console (platform.claude.com) si vytvoř klíč k API a dobij kredit.",
+    "setup_step_enable": "V Nastavení → Integrace → AI asistent vlož klíč, zapni asistenta a ulož.",
+    "setup_note": "Kredit pro API se platí zvlášť: předplatné Claude (Pro, Max) se do něj nepočítá. Nastavit asistenta může jen správce.",
+    "setup_open": "Otevřít nastavení AI",
+    "setup_login": "AI asistent je zapnutý, ale je jen pro správce. Přihlas se.",
+    "setup_login_btn": "Přihlásit se"
   },
   "metrics": {
     "title": "Metriky pro Prometheus",

@@ -402,3 +402,23 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       aktualizace systému a zabezpečení (kdo je udržuje), první nastavení
       Wi-Fi a hesla, opotřebení SD karty (zápisy historie). Zatím stačí návod
       v README: Raspberry Pi OS + Docker + `docker compose up -d`.
+- [ ] **Log změn v síti a notifikační centrum (zvoneček).** LuNetka si vede
+      chronologický log toho, co se v síti změnilo:
+      - přidané nebo odebrané zařízení či lokalita;
+      - zapnutí a vypnutí zařízení (přechody stavu online ↔ offline);
+      - otevřené a zavřené porty na sledovaných zařízeních (navazuje na
+        „Později: pravidelný sken“ ve fázi 11);
+      - úpravy topologie (změna rodiče, typu spojení, zásuvky).
+
+      Každý nový záznam se ohlásí na **zvonečku v záhlaví** (počet
+      nepřečtených). Klik na zvoneček otevře chronologicky seřazený seznam
+      změn v **pravém panelu** (stejně jako detail zařízení), nejnovější
+      nahoře, s odkazy na zařízení. Detail zařízení a log sdílejí pravou
+      stranu: klik na zařízení v logu otevře jeho detail (s cestou zpět
+      na log).
+      K promyšlení: vztah k existujícím upozorněním (fáze 4) a historii
+      (fáze 5), aby log nezdvojoval to, co už se ukládá; kde ukládat
+      (`DATA_DIR`, rotace), co je „přečteno“ (na prohlížeč, nebo na
+      uživatele), filtrování podle druhu a lokality, a jestli změny v
+      konfiguraci logovat s tím, kdo je provedl. Backend posílá kódy, ne
+      texty (překlady ve všech jazycích).
