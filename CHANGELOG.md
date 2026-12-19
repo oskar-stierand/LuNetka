@@ -84,7 +84,37 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 13:16: Tidier repository: fewer loose files at the top level (this commit)
+## 2026-12-19 13:22: `iw` in the Docker image (this commit)
+
+**What changed**
+- The `Dockerfile` installs `iw` next to `iputils-ping`, `curl` and `iperf3`.
+
+**Why**
+- The user asked whether the image works with no programs outside Docker. A
+  review of every external command the backend runs found one gap.
+- On Linux, `linkspeed.host_link` reads the negotiated Wi-Fi rate with
+  `iw dev <iface> link` when the machine running LuNetka is itself on Wi-Fi.
+  `iw` was not in the image, so that case always ended as
+  `host_link_unknown`.
+- Everything else either ships in the image or is read straight from
+  `/proc` and `/sys`: ARP, routes, NIC speed, ping, iperf3, and the
+  UniFi/TP-Link/UPnP probes, which are pure Python.
+- Tailscale is reached through the host's tailscaled socket, by design.
+
+**Verified**
+- `iw` is a Debian package in bookworm (5.19) and trixie (6.9), about 100 kB.
+- The Docker daemon was not running on this Mac, so no local build. The CI
+  image build on push is the check.
+
+**Known limitations**
+- Wired hosts, including the user's TrueNAS, are unaffected.
+- Other limits of the image, as before:
+  - LAN discovery, UPnP and NIC speed need `network_mode: host`;
+  - ping needs `NET_RAW`, which Docker grants by default;
+  - Docker Desktop on macOS and Windows cannot see the real LAN;
+  - arm64 images are built but not yet tried on real arm64 hardware.
+
+## 2026-12-19 13:16: Tidier repository: fewer loose files at the top level (`97f55fa`)
 
 **What changed**
 - `scripts/update_oui.py` → `backend/update_oui.py`, next to `oui.py` and the
