@@ -51,6 +51,16 @@ export function leaveRoute(from) {
  *  behind it); `server`: a LUNETKA_DEMO server. Nothing that changes, measures or
  *  logs in is offered; the review and the change log are (fictional data); the AI only on a demo
  *  server with a key (its tools then see demo data only). */
+/** What the AI button and panel show: 'chat' (ready to use), 'setup' (the assistant
+ *  is off or has no key: how to turn it on), 'login' (on, but only for the admin),
+ *  null (hidden: a demo without the assistant has no Settings to point to).
+ *  `can` is demoFeatures(); `auth` is /api/auth. */
+export function aiPanel(can, auth) {
+  if (can?.ai) return 'chat';
+  if (can?.on) return null;
+  return auth?.assistant ? 'login' : 'setup';
+}
+
 export function demoFeatures({ local = false, server = false, auth = null } = {}) {
   const on = !!(local || server);
   if (!on) {

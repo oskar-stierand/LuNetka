@@ -1,7 +1,7 @@
 <script>
   import { onMount, untrack } from 'svelte';
   import { api, ApiError, setDemo } from './lib/api.js';
-  import { demoFeatures, leaveRoute, readDemo, writeDemo } from './lib/demo.js';
+  import { demoFeatures, leaveRoute, readDemo, writeDemo, aiPanel } from './lib/demo.js';
   import { initLanguage, locale, t } from './lib/i18n.svelte.js';
   import Header from './components/Header.svelte';
   import Legend from './components/Legend.svelte';
@@ -53,6 +53,8 @@
   let demoFrom = $state(readDemo(session));
   const can = $derived(demoFeatures({ local: !!demoFrom, server: !!auth?.demo, auth }));
   const canAsk = $derived(can.ai);
+  // the AI button and panel show even when the assistant is off: then with how to turn it on
+  const aiMode = $derived(aiPanel(can, auth));
   const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
   function openAssistant(nodeId = null) {
@@ -239,8 +241,9 @@
   // device/<id> edit a device · add/<site> new device · find/<site> find devices
   // site/<site> edit a location · newsite add a location
   // proposal/<id> load an AI change proposal as unsaved changes (the AI panel's "Open in Settings")
+  // integrations the Integrations tab at the AI assistant (the AI panel's setup notice)
   const intent = $derived.by(() => {
-    const m = route.match(/^#\/settings\/(device|add|find|site|newsite|proposal)(?:\/(.+))?$/);
+    const m = route.match(/^#\/settings\/(device|add|find|site|newsite|proposal|integrations)(?:\/(.+))?$/);
     return m ? { kind: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : null;
   });
   const settingsLink = (kind, id) => `#/settings/${kind}${id ? `/${encodeURIComponent(id)}` : ''}`;
@@ -394,7 +397,7 @@
 <svelte:window onpointermove={onpeekmove} />
 
 <Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log'} {live} {time}>
-  {#if phase === 'ready' && screen === 'ready' && canAsk}
+  {#if phase === 'ready' && screen === 'ready' && aiMode}
     <button class="hbtn" type="button" aria-expanded={aiOpen}
       onclick={() => (aiOpen ? closeLeft() : openAssistant(null))}>✦ {t('assistant.open')}</button>
   {/if}
@@ -465,7 +468,7 @@
     </div>
   {/if}
   <Legend {refresh} />
-  {#if canAsk && hover && left === null}
+  {#if aiMode && hover && left === null}
     <!-- the strip at the left edge that lets the chat peek out (lib/peek.js) -->
     <div class="peekedge" aria-hidden="true"
       onpointerenter={() => peekLater('edge', PEEK_OPEN_MS)} onpointerleave={() => clearTimeout(peekTimer)}></div>
@@ -496,14 +499,17 @@
     <ReviewPanel open={reviewOpen} {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
       drawerOpen={!!selected} onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={closeLeft} />
   {/if}
-  {#if canAsk}
+  {#if aiMode}
     <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected} prompt={aiPrompt}
       onclose={closeLeft}
       oninteract={() => aiPeek === 'peek' && peekEvent('interact')} onclearnode={() => { aiNode = null; aiBack = null; }}
       onback={aiBack ? () => { selected = aiBack; closeLeft(); }
         : aiFromReview ? () => { aiFromReview = false; left = 'review'; } : null}
       backLabel={aiBack ? nodes[aiBack]?.name || '' : aiFromReview ? t('review.title') : ''}
-      onproposal={can.settings && can.admin ? (id) => { closeLeft(); go(settingsLink('proposal', id)); } : null} />
+      onproposal={can.settings && can.admin ? (id) => { closeLeft(); go(settingsLink('proposal', id)); } : null}
+      setup={aiMode === 'chat' ? null : aiMode}
+      onsetup={() => { closeLeft(); go(settingsLink('integrations')); }}
+      onlogin={() => { closeLeft(); go('#/login'); }} />
   {/if}
 {/if}
 

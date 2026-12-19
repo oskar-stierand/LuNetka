@@ -738,7 +738,15 @@
     "save": "Tallenna tekoälyasetukset",
     "tool_get_review": "luetaan verkon katsausta…",
     "tool_get_search_results": "luetaan laitehaun tuloksia…",
-    "tool_propose_changes": "valmistellaan muutosehdotusta…"
+    "tool_propose_changes": "valmistellaan muutosehdotusta…",
+    "setup_off": "Tekoälyavustaja ei ole vielä päällä.",
+    "setup_intro": "Se vastaa kysymyksiin verkostasi ja osaa valmistella asetusmuutoksia. Se tarvitsee oman Claude API -avaimen:",
+    "setup_step_key": "Luo Claude Consolessa (platform.claude.com) API-avain ja lisää saldoa.",
+    "setup_step_enable": "Liitä avain kohtaan Asetukset → Integraatiot → Tekoälyavustaja, kytke avustaja päälle ja tallenna.",
+    "setup_note": "API-saldo maksetaan erikseen: Claude-tilaus (Pro, Max) ei kata sitä. Vain ylläpitäjä voi ottaa avustajan käyttöön.",
+    "setup_open": "Avaa tekoälyasetukset",
+    "setup_login": "Tekoälyavustaja on päällä, mutta vain ylläpitäjälle. Kirjaudu sisään.",
+    "setup_login_btn": "Kirjaudu sisään"
   },
   "metrics": {
     "title": "Prometheus-mittarit",

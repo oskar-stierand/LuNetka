@@ -738,7 +738,15 @@
     "save": "AI 設定を保存",
     "tool_get_review": "ネットワーク診断を読み込み中…",
     "tool_get_search_results": "デバイス検索の結果を読み込み中…",
-    "tool_propose_changes": "変更の提案を準備中…"
+    "tool_propose_changes": "変更の提案を準備中…",
+    "setup_off": "AI アシスタントはまだ有効になっていません。",
+    "setup_intro": "ネットワークに関する質問に答え、設定変更を準備できます。ご自身のClaude APIキーが必要です:",
+    "setup_step_key": "Claude Console(platform.claude.com)でAPIキーを作成し、クレジットを追加します。",
+    "setup_step_enable": "設定 → 連携 → AI アシスタントでキーを貼り付け、アシスタントを有効にして保存します。",
+    "setup_note": "APIクレジットは別料金です。Claudeのサブスクリプション(Pro、Max)には含まれません。アシスタントを設定できるのは管理者だけです。",
+    "setup_open": "AI設定を開く",
+    "setup_login": "AI アシスタントは有効ですが、管理者専用です。ログインしてください。",
+    "setup_login_btn": "ログイン"
   },
   "metrics": {
     "title": "Prometheus メトリクス",
