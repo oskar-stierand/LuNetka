@@ -92,7 +92,45 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 23:27: Catalog app starts as root and drops to 568 (this commit)
+## 2026-12-19 23:35: Version 0.9.8 (this commit, tag `v0.9.8`)
+
+**What changed**
+- Version 0.9.8 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.8`.
+
+**What 0.9.8 contains since 0.9.7**
+- The first release under **AGPL-3.0-or-later** (`7fb8792`); 0.9.7 and
+  earlier stay MIT.
+- The server no longer runs as root: the image drops to uid/gid 568 and
+  keeps only `NET_RAW`, existing installs are handed over on the first
+  start; ping checks report `icmp_not_permitted` when the host forbids ICMP
+  (`894a1fd`, `b2d2019`).
+- The TrueNAS catalog app in `deploy/truenas-catalog/` (`894a1fd`,
+  `b2d2019`), tried on the user's TrueNAS 25.10.9 as a Custom App.
+- Weekly summary and repeated outages, completing phase 6 (`bf3079b`,
+  merged as `edac492`); the demo's bell starts with a few unread entries
+  (`ec8eb95`).
+- Test data without the author's real network (`1b2f2c3`), the project
+  website in `website/` (`c892839`, `d867583`), roadmap notes.
+
+**Why**
+- The user asked for the 0.9.8 release: the catalog app needs a published
+  image that runs without root. A patch bump keeps the 0.9.x line; the
+  config stays compatible and the data directory is migrated by the image
+  itself.
+- `ix_values.yaml` of the catalog app keeps `tag: "0.9.8"` without a digest
+  for now: the image path changes with the move to the `LuNetka`
+  organization, so the digest is pinned when the PR is prepared.
+
+**Verified**
+- On the release tree: pytest 532 passed, `npm test` 184 passed,
+  `check:i18n` (12 locales), build OK. The image of `b2d2019`
+  (same code) runs on the user's NAS both as the Custom App (`:edge`) and
+  as the catalog-style test app.
+
+
+## 2026-12-19 23:27: Catalog app starts as root and drops to 568 (`b2d2019`)
 
 **What changed**
 - `deploy/truenas-catalog/lunetka`: the container starts as root with only

@@ -458,11 +458,14 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       a hned se přepne na 568, protože TrueNAS nepovoluje ping bez roota
       (`ping_group_range` = `1 0`). Lokálně prošla CI katalogu (`ci.py`, obě testovací
       konfigurace, `check_metadata.py`, `port_validation.py`)
-- [ ] Test na vlastním TrueNASu podle
-      `deploy/truenas-catalog/TEST-NA-TRUENASU.md`. Stávající Custom App po
-      přechodu na image bez roota ověřena (19. 12.: data předána 568, mapa
-      běží)
-- [ ] Vydání 0.9.8 (image bez roota) a jeho digest do `ix_values.yaml`
+- [x] Test na vlastním TrueNASu podle
+      `deploy/truenas-catalog/TEST-NA-TRUENASU.md` (19. 12., TrueNAS
+      25.10.9): stávající Custom App po přechodu na image bez roota běží
+      (data předána 568); zkušební katalogová aplikace pinguje i při
+      `ping_group_range` = `1 0`, najde zařízení, čte UPnP a Tailscale,
+      zapisuje jako 568
+- [x] Vydání 0.9.8 (image bez roota, první pod AGPL). Digest do
+      `ix_values.yaml` až při přípravě PR (po přesunu image do organizace)
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
       Request“, potom PR z forku. Čeká na přesun repa do organizace
