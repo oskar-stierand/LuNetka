@@ -440,17 +440,31 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       dosažitelné podle starého SHA a přes uzavřený pull request #1)
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [x] Přepnout repo zpět na veřejné
-- [ ] Ikona aplikace v TrueNASu: logo aplikace LuNetka z webového UI
-      (`frontend/public/favicon.svg`) jako PNG/SVG v metadatech katalogové
-      aplikace (`app.yaml` icon, screenshoty). Custom App z YAML vlastní ikonu
-      nemá, ukazuje jen zástupnou. Zjištěno (krátce, 14. 12.): YAML Custom App
-      pole pro ikonu nemá, metadata jsou pevná šablona „custom-app“ (verze
-      `1.0.0_custom`) a TrueNAS nečte OCI labely image (např.
-      `org.opencontainers.image.logo`, který ani není standardní); ikona
-      tedy přijde až s katalogovou aplikací
-- [ ] Pull request do community větve katalogu (až po fázi 10)
-      [truenas/apps](https://github.com/truenas/apps) (před podáním ověřit
-      aktuální požadavky na schválení)
+- [x] Ikona aplikace v TrueNASu: logo LuNetky na tmavém zaobleném čtverci
+      (`deploy/truenas-catalog/assets/icon.svg` + PNG 512 px), aby byly
+      světlé uzly vidět i na světlé stránce, a tři screenshoty z ukázkové
+      sítě. Custom App z YAML ikonu mít nemůže (pevná šablona „custom-app“,
+      TrueNAS nečte OCI labely), takže přijde s katalogovou aplikací; odkazy
+      na CDN TrueNASu doplní recenzent
+- [x] Image běží bez roota (19. 12. 2026): server jako uid/gid 568
+      (`apps`), vstupní skript předá stará data uživateli 568 a ponechá jen
+      `NET_RAW`; stávající Docker Compose a Custom App beze změny. Ping,
+      kterému hostitel nepovolí ICMP, hlásí „ping na tomto hostiteli není
+      povolený“ místo „nedostupné“
+- [x] Katalogová aplikace připravená v `deploy/truenas-catalog/lunetka/`
+      (struktura `ix-dev/community/` z `truenas/apps`, knihovna 2.3.24):
+      síť hostitele zapnutá, port 30684, ixVolume, volitelný socket
+      Tailscale. Lokálně prošla CI katalogu (`ci.py`, obě testovací
+      konfigurace, `check_metadata.py`, `port_validation.py`)
+- [ ] Test na vlastním TrueNASu podle
+      `deploy/truenas-catalog/TEST-NA-TRUENASU.md` (po sloučení do `main`,
+      včetně `ping_group_range` na NASu)
+- [ ] Vydání 0.9.8 (image bez roota) a jeho digest do `ix_values.yaml`
+- [ ] Pull request do community větve katalogu
+      [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
+      Request“, potom PR z forku. Čeká na přesun repa do organizace
+      `LuNetka` (a ten na GitHub Support) a na test na NASu. Postup
+      v `deploy/truenas-catalog/README.md`
 
 ## Nice to have (nápady bez termínu)
 

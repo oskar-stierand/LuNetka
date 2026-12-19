@@ -1,0 +1,85 @@
+# LuNetka for the TrueNAS app catalog
+
+This folder holds LuNetka as an app of the official TrueNAS catalog
+([truenas/apps](https://github.com/truenas/apps), `community` train), ready
+to be copied into a fork for the pull request.
+
+| Path | What it is |
+|---|---|
+| `lunetka/` | The app, exactly as `ix-dev/community/lunetka/` in `truenas/apps` |
+| `assets/icon.svg`, `assets/icon.png` | The icon: the LuNetka mark on the app's dark background (the light nodes of `frontend/public/favicon.svg` vanish on a light page) |
+| `assets/screenshot1-3.png` | Screenshots of the demo network (`LUNETKA_DEMO=1`): the map, a device's details, the network review |
+| `truenas-test-app.yaml` | The rendered app as a Custom App YAML, for a trial on your own NAS ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)) |
+
+## The app
+
+- **Image**: `ix_values.yaml` → `images.image` (`repository` + `tag`). It is
+  the only place with the image path: `ghcr.io/oskar-stierand/lunetka` today,
+  `ghcr.io/lunetka/lunetka` after the move to the `LuNetka` organization. The
+  catalog wants the tag pinned by digest (`"0.9.8@sha256:…"`); Renovate then
+  bumps it with every release.
+- **Runs as** `run_as` (default 568:568, TrueNAS's `apps`), all capabilities
+  dropped except `NET_RAW`, `no-new-privileges`. The catalog's permissions
+  container makes an ixVolume writable for that user.
+- **Ping** works through unprivileged ICMP sockets: Docker allows them in its
+  bridge network, on the host network the host's `net.ipv4.ping_group_range`
+  decides. `NET_RAW` does not help a non-root user under `no-new-privileges`.
+  When ICMP is not allowed, ping checks show `icmp_not_permitted` (unknown)
+  instead of "down".
+- **Network**: *Host Network* on by default, because device discovery, UPnP
+  and the NIC speed need it; the README of the app shows the
+  *Host Networking* risk. Port **30684** (from `port_validation.py`, unique
+  in the catalog); with host network it is the port LuNetka listens on
+  (`LUNETKA_PORT`).
+- **Storage**: `data` (ixVolume by default, or a host path) at `/data`; an
+  optional read-only mount of the Tailscale app's socket directory at
+  `/var/run/tailscale` (like the `docktail` app does).
+- Everything else (Home Assistant, TrueNAS API, alerts, the AI assistant) is
+  set in LuNetka's own wizard and Settings; the form only has the standard
+  groups.
+
+## Checking it locally
+
+With a clone of `truenas/apps`, Docker and the Python packages of its
+`pyproject.toml`:
+
+```bash
+cp -R deploy/truenas-catalog/lunetka <apps>/ix-dev/community/
+cd <apps>
+./.github/scripts/ci.py --app lunetka --train community --test-file basic-values.yaml
+./.github/scripts/ci.py --app lunetka --train community --test-file host-network-values.yaml
+./.github/scripts/check_metadata.py --train community --app lunetka
+./.github/scripts/port_validation.py
+```
+
+`ci.py` vendors the library, fills `lib_version_hash`, regenerates the
+metadata (`capabilities`, `run_as_context`, `risks`, `item.yaml`, the
+README's warnings) and starts the app until it is healthy. Copy `app.yaml`,
+`item.yaml` and `README.md` back here when they change.
+
+On a Mac with Apple silicon the renderer image (amd64 only) runs under
+emulation, which lacks the `openat2` system call; a local wrapper image that
+falls back to `open` was used for the run on 2026-12-19. Both test files
+passed there, the app was healthy.
+
+## Before the pull request
+
+1. The repository is in the `LuNetka` organization and the image is
+   published as `ghcr.io/lunetka/lunetka`; change `ix_values.yaml`,
+   `app.yaml` (`sources`, `changelog_url`, `home`) and `README.md`.
+2. A release with the non-root image (0.9.8 or newer) exists; pin
+   `tag: "<version>@sha256:<digest>"` and set `app_version` to it.
+3. The test on your own TrueNAS passed ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)).
+4. Open an *App Request* issue in `truenas/apps` first (the PR template asks
+   for it), then the PR from a fork: copy `lunetka/` to
+   `ix-dev/community/lunetka/`, run the checks above, rebase on `master`,
+   check `port_validation.py` again (30684 must still be free), and add
+   `lunetka`, `netka` (and `oskar`, `stierand` while the image is under the
+   personal account) to `cspell.config.yaml`.
+5. PR description: the template `.github/PULL_REQUEST_TEMPLATE/app_addition.md`,
+   tick that an LLM wrote part of it, link the icon and screenshots as raw
+   GitHub URLs of `assets/` (the reviewer uploads them to the TrueNAS CDN,
+   the URLs in `app.yaml` follow their pattern), and note: runs as 568,
+   `NET_RAW` only, host network on by default and why, the ping behavior.
+6. Updates afterwards are automatic (Renovate); no PRs just to bump the
+   version.

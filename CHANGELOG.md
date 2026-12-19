@@ -34,7 +34,9 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Frontend: Svelte 5 (runes) + Vite, no UI library, hash routing (`#/`,
   `#/settings`, `#/login`), i18n catalogs `frontend/src/locales/{en,cs}.json`.
 - Packaging: multi-stage Dockerfile (node build → python slim), `docker-compose.yml`,
-  data in a `DATA_DIR` volume (`/data`).
+  data in a `DATA_DIR` volume (`/data`). The server runs as uid/gid 568, not
+  root (`deploy/docker-entrypoint.sh`); the TrueNAS catalog app is in
+  `deploy/truenas-catalog/`.
 - CI (GitHub Actions): pytest, `npm test`, `npm run check:i18n`, frontend build,
   docker build.
 
@@ -90,7 +92,109 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 22:10: Website: the bell and the change log (this commit)
+## 2026-12-19 22:59: Image without root, TrueNAS catalog app (this commit)
+
+**What changed**
+- The image runs the server as uid/gid **568** (TrueNAS's `apps`) instead of
+  root. New `deploy/docker-entrypoint.sh`: started as root (the default, so
+  docker-compose and the Custom App YAML need no change), it gives `DATA_DIR`
+  to `PUID:PGID` (default 568) once if anything there belongs to someone
+  else, then drops with `setpriv` to that user, keeping only `NET_RAW` as an
+  ambient capability (for `ping`). Started as a non-root user it just runs.
+  Root without SETUID/SETGID (e.g. `cap_drop: ALL`) logs a warning and stays
+  root; `LUNETKA_RUN_AS_ROOT=1` keeps the old behavior as an escape hatch.
+  The Dockerfile adds the user and an `ENTRYPOINT`, `/data` belongs to 568.
+- Ping checks tell "ICMP is not allowed here" from "no reply": when `ping`
+  exits 2 complaining about `cap_net_raw` / "Operation not permitted", the
+  check is `unknown` with the new reason `icmp_not_permitted` ("ping is not
+  allowed on this host", all 12 locales) instead of marking every device
+  down. `pollers._icmp_ping_detail`; `_icmp_ping` keeps its old shape for
+  the LAN scan.
+- New `deploy/truenas-catalog/`: the app for the official TrueNAS catalog
+  (`lunetka/` in the layout of `truenas/apps` `ix-dev/community/`), the icon
+  (`assets/icon.svg` + 512 px PNG: the mark on the app's dark background) and
+  three demo-network screenshots (map, device details, network review), a
+  rendered `truenas-test-app.yaml` for a trial on one's own NAS, a README
+  (layout, local checks, what still has to happen before the PR) and a Czech
+  test guide `TEST-NA-TRUENASU.md`.
+- README: new section "Running without root", a Security bullet; comments
+  in `docker-compose.yml` (PUID/PGID) and `deploy/truenas-custom-app.yaml`.
+  `.dockerignore` leaves out `deploy/truenas-catalog`.
+
+**Why**
+- Phase 9: the catalog PR. Research of `truenas/apps` (18. 12. 2026): new
+  apps go to the `community` train after an "App Request" issue; the library
+  renders every container with `cap_drop: ALL` + `no-new-privileges` and
+  `user: 568:568` by default, a permissions container makes ixVolumes
+  writable; default ports must be unique (`port_validation.py` → 30684);
+  images are pinned by tag + digest; icon and screenshots are linked in the
+  PR and moved to the TrueNAS CDN by the reviewer. The reviewer (stavros-k)
+  rejects extras: no custom notes, no form fields for what fits into
+  "Additional Environment Variables".
+- Decisions (the user's): host network **on** by default (device discovery,
+  UPnP and NIC speed need it; the README shows the *Host Networking* risk),
+  port 30684 from the script (Docker / Custom App stay on 8467), an optional
+  Tailscale socket mount (read-only, like the `docktail` app), ixVolume by
+  default with a host path option.
+- Non-root and ping: under `no-new-privileges` file capabilities (`setcap`)
+  do not apply, and Docker gives a non-root user no ambient capabilities, so
+  `cap_add: NET_RAW` alone does not let user 568 open a raw socket. iputils
+  `ping` falls back to unprivileged ICMP sockets, which Docker allows in its
+  bridge network (`ping_group_range` is open in the container's namespace);
+  on the host network the host's sysctl decides. Hence the entrypoint keeps
+  `NET_RAW` as an ambient capability for the root-started image, the catalog
+  app relies on ICMP sockets, and the new reason makes a closed host visible.
+  Alternative rejected: `USER 568` in the Dockerfile, which would break every
+  existing install with root-owned data.
+- On the user's NAS (TrueNAS 25.10.9, read-only check) the app datasets have
+  NFSv4 ACLs that already give `apps` (568) MODIFY, and the Tailscale socket
+  is mode 0666 in a directory `apps` may traverse, so both work as 568.
+
+**Verified**
+- Image (arm64 and amd64) in scratch containers on Colima, spare ports:
+  - root-started (compose default) with root-owned data in the volume: the
+    owner changes to 568, the server runs as 568 with only `NET_RAW`
+    (effective + ambient);
+  - catalog-like (`user: 568:568`, `cap_drop: ALL`, `cap_add: NET_RAW`,
+    `no-new-privileges`), bridge and host network.
+  - In both: setup, ping (LAN and internet), TCP and HTTP checks, iperf3
+    both directions, port scan with HTTP details, LAN scan (ping sweep,
+    ARP, reverse DNS), SNMP GET against a scratch `snmpd`, writes to
+    `config.yaml`, `auth.yaml`, `history.sqlite`, `links.json`,
+    `ports.json`. `iw` runs (no Wi-Fi in the VM: "nl80211 not found").
+  - With `ping_group_range` closed on the host: user 568 under
+    `no-new-privileges` cannot ping (with or without `NET_RAW`) and the
+    check reports `icmp_not_permitted`; the root-started image still pings
+    through the ambient `NET_RAW`.
+  - Entrypoint edge cases: `cap_drop: ALL` as root (warns, stays root),
+    `LUNETKA_RUN_AS_ROOT=1`, `PUID/PGID=1000`.
+- Catalog: `ci.py` of `truenas/apps` (library 2.3.24) rendered and started
+  the app healthy with `basic-values.yaml` (bridge, ixVolume, port 8080) and
+  `host-network-values.yaml` (host network, uid 1000, Tailscale mount);
+  `check_metadata.py` and `port_validation.py` pass; cspell only reports
+  the names (to add to its word list in the PR).
+- `pytest` (532), `npm test` (184), `npm run check:i18n`, `npm run build`.
+
+**Known limitations**
+- Not tested on TrueNAS itself: the user runs `TEST-NA-TRUENASU.md`
+  (including `sysctl net.ipv4.ping_group_range` on the NAS) after this is
+  on `main`, since the test YAML uses `:edge`.
+- The user's current install pulls `:edge` on every start; after the merge
+  its next restart hands the data to 568 and drops root (described in the
+  test guide).
+- The catalog app points at image `0.9.8`, which needs a release (and a
+  digest) before the PR; the image path changes with the move to the
+  `LuNetka` organization. `lunetka.com` is not live yet, so `home` is the
+  GitHub repo.
+- The catalog renderer image is amd64 only; on Apple silicon its emulation
+  lacks `openat2`, so the local run used a wrapper image with a fallback
+  (outside the repo). It sometimes failed once with "no attribute 'render'"
+  and passed on the next run.
+- Tailscale access as 568 relies on tailscaled granting read-only LocalAPI
+  access to any local user (status is all LuNetka reads); not tested here.
+
+
+## 2026-12-19 22:10: Website: the bell and the change log (`d867583`)
 
 **What changed**
 - `website/`: a feature card "Change log and the bell" and two tour rows, with

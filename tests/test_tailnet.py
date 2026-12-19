@@ -173,9 +173,9 @@ def test_poll_once_adds_vpn_state(tmp_path, monkeypatch):
     monkeypatch.setattr(pollers.TailscaleCache, "refresh", fake_refresh)
 
     async def fake_ping(host, timeout):
-        return True, 1.0
+        return True, 1.0, False
 
-    monkeypatch.setattr(pollers, "_icmp_ping", fake_ping)
+    monkeypatch.setattr(pollers, "_icmp_ping_detail", fake_ping)
     rt = Runtime(Store(tmp_path))
     from backend.store import LoadResult
     rt.loaded = LoadResult("ready", config(nas={"tailscale": "truenas", "monitor": {"type": "ping"}}))

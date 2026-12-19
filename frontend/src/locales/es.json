@@ -109,6 +109,7 @@
     "static": "elemento de red",
     "reachable": "accesible",
     "unreachable": "inaccesible",
+    "icmp_not_permitted": "ping no está permitido en este host",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: falta la dirección o la clave de acceso",
     "integration_unreachable": "{integration} no es accesible",

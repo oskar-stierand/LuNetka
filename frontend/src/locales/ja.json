@@ -109,6 +109,7 @@
     "static": "ネットワーク要素",
     "reachable": "到達可能",
     "unreachable": "到達不能",
+    "icmp_not_permitted": "このホストでは ping が許可されていません",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: アドレスまたはアクセスキーがありません",
     "integration_unreachable": "{integration} に接続できません",

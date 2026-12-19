@@ -24,6 +24,16 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend ./backend
 COPY --from=frontend /src/dist ./frontend/dist
 
+# The server runs as an unprivileged user, uid/gid 568 like TrueNAS's "apps".
+# The entrypoint drops from root to it (see deploy/docker-entrypoint.sh); the
+# TrueNAS catalog app starts as it directly. /data belongs to it, so a new
+# named volume is writable.
+RUN groupadd --gid 568 lunetka \
+    && useradd --uid 568 --gid 568 --no-create-home --home-dir /tmp \
+       --shell /usr/sbin/nologin lunetka \
+    && mkdir -p /data && chown 568:568 /data
+COPY deploy/docker-entrypoint.sh /usr/local/bin/lunetka-entrypoint
+
 # No config is baked in: on first start LuNetka shows the setup screen.
 # config.yaml and secrets.yaml live in the /data volume.
 # LUNETKA_PORT / LUNETKA_HOST: where LuNetka listens. With `network_mode: host`
@@ -40,6 +50,7 @@ EXPOSE 8467
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s \
   CMD curl -fsS "http://127.0.0.1:${LUNETKA_PORT}/api/healthz" || exit 1
 
-# Shell form so the variables are expanded; `exec` keeps uvicorn as PID 1
-# (it gets SIGTERM directly and shuts down cleanly).
+# The entrypoint execs the command, and the shell form of CMD execs uvicorn,
+# so uvicorn ends up as PID 1 (it gets SIGTERM directly and shuts down cleanly).
+ENTRYPOINT ["/usr/local/bin/lunetka-entrypoint"]
 CMD exec uvicorn backend.main:app --host "$LUNETKA_HOST" --port "$LUNETKA_PORT"

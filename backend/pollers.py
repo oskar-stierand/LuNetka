@@ -65,18 +65,34 @@ def _ping_cmd(host: str, timeout: float) -> list[str]:
     return ["ping", "-c", "1", "-W", wait, host]
 
 
-async def _icmp_ping(host: str, timeout: float):
+def icmp_denied(returncode: int | None, stderr: str) -> bool:
+    """Did `ping` fail because this process may not send ICMP at all? An
+    unprivileged user needs NET_RAW or a group in net.ipv4.ping_group_range
+    (e.g. the TrueNAS catalog app on the host network of a host that does not
+    allow unprivileged ping). iputils says so and exits with 2."""
+    text = stderr.lower()
+    return returncode == 2 and ("cap_net_raw" in text or "operation not permitted" in text
+                                or "permission denied" in text)
+
+
+async def _icmp_ping_detail(host: str, timeout: float) -> tuple[bool, float | None, bool]:
+    """(answered, latency_ms, denied): `denied` = ICMP is not allowed here."""
     cmd = _ping_cmd(host, timeout)
     try:
         proc = await asyncio.create_subprocess_exec(
-            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
-        out, _ = await proc.communicate()
+            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        out, err = await proc.communicate()
         if proc.returncode == 0:
             m = re.search(r"time[=<]([\d.]+)", out.decode(errors="ignore"))
-            return True, (round(float(m.group(1)), 1) if m else None)
-        return False, None
+            return True, (round(float(m.group(1)), 1) if m else None), False
+        return False, None, icmp_denied(proc.returncode, err.decode(errors="ignore"))
     except Exception:
-        return False, None
+        return False, None, False
+
+
+async def _icmp_ping(host: str, timeout: float):
+    ok, lat, _ = await _icmp_ping_detail(host, timeout)
+    return ok, lat
 
 
 async def poll_ping(node: Node, m, ctx: PollContext) -> dict:
@@ -84,7 +100,9 @@ async def poll_ping(node: Node, m, ctx: PollContext) -> dict:
     if m.port:
         ok, lat = await _tcp_ping(host, m.port, m.timeout)
     else:
-        ok, lat = await _icmp_ping(host, m.timeout)
+        ok, lat, denied = await _icmp_ping_detail(host, m.timeout)
+        if denied:
+            return result("unknown", "icmp_not_permitted")
     return result("online", "reachable", lat) if ok else result("down", "unreachable")
 
 

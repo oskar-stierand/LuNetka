@@ -109,6 +109,7 @@
     "static": "nettverkselement",
     "reachable": "tilgjengelig",
     "unreachable": "utilgjengelig",
+    "icmp_not_permitted": "ping er ikke tillatt på denne verten",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: adresse eller tilgangsnøkkel mangler",
     "integration_unreachable": "{integration} er utilgjengelig",

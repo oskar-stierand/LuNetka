@@ -109,6 +109,7 @@
     "static": "hálózati elem",
     "reachable": "elérhető",
     "unreachable": "nem elérhető",
+    "icmp_not_permitted": "a ping ezen a gépen nem engedélyezett",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: hiányzik a cím vagy a hozzáférési kulcs",
     "integration_unreachable": "{integration} nem érhető el",

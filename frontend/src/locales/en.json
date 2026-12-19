@@ -109,6 +109,7 @@
     "static": "network element",
     "reachable": "reachable",
     "unreachable": "unreachable",
+    "icmp_not_permitted": "ping is not allowed on this host",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: address or access key is missing",
     "integration_unreachable": "{integration} is unreachable",

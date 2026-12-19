@@ -41,7 +41,7 @@ def no_network(monkeypatch):
         return fail, afail
 
     for mod, attr, is_async in [
-        (pollers, "_icmp_ping", True), (pollers, "_tcp_ping", True), (pollers, "_tailscale_status", True),
+        (pollers, "_icmp_ping", True), (pollers, "_icmp_ping_detail", True), (pollers, "_tcp_ping", True), (pollers, "_tailscale_status", True),
         (pollers, "_localapi_status", True), (discovery, "unifi_request", True), (discovery, "udp_exchange", True),
         (presence, "local_networks", True), (asyncio, "create_subprocess_exec", True),
         (httpx.AsyncClient, "send", True), (socket.socket, "connect", False), (socket, "create_connection", False),

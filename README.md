@@ -275,6 +275,31 @@ from source). If it still shows the old number after a restart, the image was
 not pulled (see `pull_policy` above); a hard reload in the browser
 (Cmd/Ctrl+Shift+R) makes sure the page is new too.
 
+### Running without root
+
+From 0.9.8 the server runs as an unprivileged user, uid/gid **568** (the
+`apps` user of TrueNAS), not as root. Nothing needs to change in your
+`docker-compose.yml` or TrueNAS YAML:
+
+- The container still starts as root, but only for a moment: if anything in
+  the data directory (`/data`) belongs to someone else (installs from before
+  0.9.8 were created as root), it changes the owner to 568:568 once and logs
+  `LuNetka: changing the owner of /data to 568:568`. Then it switches to
+  568 and keeps only the `NET_RAW` capability, which `ping` needs.
+- Another uid/gid: set `PUID` and `PGID` in `environment:`.
+- If you start the container as a user yourself (`user: "568:568"`, as the
+  TrueNAS catalog app does), make sure that user owns the data directory.
+  Ping then works through unprivileged ICMP sockets: Docker allows them in
+  its bridge network; with the host network the host decides
+  (`sysctl net.ipv4.ping_group_range`, open on most current distributions).
+  When the host does not allow it, ping checks show *ping is not allowed on
+  this host* instead of marking every device as down.
+- If something breaks, `LUNETKA_RUN_AS_ROOT=1` keeps the old behavior (the
+  server runs as root) while you report it.
+
+To go back to an older version after the change, nothing has to be undone:
+root can read files owned by 568.
+
 ### Remote sites over Tailscale (subnet router)
 
 A second site (a cottage, an office, family) is usually behind its own router,
@@ -540,6 +565,11 @@ perfect for the internet uplink, dumb switches, APs, etc.
   `X-LuNetka` header (CSRF protection). Failed logins are rate-limited.
 - Credentials for integrations never leave the server; the UI only shows
   whether one is set.
+- **The server does not run as root.** The image starts as root only to give
+  the data directory to uid/gid 568 (TrueNAS's `apps`; change with `PUID` /
+  `PGID`), then drops to that user and keeps a single capability, `NET_RAW`,
+  for ping. The TrueNAS catalog app starts as that user directly. See
+  [Running without root](#running-without-root).
 - `/metrics` (Prometheus) is off until enabled; with a bearer token set it
   answers 401 to any request without it. The token lives in `secrets.yaml`.
 - The AI assistant (if you turn it on) is for the logged-in admin only. Names

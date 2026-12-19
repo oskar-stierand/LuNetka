@@ -109,6 +109,7 @@
     "static": "verkon osa",
     "reachable": "tavoitettavissa",
     "unreachable": "ei tavoitettavissa",
+    "icmp_not_permitted": "ping ei ole sallittu tällä palvelimella",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: osoite tai käyttöavain puuttuu",
     "integration_unreachable": "{integration} ei ole tavoitettavissa",

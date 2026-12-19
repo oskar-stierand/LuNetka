@@ -109,6 +109,7 @@
     "static": "síťový prvek",
     "reachable": "dosažitelné",
     "unreachable": "nedosažitelné",
+    "icmp_not_permitted": "ping na tomto hostiteli není povolený",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}: chybí adresa nebo přístupový klíč",
     "integration_unreachable": "{integration} je nedostupný",

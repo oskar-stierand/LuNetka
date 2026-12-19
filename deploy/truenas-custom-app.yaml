@@ -22,6 +22,8 @@ services:
 
     volumes:
       # CHANGE: an empty dataset for LuNetka's data (config, password, history).
+      # LuNetka runs as the "apps" user (568) and makes it the owner of this
+      # dataset on start; nothing else to set (README "Running without root").
       - /mnt/tank/apps/lunetka:/data
       # Optional, Tailscale status: the same host path that the TrueNAS
       # Tailscale app uses as its "Tailscale Socket Storage". Delete this line

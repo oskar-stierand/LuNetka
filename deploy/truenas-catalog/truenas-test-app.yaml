@@ -1,0 +1,83 @@
+# TEST ONLY: LuNetka as the TrueNAS catalog app would run it, for a trial on
+# your own NAS next to the existing install. Rendered from
+# deploy/truenas-catalog/lunetka with the catalog's own renderer (library
+# 2.3.24): runs as 568:568 ("apps"), all capabilities dropped except NET_RAW,
+# no-new-privileges, host network, port 30684.
+#
+# Differences from the catalog app: the image is :edge with pull_policy
+# always (the catalog pins a release), and the data is a Host Path (with a
+# Host Path the catalog app also leaves the permissions to the dataset).
+# Before installing, create the EMPTY dataset apps/lunetka-test with the
+# "Apps" preset (it gives the apps user write access); never point it at the
+# data of the running app. Guide: deploy/truenas-catalog/README.md,
+# "Testing on your TrueNAS".
+services:
+  lunetka:
+    cap_add:
+    - NET_RAW
+    cap_drop:
+    - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4096M
+    environment:
+      DATA_DIR: /data
+      GID: '568'
+      GROUP_ID: '568'
+      LUNETKA_HOST: 0.0.0.0
+      LUNETKA_PORT: '30684'
+      NVIDIA_VISIBLE_DEVICES: void
+      PGID: '568'
+      PUID: '568'
+      TZ: Europe/Prague
+      UID: '568'
+      UMASK: '002'
+      UMASK_SET: '002'
+      USER_ID: '568'
+    group_add:
+    - 568
+    healthcheck:
+      interval: 30s
+      retries: 5
+      start_interval: 2s
+      start_period: 15s
+      test:
+      - CMD
+      - curl
+      - --request
+      - GET
+      - --silent
+      - --output
+      - /dev/null
+      - --show-error
+      - --fail
+      - http://127.0.0.1:30684/api/healthz
+      timeout: 5s
+    image: ghcr.io/oskar-stierand/lunetka:edge
+    network_mode: host
+    platform: linux/amd64
+    privileged: false
+    restart: unless-stopped
+    security_opt:
+    - no-new-privileges=true
+    stdin_open: false
+    tty: false
+    user: 568:568
+    volumes:
+    - bind:
+        create_host_path: false
+        propagation: rprivate
+      read_only: false
+      source: /mnt/tank/apps/lunetka-test        # CHANGE tank to your pool
+      target: /data
+      type: bind
+    - bind:
+        create_host_path: false
+        propagation: rprivate
+      read_only: true
+      source: /mnt/tank/apps/tailscale-socket    # CHANGE: Tailscale app's socket storage (or delete this mount)
+      target: /var/run/tailscale
+      type: bind
+    pull_policy: always

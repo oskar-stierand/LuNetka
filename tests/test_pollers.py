@@ -123,6 +123,23 @@ def test_ping_timeout_units(monkeypatch):
     assert pollers._ping_cmd("h", 2) == ["ping", "-c", "1", "-W", "2000", "h"]
 
 
+def test_icmp_denied():
+    msg = "ping: socktype: SOCK_RAW\nping: socket: Operation not permitted\nping: => missing cap_net_raw+p capability or setuid?\n"
+    assert pollers.icmp_denied(2, msg)
+    assert not pollers.icmp_denied(1, "")                          # no reply: the device is down
+    assert not pollers.icmp_denied(2, "ping: unknown.invalid: Name or service not known")
+
+
+def test_ping_without_icmp_permission_is_unknown(tmp_path, monkeypatch):
+    _script(tmp_path / "ping", 'echo "ping: => missing cap_net_raw+p capability or setuid?" >&2; exit 2')
+    monkeypatch.setenv("PATH", str(tmp_path))
+    r = run(node({"type": "ping"}), ctx())
+    assert (r["state"], r["reason"]) == ("unknown", "icmp_not_permitted")
+    _script(tmp_path / "ping", "exit 1")
+    r = run(node({"type": "ping"}), ctx())
+    assert (r["state"], r["reason"]) == ("down", "unreachable")
+
+
 def _script(path, body):
     path.write_text("#!/bin/sh\n" + body + "\n")
     path.chmod(0o755)

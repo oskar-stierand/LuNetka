@@ -8,6 +8,9 @@ services:
     environment:
       LUNETKA_PORT: "8467"     # port LuNetka listens on inside the container (with
                               # network_mode: host this is the port on the host itself)
+      # PUID: "568"            # the server runs as this uid/gid, not as root (568 is
+      # PGID: "568"            # TrueNAS's "apps"); ./data is given to it on start.
+                              # See README "Running without root".
       # LUNETKA_DEMO: "1"        # show only the built-in demo network, read-only (a
                               # public demo: no login, no polling, nothing written to
                               # /data); see README "Demo". Leave it out for normal use.

@@ -11,3 +11,4 @@ config.yaml
 !backend/demo/config.yaml
 backend/update_oui.py
 website
+deploy/truenas-catalog

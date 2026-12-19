@@ -109,6 +109,7 @@
     "static": "网络元素",
     "reachable": "可达",
     "unreachable": "不可达",
+    "icmp_not_permitted": "此主机不允许 ping",
     "http_status": "HTTP {status}",
     "integration_not_configured": "{integration}：缺少地址或访问密钥",
     "integration_unreachable": "无法连接 {integration}",
