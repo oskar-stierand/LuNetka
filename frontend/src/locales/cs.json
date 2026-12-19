@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "AI asistent"
+    "assistant": "AI asistent",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "čekám na první kontrolu…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "Odpověď byla příliš dlouhá a byla useknuta.",
     "assistant_limit": "Asistent potřeboval víc než {rounds} kroků a zastavil se. Zkus užší otázku.",
     "unifi_up": "dostupné · UniFi",
-    "unifi_no_reply": "neodpovídá na dotaz UniFi (UDP 10001)"
+    "unifi_no_reply": "neodpovídá na dotaz UniFi (UDP 10001)",
+    "clients_ok": "záznamů: {count}",
+    "clients_partial": "záznamů: {count}; neodpovědělo: {devices}",
+    "clients_pending": "zatím nenačteno",
+    "clients_failed": "chyba: {error}",
+    "clients_snmp_failed": "na SNMP neodpovídá: {devices}",
+    "clients_bad_reply": "nečekaná odpověď"
   },
   "setup": {
     "title": "Vítejte v aplikaci LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "Ověřovat HTTPS certifikát (vypněte u vlastního certifikátu)",
     "keep": "uloženo — nechte prázdné, zůstane",
     "snmp_hint": "Komunita SNMP v2c jen pro čtení pro spravovatelné switche (rychlost a provoz portů). Prázdné = „public“.",
-    "snmp_community": "Komunita"
+    "snmp_community": "Komunita",
+    "unifi_hint": "Seznamy klientů pro hledání zařízení: ke kterému přístupovému bodu nebo switchi (a portu) je každé zařízení připojené. Jen čtení; LuNetka na controlleru nic nemění.",
+    "unifi_site": "Site",
+    "unifi_key": "API klíč",
+    "unifi_user": "Lokální účet (jen pro čtení)",
+    "unifi_password": "Heslo",
+    "unifi_account_hint": "Pro přístupový bod nebo switch každého zařízení stačí API klíč. Port switche vyžaduje lokální účet jen pro čtení. Když jsou vyplněné oba, použije se účet."
   },
   "wizard": {
     "progress": "Krok {step} z {total}",
@@ -519,7 +533,9 @@
     "mac": "MAC adresa (nepovinné)",
     "mac_hint": "Zobrazí se i s výrobcem v detailu zařízení. Hledání zařízení ji vyplní samo.",
     "mac_invalid": "Tohle není platná MAC adresa (např. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "Od otevření Nastavení byla konfigurace uložena jinde (třeba přejmenování zařízení na mapě). Uložením se tyto změny přepíšou. Přesto uložit?"
+    "changed_elsewhere": "Od otevření Nastavení byla konfigurace uložena jinde (třeba přejmenování zařízení na mapě). Uložením se tyto změny přepíšou. Přesto uložit?",
+    "clear_unifi_key": "Odebrat API klíč UniFi",
+    "clear_unifi_password": "Odebrat heslo UniFi"
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -558,10 +574,56 @@
     "private_mac": "náhodná Wi-Fi adresa (telefon nebo notebook)",
     "site_scan_hint": "„{site}“ je prázdné: LuNetka z hledání navrhne celou mapu, nahoře router a vše ostatní připojené k němu.",
     "add_as_site": "Vytvořit mapu ({count})",
-    "preselect_hint": " Zaškrtnutá jsou zařízení, která běží pořád; telefony, notebooky a zařízení, která neodpovídají na ping, zaškrtnutá nejsou, protože přicházejí a odcházejí a většinou by svítila jako nedostupná.",
     "network_mapped": "Tato síť už na mapě je: router „{router}“ v lokalitě „{site}“. Zaškrtnutá zařízení se přidají tam, ne jako druhá kopie sítě.",
     "firmware": "firmware {version}",
-    "uptime": "běží {duration}"
+    "uptime": "běží {duration}",
+    "review_hint": "Nalezená zařízení LuNetka seskupila podle toho, kam jsou nejspíš zapojená. Zkontrolujte název, typ a rodiče a každé zařízení potvrďte. Nic se neuloží, dokud v Nastavení nestisknete Uložit.",
+    "confirm": "Potvrdit",
+    "confirmed": "Potvrzeno",
+    "confirm_group": "Potvrdit vše ({count})",
+    "confirm_all": "Potvrdit všechna nová",
+    "add_confirmed": "Přidat potvrzená ({count})",
+    "parent": "Připojeno k",
+    "group_found": "nové, z tohoto hledání",
+    "group_none": "Nahoře (bez rodiče)",
+    "no_evidence": "Není známo, kam je zapojené: zařazeno pod „{parent}“.",
+    "socket": "zásuvka {socket}",
+    "seen_by": "vidí ho: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "známé jen ze seznamu klientů (na hledání neodpovědělo)",
+    "phase_clients": "Čtu seznamy klientů ze switchů, controlleru a Home Assistantu…",
+    "sources_title": "Seznamy klientů:",
+    "sources_none": "Tip: kam je zařízení zapojené, řekne mnohem lépe než odhad SNMP na spravovaném switchi, UniFi Controller nebo Home Assistant (Nastavení → Integrace).",
+    "clients": "Ze seznamů klientů",
+    "clients_new": "nová: {count}",
+    "clients_hint": "Zařízení, která znají vaše switche (SNMP), UniFi Controller a Home Assistant. LuNetka je načítá na pozadí každých 15 minut, hledání není potřeba.",
+    "clients_refresh": "Načíst teď",
+    "clients_loading": "Načítám…",
+    "clients_none": "Seznamy klientů neznají žádné zařízení.",
+    "clients_updated": "načteno v {time}",
+    "connect_to_hint": "Sem se zařadí zařízení, u kterých není známo, kam jsou zapojená; každé můžete níže změnit.",
+    "confidence": {
+      "strong": "jisté",
+      "medium": "pravděpodobné",
+      "weak": "slabý odhad",
+      "guess": "jen tip",
+      "none": "bez důkazu"
+    },
+    "why": {
+      "switch_port": "MAC adresa je na switchi „{switch}“, port {port}",
+      "unifi_switch_port": "UniFi Controller: switch „{switch}“, port {port}",
+      "lldp_neighbor": "soused LLDP switche „{switch}“ na portu {port}",
+      "unifi_wifi": "UniFi Controller: přes Wi-Fi na „{ap}“",
+      "unifi_wired": "UniFi Controller: kabelem k „{device}“",
+      "behind_device": "na portu {port} switche „{switch}“, za zařízením „{device}“",
+      "switch_port_shared": "na portu {port} switche „{switch}“ spolu s dalšími (celkem {count}): za nespravovaným switchem nebo přístupovým bodem",
+      "router_client": "v ARP tabulce routeru „{router}“",
+      "same_subnet": "ve stejné síti jako router „{router}“",
+      "gateway": "za „{router}“, bránou prohledané sítě",
+      "wifi_guess": "zařízení na Wi-Fi a „{ap}“ je jediný přístupový bod v jeho síti"
+    }
   },
   "backup": {
     "title": "Záloha a import",

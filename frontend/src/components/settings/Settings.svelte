@@ -49,7 +49,7 @@
   // integrations
   let stored = $state(null);
   let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false },
-    snmp: { community: '' } });
+    snmp: { community: '' }, unifi: { url: '', site: '', api_key: '', username: '', password: '', verify_tls: false } });
   let secretsMsg = $state('');
 
   // password
@@ -76,6 +76,12 @@
       stored = await api.secrets();
       secrets.home_assistant.url = stored.home_assistant.url || '';
       secrets.truenas.url = stored.truenas.url || '';
+      if (stored.unifi) {
+        secrets.unifi.url = stored.unifi.url || '';
+        secrets.unifi.site = stored.unifi.site || '';
+        secrets.unifi.username = stored.unifi.username || '';
+        secrets.unifi.verify_tls = !!stored.unifi.verify_tls;
+      }
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) onloggedout?.();
       else loadError = t('app.api_error');
@@ -409,10 +415,14 @@
         home_assistant: { url: s.home_assistant.url, token: s.home_assistant.token || null },
         truenas: { url: s.truenas.url, api_key: s.truenas.api_key || null },
         snmp: { community: s.snmp.community || null },
+        unifi: { url: s.unifi.url, site: s.unifi.site, username: s.unifi.username, verify_tls: s.unifi.verify_tls,
+          api_key: s.unifi.api_key || null, password: s.unifi.password || null },
       });
       secrets.home_assistant.token = '';
       secrets.truenas.api_key = '';
       secrets.snmp.community = '';
+      secrets.unifi.api_key = '';
+      secrets.unifi.password = '';
       secretsMsg = t('settings.saved');
     } catch {
       secretsMsg = t('app.api_error');
@@ -421,7 +431,9 @@
 
   async function clearSecret(kind) {
     stored = await api.saveSecrets(kind === 'ha' ? { home_assistant: { token: '' } }
-      : kind === 'snmp' ? { snmp: { community: '' } } : { truenas: { api_key: '' } });
+      : kind === 'snmp' ? { snmp: { community: '' } }
+      : kind === 'unifi_key' ? { unifi: { api_key: '' } }
+      : kind === 'unifi_password' ? { unifi: { password: '' } } : { truenas: { api_key: '' } });
   }
 
   async function changePassword() {
@@ -669,6 +681,8 @@
           {#if stored?.home_assistant.token_set}<button class="btn link" type="button" onclick={() => clearSecret('ha')}>{t('settings.clear_ha')}</button>{/if}
           {#if stored?.truenas.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('tn')}>{t('settings.clear_tn')}</button>{/if}
           {#if stored?.snmp?.community_set}<button class="btn link" type="button" onclick={() => clearSecret('snmp')}>{t('settings.clear_snmp')}</button>{/if}
+          {#if stored?.unifi?.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('unifi_key')}>{t('settings.clear_unifi_key')}</button>{/if}
+          {#if stored?.unifi?.password_set}<button class="btn link" type="button" onclick={() => clearSecret('unifi_password')}>{t('settings.clear_unifi_password')}</button>{/if}
         </span>
         <span class="spacer"></span>
         {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}

@@ -30,6 +30,9 @@ def test_reason_and_issue_codes_are_translated():
             "scan_failed", "alert_ha_service_missing", "port_scan_not_private", "port_scan_failed",
             "port_scan_running", "port_scan_mode", "subnet_unreachable"} <= issues
     assert {"alert_sent", "alert_rejected"} <= reasons
+    # client lists (backend/clients.py): source statuses and errors, shown as reasons
+    reasons |= emitted(r'"(clients_\w+)"', "clients.py", "main.py")
+    assert {"clients_ok", "clients_partial", "clients_pending", "clients_snmp_failed"} <= reasons
     for path in LOCALES.glob("*.json"):
         msgs = json.loads(path.read_text())
         assert not reasons - msgs["reason"].keys(), f"{path.name}: {reasons - msgs['reason'].keys()}"
@@ -66,6 +69,18 @@ def test_assistant_codes_are_translated():
         msgs = json.loads(path.read_text())
         assert not codes - msgs["reason"].keys(), f"{path.name}: {codes - msgs['reason'].keys()}"
         assert "assistant" in msgs["integration"]
+
+
+def test_parent_suggestion_codes_are_translated():
+    """Reasons of backend/parents.py (discover.why.*), confidences and client-list sources."""
+    from backend.parents import RANK, REASONS
+    from backend.clients import SOURCES
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())["discover"]
+        assert not set(REASONS) - msgs["why"].keys(), f"{path.name}: {set(REASONS) - msgs['why'].keys()}"
+        assert not set(RANK) - msgs["confidence"].keys(), path.name
+        assert not {f"src_{s}" for s in SOURCES} - msgs.keys(), path.name
+        assert "unifi" in json.loads(path.read_text())["integration"], path.name
 
 
 def test_proposal_codes_are_translated():

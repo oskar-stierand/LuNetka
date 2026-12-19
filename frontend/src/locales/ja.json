@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "AI アシスタント"
+    "assistant": "AI アシスタント",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "最初の確認を待っています…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "回答が長すぎたため途中で切れました。",
     "assistant_limit": "アシスタントは {rounds} ステップを超えたため停止しました。質問を絞ってください。",
     "unifi_up": "到達可能 · UniFi",
-    "unifi_no_reply": "UniFi 検出（UDP 10001）に応答なし"
+    "unifi_no_reply": "UniFi 検出（UDP 10001）に応答なし",
+    "clients_ok": "{count} 件",
+    "clients_partial": "{count} 件、応答なし: {devices}",
+    "clients_pending": "未読み込み",
+    "clients_failed": "失敗: {error}",
+    "clients_snmp_failed": "SNMP 応答なし: {devices}",
+    "clients_bad_reply": "想定外の応答"
   },
   "setup": {
     "title": "LuNetka へようこそ",
@@ -288,7 +296,13 @@
     "verify_tls": "HTTPS 証明書を検証する (自己署名証明書の場合はオフ)",
     "keep": "保存済み — 変更しない場合は空欄のまま",
     "snmp_hint": "マネージドスイッチ用の読み取り専用SNMP v2cコミュニティ（ポートの速度とトラフィック）。空欄は「public」。",
-    "snmp_community": "コミュニティ"
+    "snmp_community": "コミュニティ",
+    "unifi_hint": "デバイス検索用のクライアント一覧：各デバイスがどのアクセスポイントやスイッチ（とポート）に接続しているか。読み取りのみで、LuNetka はコントローラーを変更しません。",
+    "unifi_site": "サイト",
+    "unifi_key": "API キー",
+    "unifi_user": "ローカルアカウント（読み取り専用）",
+    "unifi_password": "パスワード",
+    "unifi_account_hint": "各デバイスのアクセスポイントやスイッチを知るには API キーで十分です。スイッチのポートには読み取り専用のローカルアカウントが必要です。両方入力した場合はアカウントを使います。"
   },
   "wizard": {
     "progress": "ステップ {step} / {total}",
@@ -519,7 +533,9 @@
     "mac": "MAC アドレス(任意)",
     "mac_hint": "デバイス詳細にベンダーと一緒に表示されます。デバイス検索で自動入力されます。",
     "mac_invalid": "有効な MAC アドレスではありません(例: AA:BB:CC:DD:EE:FF)。",
-    "changed_elsewhere": "設定を開いた後に、別の場所で設定が保存されました(マップでのデバイス名の変更など)。今保存するとその変更は置き換えられます。保存しますか?"
+    "changed_elsewhere": "設定を開いた後に、別の場所で設定が保存されました(マップでのデバイス名の変更など)。今保存するとその変更は置き換えられます。保存しますか?",
+    "clear_unifi_key": "UniFi API キーを削除",
+    "clear_unifi_password": "UniFi パスワードを削除"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -558,10 +574,56 @@
     "private_mac": "ランダムな Wi-Fi アドレス（スマホまたはノート PC）",
     "site_scan_hint": "「{site}」は空です。検索結果からマップ全体を提案します（上にルーター、その他はすべてルーターに接続）。",
     "add_as_site": "マップを作成（{count}）",
-    "preselect_hint": " チェック済みなのは常時オンの機器です。スマホ、ノート PC、ping に応答しない機器は出入りがあり、ほとんど「到達不能」と表示されるため、チェックしていません。",
     "network_mapped": "このネットワークはすでにマップにあります：「{site}」のルーター「{router}」。チェックした機器はネットワークを二重に作らず、そこに追加されます。",
     "firmware": "ファームウェア {version}",
-    "uptime": "稼働 {duration}"
+    "uptime": "稼働 {duration}",
+    "review_hint": "見つかったデバイスは、LuNetka が推定した接続先ごとにまとめています。名前・種類・接続先を確認し、デバイスごとに確定してください。設定で「保存」を押すまで何も保存されません。",
+    "confirm": "確定",
+    "confirmed": "確定済み",
+    "confirm_group": "すべて確定 ({count})",
+    "confirm_all": "新しいものをすべて確定",
+    "add_confirmed": "確定したものを追加 ({count})",
+    "parent": "接続先",
+    "group_found": "新規・この検索で発見",
+    "group_none": "最上位（接続先なし）",
+    "no_evidence": "接続先の手がかりがありません：「{parent}」の下に置きました。",
+    "socket": "ポート {socket}",
+    "seen_by": "確認元: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "クライアント一覧でのみ確認（検索には応答なし）",
+    "phase_clients": "スイッチ、コントローラー、Home Assistant からクライアント一覧を読み込み中…",
+    "sources_title": "クライアント一覧:",
+    "sources_none": "ヒント：管理型スイッチの SNMP、UniFi Controller、Home Assistant を使うと、推測よりずっと正確に接続先がわかります（設定 → 連携）。",
+    "clients": "クライアント一覧から",
+    "clients_new": "新規 {count}",
+    "clients_hint": "スイッチ（SNMP）、UniFi Controller、Home Assistant が把握しているデバイスです。15 分ごとにバックグラウンドで読み込むので、検索は不要です。",
+    "clients_refresh": "今すぐ読み込む",
+    "clients_loading": "読み込み中…",
+    "clients_none": "クライアント一覧にデバイスはありません。",
+    "clients_updated": "{time} に読み込み",
+    "connect_to_hint": "接続先の手がかりがないデバイスはここに入ります。下で個別に変更できます。",
+    "confidence": {
+      "strong": "確実",
+      "medium": "可能性大",
+      "weak": "弱い推測",
+      "guess": "ヒントのみ",
+      "none": "手がかりなし"
+    },
+    "why": {
+      "switch_port": "MAC がスイッチ「{switch}」のポート {port} にあります",
+      "unifi_switch_port": "UniFi Controller：スイッチ「{switch}」、ポート {port}",
+      "lldp_neighbor": "スイッチ「{switch}」のポート {port} の LLDP ネイバー",
+      "unifi_wifi": "UniFi Controller：「{ap}」経由で Wi-Fi 接続",
+      "unifi_wired": "UniFi Controller：「{device}」に有線接続",
+      "behind_device": "スイッチ「{switch}」のポート {port}、「{device}」の先",
+      "switch_port_shared": "スイッチ「{switch}」のポート {port} に {count} 台：非管理型スイッチまたはアクセスポイントの先",
+      "router_client": "ルーター「{router}」の ARP テーブルにあります",
+      "same_subnet": "ルーター「{router}」と同じネットワーク",
+      "gateway": "検索したネットワークのゲートウェイ「{router}」の先",
+      "wifi_guess": "Wi-Fi デバイスで、そのネットワークのアクセスポイントは「{ap}」だけです"
+    }
   },
   "backup": {
     "title": "バックアップとインポート",

@@ -1,0 +1,7 @@
+{"offset": 0, "limit": 200, "count": 3, "totalCount": 3, "data": [
+  {"type": "WIRELESS", "id": "c1", "name": "kitchen-tablet", "macAddress": "de:ad:be:ef:00:06",
+   "ipAddress": "192.168.1.50", "uplinkDeviceId": "d-ap"},
+  {"type": "WIRED", "id": "c2", "name": "DiskStation", "macAddress": "00:11:32:aa:bb:cc",
+   "ipAddress": "192.168.1.3", "uplinkDeviceId": "d-sw"},
+  {"type": "VPN", "id": "c3", "name": "road-warrior", "ipAddress": "10.8.0.2"}
+]}

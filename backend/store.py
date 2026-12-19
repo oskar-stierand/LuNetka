@@ -45,6 +45,13 @@ class Secrets:
     # "webhook": {"url"}}; see backend/alerts.py
     alerts: dict[str, dict[str, str]] = field(default_factory=dict)
     snmp_community: str | None = None   # SNMP v2c read community; None = "public"
+    # UniFi Network controller (backend/clients.py): client lists for the device search
+    unifi_url: str | None = None
+    unifi_key: str | None = None        # API key (official Network API)
+    unifi_user: str | None = None       # local read-only account (classic API: switch ports)
+    unifi_password: str | None = None
+    unifi_site: str | None = None       # None = "default"
+    unifi_verify_tls: bool = False
     # AI assistant (backend/assistant.py): off until enabled; the key never leaves the server
     assistant_enabled: bool = False
     assistant_model: str | None = None  # None = assistant.DEFAULT_MODEL
@@ -136,7 +143,12 @@ class Store:
         sn = data.get("snmp") or {}
         ai = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
         mx = data.get("metrics") if isinstance(data.get("metrics"), dict) else {}
+        uf = data.get("unifi") if isinstance(data.get("unifi"), dict) else {}
+        text = lambda v: str(v) if v else None  # noqa: E731
         return Secrets(ha_url=ha.get("url"), ha_token=ha.get("token"),
+                       unifi_url=text(uf.get("url")), unifi_key=text(uf.get("api_key")),
+                       unifi_user=text(uf.get("username")), unifi_password=text(uf.get("password")),
+                       unifi_site=text(uf.get("site")), unifi_verify_tls=uf.get("verify_tls") is True,
                        truenas_url=tn.get("url"), truenas_key=tn.get("api_key"), alerts=alerts,
                        snmp_community=str(sn["community"]) if isinstance(sn, dict) and sn.get("community") else None,
                        assistant_enabled=ai.get("enabled") is True,
@@ -156,6 +168,8 @@ class Store:
             truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
             alerts=f.alerts,
             snmp_community=f.snmp_community or env("SNMP_COMMUNITY") or None,
+            unifi_url=f.unifi_url, unifi_key=f.unifi_key, unifi_user=f.unifi_user,
+            unifi_password=f.unifi_password, unifi_site=f.unifi_site, unifi_verify_tls=f.unifi_verify_tls,
             # no environment fallback: the assistant costs money, so only an explicit opt-in counts
             assistant_enabled=f.assistant_enabled, assistant_model=f.assistant_model,
             assistant_key=f.assistant_key,
@@ -168,6 +182,8 @@ class Store:
             "truenas": {"url": s.truenas_url, "api_key": s.truenas_key},
             "alerts": {k: {kk: vv for kk, vv in v.items() if vv} for k, v in s.alerts.items()},
             "snmp": {"community": s.snmp_community},
+            "unifi": {"url": s.unifi_url, "api_key": s.unifi_key, "username": s.unifi_user,
+                      "password": s.unifi_password, "site": s.unifi_site, "verify_tls": s.unifi_verify_tls},
             "assistant": {"enabled": s.assistant_enabled, "model": s.assistant_model, "api_key": s.assistant_key},
             "metrics": {"enabled": s.metrics_enabled, "token": s.metrics_token},
         }

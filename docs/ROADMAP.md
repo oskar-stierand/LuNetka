@@ -359,6 +359,38 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Později: MAC adresa i pro zařízení přidaná průvodcem (teď jen z hledání
       v Nastavení a z ARP).
 
+## Fáze 14: Hledání zařízení podle skutečných dat ✅
+
+- [x] **Seznamy klientů místo odhadů** (jen čtení, nic se na zařízeních
+      nemění):
+      - **SNMP** u zařízení s `snmp: true`: tabulka MAC → port spravovaného
+        switche (Q-BRIDGE / BRIDGE-MIB), sousedé LLDP, ARP tabulka routeru;
+      - **UniFi Controller** (Integrace): API klíč dá AP nebo switch každého
+        klienta, lokální účet jen pro čtení navíc port switche;
+      - **Home Assistant**: `device_tracker` z routerových integrací (MAC, IP,
+        jméno, ne port).
+      Načítají se na pozadí každých 15 minut a čerstvě při každém hledání.
+- [x] **Návrh rodiče s jistotou a důvodem:** jisté (MAC sama na portu
+      switche, UniFi AP / port, soused LLDP), pravděpodobné (za AP na portu,
+      za nespravovaným switchem, ARP tabulka routeru), slabý odhad (stejná
+      síť jako router, brána prohledané sítě), jen tip (Wi-Fi zařízení
+      a jediný AP v síti).
+- [x] **Výsledky seskupené pod navrženým rodičem** (Nastavení i průvodce):
+      u každého zařízení název, typ, rodič, důvod a port / zásuvka; tlačítko
+      Potvrdit, „Potvrdit vše“ ve skupině, „Přidat potvrzená“. Nic není
+      předem potvrzené a přidané se ukládá až tlačítkem Uložit.
+- [x] Záložka **„Ze seznamů klientů“** v Najít zařízení: zařízení, která
+      seznamy znají, bez hledání, s počtem nových.
+- [ ] **TP-Link router (DHCP tabulka)** pro Archer AX10 / MR400: přihlášení
+      je šifrované (RSA + AES). Hotová knihovna `tplinkrouterc6u` je pod
+      GPLv3, takže by Docker image spadl pod GPL; zatím odloženo (vlastní
+      implementace bez skutečného routeru neověřitelná). Mezitím: integrace
+      TP-Link Router v Home Assistantu dá klienty přes Home Assistant.
+- [ ] Později: ohlásit nová zařízení ze seznamů klientů na zvonečku (viz
+      „Log změn v síti“ níže; data jsou v `GET /api/admin/discover/clients`,
+      pole `new`).
+- [ ] Později: SNMP v3 a GETBULK pro velké tabulky switchů.
+
 ## Fáze 9: Zveřejnění
 
 - [x] Nový název **LuNetka**, zdrobnělina původního názvu, který je hojně

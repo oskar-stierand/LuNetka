@@ -5,26 +5,24 @@
   import { onDestroy, onMount } from 'svelte';
   import { api, ApiError } from '../../lib/api.js';
   import { t, locale } from '../../lib/i18n.svelte.js';
-  import { firmwareVersion, humanUptime } from '../../lib/unifi.js';
-  import { issueText } from '../../lib/status.js';
-  import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { isKnown, isTransient, nameForFound } from '../../lib/discover.js';
+  import { issueText, statusText } from '../../lib/status.js';
+  import { pickRouter } from '../../lib/discover.js';
+  import FoundReview from './FoundReview.svelte';
 
-  // autostart: scan the first suggested range right away; preselect: tick every
-  // new device when the scan is done (the wizard's "find devices" path);
-  // addLabel: i18n key of the add button
+  // autostart: scan the first suggested range right away; addLabel: i18n key of the add button
   // onscanned(results): every device found, when a search finishes
   // prefer: the subnet to fill in first (the location being searched), before the suggestions
-  let { seeds = [], gateway = '', known = new Set(), onadd, onscanned, autostart = false, preselect = false,
-    addLabel = 'discover.add_selected', prefer = '' } = $props();
+  // nodes: the map's nodes (parents to choose from); fallback: parent key ('node:<id>') for
+  // devices with no suggested parent, else the found router
+  let { seeds = [], gateway = '', known = new Set(), onadd, onscanned, autostart = false,
+    addLabel = 'discover.add_confirmed', prefer = '', nodes = [], fallback = '' } = $props();
 
   let suggestions = $state([]);
   let containerNetwork = $state(false);
   let subnet = $state('');
   let job = $state(null);
-  let rows = $state([]); // [{...result, pick, name, type, known}]
+  let results = $state([]);
   let error = $state('');
-  let addedMsg = $state('');
   let timer = null;
   // can LuNetka's host see the subnet? The scan runs there, not in this browser.
   let reachWarning = $state(null); // issue {code: subnet_unreachable, params} | null
@@ -74,8 +72,7 @@
 
   async function start() {
     error = '';
-    addedMsg = '';
-    rows = [];
+    results = [];
     try {
       job = await api.scanLan(subnet.trim(), gateway);
       poll();
@@ -95,34 +92,26 @@
     if (job.state === 'running') {
       timer = setTimeout(poll, 700);
     } else if (job.state === 'done') {
-      rows = job.results.map((r) => {
-        const k = isKnown(known, r.ip, r.hostname);
-        return { ...r, name: nameForFound(r, t(`node_type.${r.type}`)), known: k, pick: preselect && !k && !isTransient(r) };
-      });
+      results = job.results;
       onscanned?.($state.snapshot(job.results));
     } else {
       error = issueText({ code: job.error || 'scan_failed', params: {} });
     }
   }
 
-  const picked = $derived(rows.filter((r) => r.pick));
   // a finished scan of a network LuNetka cannot see that found nothing: say why
-  const emptyUnreachable = $derived(job?.state === 'done' && !rows.length && !!job.warning);
-
-  function selectAllNew() {
-    for (const r of rows) if (!r.known) r.pick = true;
-  }
-
-  function add() {
-    const items = $state.snapshot(picked).map(({ pick, known: _k, ...r }) => ({ ...r, name: r.name.trim() || r.ip }));
-    onadd?.(items);
-    for (const r of rows) if (r.pick) { r.pick = false; r.known = true; }
-    addedMsg = t('discover.added', { count: items.length });
-  }
+  const emptyUnreachable = $derived(job?.state === 'done' && !results.length && !!job.warning);
+  // devices with no evidence go to the chosen parent, else under the network's router
+  const fallbackKey = $derived.by(() => {
+    if (fallback) return fallback;
+    const r = pickRouter(results, gateway);
+    return r ? `ip:${r.ip}` : '';
+  });
 
   function progress() {
     if (!job) return '';
     if (job.phase === 'ssdp') return t('discover.phase_ssdp');
+    if (job.phase === 'clients') return t('discover.phase_clients');
     return t(`discover.phase_${job.phase === 'details' ? 'details' : 'ping'}`, { done: job.done, total: job.total });
   }
 </script>
@@ -164,40 +153,18 @@
       <p class="warn" role="status">{t('discover.found_none_unreachable')}
         {issueText(job.warning)}</p>
     {:else}
-      <p class="hint">{rows.length ? t('discover.found', { count: rows.length, seconds: job.seconds }) : t('discover.found_none')}
-        {#if preselect && rows.length}{t('discover.preselect_hint')}{/if}</p>
+      <p class="hint">{results.length ? t('discover.found', { count: results.length, seconds: job.seconds }) : t('discover.found_none')}</p>
     {/if}
-    {#if rows.length}
-      <div class="list">
-        {#each rows as r (r.ip)}
-          <div class="row" class:known={r.known}>
-            <input type="checkbox" bind:checked={r.pick} disabled={r.known} aria-label={r.name || r.ip} />
-            <div class="main">
-              <div class="line">
-                <input class="input name" bind:value={r.name} disabled={r.known} aria-label={t('common.name')} />
-                <select class="input type" bind:value={r.type} disabled={r.known} aria-label={t('wizard.site.type')}>
-                  {#each DEVICE_TYPES as ty (ty)}<option value={ty}>{t(`node_type.${ty}`)}</option>{/each}
-                </select>
-              </div>
-              <small><b>{r.ip}</b>{[
-                  r.hostname,
-                  [r.manufacturer, r.model].filter(Boolean).join(' '),
-                  r.unifi?.firmware ? t('discover.firmware', { version: firmwareVersion(r.unifi.firmware) }) : '',
-                  r.unifi?.uptime != null ? t('discover.uptime', { duration: humanUptime(r.unifi.uptime, locale()) }) : '',
-                  r.private_mac ? t('discover.private_mac') : '',
-                  r.ports.length ? `${t('discover.ports')}: ${r.ports.join(', ')}` : '',
-                  r.answers_ping ? '' : t('discover.no_ping'),
-                ].filter(Boolean).map((x) => ` · ${x}`).join('')}{#if r.known}{' · '}<em>{t('discover.known')}</em>{/if}</small>
-            </div>
-          </div>
-        {/each}
-      </div>
-      <div class="actions">
-        <button class="btn link" type="button" onclick={selectAllNew}>{t('discover.select_all')}</button>
-        <span class="spacer"></span>
-        {#if addedMsg}<span class="ok-msg">✓ {addedMsg}</span>{/if}
-        <button class="btn" type="button" onclick={add} disabled={!picked.length}>{t(addLabel, { count: picked.length })}</button>
-      </div>
+    {#if job.sources?.length}
+      <p class="hint sources">{t('discover.sources_title')}
+        {#each job.sources as s (s.source)}
+          <span class="src" class:bad={!['clients_ok', 'clients_partial'].includes(s.reason)}>{t(`discover.src_${s.source}`)}: {statusText({ ...s, params: { integration: s.source, ...s.params } })}</span>
+        {/each}</p>
+    {:else if results.length}
+      <p class="hint">{t('discover.sources_none')}</p>
+    {/if}
+    {#if results.length}
+      <FoundReview {results} {known} {nodes} fallback={fallbackKey} {onadd} {addLabel} />
     {/if}
   {/if}
 </div>
@@ -211,16 +178,6 @@
   .progress { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); margin: 10px 0; }
   .meter { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
   .meter div { height: 100%; background: var(--accent); transition: width .3s; }
-  .list { border: 1px solid var(--line); border-radius: 10px; max-height: 420px; overflow: auto; }
-  .row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-  .row:last-child { border-bottom: 0; }
-  .row.known { opacity: .55; }
-  .row > input { margin-top: 10px; }
-  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .line { display: flex; gap: 8px; }
-  .name { flex: 1; min-width: 0; }
-  .type { flex: 0 0 150px; }
-  small { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
-  small b { color: var(--text); font-weight: 500; }
-  .spacer { flex: 1; }
+  .sources { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+  .src.bad { color: var(--amber); }
 </style>

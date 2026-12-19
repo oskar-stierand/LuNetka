@@ -120,8 +120,12 @@ def test_run_lan_scan_merges_sources():
     assert by_ip["192.168.5.1"] | {"latency_ms": None} == {
         "ip": "192.168.5.1", "mac": "aa:aa:aa:aa:aa:01", "vendor": None, "private_mac": True, "hostname": None, "name": "Archer AX10",
         "type": "router", "manufacturer": "TP-Link", "model": "Archer AX10", "ports": [],
-        "latency_ms": None, "answers_ping": True, "unifi": None}
+        "latency_ms": None, "answers_ping": True, "unifi": None, "name_from": "upnp",
+        "suggestion": None, "alternatives": [], "seen_by": []}
     assert by_ip["192.168.5.20"]["type"] == "nas"
+    # no client lists: only the weak "behind the scanned gateway" suggestion
+    assert by_ip["192.168.5.20"]["suggestion"]["reason"] == "gateway"
+    assert by_ip["192.168.5.20"]["suggestion"]["parent"] == {"ip": "192.168.5.1"}
     assert by_ip["192.168.5.30"]["name"] == "printer" and by_ip["192.168.5.30"]["answers_ping"] is False
 
 

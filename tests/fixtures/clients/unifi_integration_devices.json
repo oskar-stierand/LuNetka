@@ -1,0 +1,4 @@
+{"offset": 0, "limit": 200, "count": 2, "totalCount": 2, "data": [
+  {"id": "d-ap", "name": "uap-nanohd", "model": "UAP-nanoHD", "macAddress": "74:83:c2:00:00:05", "ipAddress": "192.168.1.11"},
+  {"id": "d-sw", "name": "Core switch", "model": "USW-16-PoE", "macAddress": "00:11:22:00:00:02", "ipAddress": "192.168.1.2"}
+]}
