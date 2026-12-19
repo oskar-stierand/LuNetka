@@ -15,9 +15,11 @@
    *  "Explain with AI": the review), labelled backLabel;
    *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first;
    *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again);
-   *  onproposal(id): open a config change proposal in Settings (null: no Settings, the demo) */
+   *  onproposal(id): open a config change proposal in Settings (null: no Settings, the demo);
+   *  oninteract: a pointer down or a key inside (App's peek from the left edge, lib/peek.js) */
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
-    drawerOpen = false, prompt = null, backLabel = '', onproposal = null } = $props();
+    drawerOpen = false, prompt = null, backLabel = '', onproposal = null,
+    oninteract = null } = $props();
 
   const STORE = 'lunetka.assistant';
   const saved = (() => {
@@ -152,7 +154,9 @@
 
 <svelte:window onkeydowncapture={onwindowkey} />
 
-<aside class="ai" class:open aria-hidden={!open} aria-label={t('assistant.title')} bind:this={panel}>
+<aside class="ai" class:open aria-hidden={!open} aria-label={t('assistant.title')} bind:this={panel}
+  onpointerdowncapture={() => oninteract?.()}
+  onkeydowncapture={() => oninteract?.()}>
   {#if open}
     <div class="top">
       {#if onback}

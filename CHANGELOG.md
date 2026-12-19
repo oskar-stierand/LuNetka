@@ -85,7 +85,58 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 13:58: AI config change proposals (this commit)
+## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (this commit)
+
+**What changed**
+- **Peek from the left edge.** When the AI assistant is available:
+  - Resting the mouse at the left edge of the window for 250 ms slides the
+    chat out. An 8 px strip sits there and shows a faint accent glow on hover.
+  - If the chat is not used, it hides again 500 ms after the pointer moves
+    past its right edge.
+  - A click or a key press inside the chat pins it. A pinned chat stays open
+    until it is closed (×, Escape) or the user clicks into the map.
+  - The decisions are a small pure function, `frontend/src/lib/peek.js`
+    (`peekNext`). `App.svelte` owns the timers and the events.
+- **Map hint in the legend bar.** "States refresh every N s. Hover a device…"
+  moved from under the map into the legend bar (`Legend.svelte`, new
+  `refresh` prop). It sits at the right end and wraps under the legend on
+  narrow screens.
+
+**Why**
+- The user asked for both changes. The chat should be one mouse move away
+  while looking at the map, without a click on the header button.
+- The hint under the map was easy to miss below a tall map. It describes how
+  to read the map, so it belongs next to the legend.
+- **Which chats a map click closes.** Only a chat that peeked out closes on a
+  map click. A chat opened with the header button keeps its old behaviour
+  (open until closed), because the user opened it deliberately.
+- **No peek on touch screens.** Peeking needs a pointer that can hover
+  (`(hover: hover) and (pointer: fine)`). A touch screen has no hovering
+  pointer.
+- **No peek while the review is open.** It shares the left slot.
+- **Closing on pointer position.** Leaving is detected from `pointermove` on
+  the window: the pointer must be past the panel's right edge. The panel's
+  own `pointerleave` did not fire reliably, because the panel slides in under
+  a pointer that has not moved yet. Testing showed this.
+
+**Verified**
+- `frontend/tests/peek.test.js` (7 tests): open only into a free slot, an
+  unused peek closes, use pins it, a map click closes, a header-opened chat
+  is unaffected, and the hover detection.
+- `npm test` 145 passed; `check:i18n` clean (no new strings); build OK;
+  `pytest` passed.
+- In the browser on a scratch demo server (`LUNETKA_DEMO=1`, dummy AI key,
+  port 8598; no message was sent to the API):
+  - peek opens and closes when unused;
+  - a click in the input pins it;
+  - a map click closes it;
+  - a header-opened chat survives the pointer leaving and a map click.
+- The legend hint was checked in the browser on a desktop width.
+
+**Known limitations**
+- The delays are constants (250 / 500 ms), not settings.
+- The peek starts a chat with no device in context, like the header button.
+## 2026-12-19 13:58: AI config change proposals (`6e1d140`)
 
 Phase 6 roadmap item "Návrhy změn konfigurace": the user asks the assistant for a
 change ("add a printer at 192.168.0.50 behind the switch on port 7, ping check",
