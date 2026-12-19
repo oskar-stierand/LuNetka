@@ -6,8 +6,8 @@ Spustím kontejner a otevřu prohlížeč. **Průvodce mě provede nastavením s
 uzly, jak jsou propojené a co a jak se má sledovat. YAML psát nemusím. Mapa
 pak běží nonstop na NASu (jako TrueNAS aplikace) a hlásí výpadky.
 
-Primárně pro vlastní síť (domov, chalupa, Tailscale), ale udržované tak, aby
-šlo později zveřejnit jako open-source a nabídnout v katalogu TrueNAS.
+Primárně pro vlastní síť (domov, chalupa, Tailscale), zveřejněná jako
+open-source, s cílem nabídnout ji v katalogu TrueNAS.
 
 Repo je veřejné, licence AGPL-3.0-or-later.
 
@@ -406,8 +406,17 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [x] Nový název **LuNetka**, zdrobnělina původního názvu, který je hojně
       používaný a jeho domény jsou obsazené. Logo a vzhled zůstávají
       (půlměsíc se sítí). Mezikrok „Hlaska“ (0.8.x) byl vrácen (0.9.0)
-- [ ] Doména: koupit `lunetka.com` (volné byly i .net, .io a .dev), založit
-      organizaci `lunetka` na GitHubu, ověřit ochranné známky (ÚPV, EUIPO)
+- [x] Organizace [`LuNetka`](https://github.com/LuNetka) na GitHubu
+      založená (19. 12. 2026), zatím prázdná, jen aby jméno nikdo nezabral
+- [ ] Přesunout repo do organizace `LuNetka`: až GitHub Support vyřeší
+      úklid staré historie a před pull requestem do katalogu TrueNAS.
+      Git a web GitHub přesměruje sám, Docker image ne: workflow publikuje
+      podle vlastníka repa, takže nové verze půjdou na
+      `ghcr.io/lunetka/lunetka`. Přechodně publikovat i na starou adresu
+      a opravit odkazy v README, `docker-compose.yml` a
+      `deploy/truenas-custom-app.yaml`
+- [ ] Doména: koupit `lunetka.com` (volné byly i .net, .io a .dev), ověřit
+      ochranné známky (ÚPV, EUIPO)
 - [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
       subnet routerem, skupina Tailscale) se simulovanými živými daty
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci

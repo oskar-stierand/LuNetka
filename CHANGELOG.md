@@ -90,7 +90,34 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 20:11: Roadmap: git history cleanup done, repo is public (this commit)
+## 2026-12-19 20:42: Roadmap: GitHub organization LuNetka reserved (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, phase 9: the GitHub organization `LuNetka` exists
+  (created empty on 2026-12-19). Moving the repository into it is a new open
+  item; the domain and trademark check stay open as their own item.
+- The goal section no longer says the project will be published "later".
+
+**Why**
+- The organization only reserves the name. The repository stays under
+  `oskar-stierand` for now: the GitHub Support request about the old history
+  refers to that path, so the move waits until it is resolved.
+- The move should happen before the TrueNAS catalog pull request, because the
+  catalog will pin the image address. GitHub redirects git and web URLs after
+  a transfer but not container images: `release.yml` publishes to
+  `ghcr.io/<owner>/lunetka`, so installs pointing at the old address would
+  silently stop getting updates. The item notes publishing to both addresses
+  for a while.
+
+**Verified**
+- `gh api users/lunetka` reports an Organization with the user as admin.
+- Documentation only, no code changed.
+
+**Known limitations**
+- None.
+
+
+## 2026-12-19 20:11: Roadmap: git history cleanup done, repo is public (`7bafd27`)
 
 **What changed**
 - `docs/ROADMAP.md`: the phase 9 item "clean personal data from the git
