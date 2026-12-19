@@ -14,6 +14,11 @@ Two tables, both keyed by an integer per node id (`nodes` maps id → integer):
   So far one kind: `reboot` (a `unifi` check whose uptime dropped, see
   backend/reboots.py): ts = when the device booted, value = how long it had
   been running before (seconds). The drawer shows the latest as "last reboot".
+- `changes`: the network change log (backend/netlog.py: devices going down and
+  coming back, reboots, config edits, port changes), kept for HOURLY_DAYS and
+  at most CHANGES_MAX rows. Text-keyed (node / site ids), not through `nodes`:
+  a removed device's entries must outlive it. `params` is JSON (codes and
+  values only, never UI text).
 
 Writes run on one background thread (a single-worker executor) so the poll loop
 never waits for the disk; readers open their own connection (WAL mode lets them
@@ -29,6 +34,7 @@ integration that is not configured) are left out, so they neither help nor hurt.
 """
 from __future__ import annotations
 
+import json
 import logging
 import sqlite3
 import threading
@@ -41,6 +47,7 @@ log = logging.getLogger("lunetka.history")
 RAW_DAYS = 7
 HOURLY_DAYS = 90
 PRUNE_EVERY = 3600
+CHANGES_MAX = 10_000
 STATES = {"online": 1, "down": 0, "unknown": 2}  # what is recorded; "static" is skipped
 STATE_NAMES = {v: k for k, v in STATES.items()}
 
@@ -64,6 +71,10 @@ CREATE TABLE IF NOT EXISTS hourly (
 CREATE TABLE IF NOT EXISTS events (
     node INTEGER NOT NULL, ts INTEGER NOT NULL, kind TEXT NOT NULL, value REAL,
     PRIMARY KEY (node, kind, ts)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, kind TEXT NOT NULL,
+    node TEXT, site TEXT, source TEXT, params TEXT NOT NULL DEFAULT '{}');
+CREATE INDEX IF NOT EXISTS changes_ts ON changes (ts);
 """
 EVENT_KINDS = ("reboot",)
 
@@ -131,6 +142,61 @@ class History:
                 self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="history")
             self._pending = self._executor.submit(self._write_safe, rows, ts, events)
 
+    def log(self, entries: list[dict], ts: float | None = None) -> None:
+        """Queue change-log entries ({kind, node, site, source, params}, see
+        backend/netlog.py) for writing; returns at once."""
+        if not entries:
+            return
+        ts = time.time() if ts is None else ts
+        rows = [(e.get("ts", ts), e["kind"], e.get("node"), e.get("site"), e.get("source"),
+                 json.dumps(e.get("params") or {}, ensure_ascii=False, sort_keys=True)) for e in entries]
+        with self._lock:
+            if self._executor is None:
+                self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="history")
+            self._pending = self._executor.submit(self._log_safe, rows)
+
+    def _log_safe(self, rows) -> None:
+        try:
+            conn = self._writer()
+            with conn:
+                conn.executemany("INSERT INTO changes (ts, kind, node, site, source, params) "
+                                 "VALUES (?, ?, ?, ?, ?, ?)", rows)
+        except Exception:
+            log.exception("writing the change log to %s failed", self.path)
+
+    def changes(self, after: int | None = None, before: int | None = None, limit: int = 200) -> dict:
+        """Change-log entries, newest first: {"entries": [...], "more": older ones exist}.
+        `after`: only ids above it (the live update); `before`: only ids below it (paging)."""
+        limit = max(1, min(int(limit), 1000))
+        out: dict = {"entries": [], "more": False}
+        if not self.path.exists():
+            return out
+        where, args = [], []
+        if after is not None:
+            where.append("id > ?")
+            args.append(int(after))
+        if before is not None:
+            where.append("id < ?")
+            args.append(int(before))
+        sql = ("SELECT id, ts, kind, node, site, source, params FROM changes"
+               + (" WHERE " + " AND ".join(where) if where else "") + " ORDER BY id DESC LIMIT ?")
+        conn = self._connect()
+        try:
+            rows = conn.execute(sql, (*args, limit + 1)).fetchall()
+        except sqlite3.OperationalError:  # a file from before the changes table, not yet written to
+            return out
+        finally:
+            conn.close()
+        out["more"] = len(rows) > limit
+        for id_, ts, kind, node, site, source, params in rows[:limit]:
+            try:
+                p = json.loads(params) if params else {}
+            except ValueError:
+                p = {}
+            out["entries"].append({"id": id_, "ts": ts, "kind": kind, "node": node, "site": site,
+                                   "source": source, "params": p})
+        return out
+
     def flush(self) -> None:
         """Wait for queued writes (tests, shutdown)."""
         with self._lock:
@@ -197,6 +263,8 @@ class History:
             conn.execute("DELETE FROM samples WHERE ts < ?", (int(now - self.raw_days * 86400),))
             conn.execute("DELETE FROM hourly WHERE hour < ?", (int(now - self.hourly_days * 86400),))
             conn.execute("DELETE FROM events WHERE ts < ?", (int(now - self.hourly_days * 86400),))
+            conn.execute("DELETE FROM changes WHERE ts < ?", (now - self.hourly_days * 86400,))
+            conn.execute("DELETE FROM changes WHERE id <= (SELECT max(id) FROM changes) - ?", (CHANGES_MAX,))
             conn.execute("DELETE FROM nodes WHERE id NOT IN (SELECT node FROM hourly) "
                          "AND id NOT IN (SELECT node FROM samples) AND id NOT IN (SELECT node FROM events)")
         self._node_ids.clear()

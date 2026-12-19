@@ -47,7 +47,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/layout.py` | `build_view(cfg)`: derives levels of each site's tree and the edges for the frontend |
 | `backend/store.py` | `DATA_DIR` storage: `config.yaml`, `secrets.yaml` (mode 600), atomic writes + `.bak`; env fallback for secrets |
 | `backend/pollers.py` | Checks (ping/TCP, http, tailscale, home_assistant, truenas, unifi) → `{state, reason, params, latency_ms}`; `TailscaleCache` (CLI discovery, `status --json`) |
-| `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d) + events (reboots, 90 d), written off the event loop; series, availability and last reboot for `/api/history/{id}` |
+| `backend/history.py` | Status history in `<DATA_DIR>/history.sqlite`: raw samples (7 d) + hourly aggregates (90 d) + events (reboots, 90 d) + the change log (`changes`, 90 d / 10 000 rows), written off the event loop; series, availability and last reboot for `/api/history/{id}` |
+| `backend/netlog.py` | Network change log (the bell): entries from the alerts' `Tracker(log_all=True)` (down / up / reboot), config diffs before/after a save (with the UI source) and manual port-scan changes; `/api/admin/changes` |
 | `backend/reboots.py` | Reboot detection for `unifi` checks: the uptime dropped between two replies (not after an announced outage) → `status[id]["reboot"]` for alerts and history |
 | `backend/linkspeed.py` | Link speed per node uplink: host NIC rate (macOS/Linux parsers), router WAN + traffic over UPnP IGD, ping-slope estimate; `<DATA_DIR>/links.json`; attached to `/api/status` as `status[id].link` |
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
@@ -68,7 +69,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -84,6 +85,103 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
+
+## 2026-12-19 15:06: Network change log with a notification bell (this commit)
+
+**What changed**
+- **Backend.**
+  - New `backend/netlog.py` turns three sources into log entries. Entries hold only
+    codes and values: `{kind, node, site, source, params}`.
+  - **State** (`down`, `up`, `reboot`): a second `alerts.Tracker` in a new
+    `log_all` mode. It uses the same debounce as the alerts (`alerts.failures`,
+    unknown ignored, a silent baseline at first sight). It also covers devices in
+    `alerts.exclude` and ignores the `recovery` / `reboot` toggles. `Runtime.poll_once`
+    logs what it returns.
+  - **Config:** `Runtime.reload(source)` compares the config before and after a
+    save. Logged: sites and devices added, removed or renamed, and changes of
+    parent, device type, link kind, socket or monitor type. A first save is one
+    `config_created`. `PUT /api/admin/config?source=` takes settings, assistant,
+    wizard or rename; the import endpoint logs `import`. The site width and
+    cosmetic fields (address, fields, notes, title) are not logged.
+  - **Ports:** a finished manual scan logs `ports_opened` / `ports_closed` against
+    the previous scan. The first scan is the baseline and logs nothing.
+  - **Storage:** a `changes` table in `history.sqlite` (`History.log` on the
+    writer thread, `History.changes(after, before, limit)`). Pruning removes rows
+    older than 90 days and keeps at most 10 000 rows.
+  - **API:** `GET /api/admin/changes` (admin only) and `GET /api/demo/changes`
+    (public, fictional). The demo log comes from the same `Model` as the demo
+    history: outages of the last 3 days plus a few made-up edits and port
+    changes (`DEMO_EDITS`). It is deterministic and cached per hour.
+- **Frontend.**
+  - A 🔔 bell in the header with an unread badge, for the admin and in the demo.
+  - `ChangeLog.svelte` serves both views:
+    - the right side panel, which shares the right side with the device drawer:
+      a device opens its drawer with a new "← Change log" back button
+      (`Drawer` `onback` / `backLabel`);
+    - the `#/log` page, with the live status in the header.
+  - Panel features:
+    - kind filters (on/off, configuration, ports) and a location filter;
+    - Today / Yesterday / date headings and relative times;
+    - a device with 3 or more outages in a day folds into one expandable row;
+    - "Mark all as read" and "Show older";
+    - full screen on a phone.
+  - The bell updates on every status refresh (`?after=` the newest id).
+  - Read state is per browser: `localStorage` `lunetka.log.seen`, with a separate
+    `.demo` key. A browser that never opened the log starts with nothing unread.
+    Closing the panel marks everything read.
+  - The pure logic is in `lib/netlog.js`. `demoPath` and `demoFeatures` (`log`)
+    are extended, and `api.saveConfig(config, source)` passes the source.
+  - New `log.*` strings in all 12 locales. Device-name sentences use
+    "{name}: …" or arrows, so no language has to inflect names or counts.
+- `docs/ROADMAP.md`: the item (with the agreed design) under "Nice to have".
+
+**Why / decisions** (agreed with the user before coding)
+- One source of truth per kind of change, so nothing is stored or counted twice.
+  On/off reuses the alerts' state machine instead of re-deriving from history
+  samples. That keeps the debounce and the unknown/away handling identical. Raw
+  samples last only 7 days, and config or port changes are not in them at all.
+- SQLite next to the history instead of a JSONL file: paging, retention and the
+  live `after=` query are trivial there.
+- Admin only, because config edits and open ports are not for the public map. The
+  demo shows its fictional log to everyone.
+- Read per browser instead of per server user: there is one admin, and nothing
+  needs to be written to the server.
+- The log sends nothing to the alert channels; the alerts already do that.
+- Ports: only manual scans for now. A periodic "watch ports" scan is the next
+  step (roadmap).
+
+**Verified**
+- `pytest`: 463 passed. 19 new tests in `tests/test_netlog.py` cover:
+  - tracker modes;
+  - every config diff kind, the sources, and cosmetic saves;
+  - port entries;
+  - storage paging, pruning and the row cap;
+  - the API (save sources, import, site width not logged, 401, public demo);
+  - the poll cycle;
+  - the demo log's determinism;
+  - translations.
+- `npm test`: 166 passed. New `tests/netlog.test.js` covers read/unread, the
+  badge, merging, filters, day groups, flap folding, relative times and entry
+  texts. `npm run check:i18n` and `npm run build` pass.
+- In the browser, a scratch `DATA_DIR` with the demo network was served on port
+  8591 (monitors removed, so nothing was pinged) and seeded with the demo log.
+  Checked:
+  - the bell badge;
+  - the panel in English and Czech;
+  - log → drawer → back;
+  - a rename in the drawer that appeared in the log at once with "via rename";
+  - "Mark all as read";
+  - the `#/log` page;
+  - the kind and site filters;
+  - on a `LUNETKA_DEMO=1` server (port 8592), the phone full-screen panel and the
+    expanded flap row.
+
+**Known limitations**
+- Manual edits of `config.yaml` on disk are not logged (no save goes through
+  `reload(source)`).
+- Old entries keep the name a device had at the time.
+- The read mark is per browser, so a phone and a desktop count separately.
+- No periodic port scan yet.
 
 ## 2026-12-19 14:43: Zoomable and pannable map (`c416abe`)
 

@@ -12,7 +12,8 @@
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
   // ports: the device's port plan (lib/sockets.js), null without a port count
   // socket: the LAN port of the parent this device's cable is in (null = none / unknown)
-  let { node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
+  // onback/backLabel: opened from the change log, which shares the right side: "← back" to it
+  let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null } = $props();
 
   function onkeydown(e) {
@@ -84,6 +85,7 @@
 <aside class="drawer" class:open={!!node} aria-hidden={!node}>
   {#if node}
     <button class="close" type="button" onclick={onclose} aria-label={t('drawer.close')}>×</button>
+    {#if onback}<button class="back" type="button" onclick={onback}>← {backLabel}</button>{/if}
     {#if renaming}
       <div class="rename">
         <label class="sr-only" for="rename-{node.id}">{t('rename.label')}</label>
@@ -185,6 +187,8 @@
   .drawer.open { transform: translateX(0); visibility: visible; }
   .close { position: absolute; top: 10px; right: 12px; cursor: pointer; color: var(--muted); font-size: 22px; border: 0; background: none; }
   .close:hover { color: var(--text); }
+  .back { display: block; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; font-size: 12px; padding: 0; margin: -6px 0 10px; }
+  .back:hover { text-decoration: underline; }
   h2 { font-size: 16px; margin: 0 36px 2px 0; }
   /* the name, editable in place (admin): a quiet pencil on hover, always shown on touch */
   .name-btn {

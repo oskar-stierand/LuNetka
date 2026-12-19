@@ -888,5 +888,63 @@
       "position": "Posición",
       "width": "Ancho"
     }
+  },
+  "log": {
+    "title": "Registro de cambios",
+    "unread": "{count} nuevos",
+    "mark_read": "Marcar todo como leído",
+    "fullscreen": "Abrir a página completa",
+    "back_map": "Volver al mapa",
+    "filter": "Filtrar el registro",
+    "site": "Ubicación",
+    "all_sites": "Todas las ubicaciones",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "ago_now": "ahora mismo",
+    "ago_min": "hace {n} min",
+    "ago_h": "hace {n} h",
+    "via": "mediante {source}",
+    "flaps": "{name}: {count}× caído",
+    "flaps_total": "{duration} caído en total",
+    "open_device": "Abrir {name}",
+    "load_more": "Mostrar anteriores",
+    "empty": "Aún no hay cambios. Aquí aparecerán caídas y recuperaciones de dispositivos, cambios de configuración y cambios de los escaneos de puertos.",
+    "empty_filtered": "Ningún cambio coincide con los filtros.",
+    "error": "No se pudo cargar el registro de cambios.",
+    "group": {
+      "state": "Encendido / apagado",
+      "config": "Configuración",
+      "ports": "Puertos"
+    },
+    "source": {
+      "settings": "Ajustes",
+      "assistant": "propuesta de IA",
+      "wizard": "asistente de configuración",
+      "rename": "cambio de nombre en el detalle",
+      "import": "importación de copia"
+    },
+    "kind": {
+      "down": "{name} no responde",
+      "up": "{name} vuelve a estar en línea",
+      "up_after": "{name} vuelve a estar en línea tras {duration}",
+      "reboot": "{name} se ha reiniciado",
+      "reboot_after": "{name} se ha reiniciado tras {duration} en marcha",
+      "config_created": "Mapa de red creado (dispositivos: {nodes}, ubicaciones: {sites})",
+      "site_added": "Ubicación {name} añadida",
+      "site_removed": "Ubicación {name} eliminada",
+      "site_renamed": "Ubicación {from} renombrada a {to}",
+      "node_added": "{name} añadido, conectado a {parent}",
+      "node_added_root": "{name} añadido",
+      "node_removed": "{name} eliminado",
+      "node_renamed": "{from} renombrado a {to}",
+      "node_moved": "{name} reconectado: {from} → {to}",
+      "node_type_changed": "{name}: tipo {from} → {to}",
+      "link_changed": "{name}: conexión {from} → {to}",
+      "socket_changed": "{name} conectado al puerto {to} de {parent}",
+      "socket_auto": "{name}: puerto en {parent} automático",
+      "monitor_changed": "{name}: comprobación {from} → {to}",
+      "ports_opened": "{name}: puertos abiertos nuevos {ports}",
+      "ports_closed": "{name}: puertos cerrados {ports}"
+    }
   }
 }

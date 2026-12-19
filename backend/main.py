@@ -23,7 +23,8 @@ Setup (only while no admin password exists):
 Session:
     POST /api/login  /api/logout
 Admin (session cookie + `X-LuNetka: 1` header):
-    GET/PUT /api/admin/config      full config incl. monitors / replace it
+    GET/PUT /api/admin/config      full config incl. monitors / replace it (PUT ?source= for the change log)
+    GET     /api/admin/changes?after=&before=&limit=  the network change log, newest first (backend/netlog.py)
     POST    /api/admin/check       run one check now (the "Test" button)
     GET/PUT /api/admin/secrets     integration credentials (tokens never returned)
     POST    /api/admin/integrations/test
@@ -68,7 +69,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, metrics, discovery, linkspeed, macs, pollers, portscan, presence, reboots, review, tailnet
+from . import alerts, assistant, metrics, discovery, linkspeed, macs, netlog, pollers, portscan, presence, reboots, review, tailnet
 from .demo import DemoRuntime
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
@@ -123,6 +124,7 @@ class Runtime:
         self.tailscale = pollers.TailscaleCache()
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
+        self.log_tracker = alerts.Tracker(log_all=True)  # the change log's down / up / reboot (netlog.py)
         self.reboots = reboots.RebootWatch()   # `unifi` checks: uptime that dropped
         self.linkspeed = linkspeed.LinkSpeed(store.data_dir, enabled=linkspeed_enabled)
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
@@ -130,8 +132,16 @@ class Runtime:
         self.read_arp = discovery.read_arp_cache
         self._wake: asyncio.Event | None = None
 
-    def reload(self) -> None:
+    def reload(self, source: str | None = None) -> None:
+        """Load the config from disk. `source` (a netlog.SOURCES code): the UI just saved
+        it, so what changed goes into the change log."""
+        old = self.loaded.config
         self.loaded = self.store.load()
+        if source and self.loaded.config is not None:
+            try:
+                self.history.log(netlog.config_entries(old, self.loaded.config, source))
+            except Exception:  # the log must never break a save
+                log.exception("change log of a config save failed")
         if self.loaded.state == "error":
             log.warning("config error in %s: %s", self.loaded.source, self.loaded.issues)
         ids = {n.id for n in self.loaded.config.nodes} if self.loaded.config else set()
@@ -171,6 +181,11 @@ class Runtime:
         await self.alerts.observe(cfg, status)
         self.last_poll = time.time()
         self.history.record(status, self.last_poll)
+        try:
+            self.history.log(netlog.state_entries(self.log_tracker.update(cfg, status, self.last_poll)),
+                             self.last_poll)
+        except Exception:  # the change log must never break the poll loop
+            log.exception("change log evaluation failed")
 
     async def run(self) -> None:
         self._wake = asyncio.Event()
@@ -404,6 +419,11 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def demo_history(node_id: str, range: str = "24h"):
         return history_view(demo_rt, node_id, range)
 
+    @app.get("/api/demo/changes")
+    def demo_changes(after: int | None = None, before: int | None = None, limit: int = Query(200, ge=1, le=1000)):
+        """The demo's change log (public: the data is fictional)."""
+        return changes_view(demo_rt, after, before, limit)
+
     @app.get("/api/demo/review")
     def demo_review():
         """The network review of the demo (public: the data is fictional)."""
@@ -564,14 +584,16 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return {"state": ld.state, "issues": ld.issues, "config": cfg}
 
     @app.put("/api/admin/config", dependencies=[Depends(admin)])
-    def admin_put_config(data: dict = Body(...)):
+    def admin_put_config(data: dict = Body(...), source: str = Query("settings")):
+        """Save the whole config. `source` says which part of the UI saved it (the change
+        log's netlog.SOURCES: settings, assistant, wizard, rename)."""
         try:
             migrated, _ = migrate(data)
             cfg = parse_config(migrated)
             store.save(cfg)
         except ConfigError as e:
             return _issues_response(e.issues)
-        runtime.reload()
+        runtime.reload(source if source in netlog.SOURCES else "settings")
         return {"ok": True, "yaml": dump_config(cfg)}
 
     @app.put("/api/admin/sites/{site_id}/width", dependencies=[Depends(admin)])
@@ -634,7 +656,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                    "links": len(cfg.links), "migrated": migrated}
         if data.get("apply"):
             store.save(cfg)
-            runtime.reload()
+            runtime.reload("import")
         return {"ok": True, "applied": bool(data.get("apply")), "summary": summary}
 
     # ------------------------------------------------------------ discovery
@@ -894,6 +916,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             await portscan.run_scan(job, previous=port_store.get(node_id))
             if job.state == "done":
                 port_store.save(job, keep)
+                if runtime.loaded.config is not None:
+                    runtime.history.log(netlog.port_entries(runtime.loaded.config, node_id, job.new, job.closed))
 
         port_tasks[node_id] = asyncio.create_task(run())
         port_tasks[node_id].add_done_callback(lambda _t: port_tasks.pop(node_id, None))
@@ -920,6 +944,16 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             with contextlib.suppress(asyncio.CancelledError):
                 await task
         return await admin_port_result(node_id)
+
+    # ------------------------------------------------------------ change log (the bell)
+    def changes_view(rt, after: int | None, before: int | None, limit: int) -> dict:
+        return rt.history.changes(after=after, before=before, limit=limit)
+
+    @app.get("/api/admin/changes", dependencies=[Depends(admin)])
+    def admin_changes(after: int | None = None, before: int | None = None, limit: int = Query(200, ge=1, le=1000)):
+        """The network change log, newest first (backend/netlog.py): {entries, more}.
+        `after` = only newer than this id (live updates), `before` = older (paging)."""
+        return changes_view(runtime, after, before, limit)
 
     @app.get("/api/admin/review", dependencies=[Depends(admin)])
     def admin_review():

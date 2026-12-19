@@ -888,5 +888,63 @@
       "position": "Position",
       "width": "Breite"
     }
+  },
+  "log": {
+    "title": "Änderungsprotokoll",
+    "unread": "{count} neu",
+    "mark_read": "Alle als gelesen markieren",
+    "fullscreen": "Als ganze Seite öffnen",
+    "back_map": "Zurück zur Karte",
+    "filter": "Protokoll filtern",
+    "site": "Standort",
+    "all_sites": "Alle Standorte",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "ago_now": "gerade eben",
+    "ago_min": "vor {n} min",
+    "ago_h": "vor {n} h",
+    "via": "über {source}",
+    "flaps": "{name}: {count}× ausgefallen",
+    "flaps_total": "insgesamt {duration} ausgefallen",
+    "open_device": "{name} öffnen",
+    "load_more": "Ältere anzeigen",
+    "empty": "Noch keine Änderungen. Hier erscheinen Ausfälle und Wiederkehr von Geräten, Konfigurationsänderungen und Änderungen aus Portscans.",
+    "empty_filtered": "Keine Änderung passt zu den Filtern.",
+    "error": "Das Änderungsprotokoll konnte nicht geladen werden.",
+    "group": {
+      "state": "Ein / aus",
+      "config": "Konfiguration",
+      "ports": "Ports"
+    },
+    "source": {
+      "settings": "Einstellungen",
+      "assistant": "KI-Vorschlag",
+      "wizard": "Einrichtungsassistent",
+      "rename": "Umbenennen im Gerätedetail",
+      "import": "Backup-Import"
+    },
+    "kind": {
+      "down": "{name} ist ausgefallen",
+      "up": "{name} ist wieder online",
+      "up_after": "{name} ist wieder online nach {duration}",
+      "reboot": "{name} wurde neu gestartet",
+      "reboot_after": "{name} wurde nach {duration} Laufzeit neu gestartet",
+      "config_created": "Netzwerkkarte erstellt (Geräte: {nodes}, Standorte: {sites})",
+      "site_added": "Standort {name} hinzugefügt",
+      "site_removed": "Standort {name} entfernt",
+      "site_renamed": "Standort {from} umbenannt in {to}",
+      "node_added": "{name} hinzugefügt, verbunden mit {parent}",
+      "node_added_root": "{name} hinzugefügt",
+      "node_removed": "{name} entfernt",
+      "node_renamed": "{from} umbenannt in {to}",
+      "node_moved": "{name} umgesteckt: {from} → {to}",
+      "node_type_changed": "{name}: Typ {from} → {to}",
+      "link_changed": "{name}: Verbindung {from} → {to}",
+      "socket_changed": "{name} an Port {to} von {parent}",
+      "socket_auto": "{name}: Port an {parent} automatisch",
+      "monitor_changed": "{name}: Prüfung {from} → {to}",
+      "ports_opened": "{name}: neu offene Ports {ports}",
+      "ports_closed": "{name}: geschlossene Ports {ports}"
+    }
   }
 }

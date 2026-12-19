@@ -343,7 +343,7 @@
       // saved elsewhere since this draft was loaded (a rename from the map, another tab)?
       const now = await api.adminConfig().catch(() => null);
       if (now?.config && loadedJson && JSON.stringify(now.config) !== loadedJson && !confirm(t('settings.changed_elsewhere'))) return;
-      await api.saveConfig(payload);
+      await api.saveConfig(payload, proposal ? 'assistant' : 'settings');
       loadedJson = JSON.stringify((await api.adminConfig().catch(() => null))?.config ?? payload);
       dirty = false;
       saved = true;

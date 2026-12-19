@@ -13,10 +13,12 @@ export const DEMO_KEY = 'lunetka.demo';
 const ORIGINS = ['wizard', 'settings', 'map'];
 
 /** The path a map request takes in demo mode ('/api/config' → '/api/demo/config').
- *  The review is an admin endpoint normally; in the demo it is public. */
+ *  The review and the change log are admin endpoints normally; in the demo they
+ *  are public. */
 export function demoPath(path, on) {
   if (!on) return path;
   if (path.startsWith('/api/admin/review')) return '/api/demo/review';
+  if (path.startsWith('/api/admin/changes')) return path.replace('/api/admin/changes', '/api/demo/changes');
   return path.replace(/^\/api\/(config|status|history)\b/, '/api/demo/$1');
 }
 
@@ -47,13 +49,13 @@ export function leaveRoute(from) {
 
 /** What the map offers in demo mode. `local`: the in-app demo (a real server
  *  behind it); `server`: a LUNETKA_DEMO server. Nothing that changes, measures or
- *  logs in is offered; the review is (fictional data); the AI only on a demo
+ *  logs in is offered; the review and the change log are (fictional data); the AI only on a demo
  *  server with a key (its tools then see demo data only). */
 export function demoFeatures({ local = false, server = false, auth = null } = {}) {
   const on = !!(local || server);
   if (!on) {
     const admin = !!auth?.logged_in;
-    return { on, admin, review: admin, ai: admin && !!auth?.assistant, speedtest: true, settings: true, leave: false };
+    return { on, admin, review: admin, log: admin, ai: admin && !!auth?.assistant, speedtest: true, settings: true, leave: false };
   }
-  return { on, admin: false, review: true, ai: !local && !!auth?.assistant, speedtest: false, settings: false, leave: !!local };
+  return { on, admin: false, review: true, log: true, ai: !local && !!auth?.assistant, speedtest: false, settings: false, leave: !!local };
 }
