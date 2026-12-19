@@ -20,7 +20,7 @@
   import ReviewPanel from './components/ReviewPanel.svelte';
   import { renamed } from './lib/rename.js';
   import ChangeLog from './components/ChangeLog.svelte';
-  import { badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
+  import { DEMO_UNREAD, badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -147,7 +147,7 @@
       const res = await api.changes();
       logEntries = mergeEntries([], res.entries);
       logMore = res.more;
-      logSeen = startSeen(readSeen(storage, can.on), logEntries);
+      logSeen = startSeen(readSeen(storage, can.on), logEntries, can.on ? DEMO_UNREAD : 0);
       writeSeen(storage, logSeen, can.on);
       logSeenBefore ??= logSeen;
     } catch {

@@ -49,10 +49,17 @@ export function writeSeen(storage, id, demo = false) {
 export const latestId = (entries) => entries.reduce((m, e) => Math.max(m, e.id), 0);
 
 /** What counts as seen once the first page has loaded: the stored mark, or for a
- *  browser without one everything that is there now. */
-export function startSeen(seen, entries) {
-  return seen ?? latestId(entries);
+ *  browser without one everything that is there now, except the `fresh` newest
+ *  entries (the demo: a few unread, so its bell shows what it does). `entries` are
+ *  newest first. */
+export function startSeen(seen, entries, fresh = 0) {
+  if (seen != null) return seen;
+  if (fresh > 0 && entries.length) return entries.length > fresh ? entries[fresh].id : entries.at(-1).id - 1;
+  return latestId(entries);
 }
+
+/** Unread entries a browser sees the first time it opens the demo's map. */
+export const DEMO_UNREAD = 5;
 
 export function unreadCount(entries, seen) {
   if (seen == null) return 0;

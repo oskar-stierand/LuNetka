@@ -88,6 +88,40 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-19 15:50: The demo's bell starts with a few unread entries (this commit)
+
+**What changed**
+- `startSeen(seen, entries, fresh)` in `frontend/src/lib/netlog.js` takes the
+  number of newest entries to leave unread when a browser has no stored mark
+  yet.
+- The demo (`can.on`) passes `DEMO_UNREAD = 5`, so the bell shows **5** the
+  first time the demo's map opens, and the log highlights those entries.
+- A real network still starts with nothing unread: its whole history is not
+  news to a new browser.
+
+**Why**
+- The user reported that the bell "shows nothing" on the demo network.
+- The demo's log was fine. `/api/demo/changes` returns about 20 made-up
+  entries, both in the in-app demo and on a `LUNETKA_DEMO` server, and the
+  user's NAS serves the same build. But a new browser started with 0 unread,
+  so the bell never showed a number and looked inert.
+- The demo already keeps its own "last seen" mark
+  (`lunetka.log.seen.demo`), so the mark cannot clash with the user's real
+  log. A first guess that it did was wrong.
+
+**Verified**
+- `frontend/tests/netlog.test.js`: a new test covers the demo's unread start
+  (fewer entries than asked, a stored mark wins, no entries).
+- `npm test` 178 passed; `check:i18n` clean; build OK; `pytest` passed.
+- In the browser on a scratch `LUNETKA_DEMO=1` server (port 8603):
+  - the bell shows 5;
+  - the panel says "nové: 5" and highlights them.
+
+  The server is stopped.
+
+**Known limitations**
+- If the user saw an empty panel rather than a bell without a number, that
+  was not reproduced here and is not covered by this change.
 ## 2026-12-19 15:39: Version 0.9.7 (this commit, tag `v0.9.7`)
 
 **What changed**

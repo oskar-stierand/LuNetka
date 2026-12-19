@@ -36,6 +36,14 @@ test('a browser that never opened the log starts with nothing unread', () => {
   assert.equal(startSeen(null, []), 0);
 });
 
+test('the demo starts with its few newest entries unread', () => {
+  const list = [e(9, 'down'), e(7, 'up'), e(5, 'down'), e(3, 'up'), e(1, 'down')];
+  assert.equal(unreadCount(list, startSeen(null, list, 2)), 2);
+  assert.equal(unreadCount(list, startSeen(null, list, 9)), 5); // fewer entries than asked: all unread
+  assert.equal(startSeen(4, list, 2), 4); // a stored mark wins
+  assert.equal(startSeen(null, [], 2), 0);
+});
+
 test('unread = entries newer than the seen mark; the badge caps at 99+', () => {
   const list = [e(5, 'down'), e(3, 'up'), e(1, 'down')];
   assert.equal(unreadCount(list, 3), 1);
