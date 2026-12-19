@@ -383,8 +383,9 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       seznamy znají, bez hledání, s počtem nových.
 - [ ] **TP-Link router (DHCP tabulka)** pro Archer AX10 / MR400: přihlášení
       je šifrované (RSA + AES). Hotová knihovna `tplinkrouterc6u` je pod
-      GPLv3, takže by Docker image spadl pod GPL; zatím odloženo (vlastní
-      implementace bez skutečného routeru neověřitelná). Mezitím: integrace
+      GPLv3: s licencí MIT to nešlo, od přechodu na AGPL-3.0 (19. 12. 2026) je
+      kompatibilní (AGPLv3 § 13 výslovně dovoluje spojení s GPLv3), takže
+      blok padá; zbývá ověřit na skutečném routeru. Mezitím: integrace
       TP-Link Router v Home Assistantu dá klienty přes Home Assistant.
 - [ ] Později: ohlásit nová zařízení ze seznamů klientů na zvonečku (viz
       „Log změn v síti“ níže; data jsou v `GET /api/admin/discover/clients`,

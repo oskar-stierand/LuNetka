@@ -7,7 +7,7 @@ Set up your network in the browser (it is stored as one readable YAML file);
 LuNetka draws it as a tree diagram and checks every device live (online /
 down / unknown) on a schedule.
 
-![status: MVP](https://img.shields.io/badge/status-MVP-blue) ![license: MIT](https://img.shields.io/badge/license-MIT-green)
+![status: MVP](https://img.shields.io/badge/status-MVP-blue) ![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)
 
 Built for the homelab / self-hoster who wants something nicer than a flat list
 of "up/down" hosts — a real topology (routers, switches, APs, the internet
@@ -589,8 +589,24 @@ publishing (a TrueNAS catalog app).
 ## Contributing
 
 PRs welcome — especially new checks and translations. Keep the dependency
-footprint small and credentials out of `config.yaml`. MIT licensed.
+footprint small and credentials out of `config.yaml`. Contributions are
+accepted under the project's license, AGPL-3.0-or-later.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (C) 2026 Oskar Stierand
+
+LuNetka is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. It is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+In short: you may use, study, change and share LuNetka, also commercially.
+If you distribute it, or let people use a modified version over a network, you
+must offer them the complete source code of your version under the same
+license.
+
+Versions released before 2026-12-19 (up to and including 0.9.7) were published
+under the MIT License.

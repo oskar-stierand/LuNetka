@@ -54,6 +54,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=LuNetka
             org.opencontainers.image.description=Live network topology map with monitoring
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
 
       - uses: docker/setup-qemu-action@v3
         with:

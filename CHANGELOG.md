@@ -88,7 +88,55 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 15:50: The demo's bell starts with a few unread entries (this commit)
+## 2026-12-19 16:07: License: MIT → AGPL-3.0-or-later (this commit)
+
+**What changed**
+- `LICENSE` now holds the verbatim GNU AGPL v3 text. It was fetched from
+  GitHub's license API (`gh api /licenses/agpl-3.0`): 662 lines, sha256
+  `8d56b405…e9ed`.
+- **README:** the badge, the "Contributing" line (contributions are accepted
+  under AGPL-3.0-or-later) and the "License" section. That section now has
+  - the standard notice;
+  - a two-sentence plain summary;
+  - a note that versions up to and including 0.9.7 were published under MIT.
+- `frontend/package.json` and its lock file get
+  `"license": "AGPL-3.0-or-later"`.
+- The release workflow adds the OCI label
+  `org.opencontainers.image.licenses=AGPL-3.0-or-later` to the image.
+- **Roadmap:** the TP-Link router item is no longer blocked by its GPLv3
+  library. AGPLv3 § 13 explicitly allows combining with GPLv3.
+
+**Why**
+- The user wants LuNetka to be widely used but feared that someone could take
+  the code and close it. The repository is already public, and under MIT
+  anyone may ship a closed, paid copy.
+- AGPL keeps LuNetka genuine open source, which matters for trust and for
+  catalogs such as TrueNAS. Anyone who distributes a modified LuNetka, or
+  runs it for others over a network, must publish their source under the
+  same license.
+- **"-or-later"** is the FSF's recommended form.
+- The author keeps the right to license their own code differently (dual
+  licensing). Outside contributions would need a contributor agreement.
+- **Considered:**
+  - a source-available license such as PolyForm Noncommercial or FSL. Not
+    chosen: it is not open source, and communities and catalogs are wary of
+    it.
+  - staying on MIT. Not chosen: no protection against closed forks.
+
+**Verified**
+- `npm ci` accepts the lock file.
+- `pytest`, `npm test`, `check:i18n` and the build pass.
+- No other license mentions remain outside the changelog, the vendored
+  third-party metadata in `package-lock.json` and the locales.
+
+**Known limitations**
+- Code already published under MIT (0.9.7 and earlier) stays MIT for anyone
+  who has it.
+- AGPL § 13 asks network-facing modified versions to offer their source. The
+  UI has no "Source" link yet. It would make compliance easy for people who
+  modify LuNetka.
+- Not legal advice.
+## 2026-12-19 15:50: The demo's bell starts with a few unread entries (`6b6d97b`)
 
 **What changed**
 - `startSeen(seen, entries, fresh)` in `frontend/src/lib/netlog.js` takes the
