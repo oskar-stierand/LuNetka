@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "KI-assistent"
+    "assistant": "KI-assistent",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "venter på første sjekk…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "Svaret ble for langt og ble kuttet.",
     "assistant_limit": "Assistenten trengte mer enn {rounds} steg og stoppet. Prøv et smalere spørsmål.",
     "unifi_up": "nås · UniFi",
-    "unifi_no_reply": "svarer ikke på UniFi-oppdagelse (UDP 10001)"
+    "unifi_no_reply": "svarer ikke på UniFi-oppdagelse (UDP 10001)",
+    "clients_ok": "{count} oppføringer",
+    "clients_partial": "{count} oppføringer; ikke svar fra {devices}",
+    "clients_pending": "ikke lest ennå",
+    "clients_failed": "feil: {error}",
+    "clients_snmp_failed": "ikke SNMP-svar fra {devices}",
+    "clients_bad_reply": "uventet svar"
   },
   "setup": {
     "title": "Velkommen til LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "Kontroller HTTPS-sertifikatet (slå av for et selvsignert sertifikat)",
     "keep": "lagret — la stå tomt for å beholde",
     "snmp_hint": "Lesebeskyttet SNMP v2c-community for administrerbare svitsjer (porthastighet og trafikk). Tom = «public».",
-    "snmp_community": "Community"
+    "snmp_community": "Community",
+    "unifi_hint": "Klientlister for enhetssøket: hvilket tilgangspunkt eller hvilken svitsj (og port) hver enhet er koblet til. Bare lesing; LuNetka endrer ingenting på kontrolleren.",
+    "unifi_site": "Site",
+    "unifi_key": "API-nøkkel",
+    "unifi_user": "Lokal konto (bare lesing)",
+    "unifi_password": "Passord",
+    "unifi_account_hint": "En API-nøkkel holder for tilgangspunktet eller svitsjen til hver enhet. Svitsjporten krever en lokal konto med bare lesetilgang. Er begge fylt ut, brukes kontoen."
   },
   "wizard": {
     "progress": "Trinn {step} av {total}",
@@ -519,7 +533,9 @@
     "mac": "MAC-adresse (valgfritt)",
     "mac_hint": "Vises med produsent i enhetsdetaljene. Enhetssøket fyller den inn.",
     "mac_invalid": "Dette er ikke en gyldig MAC-adresse (f.eks. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "Konfigurasjonen ble lagret et annet sted etter at du åpnet Innstillinger (for eksempel en enhet som fikk nytt navn på kartet). Lagrer du nå, erstattes disse endringene. Lagre likevel?"
+    "changed_elsewhere": "Konfigurasjonen ble lagret et annet sted etter at du åpnet Innstillinger (for eksempel en enhet som fikk nytt navn på kartet). Lagrer du nå, erstattes disse endringene. Lagre likevel?",
+    "clear_unifi_key": "Fjern UniFi API-nøkkel",
+    "clear_unifi_password": "Fjern UniFi-passord"
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -558,10 +574,56 @@
     "private_mac": "tilfeldig Wi-Fi-adresse (telefon eller bærbar)",
     "site_scan_hint": "«{site}» er tom: LuNetka foreslår hele kartet fra søket, med ruteren øverst og alt annet koblet til den.",
     "add_as_site": "Lag kartet ({count})",
-    "preselect_hint": " Krysset av er enheter som alltid er på; telefoner, bærbare og enheter som ikke svarer på ping er ikke det, fordi de kommer og går og stort sett ville vist som utilgjengelige.",
     "network_mapped": "Dette nettverket er allerede på kartet: ruteren «{router}» i «{site}». Enhetene du krysser av legges til der, ikke som en ny kopi av nettverket.",
     "firmware": "fastvare {version}",
-    "uptime": "oppetid {duration}"
+    "uptime": "oppetid {duration}",
+    "review_hint": "Funnede enheter er gruppert etter hvor LuNetka mener de er koblet til. Sjekk navn, type og forelder, og bekreft hver enhet. Ingenting lagres før du trykker Lagre i Innstillinger.",
+    "confirm": "Bekreft",
+    "confirmed": "Bekreftet",
+    "confirm_group": "Bekreft alle ({count})",
+    "confirm_all": "Bekreft alle nye",
+    "add_confirmed": "Legg til bekreftede ({count})",
+    "parent": "Koblet til",
+    "group_found": "ny, fra dette søket",
+    "group_none": "Øverst (uten forelder)",
+    "no_evidence": "Ingen spor av hvor den er koblet til: plassert under «{parent}».",
+    "socket": "kontakt {socket}",
+    "seen_by": "sett av: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "kjent bare fra en klientliste (svarte ikke på søket)",
+    "phase_clients": "Leser klientlister fra svitsjer, kontrolleren og Home Assistant…",
+    "sources_title": "Klientlister:",
+    "sources_none": "Tips: SNMP på en administrert svitsj, en UniFi Controller eller Home Assistant forteller hvor enheter er koblet til, mye bedre enn en gjetning (Innstillinger → Integrasjoner).",
+    "clients": "Fra klientlister",
+    "clients_new": "{count} nye",
+    "clients_hint": "Enheter som svitsjene dine (SNMP), UniFi Controller og Home Assistant kjenner, lest i bakgrunnen hvert 15. minutt. Ikke noe søk nødvendig.",
+    "clients_refresh": "Les nå",
+    "clients_loading": "Leser…",
+    "clients_none": "Klientlistene kjenner ingen enheter.",
+    "clients_updated": "lest {time}",
+    "connect_to_hint": "Enheter uten spor av hvor de er koblet til havner her; du kan endre hver av dem nedenfor.",
+    "confidence": {
+      "strong": "sikkert",
+      "medium": "sannsynlig",
+      "weak": "svak gjetning",
+      "guess": "bare et hint",
+      "none": "ingen spor"
+    },
+    "why": {
+      "switch_port": "MAC-en er på svitsj «{switch}», port {port}",
+      "unifi_switch_port": "UniFi Controller: svitsj «{switch}», port {port}",
+      "lldp_neighbor": "LLDP-nabo til svitsj «{switch}» på port {port}",
+      "unifi_wifi": "UniFi Controller: på Wi-Fi via «{ap}»",
+      "unifi_wired": "UniFi Controller: kablet til «{device}»",
+      "behind_device": "på port {port} på svitsj «{switch}», bak «{device}»",
+      "switch_port_shared": "på port {port} på svitsj «{switch}» med {count} enheter: bak en uadministrert svitsj eller et tilgangspunkt",
+      "router_client": "i ARP-tabellen til ruter «{router}»",
+      "same_subnet": "på samme nettverk som ruter «{router}»",
+      "gateway": "bak «{router}», gatewayen til nettverket som ble søkt",
+      "wifi_guess": "en Wi-Fi-enhet, og «{ap}» er det eneste tilgangspunktet på nettverket"
+    }
   },
   "backup": {
     "title": "Sikkerhetskopi og import",

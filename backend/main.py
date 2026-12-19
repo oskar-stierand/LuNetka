@@ -69,7 +69,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, metrics, discovery, linkspeed, macs, netlog, pollers, portscan, presence, reboots, review, tailnet
+from . import alerts, assistant, clients, metrics, discovery, linkspeed, macs, netlog, parents, pollers, portscan, presence, reboots, review, tailnet
 from .demo import DemoRuntime
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
@@ -130,6 +130,7 @@ class Runtime:
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
         self.macs = macs.MacCache()           # MACs seen in this machine's ARP cache (memory only)
         self.read_arp = discovery.read_arp_cache
+        self.clients = clients.ClientLists()  # client lists for the device search (memory only)
         self._wake: asyncio.Event | None = None
 
     def reload(self, source: str | None = None) -> None:
@@ -207,6 +208,28 @@ class Runtime:
                 with contextlib.suppress(asyncio.TimeoutError):
                     await asyncio.wait_for(self._wake.wait(), cfg.refresh_seconds if cfg else 5)
 
+    async def read_clients(self) -> tuple[list[dict], list[dict]]:
+        """Read every configured client list now → (sightings, source statuses)."""
+        cfg, s = self.loaded.config, self.store.load_secrets()
+        await self.clients.refresh(cfg, s)
+        return self.clients.sightings(), self.clients.status(cfg, s)
+
+    async def run_clients(self) -> None:
+        """Keep the client lists fresh in the background, so Settings can show
+        devices that are not on the map yet without a search."""
+        while True:
+            try:
+                cfg = self.loaded.config
+                if cfg is not None:
+                    await self.clients.refresh(cfg, self.store.load_secrets())
+            except Exception:
+                log.exception("client list refresh failed")
+            await asyncio.sleep(clients.REFRESH_SECONDS)
+
+    def node_dicts(self) -> list[dict]:
+        cfg = self.loaded.config
+        return [n.model_dump(mode="json", exclude_none=True) for n in cfg.nodes] if cfg else []
+
     async def check_node(self, node: dict) -> dict:
         """Run a single node's monitor once, outside the loop (the UI's Test button)."""
         spec = {k: node.get(k) for k in ("type", "name", "address", "monitor") if node.get(k) is not None}
@@ -260,6 +283,23 @@ async def test_integration(kind: str, url: str | None, credential: str | None, v
         with contextlib.suppress(Exception):
             params["version"] = str(r.json().get("version", ""))[:40]
     return pollers.result("online", "integration_ok", lat, **params)
+
+
+async def test_unifi(u: clients.UnifiSettings) -> dict:
+    """The UniFi controller's Test button: how many clients it lists."""
+    if not u.configured:
+        return pollers.result("unknown", "integration_not_configured", integration="unifi")
+    start = time.perf_counter()
+    try:
+        async with httpx.AsyncClient(verify=u.verify_tls) as client:
+            found = await asyncio.wait_for(clients.unifi_sightings(u, client), clients.SOURCE_TIMEOUT)
+    except clients.SourceError as e:
+        return pollers.result("down", e.code, **{"integration": "unifi", **e.params})
+    except asyncio.TimeoutError:
+        return pollers.result("down", "integration_unreachable", integration="unifi")
+    lat = round((time.perf_counter() - start) * 1000, 1)
+    count = sum(1 for x in found if x["kind"] in ("uplink", "tracker"))
+    return pollers.result("online", "clients_ok", lat, integration="unifi", count=count)
 
 
 def _issues_response(issues: list[Issue], status: int = 422) -> JSONResponse:
@@ -329,9 +369,10 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             yield
             return
         runtime.reload()
-        task = asyncio.create_task(runtime.run()) if start_polling else None
+        tasks = [asyncio.create_task(runtime.run()), asyncio.create_task(runtime.run_clients())] \
+            if start_polling else []
         yield
-        if task:
+        for task in tasks:
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
@@ -694,13 +735,13 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if any(j.state == "running" for j in scans.values()):
             return _issues_response([Issue("scan_running")], 409)
         gateway = data.get("gateway") or None
-        job = discovery.ScanJob(subnet=str(net), gateway=gateway)
+        job = discovery.ScanJob(subnet=str(net), gateway=gateway, nodes=runtime.node_dicts())
         job.warning = next(iter(reach_view(net)["issues"]), None)
         # keep only the latest few jobs
         for old in sorted(scans.values(), key=lambda j: j.started)[:-4]:
             scans.pop(old.id, None)
         scans[job.id] = job
-        task = asyncio.create_task(discovery.run_lan_scan(job))
+        task = asyncio.create_task(discovery.run_lan_scan(job, clients=runtime.read_clients))
         scan_tasks.add(task)
         task.add_done_callback(scan_tasks.discard)
         return job.view()
@@ -711,6 +752,24 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if not job:
             raise HTTPException(404, "scan not found")
         return job.view()
+
+    @app.get("/api/admin/discover/clients", dependencies=[Depends(admin)])
+    async def admin_discover_clients(refresh: bool = False):
+        """Devices the client lists know (SNMP, UniFi controller, Home Assistant), with a
+        suggested parent each, without a scan; `new` counts those not on the map."""
+        cfg, s = runtime.loaded.config, store.load_secrets()
+        if refresh:
+            await runtime.clients.refresh(cfg, s)
+        nodes = runtime.node_dicts()
+        devices = parents.suggest([], nodes, runtime.clients.sightings())
+        ips = {n.get("address") for n in nodes if n.get("address")}
+        macs_ = {n.get("mac") for n in nodes if n.get("mac")}
+        for d in devices:
+            d["in_config"] = d["ip"] in ips or bool(d.get("mac") and d["mac"] in macs_)
+            # no search ran here: "did not answer the search" would be wrong
+            d["seen_only"], d["answers_ping"] = False, None
+        return {"sources": runtime.clients.status(cfg, s), "devices": devices,
+                "new": sum(not d["in_config"] for d in devices)}
 
     @app.get("/api/admin/tailscale/matches", dependencies=[Depends(admin)])
     async def admin_tailscale_matches():
@@ -751,6 +810,9 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         ntfy, tg, wh = al.get("ntfy") or {}, al.get("telegram") or {}, al.get("webhook") or {}
         hook = urlsplit(wh.get("url") or "")
         return {"snmp": {"community_set": bool(s.snmp_community)},
+                "unifi": {"url": s.unifi_url, "username": s.unifi_user, "site": s.unifi_site,
+                          "verify_tls": s.unifi_verify_tls, "api_key_set": bool(s.unifi_key),
+                          "password_set": bool(s.unifi_password)},
                 "home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
                 "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
                 "assistant": {"enabled": s.assistant_enabled, "api_key_set": bool(s.assistant_key),
@@ -799,6 +861,13 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         community = (data.get("snmp") or {}).get("community") if isinstance(data.get("snmp"), dict) else None
         if community is not None:
             cur.snmp_community = str(community).strip() or None
+        uf = data.get("unifi") if isinstance(data.get("unifi"), dict) else {}
+        for attr, key in (("unifi_url", "url"), ("unifi_key", "api_key"), ("unifi_user", "username"),
+                          ("unifi_password", "password"), ("unifi_site", "site")):
+            if uf.get(key) is not None:
+                setattr(cur, attr, str(uf[key]).strip() or None)
+        if uf.get("verify_tls") is not None:
+            cur.unifi_verify_tls = uf["verify_tls"] is True
         ai_data = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
         if ai_data.get("api_key") is not None:
             cur.assistant_key = str(ai_data["api_key"]).strip() or None
@@ -823,6 +892,15 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if kind == "assistant":  # the key typed in the form wins over the stored one
             return await ai.test_key(data.get("token") or s.assistant_key,
                                      data.get("model") or assistant_settings(s).model)
+        if kind == "unifi":  # typed values win over the stored ones
+            u = clients.unifi_settings(s)
+            for attr, key in (("url", "url"), ("api_key", "token"), ("username", "username"),
+                              ("password", "password"), ("site", "site")):
+                if data.get(key):
+                    setattr(u, attr, str(data[key]).strip())
+            if data.get("verify_tls") is not None:
+                u.verify_tls = data["verify_tls"] is True
+            return await test_unifi(u)
         if kind not in ("home_assistant", "truenas"):
             raise HTTPException(400, "unknown integration")
         url = data.get("url") or (s.ha_url if kind == "home_assistant" else s.truenas_url)

@@ -61,6 +61,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
+| `backend/clients.py` | Client lists for the device search, read only: SNMP (switch MAC → port table, LLDP, router ARP), UniFi Controller (classic API with an account, official API with a key), Home Assistant router trackers; `ClientLists` cache refreshed every 15 min |
+| `backend/parents.py` | Suggested parent of each found device from the client lists, the map and the scan: confidence (strong / medium / weak / guess) + reason code + port / socket |
 | `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
 | `backend/demo/` | Demo mode: the fictional network (`config.yaml`, also the example config the README points to) and `DemoRuntime`, a deterministic simulation of statuses, links and history served under `/api/demo/*` or, with `LUNETKA_DEMO=1`, as the whole server |
@@ -68,7 +70,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
-| `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
+| `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
 | `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
@@ -85,6 +87,126 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
+
+## 2026-12-19 15:37: Merge main (network change log) into the device search branch (this commit)
+
+**What changed**
+- Merged `main` (the network change log with the bell, `743a133`) into the
+  device search branch so PR #1 can merge.
+- Conflicts resolved by keeping both sides: `backend/main.py` imports both
+  `clients` / `parents` and `netlog`; in this changelog both entries stay, and
+  both map rows (`discover/*` client lists, `netlog.js`) are kept.
+
+**Verified**
+- `.venv/bin/pytest`; in `frontend/`: `npm test`, `npm run check:i18n`,
+  `npm run build`.
+
+## 2026-12-19 15:32: Device search from client lists, grouped under the suggested parent (`7af0764`)
+
+**What changed**
+- New `backend/clients.py`: client lists from network gear, read only.
+  - **SNMP** (devices on the map with `snmp: true`, the community from
+    Integrations): a managed switch's forwarding table (Q-BRIDGE-MIB
+    `dot1qTpFdbPort`, else BRIDGE-MIB `dot1dTpFdbPort`, mapped to `ifName`
+    through `dot1dBasePortIfIndex`), its LLDP neighbours (`lldpRemTable`) and,
+    on a router, the ARP table (`ipNetToMediaPhysAddress`). `snmp.walk` /
+    `request` got `raw=True`, so OCTET STRINGs (MACs) stay bytes.
+  - **UniFi Controller** (new section in Settings → Integrations, secrets in
+    `secrets.yaml`): with a local read-only account the classic API
+    (`stat/sta`, `stat/device`: AP, switch and switch port; UniFi OS login at
+    `/api/auth/login` with the CSRF token, classic controller `/api/login`,
+    always logs out); with an API key the official Network API
+    (`integration/v1`: clients and their uplink device, no port). Test button.
+  - **Home Assistant**: `device_tracker` entities with `source_type: router`
+    that are at home (MAC, IP, host name).
+  - `ClientLists` caches the latest sightings in memory, refreshed in the
+    background every 15 minutes (`Runtime.run_clients`) and fresh on every
+    search. Statuses are codes (`clients_ok`, `clients_partial`,
+    `clients_snmp_failed`, `integration_unauthorized`, …).
+- New `backend/parents.py`: ranks the evidence into a suggested parent with a
+  confidence and a reason code: **strong** (`switch_port`: the MAC alone on a
+  switch port, with the socket when the parent has a port count and the
+  socket is free; `unifi_switch_port`, `unifi_wifi`, `unifi_wired`,
+  `lldp_neighbor`), **medium** (`behind_device`: on a port together with a
+  known AP or switch; `switch_port_shared`: several unknown MACs on one port,
+  i.e. an unmanaged switch or AP; `router_client`: a router's ARP table),
+  **weak** (`same_subnet` as a router on the map, `gateway`: the scanned
+  network's gateway or the one new router found), **guess** (`wifi_guess`: a
+  random-MAC / phone / laptop and the only AP on the network). Uplink ports
+  (the switch's parent's or a router's MAC on it, or an LLDP neighbour that
+  is the parent) are ignored. Client lists also fill in what a scan of a
+  routed network lacks (MAC, DHCP / controller name, `name_from`) and add
+  devices only they know (`seen_only`).
+- The LAN scan has a `clients` phase; each result carries `suggestion`,
+  `alternatives`, `seen_by`; the job carries `sources`. New endpoint
+  `GET /api/admin/discover/clients[?refresh=true]`: the client-list devices
+  with suggestions and `new` (not on the map). The AI tool
+  `get_search_results` returns the suggestions too.
+- Frontend: `FoundReview.svelte` groups found devices under their parent
+  (map parents first, then found routers / switches / APs, "Top (no
+  parent)"). Each row: Confirm, name, type, parent (map hubs + found hubs),
+  confidence badge, reason, port / socket, sources. "Confirm all (n)" per
+  group, "Confirm all new", "Add confirmed (n)". Used by `LanScan` (Settings
+  and the wizard) and by the new tab **"From client lists"** in Find devices
+  (with a "n new" badge). Pure helpers in `lib/discover.js`: `reviewRows`,
+  `groupByParent`, `parentChoices`, `activeSuggestion`, `confirmedNodes`
+  (found parents become new nodes; an unconfirmed found parent passes its
+  children up its own chain; port and socket kept only under the suggested
+  parent, never on a taken socket), `wizardVia`; `scanSiteNodes` and
+  `applyScanToSite` honour the reviewed parents. `knownAddresses` also knows
+  MACs.
+- Translations in all 12 locales (`discover.why.*`, `discover.confidence.*`,
+  `reason.clients_*`, `integration.unifi/snmp`, `integrations.unifi_*`).
+  `discover.preselect_hint` removed.
+
+**Why**
+- The user wanted real client data (who is behind whom, on which port)
+  instead of guesses from names and vendors, results grouped under the
+  suggested router / switch / AP, and still nothing added without review.
+- Scope agreed with the user: SNMP, UniFi Controller (API key and account)
+  and Home Assistant; background refresh as well as on search; the grouped
+  review in Settings and the wizard; nothing pre-confirmed; both `link.port`
+  and `link.socket` from a switch port.
+- Checked on the user's own network (read only): the Archer AX10, the cottage
+  routers and the UAP-nanoHD do not answer SNMP `public`, the HP 1410-16G is
+  unmanaged, no UniFi controller runs and Home Assistant has only GPS
+  trackers. So on today's gear the switch port cannot be learned from any
+  source; the code is ready for when managed gear appears, and the weak /
+  guess suggestions plus the found-router grouping help meanwhile.
+- **TP-Link router (DHCP list) left out:** the maintained library
+  `tplinkrouterc6u` is GPLv3+ (not MIT as first assumed), which would put the
+  distributed Docker image under GPL; a home-made RSA/AES login could not be
+  verified without the router. Noted in the roadmap.
+- Nothing is pre-confirmed (the user's choice), unlike the old flat list that
+  pre-ticked always-on devices in the wizard.
+
+**Verified**
+- pytest (475): parsing recorded `snmpwalk -On` fixtures (Q-BRIDGE with two
+  VLANs, port 0, ifName mapping, LLDP, router ARP), raw octets through the
+  fake SNMP agent, UniFi classic (UniFi OS login + CSRF + logout, classic
+  fallback, wrong password) and official API (paging, API key header) on
+  `httpx.MockTransport`, HA trackers, the cache and partial SNMP failures,
+  the ranking (access port, AP owning its port, clients behind it, shared
+  port, uplink ignored, router ARP, subnet, Wi-Fi guess, taken socket,
+  client-only devices, enrichment), secrets masking and the new endpoint.
+- `npm test` (167, grouping, choices, confirm → nodes, sockets, wizard
+  slots), `npm run check:i18n`, `npm run build`.
+- In the browser on a scratch copy of the demo network (port 8531, fake
+  client lists injected): the client-lists tab grouped under Router, Switch
+  and Access point with certain / likely / weak badges; "Confirm all" + "Add
+  confirmed" added three devices as unsaved changes (the saved config
+  unchanged). A real read-only scan of the home network grouped everything
+  under the found Archer AX10 as weak "behind the gateway".
+
+**Known limitations**
+- Not tested against a real managed switch or UniFi controller (none on the
+  user's network); the parsers follow the MIBs and the controller APIs and
+  are tested on recorded replies.
+- SNMP walks use GETNEXT (one row per request, up to 4096 rows per table);
+  no GETBULK, no SNMP v3.
+- HA trackers do not say which router; they add MAC / name, not a parent.
+- The bell for new devices from client lists is left to the network change
+  log work.
 
 ## 2026-12-19 15:06: Network change log with a notification bell (`743a133`)
 

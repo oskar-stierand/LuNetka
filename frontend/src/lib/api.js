@@ -89,6 +89,7 @@ export const api = {
   changePassword: (current, next) => request('POST', '/api/admin/password', { current, new: next }),
   subnets: (addresses = []) =>
     request('GET', `/api/admin/discover/subnets?${addresses.filter(Boolean).map((a) => `address=${encodeURIComponent(a)}`).join('&')}`),
+  discoverClients: (refresh = false) => request('GET', `/api/admin/discover/clients${refresh ? '?refresh=true' : ''}`),
   scanLan: (subnet, gateway) => request('POST', '/api/admin/discover/lan', { subnet, gateway: gateway || null }),
   scanJob: (id) => request('GET', `/api/admin/discover/lan/${encodeURIComponent(id)}`),
   tailscaleDevices: () => request('GET', '/api/admin/discover/tailscale'),

@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "AI-asszisztens"
+    "assistant": "AI-asszisztens",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "várakozás az első ellenőrzésre…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "A válasz túl hosszú volt, és levágtuk.",
     "assistant_limit": "Az asszisztensnek több mint {rounds} lépés kellett volna, ezért leállt. Kérdezz szűkebben.",
     "unifi_up": "elérhető · UniFi",
-    "unifi_no_reply": "nem válaszol a UniFi felderítésre (UDP 10001)"
+    "unifi_no_reply": "nem válaszol a UniFi felderítésre (UDP 10001)",
+    "clients_ok": "{count} bejegyzés",
+    "clients_partial": "{count} bejegyzés; nem válaszolt: {devices}",
+    "clients_pending": "még nincs beolvasva",
+    "clients_failed": "hiba: {error}",
+    "clients_snmp_failed": "nincs SNMP-válasz: {devices}",
+    "clients_bad_reply": "váratlan válasz"
   },
   "setup": {
     "title": "Üdvözöl a LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "HTTPS-tanúsítvány ellenőrzése (önaláírt tanúsítványnál kapcsold ki)",
     "keep": "mentve — hagyd üresen a megtartáshoz",
     "snmp_hint": "Csak olvasható SNMP v2c közösség menedzselhető switchekhez (portsebesség és forgalom). Üres = „public”.",
-    "snmp_community": "Közösség"
+    "snmp_community": "Közösség",
+    "unifi_hint": "Klienslisták az eszközkereséshez: melyik hozzáférési ponthoz vagy switchhez (és porthoz) csatlakozik az egyes eszköz. Csak olvasás; a LuNetka semmit sem változtat a vezérlőn.",
+    "unifi_site": "Site",
+    "unifi_key": "API-kulcs",
+    "unifi_user": "Helyi fiók (csak olvasás)",
+    "unifi_password": "Jelszó",
+    "unifi_account_hint": "Az eszközök hozzáférési pontjához vagy switchéhez elég egy API-kulcs. A switch portjához helyi, csak olvasható fiók kell. Ha mindkettő ki van töltve, a fiók lesz használva."
   },
   "wizard": {
     "progress": "{step}. lépés / {total}",
@@ -519,7 +533,9 @@
     "mac": "MAC-cím (nem kötelező)",
     "mac_hint": "Az eszköz részleteinél a gyártóval együtt jelenik meg. Az eszközkeresés kitölti.",
     "mac_invalid": "Ez nem érvényes MAC-cím (pl. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "A beállítások megnyitása óta a konfigurációt máshol mentették (például egy eszközt átneveztek a térképen). A mentés felülírja ezeket a változásokat. Mégis mentsük?"
+    "changed_elsewhere": "A beállítások megnyitása óta a konfigurációt máshol mentették (például egy eszközt átneveztek a térképen). A mentés felülírja ezeket a változásokat. Mégis mentsük?",
+    "clear_unifi_key": "UniFi API-kulcs törlése",
+    "clear_unifi_password": "UniFi jelszó törlése"
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -558,10 +574,56 @@
     "private_mac": "véletlenszerű Wi-Fi cím (telefon vagy laptop)",
     "site_scan_hint": "„{site}” üres: a LuNetka a keresésből javasolja a teljes térképét, felül a routerrel, és minden más ahhoz csatlakozik.",
     "add_as_site": "Térkép létrehozása ({count})",
-    "preselect_hint": " Be vannak jelölve a mindig bekapcsolt eszközök; a telefonok, laptopok és a pingre nem válaszoló eszközök nincsenek, mert jönnek-mennek, és többnyire elérhetetlennek látszanának.",
     "network_mapped": "Ez a hálózat már a térképen van: „{router}” router a(z) „{site}” helyen. A bejelölt eszközök oda kerülnek, nem a hálózat második másolataként.",
     "firmware": "firmware {version}",
-    "uptime": "üzemidő {duration}"
+    "uptime": "üzemidő {duration}",
+    "review_hint": "A talált eszközök aszerint vannak csoportosítva, hová vannak a LuNetka szerint bedugva. Ellenőrizze a nevet, a típust és a szülőt, majd erősítse meg az eszközöket. Semmi sem mentődik, amíg a Beállításokban nem nyom Mentést.",
+    "confirm": "Megerősítés",
+    "confirmed": "Megerősítve",
+    "confirm_group": "Mind megerősítése ({count})",
+    "confirm_all": "Minden új megerősítése",
+    "add_confirmed": "Megerősítettek hozzáadása ({count})",
+    "parent": "Csatlakozik ehhez",
+    "group_found": "új, ebből a keresésből",
+    "group_none": "Felül (szülő nélkül)",
+    "no_evidence": "Nincs adat arról, hová van bedugva: „{parent}” alá került.",
+    "socket": "{socket}. aljzat",
+    "seen_by": "látja: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "csak klienslistából ismert (nem válaszolt a keresésre)",
+    "phase_clients": "Klienslisták olvasása a switchekből, a vezérlőből és a Home Assistantból…",
+    "sources_title": "Klienslisták:",
+    "sources_none": "Tipp: egy menedzselt switch SNMP-je, egy UniFi Controller vagy a Home Assistant sokkal jobban megmondja, hová van bedugva egy eszköz, mint egy becslés (Beállítások → Integrációk).",
+    "clients": "Klienslistákból",
+    "clients_new": "{count} új",
+    "clients_hint": "Eszközök, amelyeket a switchei (SNMP), a UniFi Controller és a Home Assistant ismernek, 15 percenként a háttérben beolvasva. Nem kell keresni.",
+    "clients_refresh": "Olvasás most",
+    "clients_loading": "Olvasás…",
+    "clients_none": "A klienslisták nem ismernek eszközt.",
+    "clients_updated": "beolvasva: {time}",
+    "connect_to_hint": "Ide kerülnek az eszközök, amelyekről nem tudni, hová vannak bedugva; lent mindegyik módosítható.",
+    "confidence": {
+      "strong": "biztos",
+      "medium": "valószínű",
+      "weak": "gyenge becslés",
+      "guess": "csak tipp",
+      "none": "nincs adat"
+    },
+    "why": {
+      "switch_port": "a MAC a(z) „{switch}” switch {port} portján van",
+      "unifi_switch_port": "UniFi Controller: „{switch}” switch, {port} port",
+      "lldp_neighbor": "a(z) „{switch}” switch LLDP-szomszédja a(z) {port} porton",
+      "unifi_wifi": "UniFi Controller: Wi-Fin a(z) „{ap}” eszközön át",
+      "unifi_wired": "UniFi Controller: kábellel a(z) „{device}” eszközhöz",
+      "behind_device": "a(z) „{switch}” switch {port} portján, a(z) „{device}” mögött",
+      "switch_port_shared": "a(z) „{switch}” switch {port} portján {count} eszközzel: nem menedzselt switch vagy hozzáférési pont mögött",
+      "router_client": "a(z) „{router}” router ARP-táblájában",
+      "same_subnet": "ugyanazon a hálózaton, mint a(z) „{router}” router",
+      "gateway": "a(z) „{router}” mögött, a keresett hálózat átjárója mögött",
+      "wifi_guess": "Wi-Fi-eszköz, és „{ap}” az egyetlen hozzáférési pont a hálózatán"
+    }
   },
   "backup": {
     "title": "Biztonsági mentés és importálás",

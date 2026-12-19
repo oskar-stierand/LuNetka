@@ -1,0 +1,5 @@
+{"meta": {"rc": "ok"}, "data": [
+  {"mac": "74:83:c2:00:00:05", "ip": "192.168.1.11", "name": "uap-nanohd", "model": "U7NHD", "type": "uap",
+   "uplink": {"uplink_mac": "00:11:22:00:00:02", "uplink_remote_port": 5, "type": "wire"}},
+  {"mac": "00:11:22:00:00:02", "ip": "192.168.1.2", "name": "Core switch", "model": "US16P150", "type": "usw"}
+]}

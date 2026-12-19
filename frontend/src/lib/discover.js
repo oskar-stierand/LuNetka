@@ -11,6 +11,7 @@ export function knownAddresses(items) {
     if (norm(x?.address)) out.add(norm(x.address));
     if (norm(x?.monitor?.target)) out.add(norm(x.monitor.target));
     if (norm(x?.tailscale)) out.add(norm(x.tailscale));
+    if (norm(x?.mac)) out.add(norm(x.mac));
   }
   return out;
 }
@@ -101,6 +102,10 @@ export function scanSiteNodes(found, siteId, takenIds, labels, gateway = '') {
     ...(router?.mac && !router.private_mac ? { mac: router.mac } : {}),
   };
   const rest = found.filter((f) => f !== router);
+  if (rest.some((f) => 'parentKey' in f)) { // reviewed rows: each under its confirmed parent
+    const ids = router ? { [`ip:${router.ip}`]: r.id } : {};
+    return [net, r, ...confirmedNodes(rest.map((f) => ({ ...f, confirmed: true })), taken, r.id, [], ids)];
+  }
   return [net, r, ...lanNodes(rest, r.id, taken)];
 }
 
@@ -120,6 +125,9 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
   }
   const have = new Set([site.router.address, site.switch.address, site.ap.address, ...site.devices.map((d) => d.address)]
     .map(norm).filter(Boolean));
+  const rest = [];
+  // the first switch and AP take the site's slots first, so devices found behind
+  // them (their suggested parent) can be connected there
   for (const f of found) {
     if (f === router || have.has(norm(f.ip))) continue;
     const slot = f.type === 'switch' ? site.switch : f.type === 'ap' ? site.ap : null;
@@ -128,9 +136,14 @@ export function applyScanToSite(site, found, gateway = '', newDevice) {
         ...(f.unifi ? { unifi: true } : {}) });
       continue;
     }
+    rest.push(f);
+  }
+  for (const f of rest) {
     const check = checkFor(f);
-    site.devices.push({ ...newDevice('router'), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
-      link: linkForFound(f), ...(f.hostname ? { hostname: f.hostname } : {}), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }),
+    const s = activeSuggestion(f);
+    site.devices.push({ ...newDevice(wizardVia(f, site)), name: f.name || f.ip, type: f.type || 'other', address: f.ip,
+      link: s?.link === 'wifi' || s?.link === 'cable' ? s.link : linkForFound(f),
+      ...(f.hostname ? { hostname: f.hostname } : {}), ...(check ? (check.port ? { port: check.port } : {}) : { noCheck: true }),
       ...(check?.type === 'unifi' ? { unifi: true } : {}) });
   }
   return site;
@@ -159,4 +172,145 @@ export function tailscaleAdditions(devices, config, labels) {
     });
   }
   return { sites, nodes };
+}
+
+// ---------------------------------------------------------------- review by suggested parent
+// The search results carry a `suggestion` from the backend (backend/parents.py):
+// {parent: {node: id} | {ip}, confidence: strong|medium|weak|guess, reason, params,
+// link, port, socket}. The review groups the found devices under their parent; the
+// user confirms or corrects each one, and only confirmed devices are added (as
+// unsaved changes, saved from Settings).
+
+/** 'node:<id>' | 'ip:<ip>' | '' — a parent as a select value and group key. */
+export const parentKey = (ref) => (ref?.node ? `node:${ref.node}` : ref?.ip ? `ip:${ref.ip}` : '');
+
+export const CONFIDENCE = ['strong', 'medium', 'weak', 'guess'];
+
+/** Review rows from search results. `fallback`: the parent key for a device with
+ * no suggestion (the "Connect to" choice, or the found router). Nothing starts
+ * confirmed. */
+export function reviewRows(results, { known = new Set(), fallback = '', nameFor = (r) => r.name } = {}) {
+  return results.map((r) => {
+    const k = isKnown(known, r.ip, r.hostname, r.mac);
+    const suggested = parentKey(r.suggestion?.parent);
+    const own = fallback === `ip:${r.ip}`; // the found router itself: it has no parent here
+    return { ...r, name: nameFor(r), known: k, confirmed: false, parentKey: suggested || (own ? '' : fallback) || '' };
+  });
+}
+
+const HUBS = new Set(['router', 'modem5g', 'switch', 'ap', 'hub']);
+
+/** Where a row can be connected: hubs on the map, plus found routers / switches /
+ * APs from the same search (not the row itself), plus whatever is chosen now. */
+export function parentChoices(row, rows, nodes) {
+  const out = nodes.filter((n) => HUBS.has(n.type) || n.hub).map((n) => ({ key: `node:${n.id}`, name: n.name, found: false }));
+  for (const r of rows) {
+    if (r !== row && r.ip !== row.ip && HUBS.has(r.type) && !r.known) out.push({ key: `ip:${r.ip}`, name: r.name || r.ip, found: true });
+  }
+  if (row.parentKey && !out.some((c) => c.key === row.parentKey)) {
+    out.push({ key: row.parentKey, name: parentName(row.parentKey, rows, nodes), found: row.parentKey.startsWith('ip:') });
+  }
+  return out;
+}
+
+/** A readable name for a parent key. */
+export function parentName(key, rows, nodes) {
+  if (key.startsWith('node:')) {
+    const id = key.slice(5);
+    return nodes.find((n) => n.id === id)?.name || id;
+  }
+  if (key.startsWith('ip:')) {
+    const ip = key.slice(3);
+    return rows.find((r) => r.ip === ip)?.name || ip;
+  }
+  return '';
+}
+
+/**
+ * Rows grouped by their current parent: [{key, name, found, rows}]. Parents on the
+ * map come first (in map order), then found parents (by address), then rows
+ * without a parent (key ''). Inside a group: devices with evidence first, then by
+ * address.
+ */
+export function groupByParent(rows, nodes) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = r.parentKey || '';
+    if (!groups.has(key)) groups.set(key, { key, name: parentName(key, rows, nodes), found: key.startsWith('ip:'), rows: [] });
+    groups.get(key).rows.push(r);
+  }
+  const order = new Map(nodes.map((n, i) => [`node:${n.id}`, i]));
+  const ipNum = (ip) => String(ip).split('.').reduce((a, b) => a * 256 + (Number(b) || 0), 0);
+  const rank = (r) => {
+    if (r.known) return 9;
+    const s = activeSuggestion(r);
+    return s ? CONFIDENCE.indexOf(s.confidence) : 5;
+  };
+  const out = [...groups.values()];
+  for (const g of out) g.rows.sort((a, b) => rank(a) - rank(b) || ipNum(a.ip) - ipNum(b.ip));
+  const gkey = (g) => (g.key.startsWith('node:') ? [0, order.get(g.key) ?? 1e6] : g.key ? [1, ipNum(g.key.slice(3))] : [2, 0]);
+  return out.sort((a, b) => {
+    const [x, y] = [gkey(a), gkey(b)];
+    return x[0] - y[0] || x[1] - y[1];
+  });
+}
+
+/** The suggestion that still applies to a row: the backend's, or the alternative
+ * for the parent the user picked, else null (a parent picked by hand). */
+export function activeSuggestion(row) {
+  const all = [row.suggestion, ...(row.alternatives || [])].filter(Boolean);
+  return all.find((s) => parentKey(s.parent) === row.parentKey) || null;
+}
+
+/**
+ * Confirmed rows → config nodes. A parent that is a device from the same search
+ * becomes that device's new node, if it is confirmed too; otherwise the row goes
+ * where that device would have gone (its own parent, and so on), and finally to
+ * `fallback` (a node id). `ids` pre-maps parent keys to node ids (the new router of
+ * a site built from a search). The suggested port name and socket are kept only
+ * when the row stays under the suggested parent and the link is a cable.
+ */
+export function confirmedNodes(rows, takenIds, fallback, nodes = [], ids = {}) {
+  const taken = new Set(takenIds);
+  const picked = rows.filter((r) => r.confirmed && !r.known);
+  const idFor = { ...ids };
+  const byIp = new Map(rows.map((r) => [r.ip, r]));
+  for (const r of picked) idFor[`ip:${r.ip}`] ??= uniqueId(r.name || r.ip, taken, 'device');
+  const resolve = (key, seen = new Set()) => {
+    if (idFor[key]) return idFor[key];
+    if (key.startsWith('node:') && nodes.some((n) => n.id === key.slice(5))) return key.slice(5);
+    if (key.startsWith('ip:') && !seen.has(key)) {
+      seen.add(key);
+      const r = byIp.get(key.slice(3));
+      if (r) return resolve(r.parentKey || '', seen);
+    }
+    return fallback;
+  };
+  const usedSockets = new Set(nodes.filter((n) => n.link?.socket).map((n) => `${n.parent}#${n.link.socket}`));
+  return picked.map((r) => {
+    const s = activeSuggestion(r);
+    const parent = resolve(r.parentKey || '');
+    const node = lanNodes([{ ...r, name: (r.name || '').trim() || r.ip }], parent, [])[0];
+    node.id = idFor[`ip:${r.ip}`];
+    const kind = s?.link || linkForFound(r);
+    node.link = { kind };
+    if (kind === 'cable' && s && parentKey(s.parent) === r.parentKey) {
+      if (s.port) node.link.port = s.port;
+      const key = `${parent}#${s.socket}`;
+      if (s.socket && r.parentKey.startsWith('node:') && !usedSockets.has(key)) {
+        node.link.socket = s.socket;
+        usedSockets.add(key);
+      }
+    }
+    return node;
+  });
+}
+
+/** In the wizard: which of the site's slots a confirmed device hangs off
+ * ('switch' | 'ap' | 'router'), from the addresses those slots got. */
+export function wizardVia(row, site) {
+  const ip = row.parentKey?.startsWith('ip:') ? row.parentKey.slice(3) : '';
+  if (ip && site.switch.enabled && norm(site.switch.address) === norm(ip)) return 'switch';
+  if (ip && site.ap.enabled && norm(site.ap.address) === norm(ip)) return 'ap';
+  return 'router';
 }

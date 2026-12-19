@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "AI assistant"
+    "assistant": "AI assistant",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "waiting for the first check…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "The answer was too long and was cut off.",
     "assistant_limit": "The assistant needed more than {rounds} steps and stopped. Try a narrower question.",
     "unifi_up": "reachable · UniFi",
-    "unifi_no_reply": "no answer to UniFi discovery (UDP 10001)"
+    "unifi_no_reply": "no answer to UniFi discovery (UDP 10001)",
+    "clients_ok": "{count} entries",
+    "clients_partial": "{count} entries; no answer from {devices}",
+    "clients_pending": "not read yet",
+    "clients_failed": "failed: {error}",
+    "clients_snmp_failed": "no SNMP answer from {devices}",
+    "clients_bad_reply": "unexpected reply"
   },
   "setup": {
     "title": "Welcome to LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "Verify the HTTPS certificate (turn off for a self-signed certificate)",
     "keep": "saved — leave empty to keep",
     "snmp_hint": "Read-only SNMP v2c community for managed switches (port speeds and traffic). Empty = “public”.",
-    "snmp_community": "Community"
+    "snmp_community": "Community",
+    "unifi_hint": "Client lists for the device search: which access point or switch (and port) each device is connected to. Read only; LuNetka changes nothing on the controller.",
+    "unifi_site": "Site",
+    "unifi_key": "API key",
+    "unifi_user": "Local account (read only)",
+    "unifi_password": "Password",
+    "unifi_account_hint": "An API key is enough for the AP or switch of each device. The switch port needs a local read-only account. If both are filled in, the account is used."
   },
   "wizard": {
     "progress": "Step {step} of {total}",
@@ -519,7 +533,9 @@
     "mac": "MAC address (optional)",
     "mac_hint": "Shown with its vendor in the device detail. The device search fills it in.",
     "mac_invalid": "This is not a valid MAC address (e.g. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "The configuration was saved elsewhere after you opened Settings (for example a device renamed on the map). Saving now replaces those changes. Save anyway?"
+    "changed_elsewhere": "The configuration was saved elsewhere after you opened Settings (for example a device renamed on the map). Saving now replaces those changes. Save anyway?",
+    "clear_unifi_key": "Remove UniFi API key",
+    "clear_unifi_password": "Remove UniFi password"
   },
   "discover": {
     "find": "Find devices on the network",
@@ -558,10 +574,56 @@
     "private_mac": "random Wi-Fi address (phone or laptop)",
     "site_scan_hint": "“{site}” is empty: LuNetka proposes its whole map from the search, with the router at the top and everything else connected to it.",
     "add_as_site": "Create the map ({count})",
-    "preselect_hint": " Ticked are the devices that are always on; phones, laptops and devices that do not answer ping are not ticked, because they come and go and would mostly show as down.",
     "network_mapped": "This network is already on the map: router “{router}” in “{site}”. The devices you tick are added there, not as a second copy of the network.",
     "firmware": "firmware {version}",
-    "uptime": "running for {duration}"
+    "uptime": "running for {duration}",
+    "review_hint": "Found devices are grouped under where LuNetka thinks they are plugged in. Check the name, type and parent, then confirm each device. Nothing is saved until you press Save in Settings.",
+    "confirm": "Confirm",
+    "confirmed": "Confirmed",
+    "confirm_group": "Confirm all ({count})",
+    "confirm_all": "Confirm all new",
+    "add_confirmed": "Add confirmed ({count})",
+    "parent": "Connected to",
+    "group_found": "new, from this search",
+    "group_none": "Top (no parent)",
+    "no_evidence": "No evidence where it is plugged in: placed under “{parent}”.",
+    "socket": "socket {socket}",
+    "seen_by": "seen by: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "known only from a client list (did not answer the search)",
+    "phase_clients": "Reading client lists from switches, the controller and Home Assistant…",
+    "sources_title": "Client lists:",
+    "sources_none": "Tip: SNMP on a managed switch, a UniFi Controller or Home Assistant tell where devices are plugged in, far better than a guess (Settings → Integrations).",
+    "clients": "From client lists",
+    "clients_new": "{count} new",
+    "clients_hint": "Devices your switches (SNMP), UniFi Controller and Home Assistant know about, read in the background every 15 minutes. No scan needed.",
+    "clients_refresh": "Read now",
+    "clients_loading": "Reading…",
+    "clients_none": "The client lists know no devices.",
+    "clients_updated": "read at {time}",
+    "connect_to_hint": "Devices with no evidence of where they are plugged in go here; you can change each one below.",
+    "confidence": {
+      "strong": "certain",
+      "medium": "likely",
+      "weak": "weak guess",
+      "guess": "just a hint",
+      "none": "no evidence"
+    },
+    "why": {
+      "switch_port": "the MAC is on switch “{switch}”, port {port}",
+      "unifi_switch_port": "UniFi Controller: switch “{switch}”, port {port}",
+      "lldp_neighbor": "LLDP neighbour of switch “{switch}” on port {port}",
+      "unifi_wifi": "UniFi Controller: on Wi-Fi via “{ap}”",
+      "unifi_wired": "UniFi Controller: cabled to “{device}”",
+      "behind_device": "on port {port} of switch “{switch}”, behind “{device}”",
+      "switch_port_shared": "on port {port} of switch “{switch}” with {count} devices: behind an unmanaged switch or access point",
+      "router_client": "in the ARP table of router “{router}”",
+      "same_subnet": "on the same network as router “{router}”",
+      "gateway": "behind “{router}”, the gateway of the searched network",
+      "wifi_guess": "a Wi-Fi device, and “{ap}” is the only access point on its network"
+    }
   },
   "backup": {
     "title": "Backup & import",

@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "Asystent AI"
+    "assistant": "Asystent AI",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "czekam na pierwsze sprawdzenie…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "Odpowiedź była za długa i została ucięta.",
     "assistant_limit": "Asystent potrzebował więcej niż {rounds} kroków i się zatrzymał. Zadaj węższe pytanie.",
     "unifi_up": "osiągalne · UniFi",
-    "unifi_no_reply": "brak odpowiedzi na wykrywanie UniFi (UDP 10001)"
+    "unifi_no_reply": "brak odpowiedzi na wykrywanie UniFi (UDP 10001)",
+    "clients_ok": "wpisy: {count}",
+    "clients_partial": "wpisy: {count}; brak odpowiedzi od {devices}",
+    "clients_pending": "jeszcze nie odczytano",
+    "clients_failed": "błąd: {error}",
+    "clients_snmp_failed": "brak odpowiedzi SNMP od {devices}",
+    "clients_bad_reply": "nieoczekiwana odpowiedź"
   },
   "setup": {
     "title": "Witaj w LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "Sprawdzaj certyfikat HTTPS (wyłącz dla certyfikatu samopodpisanego)",
     "keep": "zapisano — zostaw puste, aby zachować",
     "snmp_hint": "Community SNMP v2c tylko do odczytu dla zarządzalnych switchy (szybkość i ruch portów). Puste = „public”.",
-    "snmp_community": "Community"
+    "snmp_community": "Community",
+    "unifi_hint": "Listy klientów do wyszukiwania urządzeń: do którego punktu dostępowego lub przełącznika (i portu) podłączone jest każde urządzenie. Tylko odczyt; LuNetka niczego nie zmienia na kontrolerze.",
+    "unifi_site": "Site",
+    "unifi_key": "Klucz API",
+    "unifi_user": "Konto lokalne (tylko odczyt)",
+    "unifi_password": "Hasło",
+    "unifi_account_hint": "Do punktu dostępowego lub przełącznika każdego urządzenia wystarczy klucz API. Port przełącznika wymaga lokalnego konta tylko do odczytu. Gdy wypełnione są oba, używane jest konto."
   },
   "wizard": {
     "progress": "Krok {step} z {total}",
@@ -519,7 +533,9 @@
     "mac": "Adres MAC (opcjonalnie)",
     "mac_hint": "Wyświetlany z producentem w szczegółach urządzenia. Wyszukiwanie urządzeń wypełnia go samo.",
     "mac_invalid": "To nie jest prawidłowy adres MAC (np. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "Po otwarciu Ustawień konfigurację zapisano gdzie indziej (na przykład zmieniono nazwę urządzenia na mapie). Zapisanie teraz zastąpi te zmiany. Zapisać mimo to?"
+    "changed_elsewhere": "Po otwarciu Ustawień konfigurację zapisano gdzie indziej (na przykład zmieniono nazwę urządzenia na mapie). Zapisanie teraz zastąpi te zmiany. Zapisać mimo to?",
+    "clear_unifi_key": "Usuń klucz API UniFi",
+    "clear_unifi_password": "Usuń hasło UniFi"
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -558,10 +574,56 @@
     "private_mac": "losowy adres Wi-Fi (telefon lub laptop)",
     "site_scan_hint": "„{site}” jest puste: LuNetka zaproponuje z wyszukiwania całą mapę, u góry router, a wszystko inne podłączone do niego.",
     "add_as_site": "Utwórz mapę ({count})",
-    "preselect_hint": " Zaznaczone są urządzenia działające cały czas; telefony, laptopy i urządzenia, które nie odpowiadają na ping, nie są, bo pojawiają się i znikają i zwykle wyglądałyby na niedostępne.",
     "network_mapped": "Ta sieć jest już na mapie: router „{router}” w „{site}”. Zaznaczone urządzenia zostaną dodane tam, a nie jako druga kopia sieci.",
     "firmware": "firmware {version}",
-    "uptime": "działa od {duration}"
+    "uptime": "działa od {duration}",
+    "review_hint": "Znalezione urządzenia są pogrupowane według tego, gdzie zdaniem LuNetka są podłączone. Sprawdź nazwę, typ i rodzica, a potem potwierdź każde urządzenie. Nic nie zostanie zapisane, dopóki nie naciśniesz Zapisz w Ustawieniach.",
+    "confirm": "Potwierdź",
+    "confirmed": "Potwierdzone",
+    "confirm_group": "Potwierdź wszystkie ({count})",
+    "confirm_all": "Potwierdź wszystkie nowe",
+    "add_confirmed": "Dodaj potwierdzone ({count})",
+    "parent": "Podłączone do",
+    "group_found": "nowe, z tego wyszukiwania",
+    "group_none": "Na górze (bez rodzica)",
+    "no_evidence": "Brak danych, gdzie jest podłączone: umieszczone pod „{parent}”.",
+    "socket": "gniazdo {socket}",
+    "seen_by": "widzi: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "znane tylko z listy klientów (nie odpowiedziało na wyszukiwanie)",
+    "phase_clients": "Czytam listy klientów z przełączników, kontrolera i Home Assistant…",
+    "sources_title": "Listy klientów:",
+    "sources_none": "Wskazówka: SNMP na zarządzalnym przełączniku, UniFi Controller lub Home Assistant powiedzą, gdzie podłączone jest urządzenie, dużo lepiej niż zgadywanie (Ustawienia → Integracje).",
+    "clients": "Z list klientów",
+    "clients_new": "nowe: {count}",
+    "clients_hint": "Urządzenia znane Twoim przełącznikom (SNMP), UniFi Controller i Home Assistant, odczytywane w tle co 15 minut. Wyszukiwanie nie jest potrzebne.",
+    "clients_refresh": "Odczytaj teraz",
+    "clients_loading": "Odczytuję…",
+    "clients_none": "Listy klientów nie znają żadnych urządzeń.",
+    "clients_updated": "odczytano o {time}",
+    "connect_to_hint": "Tu trafiają urządzenia, o których nie wiadomo, gdzie są podłączone; każde możesz zmienić poniżej.",
+    "confidence": {
+      "strong": "pewne",
+      "medium": "prawdopodobne",
+      "weak": "słabe przypuszczenie",
+      "guess": "tylko wskazówka",
+      "none": "brak danych"
+    },
+    "why": {
+      "switch_port": "MAC jest na przełączniku „{switch}”, port {port}",
+      "unifi_switch_port": "UniFi Controller: przełącznik „{switch}”, port {port}",
+      "lldp_neighbor": "sąsiad LLDP przełącznika „{switch}” na porcie {port}",
+      "unifi_wifi": "UniFi Controller: przez Wi-Fi do „{ap}”",
+      "unifi_wired": "UniFi Controller: kablem do „{device}”",
+      "behind_device": "na porcie {port} przełącznika „{switch}”, za „{device}”",
+      "switch_port_shared": "na porcie {port} przełącznika „{switch}” razem z innymi (razem {count}): za niezarządzalnym przełącznikiem lub punktem dostępowym",
+      "router_client": "w tablicy ARP routera „{router}”",
+      "same_subnet": "w tej samej sieci co router „{router}”",
+      "gateway": "za „{router}”, bramą przeszukanej sieci",
+      "wifi_guess": "urządzenie Wi-Fi, a „{ap}” to jedyny punkt dostępowy w jego sieci"
+    }
   },
   "backup": {
     "title": "Kopia zapasowa i import",

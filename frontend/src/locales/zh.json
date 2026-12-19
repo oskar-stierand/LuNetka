@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "AI 助手"
+    "assistant": "AI 助手",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "等待首次检测…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "回答过长，已被截断。",
     "assistant_limit": "助手需要超过 {rounds} 个步骤，已停止。请缩小问题范围。",
     "unifi_up": "可达 · UniFi",
-    "unifi_no_reply": "UniFi 发现（UDP 10001）无响应"
+    "unifi_no_reply": "UniFi 发现（UDP 10001）无响应",
+    "clients_ok": "{count} 条",
+    "clients_partial": "{count} 条；无响应：{devices}",
+    "clients_pending": "尚未读取",
+    "clients_failed": "失败：{error}",
+    "clients_snmp_failed": "无 SNMP 响应：{devices}",
+    "clients_bad_reply": "意外的响应"
   },
   "setup": {
     "title": "欢迎使用 LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "验证 HTTPS 证书（自签名证书请关闭）",
     "keep": "已保存 — 留空则保持不变",
     "snmp_hint": "可管理交换机的只读 SNMP v2c 团体名（端口速度和流量）。留空即“public”。",
-    "snmp_community": "团体名"
+    "snmp_community": "团体名",
+    "unifi_hint": "用于设备搜索的客户端列表：每台设备连接到哪个接入点或交换机（及端口）。只读；LuNetka 不会修改控制器上的任何内容。",
+    "unifi_site": "站点",
+    "unifi_key": "API 密钥",
+    "unifi_user": "本地账户（只读）",
+    "unifi_password": "密码",
+    "unifi_account_hint": "获取每台设备的接入点或交换机，API 密钥就够了。交换机端口需要只读的本地账户。两者都填写时使用账户。"
   },
   "wizard": {
     "progress": "第 {step} 步，共 {total} 步",
@@ -519,7 +533,9 @@
     "mac": "MAC 地址(可选)",
     "mac_hint": "与厂商一起显示在设备详情中。设备搜索会自动填写。",
     "mac_invalid": "这不是有效的 MAC 地址(例如 AA:BB:CC:DD:EE:FF)。",
-    "changed_elsewhere": "打开设置后,配置已在别处保存(例如在地图上重命名了设备)。现在保存会覆盖这些更改。仍要保存吗?"
+    "changed_elsewhere": "打开设置后,配置已在别处保存(例如在地图上重命名了设备)。现在保存会覆盖这些更改。仍要保存吗?",
+    "clear_unifi_key": "移除 UniFi API 密钥",
+    "clear_unifi_password": "移除 UniFi 密码"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -558,10 +574,56 @@
     "private_mac": "随机 Wi-Fi 地址（手机或笔记本）",
     "site_scan_hint": "“{site}”为空：LuNetka 会根据搜索结果给出整张地图，路由器在顶部，其他设备都连接到它。",
     "add_as_site": "创建地图（{count}）",
-    "preselect_hint": " 已勾选的是常开设备；手机、笔记本和不响应 ping 的设备未勾选，因为它们来来去去，大多会显示为不可达。",
     "network_mapped": "此网络已在地图上：“{site}”中的路由器“{router}”。勾选的设备会添加到那里，而不是再建一份网络副本。",
     "firmware": "固件 {version}",
-    "uptime": "已运行 {duration}"
+    "uptime": "已运行 {duration}",
+    "review_hint": "找到的设备按 LuNetka 推测的接入位置分组。请检查名称、类型和上级设备，然后逐个确认。在设置中点击“保存”之前不会保存任何内容。",
+    "confirm": "确认",
+    "confirmed": "已确认",
+    "confirm_group": "全部确认（{count}）",
+    "confirm_all": "确认所有新设备",
+    "add_confirmed": "添加已确认的（{count}）",
+    "parent": "连接到",
+    "group_found": "新设备，来自本次搜索",
+    "group_none": "顶层（无上级）",
+    "no_evidence": "没有接入位置的线索：已放在“{parent}”下。",
+    "socket": "接口 {socket}",
+    "seen_by": "来源：{sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "仅在客户端列表中出现（未响应搜索）",
+    "phase_clients": "正在从交换机、控制器和 Home Assistant 读取客户端列表…",
+    "sources_title": "客户端列表：",
+    "sources_none": "提示：网管交换机的 SNMP、UniFi Controller 或 Home Assistant 能比猜测更准确地告诉你设备接在哪里（设置 → 集成）。",
+    "clients": "来自客户端列表",
+    "clients_new": "{count} 个新设备",
+    "clients_hint": "你的交换机（SNMP）、UniFi Controller 和 Home Assistant 已知的设备，每 15 分钟在后台读取一次，无需搜索。",
+    "clients_refresh": "立即读取",
+    "clients_loading": "读取中…",
+    "clients_none": "客户端列表中没有设备。",
+    "clients_updated": "于 {time} 读取",
+    "connect_to_hint": "没有接入位置线索的设备会放在这里；可以在下方逐个修改。",
+    "confidence": {
+      "strong": "确定",
+      "medium": "很可能",
+      "weak": "弱推测",
+      "guess": "仅供参考",
+      "none": "无线索"
+    },
+    "why": {
+      "switch_port": "MAC 位于交换机“{switch}”的端口 {port}",
+      "unifi_switch_port": "UniFi Controller：交换机“{switch}”，端口 {port}",
+      "lldp_neighbor": "交换机“{switch}”端口 {port} 上的 LLDP 邻居",
+      "unifi_wifi": "UniFi Controller：通过“{ap}”无线连接",
+      "unifi_wired": "UniFi Controller：有线连接到“{device}”",
+      "behind_device": "在交换机“{switch}”的端口 {port}，位于“{device}”之后",
+      "switch_port_shared": "与其他设备共 {count} 台位于交换机“{switch}”的端口 {port}：在非网管交换机或接入点之后",
+      "router_client": "在路由器“{router}”的 ARP 表中",
+      "same_subnet": "与路由器“{router}”在同一网络",
+      "gateway": "在所搜索网络的网关“{router}”之后",
+      "wifi_guess": "无线设备，且“{ap}”是其网络中唯一的接入点"
+    }
   },
   "backup": {
     "title": "备份与导入",
