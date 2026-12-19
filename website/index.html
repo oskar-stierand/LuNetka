@@ -82,9 +82,9 @@
         <div class="feature star"><div class="ico">🧭</div><h3>A wizard instead of YAML</h3><p>On first start LuNetka scans your network, recognises the router and proposes the map. You rename, tick and save. A backup loads in one step.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Finds your devices</h3><p>Ping sweep, ARP, UPnP names, an offline MAC vendor table, UniFi and TP-Link discovery, and the client lists of your switch, UniFi controller or Home Assistant. No root needed.</p></div>
         <div class="feature star"><div class="ico">✨</div><h3>AI assistant (optional)</h3><p>Ask "why is the camera dropping out?" and get an answer from your own data. It reads, it never changes anything by itself, and it is off until you add your own Claude API key.</p></div>
-        <div class="feature"><div class="ico">🗺️</div><h3>A live map that lays itself out</h3><p>Each device says where it is plugged in. LuNetka draws the tree, the ports on routers and switches, and link types and speeds.</p></div>
-        <div class="feature"><div class="ico">🔗</div><h3>Tailscale-aware</h3><p>Your tailnet sits on top of the physical network. LuNetka shows which devices are reachable directly and which go through a relay.</p></div>
-        <div class="feature"><div class="ico">🔔</div><h3>Alerts</h3><p>Down after a few failed checks, back up when it recovers, and UniFi restarts too. ntfy, Telegram, Home Assistant or a webhook.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>A live map that lays itself out</h3><p>Each device says where it is plugged in. LuNetka draws the tree, the ports on routers and switches, link types and speeds, and your Tailscale tailnet on top, with direct and relayed paths.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Change log and the bell</h3><p>One timeline of what changed: outages and recoveries, new and closed ports, devices added, moved or renamed. The bell counts what you have not seen yet.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Alerts</h3><p>Down after a few failed checks, back up when it recovers, and UniFi restarts too. ntfy, Telegram, Home Assistant or a webhook.</p></div>
         <div class="feature"><div class="ico">🩺</div><h3>Network review</h3><p>Fixed rules look for single points of failure, devices on Wi-Fi that belong on a cable, slow links, relayed Tailscale paths and repeated outages.</p></div>
         <div class="feature"><div class="ico">📈</div><h3>History and a weekly summary</h3><p>Availability, latency and outages for 24 hours to 90 days, and a short weekly summary of what happened and why.</p></div>
         <div class="feature"><div class="ico">⚡</div><h3>Link speed and open ports</h3><p>Negotiated and measured speeds, a speed test from your browser, SNMP and iperf3. A port scan shows what runs on each device.</p></div>
@@ -123,6 +123,21 @@
           <p>Every Monday LuNetka counts the outages, the availability and what changed. With the AI assistant on, Claude writes it up in a few sentences; without it you still get the numbers.</p>
         </div>
         <div class="shot"><img src="img/summary-en.webp" width="1100" height="813" loading="lazy" alt="The weekly summary: a short text about the week, availability 99.76 %, 119 outages and repeated outages of the garden camera"></div>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Know what changed</h3>
+          <p>The bell in the header shows how many changes you have not seen yet. Click it and the change log opens next to the map. Click an entry and you are at the device.</p>
+          <ul><li>outages and recoveries, a device that keeps flapping merged into one line</li><li>configuration changes and where they came from: Settings, the wizard, an AI proposal, a restored backup</li><li>new and closed ports, and the weekly summaries</li></ul>
+        </div>
+        <div class="shot"><img src="img/bell-en.webp" width="1100" height="813" loading="lazy" alt="The change log panel next to the map: the garden camera went down 18 times, devices back online, the gaming PC plugged into port 4 on the switch, the TV renamed"></div>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Every change on one page</h3>
+          <p>The change log also has a page of its own, filtered by kind (on / off, configuration, ports, summaries) and by location. LuNetka keeps 90 days of it. Put it on a screen on the wall and see what your network is doing.</p>
+        </div>
+        <div class="shot"><img src="img/log-en.webp" width="1100" height="813" loading="lazy" alt="The change log as a full page with filters for on / off, configuration, ports and summaries, and entries grouped by day"></div>
       </div>
     </div>
   </section>

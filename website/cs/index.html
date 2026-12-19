@@ -82,9 +82,9 @@
         <div class="feature star"><div class="ico">🧭</div><h3>Průvodce místo YAML</h3><p>Při prvním spuštění LuNetka proskenuje síť, pozná router a navrhne mapu. Vy jen přejmenujete, zaškrtnete a uložíte. Záloha se nahraje jedním krokem.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Najde vaše zařízení</h3><p>Ping, ARP, jména z UPnP, offline tabulka výrobců podle MAC, UniFi a TP-Link discovery a seznamy klientů ze switche, UniFi controlleru nebo Home Assistantu. Bez roota.</p></div>
         <div class="feature star"><div class="ico">✨</div><h3>AI asistent (volitelný)</h3><p>Zeptejte se „proč vypadává kamera?“ a dostanete odpověď z vašich vlastních dat. Jen čte, sám nic nemění, a je vypnutý, dokud nezadáte vlastní klíč ke Claude API.</p></div>
-        <div class="feature"><div class="ico">🗺️</div><h3>Živá mapa, která se rozloží sama</h3><p>U každého zařízení je jen to, kam je připojené. LuNetka nakreslí strom, porty routerů a switchů, druhy spojení i rychlosti.</p></div>
-        <div class="feature"><div class="ico">🔗</div><h3>Rozumí Tailscale</h3><p>Tailnet leží nad fyzickou sítí. LuNetka ukáže, která zařízení jsou dostupná napřímo a která přes relay.</p></div>
-        <div class="feature"><div class="ico">🔔</div><h3>Upozornění</h3><p>Výpadek po několika neúspěšných kontrolách, návrat po obnovení, i restarty UniFi. Přes ntfy, Telegram, Home Assistant nebo webhook.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Živá mapa, která se rozloží sama</h3><p>U každého zařízení je jen to, kam je připojené. LuNetka nakreslí strom, porty routerů a switchů, druhy spojení i rychlosti a nad tím váš tailnet s přímým i přeposílaným spojením.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Log změn a zvoneček</h3><p>Všechny změny na jedné časové ose: výpadky a návraty, nové a zavřené porty, přidaná, přepojená i přejmenovaná zařízení. Zvoneček ukazuje, co jste ještě neviděli.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Upozornění</h3><p>Výpadek po několika neúspěšných kontrolách, návrat po obnovení, i restarty UniFi. Přes ntfy, Telegram, Home Assistant nebo webhook.</p></div>
         <div class="feature"><div class="ico">🩺</div><h3>Rozbor sítě</h3><p>Pevná pravidla hledají jediná místa selhání, zařízení na Wi-Fi, která patří na kabel, pomalé spoje, Tailscale přes relay a opakované výpadky.</p></div>
         <div class="feature"><div class="ico">📈</div><h3>Historie a týdenní shrnutí</h3><p>Dostupnost, odezva a výpadky za 24 hodin až 90 dní a krátké týdenní shrnutí, co se stalo a proč.</p></div>
         <div class="feature"><div class="ico">⚡</div><h3>Rychlost spojů a otevřené porty</h3><p>Domluvená i naměřená rychlost, test rychlosti z prohlížeče, SNMP a iperf3. Sken portů ukáže, co na zařízení běží.</p></div>
@@ -123,6 +123,21 @@
           <p>Každé pondělí LuNetka sečte výpadky, dostupnost a změny. Se zapnutým AI asistentem to Claude shrne do pár vět, bez něj dostanete čísla.</p>
         </div>
         <div class="shot"><img src="../img/summary-cs.webp" width="1100" height="813" loading="lazy" alt="Týdenní shrnutí: krátký text o týdnu, dostupnost, počet výpadků a opakované výpadky kamery na zahradě"></div>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Víte, co se změnilo</h3>
+          <p>Zvoneček v záhlaví ukazuje, kolik změn jste ještě neviděli. Klik na něj otevře log změn vedle mapy a klik na záznam vás přenese k zařízení.</p>
+          <ul><li>výpadky a návraty, opakované výpadky jednoho zařízení sloučené do jednoho řádku</li><li>změny konfigurace i to, odkud přišly: Nastavení, průvodce, návrh AI, obnovená záloha</li><li>nové a zavřené porty a týdenní shrnutí</li></ul>
+        </div>
+        <div class="shot"><img src="../img/bell-cs.webp" width="1100" height="813" loading="lazy" alt="Panel logu změn vedle mapy: kamera na zahradě 18× vypadla, zařízení zase fungují, herní PC zapojené do portu 4 na switchi, přejmenovaná televize"></div>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Všechny změny na jedné stránce</h3>
+          <p>Log změn má i vlastní stránku s filtry podle druhu (zapnutí / vypnutí, konfigurace, porty, shrnutí) a lokality. LuNetka ho uchovává 90 dní. Dejte ho na obrazovku na zeď a uvidíte, co se v síti děje.</p>
+        </div>
+        <div class="shot"><img src="../img/log-cs.webp" width="1100" height="813" loading="lazy" alt="Log změn jako samostatná stránka s filtry zapnutí / vypnutí, konfigurace, porty a shrnutí a záznamy po dnech"></div>
       </div>
     </div>
   </section>

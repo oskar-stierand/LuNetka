@@ -90,7 +90,32 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 21:54: Project website for lunetka.com (this commit)
+## 2026-12-19 22:10: Website: the bell and the change log (this commit)
+
+**What changed**
+- `website/`: a feature card "Change log and the bell" and two tour rows, with
+  screenshots from the demo network: the change-log panel opened from the
+  bell next to the map, and the change log as its own page with filters.
+  English and Czech.
+- The "Tailscale-aware" card is folded into the live map card, so the
+  features stay a 3 × 3 grid; alerts now use 📣 so the bell belongs to the
+  change log.
+
+**Why**
+- The user asked for the bell and the change-log page in the overview, with
+  demo screenshots like the other sections.
+- The text was checked against the code: entries are kept 90 days and at most
+  10 000 (`backend/history.py`), and the listed sources (Settings, the
+  wizard, an AI proposal, a backup import) match the app's translations.
+
+**Verified**
+- Both pages viewed at 1280×860; images keep their aspect ratio.
+
+**Known limitations**
+- None new (see the previous entry: not deployed yet, support links empty).
+
+
+## 2026-12-19 21:54: Project website for lunetka.com (`c892839`)
 
 **What changed**
 - New `website/`: a static one-page site in English (`index.html`) and Czech
