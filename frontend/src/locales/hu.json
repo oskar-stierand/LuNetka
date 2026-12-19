@@ -757,5 +757,14 @@
       "port_overflow": "{name} eszköznek {ports} LAN portja van, de {cables} eszköz csatlakozik hozzá kábellel ({over} nem fér el). Javítsa a portszámot vagy a topológiát a Beállításokban.",
       "site_away": "{site} ismeretlen: a LuNetka nincs a hálózatában, és nem éri el. Egy Tailscale subnet router azon a helyszínen megoldja (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Bemutató hálózat",
+    "view": "Bemutató megtekintése",
+    "leave": "Kilépés a bemutatóból",
+    "banner": "Ez egy bemutató hálózat: kitalált eszközök szimulált adatokkal. A saját térképed és beállításaid nem változnak.",
+    "banner_server": "Ez egy bemutató hálózat: kitalált eszközök szimulált adatokkal. Itt semmi sem módosítható.",
+    "wizard_hint": "Előbb körülnéznél? Nyiss meg egy példahálózatot élő, szimulált adatokkal.",
+    "settings_hint": "Egy kitalált példahálózatot mutat szimulált adatokkal. A saját térképed, beállításaid és előzményeid változatlanok maradnak."
   }
 }

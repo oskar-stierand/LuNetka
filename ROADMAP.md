@@ -330,8 +330,17 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (půlměsíc se sítí). Mezikrok „Hlaska“ (0.8.x) byl vrácen (0.9.0)
 - [ ] Doména: koupit `lunetka.com` (volné byly i .net, .io a .dev), založit
       organizaci `lunetka` na GitHubu, ověřit ochranné známky (ÚPV, EUIPO)
-- [ ] Nahradit `config.example.yaml` vymyšlenou ukázkovou sítí a vyčistit
-      osobní údaje (Tailscale IP, jména) z historie gitu
+- [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
+      subnet routerem, skupina Tailscale) se simulovanými živými daty
+      a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci
+      a v Nastavení → Obecné (vlastní data zůstanou netknutá, banner
+      „Opustit ukázku“), pro veřejné demo `LUNETKA_DEMO=1` (jen čtení, bez
+      přihlášení). Stejná síť nahradila `config.example.yaml`
+- [ ] Vyčistit osobní údaje (Tailscale IP, jména) z **historie gitu**:
+      `config.example.yaml` už je vymyšlený, ale starší commity, screenshot
+      `docs/map-ports.webp` (nahradit snímkem ukázkové sítě) a testovací data
+      (`tests/fixtures/config_v1.yaml`, některé testy ve `frontend/tests`) je
+      pořád obsahují
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [ ] Přepnout repo zpět na veřejné
 - [ ] Ikona aplikace v TrueNASu: logo aplikace LuNetka z webového UI

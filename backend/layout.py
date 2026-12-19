@@ -92,3 +92,14 @@ def build_view(cfg: Config) -> dict:
     for ln in cfg.links:
         edges.append({"a": ln.a, "b": ln.b, "kind": ln.kind, "label": ln.label})
     return {"sites": sites, "edges": edges}
+
+
+def public_config(cfg: Config | None) -> dict:
+    """Config for the map (public): monitors reduced to their type."""
+    if cfg is None:
+        return {}
+    data = cfg.model_dump(mode="json", exclude_none=True)
+    for n in data["nodes"]:
+        if "monitor" in n:
+            n["monitor"] = {"type": n["monitor"]["type"]}
+    return data

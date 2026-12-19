@@ -1,0 +1,65 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEMO_KEY, demoFeatures, demoPath, leaveRoute, readDemo, writeDemo } from '../src/lib/demo.js';
+
+function memory() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+}
+
+test('demoPath sends map requests to the demo endpoints only when on', () => {
+  assert.equal(demoPath('/api/config', false), '/api/config');
+  assert.equal(demoPath('/api/config', true), '/api/demo/config');
+  assert.equal(demoPath('/api/status', true), '/api/demo/status');
+  assert.equal(demoPath('/api/history/nas?range=7d', true), '/api/demo/history/nas?range=7d');
+  assert.equal(demoPath('/api/admin/review', true), '/api/demo/review');
+  // everything else is left alone (and the server refuses it in a demo anyway)
+  assert.equal(demoPath('/api/auth', true), '/api/auth');
+  assert.equal(demoPath('/api/admin/config', true), '/api/admin/config');
+  assert.equal(demoPath('/api/configx', true), '/api/configx');
+});
+
+test('readDemo / writeDemo keep the origin in storage', () => {
+  const s = memory();
+  assert.equal(readDemo(s), null);
+  writeDemo(s, 'wizard');
+  assert.equal(s.m.get(DEMO_KEY), 'wizard');
+  assert.equal(readDemo(s), 'wizard');
+  writeDemo(s, 'settings');
+  assert.equal(readDemo(s), 'settings');
+  writeDemo(s, null);
+  assert.equal(readDemo(s), null);
+  writeDemo(s, 'nonsense');
+  assert.equal(readDemo(s), null);
+  s.setItem(DEMO_KEY, 'evil');
+  assert.equal(readDemo(s), null);
+});
+
+test('readDemo / writeDemo survive a storage that throws', () => {
+  const bad = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+  assert.equal(readDemo(bad), null);
+  writeDemo(bad, 'wizard');
+  assert.equal(readDemo(undefined), null);
+});
+
+test('leaveRoute goes back to Settings or the start', () => {
+  assert.equal(leaveRoute('settings'), '#/settings');
+  assert.equal(leaveRoute('wizard'), '#/');
+  assert.equal(leaveRoute('map'), '#/');
+  assert.equal(leaveRoute(null), '#/');
+});
+
+test('demoFeatures: nothing that changes or measures in a demo', () => {
+  const admin = { logged_in: true, assistant: true };
+  assert.deepEqual(demoFeatures({ auth: admin }),
+    { on: false, admin: true, review: true, ai: true, speedtest: true, settings: true, leave: false });
+  assert.deepEqual(demoFeatures({ auth: { logged_in: false, assistant: true } }),
+    { on: false, admin: false, review: false, ai: false, speedtest: true, settings: true, leave: false });
+  // the in-app demo: review yes, AI no (it would run on the real server), leave yes
+  assert.deepEqual(demoFeatures({ local: true, auth: admin }),
+    { on: true, admin: false, review: true, ai: false, speedtest: false, settings: false, leave: true });
+  // a LUNETKA_DEMO server: the AI only when a key is set, nothing to leave
+  assert.deepEqual(demoFeatures({ server: true, auth: { logged_in: false, assistant: true, demo: true } }),
+    { on: true, admin: false, review: true, ai: true, speedtest: false, settings: false, leave: false });
+  assert.equal(demoFeatures({ server: true, auth: { assistant: false } }).ai, false);
+});

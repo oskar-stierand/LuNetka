@@ -16,7 +16,7 @@
   import { applyMatch, matchKey, matchText, needsAction } from '../../lib/tailnet.js';
 
   // prefill: a check to put into the opened device's form (from the port scan; not saved until the user saves)
-  let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout } = $props();
+  let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout, ondemo = null } = $props();
 
   const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'alerts', 'security'];
   let tab = $state('devices');
@@ -503,6 +503,13 @@
       {#if importMsg}<p class={importMsg === t('backup.applied') ? 'ok-msg' : 'problems'}>{importMsg}</p>{/if}
 
       <MetricsForm bind:stored />
+
+      {#if ondemo}
+        <h3>{t('demo.title')}</h3>
+        <p class="hint">{t('demo.settings_hint')}</p>
+        <button class="btn secondary small" type="button"
+          onclick={() => { if (!dirty || confirm(t('settings.discard'))) ondemo(); }}>{t('demo.view')}</button>
+      {/if}
 
     {:else if tab === 'integrations'}
       <p class="hint">{t('settings.integrations_hint')}</p>

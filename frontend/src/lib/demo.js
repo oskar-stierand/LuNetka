@@ -1,0 +1,59 @@
+// Demo mode in the browser: the fictional network of backend/demo.
+//
+// Two ways in:
+// - in the app ("View demo" in the wizard or Settings → General): the browser
+//   switches its map requests to /api/demo/*, which the server computes in
+//   memory; the user's own config, history and secrets are never touched. The
+//   choice lives in sessionStorage (this tab only), with where to go back to;
+// - a server started with LUNETKA_DEMO=1 (`auth.demo`): every request is the
+//   demo already and there is nothing to leave.
+// Pure functions, tested with `npm test`.
+
+export const DEMO_KEY = 'lunetka.demo';
+const ORIGINS = ['wizard', 'settings', 'map'];
+
+/** The path a map request takes in demo mode ('/api/config' → '/api/demo/config').
+ *  The review is an admin endpoint normally; in the demo it is public. */
+export function demoPath(path, on) {
+  if (!on) return path;
+  if (path.startsWith('/api/admin/review')) return '/api/demo/review';
+  return path.replace(/^\/api\/(config|status|history)\b/, '/api/demo/$1');
+}
+
+/** Where the in-app demo was opened from ('wizard' | 'settings' | 'map'), or null. */
+export function readDemo(storage) {
+  try {
+    const v = storage?.getItem(DEMO_KEY);
+    return ORIGINS.includes(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember (or with null forget) that this tab shows the demo. */
+export function writeDemo(storage, from) {
+  try {
+    if (from && ORIGINS.includes(from)) storage?.setItem(DEMO_KEY, from);
+    else storage?.removeItem(DEMO_KEY);
+  } catch {
+    /* private mode: the demo still works until a reload */
+  }
+}
+
+/** The route "Leave demo" goes back to. */
+export function leaveRoute(from) {
+  return from === 'settings' ? '#/settings' : '#/';
+}
+
+/** What the map offers in demo mode. `local`: the in-app demo (a real server
+ *  behind it); `server`: a LUNETKA_DEMO server. Nothing that changes, measures or
+ *  logs in is offered; the review is (fictional data); the AI only on a demo
+ *  server with a key (its tools then see demo data only). */
+export function demoFeatures({ local = false, server = false, auth = null } = {}) {
+  const on = !!(local || server);
+  if (!on) {
+    const admin = !!auth?.logged_in;
+    return { on, admin, review: admin, ai: admin && !!auth?.assistant, speedtest: true, settings: true, leave: false };
+  }
+  return { on, admin: false, review: true, ai: !local && !!auth?.assistant, speedtest: false, settings: false, leave: !!local };
+}

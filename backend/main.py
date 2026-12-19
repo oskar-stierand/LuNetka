@@ -7,6 +7,9 @@ built frontend (frontend/dist).
 Public (read-only, for the map):
     GET  /api/config  /api/status  /api/healthz  /api/auth
     GET  /api/history/{node_id}?range=24h|7d|30d
+Demo (public, read-only; the fictional network of backend/demo, simulated, never saved):
+    GET  /api/demo/config  /api/demo/status  /api/demo/review
+    GET  /api/demo/history/{node_id}?range=24h|7d|30d
 Prometheus (off until enabled in Settings → General; optional bearer token):
     GET  /metrics                  text exposition format, see backend/metrics.py
 Browser speed test (public, capped; see backend/speedtest.py):
@@ -36,6 +39,11 @@ Admin (session cookie + `X-LuNetka: 1` header):
 Environment:
     DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json and ports.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
+    LUNETKA_DEMO  1 = serve only the demo network, read-only (a public demo): every
+                  /api/* path answers from backend/demo, admin login and saving are
+                  off, nothing is polled, discovered, alerted or written to DATA_DIR
+    LUNETKA_DEMO_AI_KEY  with LUNETKA_DEMO: an Anthropic API key that turns the AI
+                  assistant on for every visitor (its tools only see demo data)
 """
 from __future__ import annotations
 
@@ -59,9 +67,10 @@ from pydantic import ValidationError
 import yaml
 
 from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, reboots, review, tailnet
+from .demo import DemoRuntime
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
-from .layout import build_view
+from .layout import build_view, public_config
 from .migrate import migrate
 from .speedtest import SpeedTestError, SpeedTests, download_mbit
 from .schema import ALERT_CHANNELS, AlertSettings, Config, ConfigError, Issue, parse_config
@@ -202,14 +211,7 @@ class Runtime:
 
     def public_config(self) -> dict:
         """Config for the map: monitors reduced to their type."""
-        cfg = self.loaded.config
-        if cfg is None:
-            return {}
-        data = cfg.model_dump(mode="json", exclude_none=True)
-        for n in data["nodes"]:
-            if "monitor" in n:
-                n["monitor"] = {"type": n["monitor"]["type"]}
-        return data
+        return public_config(self.loaded.config)
 
 
 async def test_integration(kind: str, url: str | None, credential: str | None, verify_tls: bool) -> dict:
@@ -244,13 +246,39 @@ def assistant_settings(s: Secrets) -> assistant.Settings:
     return assistant.Settings(enabled=s.assistant_enabled, model=model, api_key=s.assistant_key)
 
 
+def demo_env() -> bool:
+    """LUNETKA_DEMO=1: the server runs only the demo network (see the module docstring)."""
+    return os.environ.get("LUNETKA_DEMO", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def demo_assistant_settings(s: Secrets) -> assistant.Settings:
+    """The assistant of a LUNETKA_DEMO server: the stored one if it is on, else
+    LUNETKA_DEMO_AI_KEY. Off when neither is set."""
+    stored = assistant_settings(s)
+    if stored.ready:
+        return stored
+    key = os.environ.get("LUNETKA_DEMO_AI_KEY", "").strip() or None
+    return assistant.Settings(enabled=bool(key), model=assistant.DEFAULT_MODEL, api_key=key)
+
+
 def create_app(store: Store | None = None, start_polling: bool = True,
-               assistant_client: Any = None) -> FastAPI:
-    """`assistant_client`: a factory api_key → Anthropic client (tests pass a fake)."""
+               assistant_client: Any = None, demo_only: bool | None = None,
+               demo: DemoRuntime | None = None) -> FastAPI:
+    """`assistant_client`: a factory api_key → Anthropic client (tests pass a fake).
+    `demo_only`: serve only the demo network (default: the LUNETKA_DEMO variable).
+    `demo`: the demo runtime (tests pass one with a fixed clock)."""
     store = store or default_store()
-    runtime = Runtime(store, linkspeed_enabled=start_polling)
-    ai = assistant.Assistant(runtime, lambda: assistant_settings(store.load_secrets()),
-                             client_factory=assistant_client or assistant.default_client_factory)
+    demo_only = demo_env() if demo_only is None else demo_only
+    # the demo network (backend/demo): in memory only, computed on request, never saved
+    demo_rt = demo or DemoRuntime()
+    runtime = demo_rt if demo_only else Runtime(store, linkspeed_enabled=start_polling)
+    if demo_only:  # the assistant's tools only ever see the demo, and its `ping` sends nothing
+        ai = assistant.Assistant(demo_rt, lambda: demo_assistant_settings(store.load_secrets()),
+                                 client_factory=assistant_client or assistant.default_client_factory,
+                                 ping=demo_rt.ping)
+    else:
+        ai = assistant.Assistant(runtime, lambda: assistant_settings(store.load_secrets()),
+                                 client_factory=assistant_client or assistant.default_client_factory)
     speedtests = SpeedTests()
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
@@ -262,6 +290,9 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if demo_only:  # nothing to load, poll or close: the demo is computed on request
+            yield
+            return
         runtime.reload()
         task = asyncio.create_task(runtime.run()) if start_polling else None
         yield
@@ -276,6 +307,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     app = FastAPI(title="LuNetka", lifespan=lifespan)
     app.state.runtime = runtime
+    app.state.demo = demo_rt
     app.state.assistant = ai
     app.state.auth = auth
 
@@ -292,22 +324,41 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             raise HTTPException(403, "missing X-LuNetka header")
 
     def admin(request: Request) -> None:
+        if demo_only:  # a public demo: no admin, nothing can be changed
+            raise HTTPException(403, "demo_read_only")
         if not logged_in(request):
             raise HTTPException(401, "login required")
         if request.method not in ("GET", "HEAD"):
             csrf(request)
 
+    def not_demo() -> None:
+        """Endpoints that write, measure or log in: off on a LUNETKA_DEMO server."""
+        if demo_only:
+            raise HTTPException(403, "demo_read_only")
+
     # ------------------------------------------------------------ public
-    @app.get("/api/config")
-    def api_config():
-        ld = runtime.loaded
+    def config_view(rt) -> JSONResponse:
+        ld = rt.loaded
         return JSONResponse({
             "state": ld.state,
             "issues": ld.issues,
             "migrated": ld.migrated,
-            "config": runtime.public_config(),
+            "config": rt.public_config(),
             "view": build_view(ld.config) if ld.config else None,
+            "demo": rt is demo_rt,
         })
+
+    def history_view(rt, node_id: str, range: str) -> dict:
+        cfg = rt.loaded.config
+        if cfg is None or not any(n.id == node_id for n in cfg.nodes):
+            raise HTTPException(404, "node not found")
+        if range not in RANGES:
+            raise HTTPException(400, "unknown range")
+        return {"node": node_id, **rt.history.query(node_id, range)}
+
+    @app.get("/api/config")
+    def api_config():
+        return config_view(runtime)
 
     @app.get("/api/status")
     def api_status():
@@ -316,12 +367,27 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     @app.get("/api/history/{node_id}")
     def api_history(node_id: str, range: str = "24h"):
         """State and latency series of one node plus availability for 24h / 7d / 30d."""
-        cfg = runtime.loaded.config
-        if cfg is None or not any(n.id == node_id for n in cfg.nodes):
-            raise HTTPException(404, "node not found")
-        if range not in RANGES:
-            raise HTTPException(400, "unknown range")
-        return {"node": node_id, **runtime.history.query(node_id, range)}
+        return history_view(runtime, node_id, range)
+
+    # ------------------------------------------------------------ demo (always public, read-only)
+    # The in-app "View demo": the same views over the demo runtime. Nothing here reads
+    # or writes DATA_DIR, and the demo has no poll loop, alerts or /metrics.
+    @app.get("/api/demo/config")
+    def demo_config():
+        return config_view(demo_rt)
+
+    @app.get("/api/demo/status")
+    def demo_status():
+        return JSONResponse(demo_rt.status)
+
+    @app.get("/api/demo/history/{node_id}")
+    def demo_history(node_id: str, range: str = "24h"):
+        return history_view(demo_rt, node_id, range)
+
+    @app.get("/api/demo/review")
+    def demo_review():
+        """The network review of the demo (public: the data is fictional)."""
+        return demo_rt.review()
 
     @app.get("/api/healthz")
     def healthz():
@@ -333,16 +399,19 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         now = time.time()
         age = round(now - runtime.last_poll, 1) if runtime.last_poll else None
         limit = max(STALE_MIN_S, STALE_FACTOR * cfg.refresh_seconds) if cfg else None
-        stale = bool(cfg) and now - (runtime.last_poll or runtime.started) > limit
+        # the demo has no loop that could get stuck: its status is computed on request
+        stale = not demo_only and bool(cfg) and now - (runtime.last_poll or runtime.started) > limit
         body = {"ok": not stale, "version": os.environ.get("LUNETKA_VERSION", "dev"), "state": runtime.loaded.state,
                 "nodes": len(cfg.nodes) if cfg else 0,
                 "polled": len(runtime.status), "last_poll_age_s": age, "stale_after_s": limit,
-                "linkspeed": runtime.linkspeed.diag}
+                "linkspeed": {} if demo_only else runtime.linkspeed.diag, "demo": demo_only}
         return JSONResponse(body, status_code=503) if stale else body
 
     @app.get("/metrics")
     def prometheus_metrics(request: Request):
         """404 while disabled (nothing to discover), 401 with a wrong or missing token."""
+        if demo_only:  # never mixes the demo into a scrape (and a demo has nothing to watch)
+            raise HTTPException(404, "metrics disabled")
         s = store.load_secrets()
         if not s.metrics_enabled:
             raise HTTPException(404, "metrics disabled")
@@ -372,13 +441,13 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         headers = {"Retry-After": str(e.retry_after)} if e.retry_after else None
         return JSONResponse({"error": e.code, "retry_after": e.retry_after}, status_code=code, headers=headers)
 
-    @app.get("/api/speedtest/whoami")
+    @app.get("/api/speedtest/whoami", dependencies=[Depends(not_demo)])
     async def speedtest_whoami(request: Request):
         ip = client_ip(request)
         node, local = await client_node(ip)
         return {"ip": ip, "node": node, "local": local}
 
-    @app.post("/api/speedtest", dependencies=[Depends(csrf)])
+    @app.post("/api/speedtest", dependencies=[Depends(not_demo), Depends(csrf)])
     async def speedtest_start(request: Request):
         ip = client_ip(request)
         try:
@@ -389,7 +458,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return {"token": t.token, "node": node, "local": local, "down_max": speedtests.down_max,
                 "up_max": speedtests.up_max, "seconds": speedtests.stream_seconds}
 
-    @app.get("/api/speedtest/{token}/down")
+    @app.get("/api/speedtest/{token}/down", dependencies=[Depends(not_demo)])
     def speedtest_down(request: Request, token: str, bytes: int = Query(25_000_000, ge=1)):
         try:
             t = speedtests.get(token, client_ip(request))
@@ -398,7 +467,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return StreamingResponse(speedtests.download(t, bytes), media_type="application/octet-stream",
                                  headers={"Cache-Control": "no-store", "Content-Encoding": "identity"})
 
-    @app.post("/api/speedtest/{token}/up", dependencies=[Depends(csrf)])
+    @app.post("/api/speedtest/{token}/up", dependencies=[Depends(not_demo), Depends(csrf)])
     async def speedtest_up(request: Request, token: str):
         try:
             t = speedtests.get(token, client_ip(request))
@@ -407,7 +476,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         except SpeedTestError as e:
             return speedtest_error(e)
 
-    @app.post("/api/speedtest/{token}/done", dependencies=[Depends(csrf)])
+    @app.post("/api/speedtest/{token}/done", dependencies=[Depends(not_demo), Depends(csrf)])
     async def speedtest_done(request: Request, token: str, data: dict = Body(default={})):
         ip = client_ip(request)
         try:
@@ -428,13 +497,16 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     @app.get("/api/auth")
     def api_auth(request: Request):
+        if demo_only:  # a public demo: nobody logs in; the AI is open to all when a key is set
+            return {"password_set": True, "logged_in": False, "min_password": MIN_PASSWORD,
+                    "assistant": demo_assistant_settings(store.load_secrets()).ready, "demo": True}
         return {"password_set": auth.password_set(), "logged_in": logged_in(request),
                 "min_password": MIN_PASSWORD,
                 # the map shows the "AI" button only when this is true (and the user is logged in)
-                "assistant": assistant_settings(store.load_secrets()).ready}
+                "assistant": assistant_settings(store.load_secrets()).ready, "demo": False}
 
     # ------------------------------------------------------------ setup + session
-    @app.post("/api/setup/password", dependencies=[Depends(csrf)])
+    @app.post("/api/setup/password", dependencies=[Depends(not_demo), Depends(csrf)])
     def setup_password(request: Request, response: Response, password: str = Body(..., embed=True)):
         if auth.password_set():
             raise HTTPException(409, "password already set")
@@ -445,7 +517,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         start_session(request, response)
         return {"ok": True}
 
-    @app.post("/api/login", dependencies=[Depends(csrf)])
+    @app.post("/api/login", dependencies=[Depends(not_demo), Depends(csrf)])
     def login(request: Request, response: Response, password: str = Body(..., embed=True)):
         client = request.client.host if request.client else "?"
         wait = throttle.retry_after(client)
@@ -834,7 +906,15 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         """The network review: {checked_at, days, findings: [{code, severity, nodes, params}]}."""
         return runtime.review()
 
-    @app.post("/api/admin/assistant/chat", dependencies=[Depends(admin)])
+    def chat_access(request: Request) -> None:
+        """The AI chat: admins; on a LUNETKA_DEMO server every visitor (on demo data;
+        the assistant itself answers "off" when no key is set)."""
+        if demo_only:
+            csrf(request)
+        else:
+            admin(request)
+
+    @app.post("/api/admin/assistant/chat", dependencies=[Depends(chat_access)])
     async def admin_assistant_chat(data: dict = Body(...)):
         """One turn of the AI chat. Body: {message, conversation?, node?, language?}.
         Streams NDJSON events; errors are events too (the HTTP status is always 200)."""

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { api } from './lib/api.js';
+  import { api, setDemo } from './lib/api.js';
+  import { demoFeatures, leaveRoute, readDemo, writeDemo } from './lib/demo.js';
   import { initLanguage, locale, t } from './lib/i18n.svelte.js';
   import Header from './components/Header.svelte';
   import Legend from './components/Legend.svelte';
@@ -37,7 +38,12 @@
   let aiBack = $state(null);
   let aiPrompt = $state(null); // {text, n}: a question the panel sends at once (the review's "Explain with AI")
   let reviewOpen = $state(false);
-  const canAsk = $derived(!!(auth?.logged_in && auth?.assistant));
+  // demo mode (lib/demo.js): demoFrom = where the in-app demo was opened ('wizard' | 'settings'),
+  // kept for this tab; auth.demo = the whole server is a LUNETKA_DEMO demo
+  const session = typeof sessionStorage === 'undefined' ? null : sessionStorage;
+  let demoFrom = $state(readDemo(session));
+  const can = $derived(demoFeatures({ local: !!demoFrom, server: !!auth?.demo, auth }));
+  const canAsk = $derived(can.ai);
   const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
   function openAssistant(nodeId = null) {
@@ -75,6 +81,7 @@
   // What to show. The setup wizard takes over while there is no config.
   const screen = $derived.by(() => {
     if (phase !== 'ready') return phase;
+    if (can.on) return data.state === 'ready' ? 'ready' : data.state; // the demo is always the map
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
     if (route === '#/settings' || intent) return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
     if (route === '#/login') return auth.logged_in ? data.state : 'login';
@@ -88,13 +95,40 @@
 
   async function load() {
     try {
-      [data, auth] = await Promise.all([api.config(), api.auth()]);
+      const a = await api.auth();
+      setDemo(!!demoFrom || !!a.demo);
+      data = await api.config();
+      auth = a;
     } catch {
       phase = 'api_error';
       return;
     }
-    initLanguage(data.config?.language);
+    // the demo's language is not the user's: keep theirs (saved choice / browser)
+    if (!demoFrom && !auth.demo) initLanguage(data.config?.language);
     phase = 'ready';
+  }
+
+  // the in-app demo: the user's own data stays untouched (the server serves the
+  // demo from memory under /api/demo/*); "Leave demo" goes back where it started
+  function enterDemo(from) {
+    writeDemo(session, from);
+    demoFrom = from;
+    selected = null;
+    status = {};
+    go('#/');
+    load();
+  }
+
+  function leaveDemo() {
+    const from = demoFrom;
+    writeDemo(session, null);
+    demoFrom = null;
+    selected = null;
+    aiOpen = false;
+    reviewOpen = false;
+    status = {};
+    go(leaveRoute(from));
+    load();
   }
 
   async function refreshAuth() {
@@ -129,7 +163,7 @@
   // Logged-in users get a hint on the map when devices could join the Tailscale layer
   let tsPending = $state(0);
   $effect(() => {
-    if (screen !== 'ready' || !auth?.logged_in) return;
+    if (screen !== 'ready' || !can.admin) return;
     const list = data.config.nodes;
     api.tailscaleMatches().then((res) => {
       const ignored = new Set(JSON.parse(localStorage.getItem('lunetka.ignoredTailscaleMatches') || '[]'));
@@ -140,7 +174,8 @@
   const nameOf = (id) => nodes[id]?.name || id;
 
   $effect(() => {
-    if (screen === 'ready') whoami().then((w) => (me = w)).catch(() => (me = null));
+    if (screen === 'ready' && can.speedtest) whoami().then((w) => (me = w)).catch(() => (me = null));
+    else me = null;
   });
 
   onMount(() => {
@@ -175,14 +210,14 @@
     <button class="hbtn" type="button" aria-expanded={aiOpen}
       onclick={() => (aiOpen ? (aiOpen = false) : openAssistant(null))}>✦ {t('assistant.open')}</button>
   {/if}
-  {#if phase === 'ready' && screen === 'ready' && auth.logged_in}
+  {#if phase === 'ready' && screen === 'ready' && can.review}
     <button class="hbtn" type="button" aria-expanded={reviewOpen}
       onclick={() => (reviewOpen = !reviewOpen)}>◎ {t('review.open')}</button>
   {/if}
-  {#if phase === 'ready' && screen === 'ready'}
+  {#if phase === 'ready' && screen === 'ready' && can.speedtest}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
   {/if}
-  {#if phase === 'ready' && (screen === 'ready' || screen === 'error')}
+  {#if phase === 'ready' && (screen === 'ready' || screen === 'error') && can.settings}
     {#if auth.logged_in}
       <button class="hbtn" type="button" onclick={() => go('#/settings')}>⚙ {t('settings.title')}</button>
     {:else}
@@ -199,23 +234,30 @@
     <button class="btn" type="button" onclick={load}>{t('app.retry')}</button>
   </div>
 {:else if screen === 'wizard'}
-  <Wizard {auth} ondone={afterSetup} />
+  <Wizard {auth} ondone={afterSetup} ondemo={() => enterDemo('wizard')} />
 {:else if screen === 'login'}
   <Login min={auth.min_password} ondone={afterLogin} oncancel={data.state === 'setup' ? null : () => go('#/')} />
 {:else if screen === 'create_password'}
   <Login mode="create" min={auth.min_password} ondone={refreshAuth} oncancel={() => go('#/')} />
 {:else if screen === 'settings'}
   {#key route}
-    <Settings {intent} {prefill} onprefilled={() => (prefill = null)} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut} />
+    <Settings {intent} {prefill} onprefilled={() => (prefill = null)} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut}
+      ondemo={() => enterDemo('settings')} />
   {/key}
 {:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
 {:else}
-  {#if auth.logged_in && tsPending}
+  {#if can.on}
+    <div class="demobar" role="status">
+      <span>{t(can.leave ? 'demo.banner' : 'demo.banner_server')}</span>
+      {#if can.leave}<button class="hbtn" type="button" onclick={leaveDemo}>{t('demo.leave')}</button>{/if}
+    </div>
+  {/if}
+  {#if can.admin && tsPending}
     <div class="tsbar">{t('map.ts_matches', { count: tsPending })}
       <button class="hbtn" type="button" onclick={() => go('#/settings')}>{t('map.ts_review')}</button></div>
   {/if}
-  {#if speedOpen}
+  {#if speedOpen && can.speedtest}
     <div class="stpanel">
       <button class="close" type="button" onclick={() => (speedOpen = false)} aria-label={t('drawer.close')}>×</button>
       <h3>{t('speedtest.title')}</h3>
@@ -224,21 +266,21 @@
       <SpeedTest {nameOf} ondone={loadStatus} />
     </div>
   {/if}
-  {#if reviewOpen && auth.logged_in}
+  {#if reviewOpen && can.review}
     <ReviewPanel {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
       onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={() => (reviewOpen = false)} />
   {/if}
   <Legend />
   <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
-    canEdit={auth.logged_in} onsite={(kind, id) => go(settingsLink(kind, id))}
+    canEdit={can.admin} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
   <p class="foot">{t('app.footer', { seconds: refresh })}</p>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     ports={selected ? portPlan(nodes[selected], nodes) : null}
     socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodes), selected) : null}
-    parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && me?.node === selected && !me?.local}
+    parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && !can.on && me?.node === selected && !me?.local}
     {nameOf} ondone={loadStatus}
-    canEdit={auth.logged_in} onedit={(id) => { selected = null; go(settingsLink('device', id)); }}
+    canEdit={can.admin} onedit={can.settings ? (id) => { selected = null; go(settingsLink('device', id)); } : null}
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
     onask={canAsk ? openAssistant : null} />
   {#if canAsk}
@@ -264,6 +306,10 @@
   .stpanel h3 { font-size: 13.5px; margin: 0 0 4px; }
   .stpanel .who { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
   .stpanel .close { position: absolute; top: 6px; right: 10px; border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .demobar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 28px; font-size: 12.5px;
+    color: var(--amber); background: rgba(210, 153, 34, 0.08); border-bottom: 1px solid rgba(210, 153, 34, 0.4);
+  }
   .tsbar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 28px; font-size: 12.5px;
     color: var(--ts); background: rgba(179, 107, 255, 0.06); border-bottom: 1px solid rgba(179, 107, 255, 0.25);

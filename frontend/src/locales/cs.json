@@ -757,5 +757,14 @@
       "port_overflow": "{name} má {ports} LAN portů, ale kabelem je k němu připojeno {cables} zařízení ({over} se nevejde). Počet portů nebo topologii lze opravit v Nastavení.",
       "site_away": "Lokalita {site} je neznámá: LuNetka není v její síti a nedosáhne na ni. Pomůže Tailscale subnet router v té lokalitě (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Ukázková síť",
+    "view": "Prohlédnout ukázku",
+    "leave": "Opustit ukázku",
+    "banner": "Toto je ukázková síť: smyšlená zařízení se simulovanými daty. Vaše vlastní mapa a nastavení zůstávají beze změny.",
+    "banner_server": "Toto je ukázková síť: smyšlená zařízení se simulovanými daty. Nic se tu nedá změnit.",
+    "wizard_hint": "Chcete se nejdřív porozhlédnout? Otevřete ukázkovou síť s živými, simulovanými daty.",
+    "settings_hint": "Zobrazí smyšlenou ukázkovou síť se simulovanými daty. Vaše mapa, nastavení i historie zůstanou beze změny."
   }
 }

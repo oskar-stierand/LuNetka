@@ -8,6 +8,11 @@ services:
     environment:
       LUNETKA_PORT: "8467"     # port LuNetka listens on inside the container (with
                               # network_mode: host this is the port on the host itself)
+      # LUNETKA_DEMO: "1"        # show only the built-in demo network, read-only (a
+                              # public demo: no login, no polling, nothing written to
+                              # /data); see README "Demo". Leave it out for normal use.
+                              # LUNETKA_DEMO_AI_KEY then turns the AI assistant on for
+                              # every visitor (its tools see demo data only).
     volumes:
       # config.yaml + secrets.yaml (written by the setup UI; you can also copy
       # config.example.yaml to ./data/config.yaml and edit it by hand)

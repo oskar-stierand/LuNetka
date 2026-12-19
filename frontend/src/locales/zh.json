@@ -757,5 +757,14 @@
       "port_overflow": "{name} 有 {ports} 个 LAN 口，但有 {cables} 台设备用网线连接（{over} 台放不下）。请在设置中修正端口数或拓扑。",
       "site_away": "{site} 状态未知：LuNetka 不在该网络中，也无法访问。在该地点设置 Tailscale 子网路由即可解决（README: Remote sites over Tailscale）。"
     }
+  },
+  "demo": {
+    "title": "演示网络",
+    "view": "查看演示",
+    "leave": "退出演示",
+    "banner": "这是一个演示网络：虚构的设备和模拟数据。您自己的地图和设置不会被改动。",
+    "banner_server": "这是一个演示网络：虚构的设备和模拟数据。此处无法进行任何更改。",
+    "wizard_hint": "想先看看吗？打开一个带有实时模拟数据的示例网络。",
+    "settings_hint": "显示一个带有模拟数据的虚构示例网络。您自己的地图、设置和历史记录保持不变。"
   }
 }

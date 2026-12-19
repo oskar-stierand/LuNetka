@@ -757,5 +757,14 @@
       "port_overflow": "{name} ha {ports} porte LAN, ma {cables} dispositivi sono collegati via cavo ({over} non ci stanno). Correggi il numero di porte o la topologia nelle Impostazioni.",
       "site_away": "{site} è sconosciuto: LuNetka non è nella sua rete e non riesce a raggiungerla. Un subnet router Tailscale in quel sito risolve (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Rete demo",
+    "view": "Guarda la demo",
+    "leave": "Esci dalla demo",
+    "banner": "Questa è una rete demo: dispositivi inventati con dati simulati. La tua mappa e le tue impostazioni restano invariate.",
+    "banner_server": "Questa è una rete demo: dispositivi inventati con dati simulati. Qui non si può modificare nulla.",
+    "wizard_hint": "Vuoi dare prima un’occhiata? Apri una rete di esempio con dati simulati in tempo reale.",
+    "settings_hint": "Mostra una rete di esempio inventata con dati simulati. La tua mappa, le impostazioni e lo storico restano come sono."
   }
 }

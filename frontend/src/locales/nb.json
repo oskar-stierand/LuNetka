@@ -757,5 +757,14 @@
       "port_overflow": "{name} har {ports} LAN-porter, men {cables} enheter er koblet til med kabel ({over} får ikke plass). Rett portantallet eller topologien i Innstillinger.",
       "site_away": "{site} er ukjent: LuNetka er ikke på nettverket der og når det ikke. En Tailscale subnet router på stedet løser det (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Demonettverk",
+    "view": "Se demo",
+    "leave": "Avslutt demo",
+    "banner": "Dette er et demonettverk: oppdiktede enheter med simulerte data. Ditt eget kart og dine innstillinger er uendret.",
+    "banner_server": "Dette er et demonettverk: oppdiktede enheter med simulerte data. Ingenting kan endres her.",
+    "wizard_hint": "Vil du se deg rundt først? Åpne et eksempelnettverk med simulerte sanntidsdata.",
+    "settings_hint": "Viser et oppdiktet eksempelnettverk med simulerte data. Ditt eget kart, innstillinger og historikk forblir som de er."
   }
 }
