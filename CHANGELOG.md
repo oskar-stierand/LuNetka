@@ -90,7 +90,59 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 20:42: Roadmap: GitHub organization LuNetka reserved (this commit)
+## 2026-12-19 21:54: Project website for lunetka.com (this commit)
+
+**What changed**
+- New `website/`: a static one-page site in English (`index.html`) and Czech
+  (`cs/index.html`), with `assets/style.css` (the app's palette),
+  `assets/site.js` (copy buttons) and screenshots in `img/`.
+- Sections: what LuNetka is, who it is for, features (wizard, device
+  discovery and the AI assistant first), a tour with screenshots, install
+  (Docker, TrueNAS, from source on macOS / Linux, the Mac app marked "coming
+  soon", the demo in one command), privacy and support.
+- The hero is an animated WebP of the map with the traffic dots moving; with
+  `prefers-reduced-motion` a still frame is shown instead.
+- Support cards for GitHub Sponsors, Ko-fi, Bitcoin and Lightning stay hidden
+  until their link or address is filled in; "star on GitHub" and "open an
+  issue" are always shown.
+- `README.md`: the main screenshot is described as the demo network (it said
+  "a real home network", left over from before the history cleanup).
+- `docs/ROADMAP.md`, phase 9: the domain is registered, the trademark check
+  is its own item, and the website is a new item. `.dockerignore` leaves out
+  `website/`.
+
+**Why**
+- The user asked for a site as short and clear as brew.sh, ready for the
+  Endora hosting of `lunetka.com`. Plain static files need no build step and
+  can be uploaded over FTP.
+- The site loads nothing from other servers (no web fonts, CDN or analytics),
+  so it practises the privacy it promises.
+- The privacy section says plainly that the AI assistant and alert channels
+  send data out when turned on, so "nothing leaves your network" is not
+  overstated.
+- All screenshots come from the demo network (`LUNETKA_DEMO=1`, run on a
+  spare port with an empty data directory), so no real network shows up.
+  The wizard screens come from a throwaway empty instance.
+- The Mac app does not exist yet (phase 7), so it is shown as "coming soon"
+  with a link to the releases, not as a download.
+
+**Verified**
+- Both pages viewed at 1280×860 and 375×812 (no horizontal overflow); images
+  keep their aspect ratio; hidden support cards stay hidden.
+- The raw `docker-compose.yml` URL used in the install command answers 200.
+- Backend URLs checked for outbound calls: only ntfy and Telegram (alert
+  channels, opt-in), the AI assistant (opt-in) and the OUI update script
+  (`backend/update_oui.py`, a developer tool, not in the image).
+
+**Known limitations**
+- Not deployed yet: the Endora hosting is still assigned to `lunetka.cz`.
+- The support links are empty until the author sets them up.
+- Links point at `github.com/oskar-stierand/LuNetka`; they change when the
+  repository moves to the `LuNetka` organization.
+- Install guides linked from the Czech page are in English (the README).
+
+
+## 2026-12-19 20:42: Roadmap: GitHub organization LuNetka reserved (`44da741`)
 
 **What changed**
 - `docs/ROADMAP.md`, phase 9: the GitHub organization `LuNetka` exists

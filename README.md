@@ -34,8 +34,7 @@ Measured speeds appear on the links ("≈ 133 Mbit", "5 GHz · ≈ 46.1 Mbit"),
 a device seen through Tailscale says whether the path is direct or relayed,
 and a site LuNetka is not in right now shows "unknown" instead of "down".
 Hover a device to highlight its connections; click it for details. The
-screenshot is a real home network, with LuNetka running as an app on the
-TrueNAS in it.
+screenshot shows the built-in demo network (see [Demo](#demo)).
 
 ---
 

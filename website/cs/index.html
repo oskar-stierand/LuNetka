@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka: živá mapa vaší sítě, na vlastním serveru</title>
+<meta name="description" content="LuNetka nakreslí vaši domácí síť nebo homelab jako živou mapu: co je online, jak je to propojené a jak rychle. Rozumí Tailscale, nastavuje se v prohlížeči a běží na vašem NASu nebo serveru.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<meta property="og:title" content="LuNetka: živá mapa vaší sítě">
+<meta property="og:description" content="Živá mapa sítě s hlídáním výpadků na vlastním serveru. Rozumí Tailscale, nastavuje se v prohlížeči.">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/cs/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">Funkce</a>
+      <a class="opt" href="#install">Instalace</a>
+      <a class="opt" href="#privacy">Soukromí</a>
+      <a class="opt" href="#support">Podpora</a>
+      <a href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <a class="lang" href="../" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="Logo aplikace LuNetka: půlměsíc s malou sítí">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">Živá mapa vaší sítě. Na vašem vlastním serveru.</p>
+    <p class="sub">Uvidíte každé zařízení, jak je připojené a jak rychle, a hned víte, když něco vypadne. Nastavení v prohlížeči, rozumí Tailscale a běží na vašem NASu nebo serveru.</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">Kopírovat</button>
+    </div>
+    <p class="cmd-note">Pak otevřete <code>http://localhost:8467</code> a dál vás provede průvodce. Image pro amd64 i arm64.</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">Aplikace pro TrueNAS</a>
+      <a class="btn" href="#install-mac">Aplikace pro Mac <span class="soon">brzy</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="../img/flow-static-cs.webp">
+        <img src="../img/flow-cs.webp" width="1170" height="470" alt="Část mapy LuNetka: router, switch, NAS a přístupový bod se spoji kabelem a přes Wi-Fi; po čarách se pohybují tečky podle skutečného provozu">
+      </picture>
+    </figure>
+    <p class="caption">Čáry jsou kabel, Wi-Fi, internet a Tailscale. Kde LuNetka umí číst čítače provozu (router, spravovatelný switch), pohybují se tečky podle skutečného provozu. Všechny screenshoty ukazují vestavěnou ukázkovou síť.</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Pro koho je</h2>
+      <p class="intro">Pro každého, kdo se stará o síť a chce ji vidět jako obrázek, ne jako další seznam IP adres.</p>
+      <div class="who">
+        <div><b>Homelab a vlastní servery</b><p>NAS, pár Raspberry Pi, Home Assistant, server nebo dva. Všechno na jedné mapě.</p></div>
+        <div><b>Rodinný správce IT</b><p>Ten, komu všichni volají, že „nejde Wi-Fi“. Víte, co nefunguje, dřív než zazvoní telefon.</p></div>
+        <div><b>Malé kanceláře</b><p>Router, switch, přístupové body a tiskárny. Mapa, které rozumí každý a která se aktualizuje sama.</p></div>
+        <div><b>Uživatelé Tailscale</b><p>Víc míst spojených tailnetem: domov, chalupa, kancelář, VPS. Jedna mapa, přímé i přeposílané spojení.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Co umí</h2>
+      <p class="intro">Žádní agenti na zařízeních, žádný cloudový účet. Jeden kontejner, který hlídá vaši síť a kreslí ji.</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>Průvodce místo YAML</h3><p>Při prvním spuštění LuNetka proskenuje síť, pozná router a navrhne mapu. Vy jen přejmenujete, zaškrtnete a uložíte. Záloha se nahraje jedním krokem.</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>Najde vaše zařízení</h3><p>Ping, ARP, jména z UPnP, offline tabulka výrobců podle MAC, UniFi a TP-Link discovery a seznamy klientů ze switche, UniFi controlleru nebo Home Assistantu. Bez roota.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI asistent (volitelný)</h3><p>Zeptejte se „proč vypadává kamera?“ a dostanete odpověď z vašich vlastních dat. Jen čte, sám nic nemění, a je vypnutý, dokud nezadáte vlastní klíč ke Claude API.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Živá mapa, která se rozloží sama</h3><p>U každého zařízení je jen to, kam je připojené. LuNetka nakreslí strom, porty routerů a switchů, druhy spojení i rychlosti.</p></div>
+        <div class="feature"><div class="ico">🔗</div><h3>Rozumí Tailscale</h3><p>Tailnet leží nad fyzickou sítí. LuNetka ukáže, která zařízení jsou dostupná napřímo a která přes relay.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Upozornění</h3><p>Výpadek po několika neúspěšných kontrolách, návrat po obnovení, i restarty UniFi. Přes ntfy, Telegram, Home Assistant nebo webhook.</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>Rozbor sítě</h3><p>Pevná pravidla hledají jediná místa selhání, zařízení na Wi-Fi, která patří na kabel, pomalé spoje, Tailscale přes relay a opakované výpadky.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Historie a týdenní shrnutí</h3><p>Dostupnost, odezva a výpadky za 24 hodin až 90 dní a krátké týdenní shrnutí, co se stalo a proč.</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>Rychlost spojů a otevřené porty</h3><p>Domluvená i naměřená rychlost, test rychlosti z prohlížeče, SNMP a iperf3. Sken portů ukáže, co na zařízení běží.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>Nastaveno za pár minut</h3>
+          <p>Vyberte si, jak začít: nechte LuNetku najít zařízení, nahrajte zálohu, nebo je přidejte ručně. Pak Tailscale a integrace a mapa je hotová.</p>
+          <p>Konfigurace je jeden čitelný soubor YAML. Nikdy na něj sahat nemusíte, ale máte ho pro zálohy i správu verzí.</p>
+        </div>
+        <div class="shot"><img src="../img/wizard-cs.webp" width="1000" height="588" loading="lazy" alt="Průvodce se ptá, jak začít: najít zařízení v mé síti (doporučeno), nahrát zálohu, nebo přidat zařízení ručně"></div>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Všechno o zařízení jedním klikem</h3>
+          <p>Stav, adresy, MAC a výrobce, do kterého portu je zapojené, rychlost spojení a historie za 30 dní.</p>
+        </div>
+        <div class="shot"><img src="../img/detail-cs.webp" width="1100" height="813" loading="lazy" alt="Detail NASu: stav, adresy v Tailscale i v LAN, MAC adresa s výrobcem, port na routeru, rychlost spojení a graf dostupnosti"></div>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Rozbor vaší sítě</h3>
+          <p>Jedno tlačítko projde topologii a historii za poslední týden a srozumitelně řekne, co opravit.</p>
+          <ul><li>kamera, která pořád vypadává z Wi-Fi</li><li>kabel, který se domluvil na 100 Mbit místo 1 Gbit</li><li>pět zařízení za jedním switchem bez jiné cesty</li></ul>
+        </div>
+        <div class="shot"><img src="../img/review-cs.webp" width="1100" height="813" loading="lazy" alt="Panel rozboru sítě s varováními a tipy, u každého odkazy na zařízení, kterých se týká"></div>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Týden na jeden pohled</h3>
+          <p>Každé pondělí LuNetka sečte výpadky, dostupnost a změny. Se zapnutým AI asistentem to Claude shrne do pár vět, bez něj dostanete čísla.</p>
+        </div>
+        <div class="shot"><img src="../img/summary-cs.webp" width="1100" height="813" loading="lazy" alt="Týdenní shrnutí: krátký text o týdnu, dostupnost, počet výpadků a opakované výpadky kamery na zahradě"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Instalace</h2>
+      <p class="intro">LuNetka běží tam, kde je vaše síť: na NASu, domácím serveru nebo Raspberry Pi. Otevřete ji v prohlížeči na portu 8467.</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">hotovo</span></h3>
+          <p>Jakýkoli počítač s Linuxem, NAS nebo Raspberry Pi 4/5 s Dockerem.</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">Kopírovat</button>
+          </div>
+          <p>Používá síť hostitele, takže LuNetka vidí vaši LAN a může ji skenovat.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Návod pro Docker (anglicky) →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">hotovo</span></h3>
+          <p>Nainstalujete ji jako Custom App z krátkého YAML: Apps → Discover Apps → ⋮ → Install via YAML. S aplikací Tailscale na stejném NASu vidí LuNetka i váš tailnet.</p>
+          <p>Aplikace v komunitním katalogu TrueNAS je na cestě.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">Návod a YAML pro TrueNAS (anglicky) →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>Aplikace pro Mac <span class="badge soon">brzy</span></h3>
+          <p>Aplikace v menu baru: stáhnete .dmg, přetáhnete LuNetku do Aplikací a mapa běží na vašem Macu. Bez Dockeru a bez terminálu.</p>
+          <p>Do té doby ji spustíte ze zdrojového kódu (níže).</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka/releases">Sledovat vydání na GitHubu →</a>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>macOS / Linux bez Dockeru</h3>
+          <p>Potřebujete Python 3.12 a Node.js 22.</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">Kopírovat</button>
+          </div>
+          <p>Data se ukládají do <code>./data</code>. Bez <code>--host 0.0.0.0</code> bude mapa dostupná jen na tomto počítači.</p>
+        </div>
+      </div>
+      <p class="caption" style="text-align:left;margin:20px 0 0">Chcete se jen podívat? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> spustí ukázkovou síť jen pro čtení.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Vaše síť zůstává vaše</h2>
+      <p class="intro">LuNetka běží na vašem vlastním hardwaru. Žádný cloud LuNetka, žádný účet, žádná telemetrie.</p>
+      <ul class="safe">
+        <li><b>Data zůstávají u vás.</b> Mapa, konfigurace i historie jsou soubory na vašem počítači, v jedné složce, kterou snadno zazálohujete.</li>
+        <li><b>Nic nikam neposílá.</b> Žádné statistiky používání, žádná kontrola aktualizací, žádné sledování. Výrobce zařízení zjistí z tabulky přímo v aplikaci.</li>
+        <li><b>Sken zůstává uvnitř.</b> LuNetka skenuje jen soukromé adresy a adresy v tailnetu, obyčejným připojením a bez roota.</li>
+        <li><b>Hesla a tokeny neopustí server.</b> Jsou v samostatném souboru, který čte jen LuNetka, a prohlížeč vidí jen to, jestli jsou zadané.</li>
+        <li><b>Změny chrání heslo správce.</b> Pro ostatní je mapa jen ke čtení. Přihlášení je chráněné proti CSRF i hádání hesla.</li>
+        <li><b>Otevřený zdrojový kód.</b> Kód je na GitHubu pod licencí AGPL-3.0, takže si můžete zkontrolovat každý řádek.</li>
+      </ul>
+      <p class="honest"><b>Jen pokud je zapnete:</b> AI asistent posílá topologii, jména a adresy zařízení společnosti Anthropic s vaším vlastním klíčem k API a upozornění odcházejí kanálem, který si vyberete (ntfy, Telegram, webhook). Obojí je ve výchozím stavu vypnuté.</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Podpořte LuNetku</h2>
+      <p class="intro">LuNetka je zdarma a vzniká po večerech v Česku. Pokud vám šetří čas, tady je, jak můžete pomoct.</p>
+      <div class="support">
+        <!-- Odkazy na podporu: vyplňte href / adresu. Karta s prázdným odkazem zůstane skrytá. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>Měsíční nebo jednorázový příspěvek přes váš účet na GitHubu.</p>
+          <a class="btn primary" data-support href="">Podpořit</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ Kup mi kafe</h3>
+          <p>Jednorázové poděkování přes Ko-fi, kartou nebo přes PayPal.</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>Adresa pro platbu on-chain:</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">Kopírovat</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>Lightning adresa pro drobné spropitné:</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">Kopírovat</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ Hvězdička a doporučení</h3>
+          <p>Hvězdička na GitHubu pomůže LuNetku najít dalším. Doporučení kamarádovi s homelabem pomůže ještě víc.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Hvězdička na GitHubu</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ Nahlásit, přeložit, přispět</h3>
+          <p>Našli jste chybu nebo zařízení, které LuNetka nepozná? Založte issue. Další jazyk je jeden soubor JSON.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">Založit issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · otevřený zdrojový kód pod licencí <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · vyrobeno v Česku</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a> · <a href="../" hreflang="en">English</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

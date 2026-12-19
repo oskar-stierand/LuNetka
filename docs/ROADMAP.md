@@ -415,8 +415,17 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       `ghcr.io/lunetka/lunetka`. Přechodně publikovat i na starou adresu
       a opravit odkazy v README, `docker-compose.yml` a
       `deploy/truenas-custom-app.yaml`
-- [ ] Doména: koupit `lunetka.com` (volné byly i .net, .io a .dev), ověřit
-      ochranné známky (ÚPV, EUIPO)
+- [x] Doména `lunetka.com` zaregistrovaná (19. 12. 2026, Webglobe), DNS
+      přepnuté na Endoru
+- [ ] Ověřit ochranné známky (ÚPV, EUIPO). Pozor: `lunetka.cz` patří někomu
+      jinému (registrovaná od února 2025)
+- [ ] **Web projektu `lunetka.com`** (`website/`, angličtina a čeština):
+      statická stránka bez sledování a bez načítání čehokoli z internetu,
+      screenshoty a animace toku z ukázkové sítě, instalace (Docker,
+      TrueNAS, ze zdrojového kódu, Mac „brzy“), bezpečnost a podpora.
+      Hotovo v repu; zbývá nahrát na Endoru (hosting zatím přiřazený
+      k `lunetka.cz`, čeká se na podporu) a doplnit odkazy na podporu
+      (GitHub Sponsors, Ko-fi, Bitcoin, Lightning)
 - [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
       subnet routerem, skupina Tailscale) se simulovanými živými daty
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci
