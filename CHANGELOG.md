@@ -83,7 +83,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 12:45: Location cards, MAC in the drawer, rename in place, review on the left (this commit)
+## 2026-12-19 12:55: Version 0.9.5 (this commit, tag `v0.9.5`)
+
+**What changed**
+- Version 0.9.5 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.5`.
+
+**What 0.9.5 contains since 0.9.4**
+- Demo mode: a fictional example network in the app ("Prohlédnout ukázku")
+  and as `LUNETKA_DEMO=1`; the README screenshot comes from it (`9cd8ee7`,
+  `d8ffb9e`, merged in `182996b`; the missing demo file in `c2c1cac`).
+- Settings → Devices as location cards with summaries, "Find devices here"
+  and search; the Locations tab moved into the cards. MAC address with the
+  vendor in the device detail (new optional `mac` in the config). Rename a
+  device right in the detail. The network review is a left side panel
+  (`cd6e3bc`).
+
+**Why**
+- The user asked to push and release after the location cards were merged.
+  A patch bump keeps the 0.9.x line, as for 0.9.3 and 0.9.4. The config only
+  gained an optional field, so older configs load unchanged.
+
+**Verified**
+- On the release tree: pytest 420 passed, `npm test` 129 passed, `check:i18n`
+  (12 locales), build OK.
+
+## 2026-12-19 12:45: Location cards, MAC in the drawer, rename in place, review on the left (`cd6e3bc`)
 
 Four UI changes the user asked for (in Czech) after looking at the flat
 device list of a network with 3 locations and ~20 devices.
