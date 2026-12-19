@@ -69,7 +69,9 @@
     "firmware": "Fastvare",
     "uptime": "Oppetid",
     "last_reboot": "Siste omstart",
-    "reboot_ran": "hadde gått i {duration}"
+    "reboot_ran": "hadde gått i {duration}",
+    "mac": "MAC-adresse",
+    "mac_private": "tilfeldig (privat) adresse"
   },
   "history": {
     "title": "Historikk",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatisk (neste ledige port)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (nå {name})",
-    "link_socket_hint": "Porten kabelen står i. En enhet som står der automatisk nå, flyttes til neste ledige port."
+    "link_socket_hint": "Porten kabelen står i. En enhet som står der automatisk nå, flyttes til neste ledige port.",
+    "mac": "MAC-adresse (valgfritt)",
+    "mac_hint": "Vises med produsent i enhetsdetaljene. Enhetssøket fyller den inn.",
+    "mac_invalid": "Dette er ikke en gyldig MAC-adresse (f.eks. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "Konfigurasjonen ble lagret et annet sted etter at du åpnet Innstillinger (for eksempel en enhet som fikk nytt navn på kartet). Lagrer du nå, erstattes disse endringene. Lagre likevel?"
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -766,5 +772,45 @@
     "banner_server": "Dette er et demonettverk: oppdiktede enheter med simulerte data. Ingenting kan endres her.",
     "wizard_hint": "Vil du se deg rundt først? Åpne et eksempelnettverk med simulerte sanntidsdata.",
     "settings_hint": "Viser et oppdiktet eksempelnettverk med simulerte data. Ditt eget kart, innstillinger og historikk forblir som de er."
+  },
+  "rename": {
+    "label": "Enhetsnavn",
+    "title": "Gi nytt navn",
+    "hint": "Enter lagrer · Esc avbryter",
+    "empty": "Navnet kan ikke være tomt.",
+    "too_long": "Høyst {max} tegn.",
+    "saving": "Lagrer…",
+    "saved": "Lagret",
+    "failed": "Navnet kunne ikke lagres.",
+    "login": "Logg inn på nytt for å gi nytt navn.",
+    "gone": "Denne enheten finnes ikke lenger i konfigurasjonen."
+  },
+  "sites": {
+    "search": "Søk etter enheter på navn, IP eller MAC",
+    "search_label": "Søk etter enheter",
+    "devices": "Enheter: {count}",
+    "online": "{count} tilkoblet",
+    "down": "{count} nede",
+    "unknown": "{count} ukjent",
+    "untracked": "{count} overvåkes ikke",
+    "health": "Enhetsstatus",
+    "find_here": "Finn enheter her",
+    "add_here": "Legg til enhet",
+    "settings": "Innstillinger for stedet",
+    "settings_of": "Innstillinger for {site}",
+    "internet": "Internett",
+    "network": "Nett",
+    "reach": "LuNetka",
+    "reach_local": "er her (lokalt nett)",
+    "reach_routed": "når det via en rute (VPN / Tailscale)",
+    "reach_unreachable": "ser ikke dette nettet",
+    "reach_tailnet": "via Tailscale",
+    "reach_away": "er ikke her nå",
+    "ports": "Porter",
+    "ports_value": "{used} av {total} i bruk",
+    "checked": "Siste sjekk",
+    "remove": "Fjern stedet",
+    "find_title": "Finn enheter i {site}",
+    "no_match": "Ingen enhet passer til «{query}»."
   }
 }

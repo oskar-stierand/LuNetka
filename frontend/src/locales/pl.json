@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "Działa od",
     "last_reboot": "Ostatni restart",
-    "reboot_ran": "wcześniej działało {duration}"
+    "reboot_ran": "wcześniej działało {duration}",
+    "mac": "Adres MAC",
+    "mac_private": "adres losowy (prywatny)"
   },
   "history": {
     "title": "Historia",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatycznie (następny wolny port)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (teraz {name})",
-    "link_socket_hint": "Port, do którego wpięty jest kabel. Urządzenie, które jest w nim teraz automatycznie, przejdzie na następny wolny port."
+    "link_socket_hint": "Port, do którego wpięty jest kabel. Urządzenie, które jest w nim teraz automatycznie, przejdzie na następny wolny port.",
+    "mac": "Adres MAC (opcjonalnie)",
+    "mac_hint": "Wyświetlany z producentem w szczegółach urządzenia. Wyszukiwanie urządzeń wypełnia go samo.",
+    "mac_invalid": "To nie jest prawidłowy adres MAC (np. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "Po otwarciu Ustawień konfigurację zapisano gdzie indziej (na przykład zmieniono nazwę urządzenia na mapie). Zapisanie teraz zastąpi te zmiany. Zapisać mimo to?"
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -766,5 +772,45 @@
     "banner_server": "To jest sieć demonstracyjna: zmyślone urządzenia z symulowanymi danymi. Niczego nie można tu zmienić.",
     "wizard_hint": "Chcesz się najpierw rozejrzeć? Otwórz przykładową sieć z symulowanymi danymi na żywo.",
     "settings_hint": "Pokazuje zmyśloną przykładową sieć z symulowanymi danymi. Twoja mapa, ustawienia i historia pozostają bez zmian."
+  },
+  "rename": {
+    "label": "Nazwa urządzenia",
+    "title": "Zmień nazwę",
+    "hint": "Enter zapisuje · Esc anuluje",
+    "empty": "Nazwa nie może być pusta.",
+    "too_long": "Najwyżej {max} znaków.",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano",
+    "failed": "Nie udało się zapisać nazwy.",
+    "login": "Zaloguj się ponownie, aby zmienić nazwę.",
+    "gone": "Tego urządzenia nie ma już w konfiguracji."
+  },
+  "sites": {
+    "search": "Szukaj urządzeń po nazwie, IP lub MAC",
+    "search_label": "Szukaj urządzeń",
+    "devices": "Urządzenia: {count}",
+    "online": "{count} online",
+    "down": "{count} niedostępne",
+    "unknown": "{count} nieznane",
+    "untracked": "{count} niemonitorowane",
+    "health": "Stan urządzeń",
+    "find_here": "Znajdź urządzenia tutaj",
+    "add_here": "Dodaj urządzenie",
+    "settings": "Ustawienia lokalizacji",
+    "settings_of": "Ustawienia: {site}",
+    "internet": "Internet",
+    "network": "Sieć",
+    "reach": "LuNetka",
+    "reach_local": "jest tutaj (sieć lokalna)",
+    "reach_routed": "dociera przez trasę (VPN / Tailscale)",
+    "reach_unreachable": "nie widzi tej sieci",
+    "reach_tailnet": "przez Tailscale",
+    "reach_away": "jest teraz poza nią",
+    "ports": "Porty",
+    "ports_value": "zajęte {used} z {total}",
+    "checked": "Ostatnie sprawdzenie",
+    "remove": "Usuń lokalizację",
+    "find_title": "Znajdź urządzenia: {site}",
+    "no_match": "Żadne urządzenie nie pasuje do „{query}”."
   }
 }

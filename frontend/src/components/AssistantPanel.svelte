@@ -10,11 +10,12 @@
   import { MODEL_NAMES, SUGGESTIONS, formatCost, renderMarkdown, toolLabel } from '../lib/assistant.js';
 
   /** open; node: the device in context (object) or null; nameOf(id); onclose;
-   *  onback: phone only, return to the device detail this was opened from;
+   *  onback: return to where this was opened from (phone: the device detail; the review's
+   *  "Explain with AI": the review), labelled backLabel;
    *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first;
    *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again) */
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
-    drawerOpen = false, prompt = null } = $props();
+    drawerOpen = false, prompt = null, backLabel = '' } = $props();
 
   const STORE = 'lunetka.assistant';
   const saved = (() => {
@@ -151,7 +152,7 @@
   {#if open}
     <div class="top">
       {#if onback}
-        <button class="back" type="button" onclick={onback}>← {node?.name || ''}</button>
+        <button class="back" type="button" onclick={onback}>← {backLabel || node?.name || ''}</button>
       {:else}
         <h2>✦ {t('assistant.title')}</h2>
       {/if}

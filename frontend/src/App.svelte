@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte';
-  import { api, setDemo } from './lib/api.js';
+  import { api, ApiError, setDemo } from './lib/api.js';
   import { demoFeatures, leaveRoute, readDemo, writeDemo } from './lib/demo.js';
   import { initLanguage, locale, t } from './lib/i18n.svelte.js';
   import Header from './components/Header.svelte';
@@ -17,6 +17,7 @@
   import SpeedTest from './components/SpeedTest.svelte';
   import AssistantPanel from './components/AssistantPanel.svelte';
   import ReviewPanel from './components/ReviewPanel.svelte';
+  import { renamed } from './lib/rename.js';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -31,13 +32,18 @@
   let selected = $state(null);
   let me = $state(null); // /api/speedtest/whoami: which device this browser is
   let speedOpen = $state(false);
-  // the AI panel (left): aiNode = device in context; aiBack = phone only, the device
-  // detail it was opened from (one panel at a time there, so the drawer was closed)
-  let aiOpen = $state(false);
+  // The left slot holds one panel at a time: the AI assistant or the network review
+  // (they replace each other, like tabs of one side panel). On a desktop it can be
+  // open together with the device drawer on the right; on a phone only one panel shows.
+  let left = $state(null); // null | 'assistant' | 'review'
+  const aiOpen = $derived(left === 'assistant');
+  const reviewOpen = $derived(left === 'review');
+  // aiNode = device in context; aiBack = phone only, the device detail it was opened
+  // from (the drawer was closed); aiFromReview = "Explain with AI" opened it: ← back to the review
   let aiNode = $state(null);
   let aiBack = $state(null);
+  let aiFromReview = $state(false);
   let aiPrompt = $state(null); // {text, n}: a question the panel sends at once (the review's "Explain with AI")
-  let reviewOpen = $state(false);
   // demo mode (lib/demo.js): demoFrom = where the in-app demo was opened ('wizard' | 'settings'),
   // kept for this tab; auth.demo = the whole server is a LUNETKA_DEMO demo
   const session = typeof sessionStorage === 'undefined' ? null : sessionStorage;
@@ -49,21 +55,54 @@
   function openAssistant(nodeId = null) {
     aiNode = nodeId;
     aiBack = null;
+    aiFromReview = false;
     if (phone() && selected) {
       aiBack = selected;
       selected = null;
     }
-    aiOpen = true;
+    left = 'assistant';
   }
 
   function explainReview() {
     aiPrompt = { text: t('review.ai_prompt'), n: Date.now() };
     openAssistant(null);
+    aiFromReview = true;
+  }
+
+  function toggleReview() {
+    if (left === 'review') return (left = null);
+    if (phone()) selected = null;
+    left = 'review';
+  }
+
+  function closeLeft() {
+    left = null;
+    aiBack = null;
+    aiFromReview = false;
   }
 
   function selectNode(id) {
-    if (phone()) aiOpen = false;
+    if (phone()) left = null;
     selected = id;
+  }
+
+  // rename from the drawer: the saved config (not a Settings draft: Settings is
+  // another screen) with one name changed, saved whole like Settings does
+  async function renameNode(id, name) {
+    let cfg;
+    try {
+      const res = await api.adminConfig();
+      cfg = res.state === 'error' ? null : renamed(res.config, id, name);
+    } catch (e) {
+      throw { key: e instanceof ApiError && e.status === 401 ? 'rename.login' : 'rename.failed' };
+    }
+    if (!cfg) throw { key: 'rename.gone' };
+    try {
+      await api.saveConfig(cfg);
+    } catch (e) {
+      throw { key: e instanceof ApiError && e.status === 401 ? 'rename.login' : 'rename.failed' };
+    }
+    await load();
   }
 
   const nodes = $derived(Object.fromEntries((data?.config?.nodes || []).map((n) => [n.id, n])));
@@ -124,8 +163,7 @@
     writeDemo(session, null);
     demoFrom = null;
     selected = null;
-    aiOpen = false;
-    reviewOpen = false;
+    left = null;
     status = {};
     go(leaveRoute(from));
     load();
@@ -208,11 +246,11 @@
 <Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
   {#if phase === 'ready' && screen === 'ready' && canAsk}
     <button class="hbtn" type="button" aria-expanded={aiOpen}
-      onclick={() => (aiOpen ? (aiOpen = false) : openAssistant(null))}>✦ {t('assistant.open')}</button>
+      onclick={() => (aiOpen ? closeLeft() : openAssistant(null))}>✦ {t('assistant.open')}</button>
   {/if}
   {#if phase === 'ready' && screen === 'ready' && can.review}
     <button class="hbtn" type="button" aria-expanded={reviewOpen}
-      onclick={() => (reviewOpen = !reviewOpen)}>◎ {t('review.open')}</button>
+      onclick={toggleReview}>◎ {t('review.open')}</button>
   {/if}
   {#if phase === 'ready' && screen === 'ready' && can.speedtest}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
@@ -266,10 +304,6 @@
       <SpeedTest {nameOf} ondone={loadStatus} />
     </div>
   {/if}
-  {#if reviewOpen && can.review}
-    <ReviewPanel {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
-      onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={() => (reviewOpen = false)} />
-  {/if}
   <Legend />
   <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
     canEdit={can.admin} onsite={(kind, id) => go(settingsLink(kind, id))}
@@ -282,11 +316,17 @@
     {nameOf} ondone={loadStatus}
     canEdit={can.admin} onedit={can.settings ? (id) => { selected = null; go(settingsLink('device', id)); } : null}
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
-    onask={canAsk ? openAssistant : null} />
+    onask={canAsk ? openAssistant : null} onrename={can.admin ? renameNode : null} />
+  {#if can.review}
+    <ReviewPanel open={reviewOpen} {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
+      drawerOpen={!!selected} onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={closeLeft} />
+  {/if}
   {#if canAsk}
     <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected} prompt={aiPrompt}
-      onclose={() => { aiOpen = false; aiBack = null; }} onclearnode={() => { aiNode = null; aiBack = null; }}
-      onback={aiBack ? () => { selected = aiBack; aiOpen = false; aiBack = null; } : null} />
+      onclose={closeLeft} onclearnode={() => { aiNode = null; aiBack = null; }}
+      onback={aiBack ? () => { selected = aiBack; closeLeft(); }
+        : aiFromReview ? () => { aiFromReview = false; left = 'review'; } : null}
+      backLabel={aiBack ? nodes[aiBack]?.name || '' : aiFromReview ? t('review.title') : ''} />
   {/if}
 {/if}
 

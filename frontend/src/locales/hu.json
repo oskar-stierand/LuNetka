@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "Üzemidő",
     "last_reboot": "Utolsó újraindulás",
-    "reboot_ran": "előtte {duration} futott"
+    "reboot_ran": "előtte {duration} futott",
+    "mac": "MAC-cím",
+    "mac_private": "véletlen (privát) cím"
   },
   "history": {
     "title": "Előzmények",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatikus (következő szabad port)",
     "link_socket_n": "{n}. port",
     "link_socket_now": "{n}. port (most: {name})",
-    "link_socket_hint": "A port, amelybe a kábel csatlakozik. Az az eszköz, amely most automatikusan ott van, a következő szabad portra kerül."
+    "link_socket_hint": "A port, amelybe a kábel csatlakozik. Az az eszköz, amely most automatikusan ott van, a következő szabad portra kerül.",
+    "mac": "MAC-cím (nem kötelező)",
+    "mac_hint": "Az eszköz részleteinél a gyártóval együtt jelenik meg. Az eszközkeresés kitölti.",
+    "mac_invalid": "Ez nem érvényes MAC-cím (pl. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "A beállítások megnyitása óta a konfigurációt máshol mentették (például egy eszközt átneveztek a térképen). A mentés felülírja ezeket a változásokat. Mégis mentsük?"
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -766,5 +772,45 @@
     "banner_server": "Ez egy bemutató hálózat: kitalált eszközök szimulált adatokkal. Itt semmi sem módosítható.",
     "wizard_hint": "Előbb körülnéznél? Nyiss meg egy példahálózatot élő, szimulált adatokkal.",
     "settings_hint": "Egy kitalált példahálózatot mutat szimulált adatokkal. A saját térképed, beállításaid és előzményeid változatlanok maradnak."
+  },
+  "rename": {
+    "label": "Eszköz neve",
+    "title": "Átnevezés",
+    "hint": "Enter: mentés · Esc: mégse",
+    "empty": "A név nem lehet üres.",
+    "too_long": "Legfeljebb {max} karakter.",
+    "saving": "Mentés…",
+    "saved": "Mentve",
+    "failed": "A nevet nem sikerült menteni.",
+    "login": "Az átnevezéshez jelentkezz be újra.",
+    "gone": "Ez az eszköz már nincs a konfigurációban."
+  },
+  "sites": {
+    "search": "Eszközök keresése név, IP vagy MAC alapján",
+    "search_label": "Eszközök keresése",
+    "devices": "Eszközök: {count}",
+    "online": "{count} online",
+    "down": "{count} nem elérhető",
+    "unknown": "{count} ismeretlen",
+    "untracked": "{count} nincs figyelve",
+    "health": "Eszközök állapota",
+    "find_here": "Eszközök keresése itt",
+    "add_here": "Eszköz hozzáadása",
+    "settings": "Helyszín beállításai",
+    "settings_of": "{site} beállításai",
+    "internet": "Internet",
+    "network": "Hálózat",
+    "reach": "LuNetka",
+    "reach_local": "itt van (helyi hálózat)",
+    "reach_routed": "útvonalon éri el (VPN / Tailscale)",
+    "reach_unreachable": "nem látja ezt a hálózatot",
+    "reach_tailnet": "Tailscale-en át",
+    "reach_away": "most nincs itt",
+    "ports": "Portok",
+    "ports_value": "{used} / {total} foglalt",
+    "checked": "Utolsó ellenőrzés",
+    "remove": "Helyszín eltávolítása",
+    "find_title": "Eszközök keresése itt: {site}",
+    "no_match": "Egy eszköz sem felel meg ennek: „{query}”."
   }
 }

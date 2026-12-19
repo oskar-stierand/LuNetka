@@ -3,14 +3,17 @@
   // (backend/review.py), grouped by severity. Each affected device opens its
   // detail drawer. "Explain with AI" (only with the assistant on) hands the
   // findings to the assistant, which explains them; the review itself needs no AI.
-  import { onMount } from 'svelte';
+  // A side panel on the LEFT, in the assistant's place (App keeps one of the two
+  // there): on a desktop next to the device drawer, on a phone full screen.
+  import { untrack } from 'svelte';
   import { api, ApiError } from '../lib/api.js';
   import { locale, t } from '../lib/i18n.svelte.js';
   import { findingDevices, findingKey, findingParams, groupFindings } from '../lib/review.js';
 
   /** nameOf(id); siteName(id); onselect(id): open the device drawer;
    *  onexplain: open the assistant with the review prompt, or null (no AI); onclose */
-  let { nameOf = (id) => id, siteName = (id) => id, onselect, onexplain = null, onclose } = $props();
+  let { open = false, nameOf = (id) => id, siteName = (id) => id, onselect, onexplain = null, onclose,
+    drawerOpen = false } = $props();
 
   let result = $state(null); // {checked_at, days, findings}
   let error = $state(null);
@@ -28,7 +31,20 @@
     }
   }
 
-  onMount(load);
+  // a fresh review every time the panel opens
+  $effect(() => {
+    if (open) untrack(load);
+  });
+
+  // Escape: the drawer (right) closes first when it is open, unless focus is in here
+  let panel = $state();
+  function onwindowkey(e) {
+    if (e.key !== 'Escape' || !open) return;
+    if (panel?.contains(document.activeElement) || !drawerOpen) {
+      e.stopImmediatePropagation();
+      onclose?.();
+    }
+  }
 
   const groups = $derived(groupFindings(result?.findings));
   const ctx = $derived({ nameOf, siteName, t, num: (n) => n.toLocaleString(locale()) });
@@ -36,14 +52,18 @@
   const ICON = { problem: '●', warning: '▲', info: 'ℹ' };
 </script>
 
-<section class="review" aria-labelledby="review-title">
+<svelte:window onkeydowncapture={onwindowkey} />
+
+<aside class="review" class:open aria-hidden={!open} aria-labelledby="review-title" bind:this={panel}>
+  {#if open}
   <div class="top">
-    <h3 id="review-title">{t('review.title')}</h3>
+    <h2 id="review-title">◎ {t('review.title')}</h2>
     <span class="spacer"></span>
     <button class="icon" type="button" onclick={load} disabled={loading} title={t('review.refresh')}
       aria-label={t('review.refresh')}>↻</button>
     <button class="close" type="button" onclick={onclose} aria-label={t('drawer.close')}>×</button>
   </div>
+  <div class="body">
   <p class="lead">{t('review.intro', { days: result?.days ?? 7 })}
     {#if checked}<span class="when">{t('review.checked', { time: checked })}</span>{/if}</p>
 
@@ -80,15 +100,21 @@
       </ul>
     {/each}
   {/if}
-</section>
+  </div>
+  {/if}
+</aside>
 
 <style>
+  /* the same side panel as the assistant (AssistantPanel.svelte), in its place on the left */
   .review {
-    position: relative; margin: 10px 28px 0; padding: 14px 18px 16px; max-width: 720px; background: var(--panel2);
-    border: 1px solid var(--line); border-radius: 10px;
+    position: fixed; top: 0; left: 0; height: 100%; width: min(380px, 100%); background: var(--panel2);
+    border-right: 1px solid var(--line); transform: translateX(-100%); transition: 0.22s; z-index: 50;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.4); visibility: hidden; display: flex; flex-direction: column;
   }
-  .top { display: flex; align-items: center; gap: 4px; }
-  h3 { font-size: 15px; margin: 0; }
+  .review.open { transform: translateX(0); visibility: visible; }
+  .top { display: flex; align-items: center; gap: 4px; padding: 14px 12px 0 20px; }
+  h2 { font-size: 16px; margin: 0; }
+  .body { flex: 1; overflow: auto; padding: 4px 20px 20px; }
   .spacer { flex: 1; }
   .icon, .close { border: 0; background: none; color: var(--muted); cursor: pointer; line-height: 1; padding: 4px 6px; }
   .icon { font-size: 17px; }
@@ -122,7 +148,9 @@
   .empty p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
   @media (max-width: 760px) {
-    .review { margin: 8px 10px 0; padding: 12px 12px 14px; }
-    .close { font-size: 26px; }
+    .review { width: 100%; border-right: 0; }
+    .top { padding: 10px 8px 0 16px; }
+    .body { padding: 4px 16px calc(16px + env(safe-area-inset-bottom)); }
+    .close { font-size: 28px; }
   }
 </style>

@@ -323,6 +323,29 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Později možná: další druhy portů (SFP, PoE), kabel mezi dvěma zařízeními
       z „Spoje navíc“ jako obsazený port.
 
+## Fáze 13: Lokality a detail zařízení ✅
+
+- [x] **Rozbor sítě jako boční panel vlevo**, na místě AI asistenta (jeden
+      levý panel: rozbor, nebo asistent; „Vysvětlit pomocí AI“ přepne na
+      asistenta a šipka zpět vrátí rozbor). Na počítači spolu s detailem
+      zařízení vpravo, na telefonu přes celou obrazovku, vždy jen jeden panel.
+- [x] **MAC adresa v detailu zařízení** s výrobcem (offline tabulka OUI):
+      volitelné pole `mac` v konfiguraci (vyplní ho hledání zařízení: ARP,
+      UniFi, TP-Link; nebo ručně ve formuláři), jinak z ARP cache při kontrole
+      (jen v paměti). Neznámá MAC = řádek se nezobrazí.
+- [x] **Přejmenování přímo v detailu** (jen přihlášený správce): klik na
+      název nebo tužku, Enter / opuštění pole uloží, Esc zruší, prázdný název
+      neprojde, stav ukládání / uloženo / chyba.
+- [x] **Nastavení → Zařízení jako karty lokalit:** počty zařízení podle stavu,
+      internet (poskytovatel, rychlost), síť, jak ji LuNetka vidí, porty,
+      poslední kontrola; „Najít zařízení zde“ s podsítí lokality, „Přidat
+      zařízení“, rozbalení na strom zařízení, hledání napříč lokalitami.
+      Název, umístění a smazání lokality jsou v kartě (⚙); záložka Lokality
+      zmizela.
+- [ ] Později: shrnutí karet i na mapě (třeba v záhlaví lokality).
+- [ ] Později: MAC adresa i pro zařízení přidaná průvodcem (teď jen z hledání
+      v Nastavení a z ARP).
+
 ## Fáze 9: Zveřejnění
 
 - [x] Nový název **LuNetka**, zdrobnělina původního názvu, který je hojně

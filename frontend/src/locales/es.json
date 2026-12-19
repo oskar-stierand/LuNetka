@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "En marcha desde hace",
     "last_reboot": "Último reinicio",
-    "reboot_ran": "llevaba {duration} en marcha"
+    "reboot_ran": "llevaba {duration} en marcha",
+    "mac": "Dirección MAC",
+    "mac_private": "dirección aleatoria (privada)"
   },
   "history": {
     "title": "Historial",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automático (siguiente puerto libre)",
     "link_socket_n": "Puerto {n}",
     "link_socket_now": "Puerto {n} (ahora {name})",
-    "link_socket_hint": "El puerto donde está enchufado el cable. Un dispositivo que esté ahí automáticamente pasa al siguiente puerto libre."
+    "link_socket_hint": "El puerto donde está enchufado el cable. Un dispositivo que esté ahí automáticamente pasa al siguiente puerto libre.",
+    "mac": "Dirección MAC (opcional)",
+    "mac_hint": "Se muestra con su fabricante en el detalle del dispositivo. La búsqueda de dispositivos la rellena.",
+    "mac_invalid": "No es una dirección MAC válida (p. ej. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "La configuración se guardó en otro lugar después de abrir Ajustes (por ejemplo, un dispositivo renombrado en el mapa). Guardar ahora reemplaza esos cambios. ¿Guardar de todos modos?"
   },
   "discover": {
     "find": "Buscar dispositivos en la red",
@@ -766,5 +772,45 @@
     "banner_server": "Esta es una red de demostración: dispositivos inventados con datos simulados. Aquí no se puede cambiar nada.",
     "wizard_hint": "¿Quiere echar un vistazo primero? Abra una red de ejemplo con datos simulados en directo.",
     "settings_hint": "Muestra una red de ejemplo inventada con datos simulados. Su mapa, su configuración y el historial se quedan como están."
+  },
+  "rename": {
+    "label": "Nombre del dispositivo",
+    "title": "Renombrar",
+    "hint": "Enter guarda · Esc cancela",
+    "empty": "El nombre no puede estar vacío.",
+    "too_long": "Como máximo {max} caracteres.",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "failed": "No se pudo guardar el nombre.",
+    "login": "Vuelve a iniciar sesión para renombrar.",
+    "gone": "Este dispositivo ya no está en la configuración."
+  },
+  "sites": {
+    "search": "Buscar dispositivos por nombre, IP o MAC",
+    "search_label": "Buscar dispositivos",
+    "devices": "Dispositivos: {count}",
+    "online": "{count} en línea",
+    "down": "{count} caídos",
+    "unknown": "{count} desconocidos",
+    "untracked": "{count} sin supervisar",
+    "health": "Estado de los dispositivos",
+    "find_here": "Buscar dispositivos aquí",
+    "add_here": "Añadir dispositivo",
+    "settings": "Ajustes de la ubicación",
+    "settings_of": "Ajustes de {site}",
+    "internet": "Internet",
+    "network": "Red",
+    "reach": "LuNetka",
+    "reach_local": "está aquí (red local)",
+    "reach_routed": "llega por una ruta (VPN / Tailscale)",
+    "reach_unreachable": "no ve esta red",
+    "reach_tailnet": "por Tailscale",
+    "reach_away": "ahora está fuera",
+    "ports": "Puertos",
+    "ports_value": "{used} de {total} ocupados",
+    "checked": "Última comprobación",
+    "remove": "Quitar ubicación",
+    "find_title": "Buscar dispositivos en {site}",
+    "no_match": "Ningún dispositivo coincide con «{query}»."
   }
 }

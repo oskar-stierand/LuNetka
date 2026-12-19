@@ -69,7 +69,9 @@
     "firmware": "固件",
     "uptime": "已运行",
     "last_reboot": "上次重启",
-    "reboot_ran": "此前已运行 {duration}"
+    "reboot_ran": "此前已运行 {duration}",
+    "mac": "MAC 地址",
+    "mac_private": "随机(私有)地址"
   },
   "history": {
     "title": "历史",
@@ -500,7 +502,11 @@
     "link_socket_auto": "自动（下一个空闲端口）",
     "link_socket_n": "端口 {n}",
     "link_socket_now": "端口 {n}（当前 {name}）",
-    "link_socket_hint": "网线插入的端口。当前自动分配在该端口的设备会移到下一个空闲端口。"
+    "link_socket_hint": "网线插入的端口。当前自动分配在该端口的设备会移到下一个空闲端口。",
+    "mac": "MAC 地址(可选)",
+    "mac_hint": "与厂商一起显示在设备详情中。设备搜索会自动填写。",
+    "mac_invalid": "这不是有效的 MAC 地址(例如 AA:BB:CC:DD:EE:FF)。",
+    "changed_elsewhere": "打开设置后,配置已在别处保存(例如在地图上重命名了设备)。现在保存会覆盖这些更改。仍要保存吗?"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -766,5 +772,45 @@
     "banner_server": "这是一个演示网络：虚构的设备和模拟数据。此处无法进行任何更改。",
     "wizard_hint": "想先看看吗？打开一个带有实时模拟数据的示例网络。",
     "settings_hint": "显示一个带有模拟数据的虚构示例网络。您自己的地图、设置和历史记录保持不变。"
+  },
+  "rename": {
+    "label": "设备名称",
+    "title": "重命名",
+    "hint": "Enter 保存 · Esc 取消",
+    "empty": "名称不能为空。",
+    "too_long": "最多 {max} 个字符。",
+    "saving": "正在保存…",
+    "saved": "已保存",
+    "failed": "无法保存名称。",
+    "login": "请重新登录后再重命名。",
+    "gone": "该设备已不在配置中。"
+  },
+  "sites": {
+    "search": "按名称、IP 或 MAC 搜索设备",
+    "search_label": "搜索设备",
+    "devices": "设备:{count}",
+    "online": "{count} 在线",
+    "down": "{count} 离线",
+    "unknown": "{count} 未知",
+    "untracked": "{count} 未监控",
+    "health": "设备状态",
+    "find_here": "在此查找设备",
+    "add_here": "添加设备",
+    "settings": "位置设置",
+    "settings_of": "{site} 的设置",
+    "internet": "互联网",
+    "network": "网络",
+    "reach": "LuNetka",
+    "reach_local": "就在这里(本地网络)",
+    "reach_routed": "经路由到达(VPN / Tailscale)",
+    "reach_unreachable": "看不到此网络",
+    "reach_tailnet": "经 Tailscale",
+    "reach_away": "目前不在此处",
+    "ports": "端口",
+    "ports_value": "已用 {used} / {total}",
+    "checked": "上次检查",
+    "remove": "删除位置",
+    "find_title": "在 {site} 中查找设备",
+    "no_match": "没有设备匹配“{query}”。"
   }
 }

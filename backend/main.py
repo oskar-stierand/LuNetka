@@ -66,7 +66,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, metrics, discovery, linkspeed, pollers, portscan, presence, reboots, review, tailnet
+from . import alerts, assistant, metrics, discovery, linkspeed, macs, pollers, portscan, presence, reboots, review, tailnet
 from .demo import DemoRuntime
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
@@ -124,6 +124,8 @@ class Runtime:
         self.reboots = reboots.RebootWatch()   # `unifi` checks: uptime that dropped
         self.linkspeed = linkspeed.LinkSpeed(store.data_dir, enabled=linkspeed_enabled)
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
+        self.macs = macs.MacCache()           # MACs seen in this machine's ARP cache (memory only)
+        self.read_arp = discovery.read_arp_cache
         self._wake: asyncio.Event | None = None
 
     def reload(self) -> None:
@@ -152,6 +154,12 @@ class Runtime:
                 status[node_id]["tailscale"] = vpn
         # a laptop away from home: this machine, Tailscale fallback, sites it is not in
         await presence.apply(cfg, status, await presence.local_networks())
+        # hardware addresses: the config's, else what the ARP cache saw after the pings
+        try:
+            self.macs.update(cfg, await self.read_arp())
+        except Exception:  # never let the ARP cache break a cycle
+            log.debug("ARP cache not readable", exc_info=True)
+        macs.attach(cfg, status, self.macs)
         # link speeds: background work is only started here, never awaited
         await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)

@@ -69,7 +69,9 @@
     "firmware": "Laiteohjelmisto",
     "uptime": "Käynnissä",
     "last_reboot": "Viimeisin uudelleenkäynnistys",
-    "reboot_ran": "oli ollut käynnissä {duration}"
+    "reboot_ran": "oli ollut käynnissä {duration}",
+    "mac": "MAC-osoite",
+    "mac_private": "satunnainen (yksityinen) osoite"
   },
   "history": {
     "title": "Historia",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automaattinen (seuraava vapaa portti)",
     "link_socket_n": "Portti {n}",
     "link_socket_now": "Portti {n} (nyt {name})",
-    "link_socket_hint": "Portti, johon kaapeli on kytketty. Laite, joka on siinä nyt automaattisesti, siirtyy seuraavaan vapaaseen porttiin."
+    "link_socket_hint": "Portti, johon kaapeli on kytketty. Laite, joka on siinä nyt automaattisesti, siirtyy seuraavaan vapaaseen porttiin.",
+    "mac": "MAC-osoite (valinnainen)",
+    "mac_hint": "Näytetään valmistajan kanssa laitteen tiedoissa. Laitehaku täyttää sen.",
+    "mac_invalid": "Tämä ei ole kelvollinen MAC-osoite (esim. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "Asetukset on tallennettu muualla sen jälkeen, kun avasit Asetukset (esimerkiksi laite nimettiin uudelleen kartalla). Tallentaminen nyt korvaa nämä muutokset. Tallennetaanko silti?"
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -766,5 +772,45 @@
     "banner_server": "Tämä on esittelyverkko: keksittyjä laitteita simuloiduilla tiedoilla. Täällä ei voi muuttaa mitään.",
     "wizard_hint": "Haluatko ensin katsella ympärillesi? Avaa esimerkkiverkko, jossa on simuloitua reaaliaikaista dataa.",
     "settings_hint": "Näyttää keksityn esimerkkiverkon simuloiduilla tiedoilla. Oma karttasi, asetuksesi ja historiasi pysyvät ennallaan."
+  },
+  "rename": {
+    "label": "Laitteen nimi",
+    "title": "Nimeä uudelleen",
+    "hint": "Enter tallentaa · Esc peruu",
+    "empty": "Nimi ei voi olla tyhjä.",
+    "too_long": "Enintään {max} merkkiä.",
+    "saving": "Tallennetaan…",
+    "saved": "Tallennettu",
+    "failed": "Nimeä ei voitu tallentaa.",
+    "login": "Kirjaudu uudelleen nimetäksesi laitteen.",
+    "gone": "Tätä laitetta ei ole enää asetuksissa."
+  },
+  "sites": {
+    "search": "Hae laitteita nimellä, IP:llä tai MAC:lla",
+    "search_label": "Hae laitteita",
+    "devices": "Laitteita: {count}",
+    "online": "{count} verkossa",
+    "down": "{count} alhaalla",
+    "unknown": "{count} tuntematon",
+    "untracked": "{count} ei valvota",
+    "health": "Laitteiden tila",
+    "find_here": "Etsi laitteita täältä",
+    "add_here": "Lisää laite",
+    "settings": "Sijainnin asetukset",
+    "settings_of": "Asetukset: {site}",
+    "internet": "Internet",
+    "network": "Verkko",
+    "reach": "LuNetka",
+    "reach_local": "on täällä (paikallisverkko)",
+    "reach_routed": "tavoittaa reitin kautta (VPN / Tailscale)",
+    "reach_unreachable": "ei näe tätä verkkoa",
+    "reach_tailnet": "Tailscalen kautta",
+    "reach_away": "ei ole nyt täällä",
+    "ports": "Portit",
+    "ports_value": "{used}/{total} käytössä",
+    "checked": "Viimeisin tarkistus",
+    "remove": "Poista sijainti",
+    "find_title": "Etsi laitteita: {site}",
+    "no_match": "Mikään laite ei vastaa hakua ”{query}”."
   }
 }

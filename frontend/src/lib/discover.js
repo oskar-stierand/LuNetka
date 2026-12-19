@@ -55,6 +55,8 @@ export function lanNodes(found, parent, takenIds) {
       id: uniqueId(f.name || f.ip, taken, 'device'), type: f.type || 'other', name: f.name || f.ip,
       parent, link: { kind: linkForFound(f) }, address: f.ip,
     };
+    // a random Wi-Fi address changes, so only a real hardware address is kept
+    if (f.mac && !f.private_mac) node.mac = f.mac;
     const monitor = checkFor(f);
     if (monitor) node.monitor = monitor;
     if (HUB_TYPES.has(node.type)) node.hub = true;
@@ -96,6 +98,7 @@ export function scanSiteNodes(found, siteId, takenIds, labels, gateway = '') {
     id: uniqueId(`${siteId}-router`, taken), type: 'router', name: router?.name || labels.router,
     parent: net.id, link: { kind: 'internet' }, hub: true,
     ...(router ? { address: router.ip, monitor: { type: 'ping' } } : {}),
+    ...(router?.mac && !router.private_mac ? { mac: router.mac } : {}),
   };
   const rest = found.filter((f) => f !== router);
   return [net, r, ...lanNodes(rest, r.id, taken)];

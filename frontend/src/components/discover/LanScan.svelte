@@ -14,8 +14,9 @@
   // new device when the scan is done (the wizard's "find devices" path);
   // addLabel: i18n key of the add button
   // onscanned(results): every device found, when a search finishes
+  // prefer: the subnet to fill in first (the location being searched), before the suggestions
   let { seeds = [], gateway = '', known = new Set(), onadd, onscanned, autostart = false, preselect = false,
-    addLabel = 'discover.add_selected' } = $props();
+    addLabel = 'discover.add_selected', prefer = '' } = $props();
 
   let suggestions = $state([]);
   let containerNetwork = $state(false);
@@ -53,9 +54,11 @@
       const res = await api.subnets(seeds);
       suggestions = res.subnets;
       containerNetwork = res.container_network;
+      if (!subnet && prefer) subnet = prefer;
       if (!subnet && suggestions.length) subnet = suggestions[0].subnet;
     } catch {
       /* suggestions are optional */
+      if (!subnet && prefer) subnet = prefer;
     }
     if (autostart && subnet.trim() && !containerNetwork) {
       await checkReach(subnet);

@@ -1,6 +1,7 @@
 // Helpers for the settings editor (pure functions; tested with `npm test`).
 
 import { cleanPorts, cleanSocket } from './sockets.js';
+import { cleanMacInput } from './mac.js';
 
 export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas', 'unifi'];
 // checks that talk to an address: their target, else the device's address (schema.TARGET_MONITORS)
@@ -71,6 +72,8 @@ export function cleanNode(n) {
     out.site = n.site;
   }
   for (const k of ['address', 'meta', 'tailscale']) if (n[k]?.trim?.()) out[k] = n[k].trim();
+  const mac = cleanMacInput(n.mac);
+  if (mac) out.mac = mac; // an invalid one is blocked in the form (macProblem)
   if (n.hub) out.hub = true;
   // SNMP / iperf3 need an address to talk to
   if (n.snmp && out.address) out.snmp = true;

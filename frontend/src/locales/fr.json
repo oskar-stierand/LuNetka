@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "En marche depuis",
     "last_reboot": "Dernier redémarrage",
-    "reboot_ran": "tournait depuis {duration}"
+    "reboot_ran": "tournait depuis {duration}",
+    "mac": "Adresse MAC",
+    "mac_private": "adresse aléatoire (privée)"
   },
   "history": {
     "title": "Historique",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatique (prochain port libre)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (actuellement {name})",
-    "link_socket_hint": "Le port où le câble est branché. Un appareil qui s’y trouve automatiquement passe au prochain port libre."
+    "link_socket_hint": "Le port où le câble est branché. Un appareil qui s’y trouve automatiquement passe au prochain port libre.",
+    "mac": "Adresse MAC (facultatif)",
+    "mac_hint": "Affichée avec son fabricant dans le détail de l’appareil. La recherche d’appareils la remplit.",
+    "mac_invalid": "Ce n’est pas une adresse MAC valide (p. ex. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "La configuration a été enregistrée ailleurs depuis l’ouverture des Réglages (par exemple un appareil renommé sur la carte). Enregistrer maintenant remplace ces changements. Enregistrer quand même ?"
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -766,5 +772,45 @@
     "banner_server": "Ceci est un réseau de démonstration : des appareils fictifs avec des données simulées. Rien ne peut être modifié ici.",
     "wizard_hint": "Envie de jeter un œil d’abord ? Ouvrez un réseau d’exemple avec des données simulées en direct.",
     "settings_hint": "Affiche un réseau d’exemple fictif avec des données simulées. Votre carte, vos réglages et l’historique restent tels quels."
+  },
+  "rename": {
+    "label": "Nom de l’appareil",
+    "title": "Renommer",
+    "hint": "Entrée enregistre · Échap annule",
+    "empty": "Le nom ne peut pas être vide.",
+    "too_long": "{max} caractères au plus.",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Impossible d’enregistrer le nom.",
+    "login": "Reconnectez-vous pour renommer.",
+    "gone": "Cet appareil n’est plus dans la configuration."
+  },
+  "sites": {
+    "search": "Chercher un appareil par nom, IP ou MAC",
+    "search_label": "Chercher des appareils",
+    "devices": "Appareils : {count}",
+    "online": "{count} en ligne",
+    "down": "{count} hors ligne",
+    "unknown": "{count} inconnus",
+    "untracked": "{count} non surveillés",
+    "health": "État des appareils",
+    "find_here": "Trouver des appareils ici",
+    "add_here": "Ajouter un appareil",
+    "settings": "Réglages du site",
+    "settings_of": "Réglages de {site}",
+    "internet": "Internet",
+    "network": "Réseau",
+    "reach": "LuNetka",
+    "reach_local": "est ici (réseau local)",
+    "reach_routed": "l’atteint par une route (VPN / Tailscale)",
+    "reach_unreachable": "ne voit pas ce réseau",
+    "reach_tailnet": "via Tailscale",
+    "reach_away": "n’est pas ici en ce moment",
+    "ports": "Ports",
+    "ports_value": "{used} sur {total} occupés",
+    "checked": "Dernière vérification",
+    "remove": "Retirer le site",
+    "find_title": "Trouver des appareils dans {site}",
+    "no_match": "Aucun appareil ne correspond à « {query} »."
   }
 }

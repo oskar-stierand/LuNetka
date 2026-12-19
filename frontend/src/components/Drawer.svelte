@@ -5,16 +5,77 @@
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
   import UnifiInfo from './UnifiInfo.svelte';
+  import { macRow } from '../lib/mac.js';
+  import { checkName, MAX_NAME } from '../lib/rename.js';
 
   // parent: the node this one is plugged into; mine: this browser is this device
   // (the speed test is offered here); nameOf/ondone: see SpeedTest.svelte
   // ports: the device's port plan (lib/sockets.js), null without a port count
   // socket: the LAN port of the parent this device's cable is in (null = none / unknown)
   let { node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
-    onclose, onedit, onmonitor = null, canEdit = false, onask = null } = $props();
+    onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null } = $props();
 
   function onkeydown(e) {
-    if (e.key === 'Escape' && node) onclose?.();
+    if (e.key === 'Escape' && node && !renaming) onclose?.();
+  }
+
+  const mac = $derived(node ? macRow(node, status) : null);
+
+  // ---- rename in place (admin only: onrename(id, name) saves the config and resolves when done)
+  let renaming = $state(false);
+  let nameInput = $state('');
+  let renameState = $state(null); // null | saving | saved | error
+  let renameError = $state('');
+  let field = $state();
+  let shownFor = null;
+  $effect(() => { // another device: leave the editor
+    if (node?.id !== shownFor) {
+      shownFor = node?.id;
+      renaming = false;
+      renameState = null;
+      renameError = '';
+    }
+  });
+
+  function startRename() {
+    if (!onrename || renameState === 'saving') return;
+    nameInput = node.name;
+    renameError = '';
+    renameState = null;
+    renaming = true;
+    setTimeout(() => { field?.focus(); field?.select(); });
+  }
+
+  async function commitRename() {
+    if (!renaming) return;
+    const check = checkName(nameInput, node.name);
+    if (!check.ok) {
+      renameError = t(check.error, { max: MAX_NAME });
+      field?.focus();
+      return;
+    }
+    renaming = false;
+    renameError = '';
+    if (check.same) return;
+    renameState = 'saving';
+    try {
+      await onrename(node.id, check.name);
+      renameState = 'saved';
+      setTimeout(() => { if (renameState === 'saved') renameState = null; }, 2000);
+    } catch (e) {
+      renameState = 'error';
+      renameError = t(e?.key || 'rename.failed'); // App throws {key}: an i18n key
+    }
+  }
+
+  function cancelRename() {
+    renaming = false;
+    renameError = '';
+  }
+
+  function renameKey(e) {
+    if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelRename(); }
   }
 </script>
 
@@ -23,7 +84,30 @@
 <aside class="drawer" class:open={!!node} aria-hidden={!node}>
   {#if node}
     <button class="close" type="button" onclick={onclose} aria-label={t('drawer.close')}>×</button>
-    <h2>{node.name}</h2>
+    {#if renaming}
+      <div class="rename">
+        <label class="sr-only" for="rename-{node.id}">{t('rename.label')}</label>
+        <input id="rename-{node.id}" class="name-input" bind:this={field} bind:value={nameInput} maxlength={MAX_NAME + 20}
+          onkeydown={renameKey} onblur={commitRename} autocomplete="off" spellcheck="false"
+          aria-invalid={!!renameError} aria-describedby="rename-hint-{node.id}" />
+        <div class="rename-hint" id="rename-hint-{node.id}">{renameError || t('rename.hint')}</div>
+      </div>
+    {:else if onrename}
+      <h2 class="editable">
+        <button class="name-btn" type="button" onclick={startRename} title={t('rename.title')}>
+          <span>{node.name}</span><span class="pencil" aria-hidden="true">✎</span>
+          <span class="sr-only">{t('rename.title')}</span>
+        </button>
+        {#if renameState}
+          <span class="rename-state {renameState}" role="status">
+            {renameState === 'saving' ? t('rename.saving') : renameState === 'saved' ? `✓ ${t('rename.saved')}` : ''}</span>
+        {/if}
+      </h2>
+      {#if renameState === 'error'}<div class="rename-error" role="alert">{renameError}</div>{/if}
+    {:else}
+      <h2>{node.name}</h2>
+    {/if}
+
     {#if node.meta}<div class="dsub">{node.meta}</div>{/if}
     <div class="row">
       <span class="k">{t('drawer.status')}</span>
@@ -45,6 +129,11 @@
     {/if}
     {#if node.address}
       <div class="row"><span class="k">{t('drawer.address')}</span><span class="v mono">{node.address}</span></div>
+    {/if}
+    {#if mac}
+      <div class="row"><span class="k">{t('drawer.mac')}</span>
+        <span class="v"><span class="mono">{mac.mac}</span>
+          {#if mac.vendor || mac.private}<span class="vendor">{mac.vendor || t('drawer.mac_private')}</span>{/if}</span></div>
     {/if}
     {#if socket && parent}
       <div class="row"><span class="k">{t('drawer.socket')}</span>
@@ -97,6 +186,31 @@
   .close { position: absolute; top: 10px; right: 12px; cursor: pointer; color: var(--muted); font-size: 22px; border: 0; background: none; }
   .close:hover { color: var(--text); }
   h2 { font-size: 16px; margin: 0 36px 2px 0; }
+  /* the name, editable in place (admin): a quiet pencil on hover, always shown on touch */
+  .name-btn {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 6px; margin: -2px -6px;
+    border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit;
+    text-align: left; cursor: text; overflow-wrap: anywhere;
+  }
+  .name-btn:hover { border-color: var(--line); }
+  .name-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pencil { color: var(--muted); font-size: 13px; font-weight: 400; opacity: 0; transition: opacity 0.15s; }
+  .name-btn:hover .pencil, .name-btn:focus-visible .pencil { opacity: 1; }
+  @media (hover: none) { .pencil { opacity: 1; } }
+  .rename { margin: -3px 36px 2px -6px; }
+  .name-input {
+    width: 100%; font: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg);
+    border: 1px solid var(--accent); border-radius: 6px; padding: 2px 6px;
+  }
+  .name-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .name-input[aria-invalid='true'] { border-color: var(--red); outline-color: var(--red); }
+  .rename-hint { color: var(--muted); font-size: 11px; margin: 4px 0 0 6px; }
+  .name-input[aria-invalid='true'] + .rename-hint { color: var(--red); }
+  .rename-state { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+  .rename-state.saved { color: var(--green); }
+  .rename-error { color: var(--red); font-size: 11.5px; margin: 2px 0 4px; }
+  .vendor { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .dsub { color: var(--muted); font-size: 12px; margin-bottom: 16px; }
   .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
   .k { color: var(--muted); }

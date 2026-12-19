@@ -3,6 +3,7 @@
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, socketChoices } from '../../lib/sockets.js';
   import { cleanMonitor, defaultParent, descendants, monitorProblem, siteOf } from '../../lib/editing.js';
+  import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
 
@@ -10,7 +11,7 @@
   let { node = $bindable(), nodes, sites, onapply, oncancel, ondelete } = $props();
 
   // a check that cannot work yet (HA without entity, HTTP without URL) blocks "Done"
-  const problem = $derived(monitorProblem(node.monitor));
+  const problem = $derived(cleanMacInput(node.mac) === null ? 'settings.mac_invalid' : monitorProblem(node.monitor));
   let tried = $state(false);
   function done() {
     tried = true;
@@ -119,6 +120,10 @@
     </div>
     <p class="hint ports-hint">{t('settings.ports_hint')}</p>
   {/if}
+  <label class="field"><span>{t('settings.mac')}</span>
+    <input class="input mono" bind:value={node.mac} placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off" spellcheck="false"
+      aria-invalid={tried && cleanMacInput(node.mac) === null} />
+    <small>{t('settings.mac_hint')}</small></label>
   <label class="field"><span>{t('settings.tailscale')}</span>
     <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
     <small>{t('settings.tailscale_hint')}</small></label>
@@ -161,6 +166,7 @@
 
 <style>
   .form { border-color: var(--accent); }
+  .mono { font-family: ui-monospace, Menlo, monospace; }
   .opt { margin-top: 10px; }
   .ports-hint { margin: -4px 0 10px; }
   .opt .hint { margin: 2px 0 0 24px; }

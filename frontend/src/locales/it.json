@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "In funzione da",
     "last_reboot": "Ultimo riavvio",
-    "reboot_ran": "era in funzione da {duration}"
+    "reboot_ran": "era in funzione da {duration}",
+    "mac": "Indirizzo MAC",
+    "mac_private": "indirizzo casuale (privato)"
   },
   "history": {
     "title": "Cronologia",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatica (prossima porta libera)",
     "link_socket_n": "Porta {n}",
     "link_socket_now": "Porta {n} (ora {name})",
-    "link_socket_hint": "La porta in cui è inserito il cavo. Un dispositivo che ora vi si trova automaticamente passa alla prossima porta libera."
+    "link_socket_hint": "La porta in cui è inserito il cavo. Un dispositivo che ora vi si trova automaticamente passa alla prossima porta libera.",
+    "mac": "Indirizzo MAC (facoltativo)",
+    "mac_hint": "Mostrato con il produttore nel dettaglio del dispositivo. La ricerca dispositivi lo compila.",
+    "mac_invalid": "Non è un indirizzo MAC valido (es. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "La configurazione è stata salvata altrove dopo l’apertura delle Impostazioni (ad esempio un dispositivo rinominato sulla mappa). Salvare ora sostituisce quelle modifiche. Salvare comunque?"
   },
   "discover": {
     "find": "Trova dispositivi nella rete",
@@ -766,5 +772,45 @@
     "banner_server": "Questa è una rete demo: dispositivi inventati con dati simulati. Qui non si può modificare nulla.",
     "wizard_hint": "Vuoi dare prima un’occhiata? Apri una rete di esempio con dati simulati in tempo reale.",
     "settings_hint": "Mostra una rete di esempio inventata con dati simulati. La tua mappa, le impostazioni e lo storico restano come sono."
+  },
+  "rename": {
+    "label": "Nome del dispositivo",
+    "title": "Rinomina",
+    "hint": "Invio salva · Esc annulla",
+    "empty": "Il nome non può essere vuoto.",
+    "too_long": "Al massimo {max} caratteri.",
+    "saving": "Salvataggio…",
+    "saved": "Salvato",
+    "failed": "Impossibile salvare il nome.",
+    "login": "Accedi di nuovo per rinominare.",
+    "gone": "Questo dispositivo non è più nella configurazione."
+  },
+  "sites": {
+    "search": "Cerca dispositivi per nome, IP o MAC",
+    "search_label": "Cerca dispositivi",
+    "devices": "Dispositivi: {count}",
+    "online": "{count} online",
+    "down": "{count} non raggiungibili",
+    "unknown": "{count} sconosciuti",
+    "untracked": "{count} non monitorati",
+    "health": "Stato dei dispositivi",
+    "find_here": "Trova dispositivi qui",
+    "add_here": "Aggiungi dispositivo",
+    "settings": "Impostazioni della sede",
+    "settings_of": "Impostazioni di {site}",
+    "internet": "Internet",
+    "network": "Rete",
+    "reach": "LuNetka",
+    "reach_local": "è qui (rete locale)",
+    "reach_routed": "la raggiunge tramite un percorso (VPN / Tailscale)",
+    "reach_unreachable": "non vede questa rete",
+    "reach_tailnet": "tramite Tailscale",
+    "reach_away": "ora è fuori sede",
+    "ports": "Porte",
+    "ports_value": "{used} di {total} occupate",
+    "checked": "Ultimo controllo",
+    "remove": "Rimuovi sede",
+    "find_title": "Trova dispositivi in {site}",
+    "no_match": "Nessun dispositivo corrisponde a «{query}»."
   }
 }

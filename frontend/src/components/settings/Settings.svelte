@@ -1,5 +1,6 @@
 <script>
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { api, ApiError } from '../../lib/api.js';
   import { LANGUAGES, t } from '../../lib/i18n.svelte.js';
   import { issueText } from '../../lib/status.js';
@@ -14,11 +15,15 @@
   import AlertsForm from './AlertsForm.svelte';
   import { cleanAlerts, withDefaults } from '../../lib/alerts.js';
   import { applyMatch, matchKey, matchText, needsAction } from '../../lib/tailnet.js';
+  import { matchNode, siteReach, siteSummary, siteTree } from '../../lib/sites.js';
+  import SiteCard from './SiteCard.svelte';
 
   // prefill: a check to put into the opened device's form (from the port scan; not saved until the user saves)
   let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout, ondemo = null } = $props();
 
-  const TABS = ['devices', 'sites', 'links', 'general', 'integrations', 'alerts', 'security'];
+  // Locations are managed on their cards in the Devices tab (name, map position, delete):
+  // a location is mostly its devices, so one place for both.
+  const TABS = ['devices', 'links', 'general', 'integrations', 'alerts', 'security'];
   let tab = $state('devices');
   let draft = $state(null);
   let dirty = $state(false);
@@ -32,6 +37,7 @@
   let editingId = $state(null); // null = new device
 
   let finding = $state(false);
+  let loadedJson = ''; // the saved config this draft started from (see save)
 
   // backup / import
   let importCheck = $state(null); // {text, summary} | {issues}
@@ -59,7 +65,10 @@
       draft = res.config || { version: 2, title: '', language: 'en', refresh_seconds: 30, sites: [], nodes: [], links: [] };
       draft.links ||= [];
       draft.alerts = withDefaults(draft.alerts);
+      if (draft.sites.length === 1) openCards.add(draft.sites[0].id);
+      loadedJson = JSON.stringify(res.config);
       openRequested();
+      loadStatus();
       loadMatches();
       stored = await api.secrets();
       secrets.home_assistant.url = stored.home_assistant.url || '';
@@ -81,6 +90,7 @@
       const n = draft.nodes.find((x) => x.id === id);
       if (!n) return;
       tab = 'devices';
+      openCards.add(siteOf(draft.nodes, n.id));
       edit(n);
       if (prefill) {
         editing.monitor = { ...newMonitor(prefill.type), ...prefill };
@@ -90,29 +100,73 @@
       document.querySelector('.box.form')?.scrollIntoView({ block: 'center' });
     } else if (kind === 'add' && site) {
       tab = 'devices';
+      openCards.add(site.id);
       addDevice(site.id);
       await tick();
       document.querySelector('.box.form')?.scrollIntoView({ block: 'center' });
       document.querySelector('.box.form input')?.focus();
     } else if (kind === 'find' && site) {
-      tab = 'devices';
-      findSite = site.id;
-      finding = true;
+      findIn(site.id);
     } else if (kind === 'site' && site) {
-      tab = 'sites';
-      await tick();
-      const el = document.querySelector(`[data-site="${CSS.escape(site.id)}"]`);
-      el?.scrollIntoView({ block: 'center' });
-      el?.focus();
-      el?.select();
+      siteSettings(site.id, true);
     } else if (kind === 'newsite') {
-      tab = 'sites';
       addSite();
-      await tick();
-      const els = document.querySelectorAll('[data-site]');
-      els[els.length - 1]?.focus();
-      els[els.length - 1]?.select();
     }
+  }
+
+  // ------------------------------------------------------------ location cards
+  const openCards = new SvelteSet(); // ids of opened cards
+  let settingsOf = $state(null); // the card whose location settings are shown
+  let query = $state('');
+  let status = $state({});
+  let reachOf = $state({}); // subnet → local | routed | unreachable | unknown
+  let statusTimer = null;
+
+  async function loadStatus() {
+    try {
+      status = await api.status();
+    } catch { /* the cards just say less */ }
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(loadStatus, 30000);
+  }
+  onDestroy(() => clearTimeout(statusTimer));
+
+  const genericInternet = $derived([t('wizard.defaults.internet'), 'Internet']);
+  const summaries = $derived(draft ? Object.fromEntries(draft.sites.map((s) =>
+    [s.id, siteSummary(s.id, $state.snapshot(draft.nodes), status, genericInternet)])) : {});
+  // can LuNetka's host see each location's networks? asked once per subnet
+  $effect(() => {
+    for (const sum of Object.values(summaries)) {
+      for (const net of sum.subnets) {
+        if (net in untrack(() => reachOf)) continue;
+        reachOf[net] = null;
+        api.reach(net).then((r) => (reachOf[net] = r.reach)).catch(() => {});
+      }
+    }
+  });
+  const searching = $derived(!!query.trim());
+  const rowsOf = (siteId) => siteTree(draft.nodes, siteId).filter((r) => matchNode(r.node, query));
+  const cardOpen = (id) => searching || openCards.has(id) || (!!editing && editingId === null && newSiteId === id)
+    || (finding && findSite === id) || settingsOf === id;
+
+  function toggleCard(id) {
+    if (cardOpen(id)) {
+      openCards.delete(id);
+      if (settingsOf === id) settingsOf = null;
+      if (finding && findSite === id) finding = false;
+      if (editing && editingId === null && newSiteId === id) editing = null;
+    } else openCards.add(id);
+  }
+
+  async function siteSettings(id, focus = false) {
+    tab = 'devices';
+    settingsOf = settingsOf === id && !focus ? null : id;
+    openCards.add(id);
+    if (!settingsOf) return;
+    await tick();
+    const el = document.querySelector(`[data-site="${CSS.escape(id)}"]`);
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (focus) { el?.focus(); el?.select(); }
   }
 
   // ------------------------------------------------------------ Tailscale layer suggestions
@@ -152,7 +206,7 @@
     if (monitor?.down_states) monitor.down_states = monitor.down_states.join(', ');
     return {
       ...structuredClone($state.snapshot(n)),
-      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '',
+      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '', mac: n.mac || '',
       link: { kind: n.link?.kind || 'cable', label: n.link?.label || '', port: n.link?.port || '', socket: n.link?.socket ?? '' },
       monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
       ports: { lan: n.ports?.lan ?? '', wan: n.ports?.wan ?? '' },
@@ -199,15 +253,23 @@
     const id = uniqueId(t('wizard.defaults.site'), new Set(draft.sites.map((s) => s.id)), 'site');
     draft.sites.push({ id, name: t('wizard.defaults.site') });
     changed();
+    siteSettings(id, true);
   }
 
-  // scan the network of a location (an empty one gets a proposed tree, see Discover)
+  // scan the network of a location (an empty one gets a proposed tree, see Discover):
+  // its router's subnet is suggested first, found devices join it under its router.
+  // siteId null = the general search above the cards. The button toggles.
   async function findIn(siteId) {
     tab = 'devices';
+    const again = finding && findSite === siteId;
     finding = false;
+    if (again) return;
     await tick();
     findSite = siteId;
     finding = true;
+    if (siteId) openCards.add(siteId);
+    await tick();
+    document.querySelector(`[data-find="${CSS.escape(siteId || '')}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   // deleting a location with everything in it: the user types its name to confirm
@@ -220,6 +282,7 @@
     draft.sites = res.config.sites;
     draft.nodes = res.config.nodes;
     draft.links = res.config.links;
+    if (settingsOf === deleting.id) settingsOf = null;
     deleting = null;
     changed();
   }
@@ -238,7 +301,11 @@
       const payload = $state.snapshot(draft);
       payload.links = payload.links.map((l) => (l.label ? l : { a: l.a, b: l.b, kind: l.kind }));
       payload.alerts = cleanAlerts(payload.alerts, payload.nodes);
+      // saved elsewhere since this draft was loaded (a rename from the map, another tab)?
+      const now = await api.adminConfig().catch(() => null);
+      if (now?.config && loadedJson && JSON.stringify(now.config) !== loadedJson && !confirm(t('settings.changed_elsewhere'))) return;
       await api.saveConfig(payload);
+      loadedJson = JSON.stringify((await api.adminConfig().catch(() => null))?.config ?? payload);
       dirty = false;
       saved = true;
       onsaved?.();
@@ -254,6 +321,7 @@
   async function loadDraft() {
     const res = await api.adminConfig();
     draft = res.config;
+    loadedJson = JSON.stringify(res.config);
     draft.links ||= [];
     draft.alerts = withDefaults(draft.alerts);
     dirty = false;
@@ -380,77 +448,99 @@
           {/each}
         </div>
       {/if}
-      {#if !(editing && editingId === null)}
-        <div class="row-btns">
-          <button class="btn secondary small" type="button" onclick={() => addDevice()} disabled={!!editing || !draft.sites.length}>+ {t('wizard.site.add_device')}</button>
-          <button class="btn secondary small" type="button" onclick={() => (finding = !finding)} disabled={!!editing}>
-            {finding ? t('discover.hide') : `🔍 ${t('discover.find_short')}`}</button>
-        </div>
-        {#if finding}<Discover bind:draft site={findSite} onchange={changed} />{/if}
-      {/if}
-      {#each draft.sites as s (s.id)}
-        <div class="site-head">
-          <h3>{s.name}</h3>
-          <button class="btn link small" type="button" onclick={() => addDevice(s.id)} disabled={!!editing}>+ {t('settings.add_here')}</button>
-        </div>
-        {#if editing && editingId === null && newSiteId === s.id}
-          <h4 class="new">{t('settings.new_device')}</h4>
-          <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
-        {/if}
-        {#if !nodesInSite(s.id).length && !(editing && editingId === null && newSiteId === s.id)}
-          <p class="hint">{t('settings.site_empty')}</p>
-        {/if}
-        {#each nodesInSite(s.id) as n (n.id)}
-          {#if editing && editingId === n.id}
-            <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites}
-              onapply={applyEdit} oncancel={() => (editing = null)} ondelete={deleteNode} />
-          {:else}
-            <div class="item">
-              <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
-              <span class="nm"><b>{n.name}</b>
-                <small>{n.parent ? t('settings.via', { parent: nodeName(n.parent) }) : t('settings.root')}{n.address ? ` · ${n.address}` : ''}</small></span>
-              <span class="tag">{t(`monitor.${n.monitor?.type || 'none'}`)}</span>
-              <button class="btn secondary small" type="button" onclick={() => edit(n)} disabled={!!editing}>{t('common.edit')}</button>
-            </div>
+      <div class="tools">
+        <label class="search">
+          <span class="sr-only">{t('sites.search_label')}</span>
+          <input class="input" type="search" bind:value={query} placeholder={t('sites.search')} autocomplete="off" spellcheck="false" />
+        </label>
+        <button class="btn secondary small" type="button" onclick={() => addDevice()} disabled={!!editing || !draft.sites.length}>+ {t('wizard.site.add_device')}</button>
+        <button class="btn secondary small" type="button" onclick={() => findIn(null)} disabled={!!editing}>
+          {finding && !findSite ? t('discover.hide') : `🔍 ${t('discover.find_short')}`}</button>
+      </div>
+      {#if finding && !findSite}<div data-find=""><Discover bind:draft site={null} onchange={changed} /></div>{/if}
+
+      <div class="cards">
+        {#each draft.sites as s, i (s.id)}
+          {@const rows = rowsOf(s.id)}
+          {#if !searching || rows.length}
+            <SiteCard site={s} summary={summaries[s.id]} reach={siteReach(summaries[s.id], reachOf)}
+              open={cardOpen(s.id)} forced={searching} disabled={!!editing}
+              ontoggle={() => toggleCard(s.id)} onfind={() => findIn(s.id)}
+              onadd={() => { openCards.add(s.id); addDevice(s.id); }} onsettings={() => siteSettings(s.id)}>
+              {#if settingsOf === s.id}
+                <div class="site-set">
+                  <label class="field"><span>{t('wizard.sites.name')}</span>
+                    <input class="input" bind:value={s.name} oninput={changed} data-site={s.id} /></label>
+                  <label class="field"><span>{t('settings.position')}</span>
+                    <select class="input" value={s.position || 'top'} onchange={(e) => { s.position = e.currentTarget.value; changed(); }}>
+                      <option value="top">{t('settings.position_top')}</option>
+                      <option value="bottom">{t('settings.position_bottom')}</option>
+                    </select></label>
+                  <div class="set-acts">
+                    {#if siteCount(s.id)}
+                      <button class="btn link del" type="button" onclick={() => (deleting = { id: s.id, typed: '' })}
+                        disabled={deleting?.id === s.id}>{t('settings.site_delete', { count: siteCount(s.id) })}</button>
+                    {:else}
+                      <button class="btn link del" type="button"
+                        onclick={() => { draft.sites.splice(i, 1); settingsOf = null; changed(); }}>{t('sites.remove')}</button>
+                    {/if}
+                    <span class="spacer"></span>
+                    <button class="btn secondary small" type="button" onclick={() => (settingsOf = null)}>{t('common.done')}</button>
+                  </div>
+                  <p class="hint">{t('settings.sites_hint')}</p>
+                </div>
+                {#if deleting?.id === s.id && deletion}
+                  <div class="box confirm" role="alertdialog" aria-labelledby="del-{s.id}">
+                    <p id="del-{s.id}"><b>{t('settings.site_delete_title', { site: s.name })}</b></p>
+                    <p>{t('settings.site_delete_what', { count: deletion.nodes, links: deletion.links })}</p>
+                    <label class="field"><span>{t('settings.site_delete_type', { site: s.name })}</span>
+                      <input class="input" bind:value={deleting.typed} autocomplete="off" spellcheck="false"
+                        onkeydown={(e) => e.key === 'Enter' && deleting.typed.trim() === s.name.trim() && confirmDelete()} /></label>
+                    <div class="row">
+                      <button class="btn secondary small" type="button" onclick={() => (deleting = null)}>{t('common.cancel')}</button>
+                      <button class="btn small danger" type="button" disabled={deleting.typed.trim() !== s.name.trim()}
+                        onclick={confirmDelete}>{t('settings.site_delete_confirm', { count: deletion.nodes })}</button>
+                    </div>
+                  </div>
+                {/if}
+              {/if}
+              {#if finding && findSite === s.id}
+                <div class="find-in" data-find={s.id}>
+                  <div class="find-head"><b>{t('sites.find_title', { site: s.name })}</b>
+                    <button class="btn link small" type="button" onclick={() => (finding = false)}>{t('discover.hide')}</button></div>
+                  <Discover bind:draft site={s.id} onchange={changed} />
+                </div>
+              {/if}
+              {#if editing && editingId === null && newSiteId === s.id}
+                <h4 class="new">{t('settings.new_device')}</h4>
+                <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites} onapply={applyEdit} oncancel={() => (editing = null)} />
+              {/if}
+              {#if !rows.length && !(editing && editingId === null && newSiteId === s.id)}
+                <p class="hint">{t('settings.site_empty')}</p>
+              {/if}
+              {#each rows as { node: n, depth } (n.id)}
+                {#if editing && editingId === n.id}
+                  <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites}
+                    onapply={applyEdit} oncancel={() => (editing = null)} ondelete={deleteNode} />
+                {:else}
+                  {@const st = n.monitor ? status[n.id]?.state : null}
+                  <div class="item dev" style="--depth: {searching ? 0 : Math.min(depth, 6)}">
+                    <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
+                    <span class="nm"><b>{#if n.monitor}<i class="dot {st || 'pending'}" aria-hidden="true"></i>{/if}{n.name}</b>
+                      <small>{n.parent ? t('settings.via', { parent: nodeName(n.parent) }) : t('settings.root')}{n.address ? ` · ${n.address}` : ''}</small></span>
+                    <span class="tag">{t(`monitor.${n.monitor?.type || 'none'}`)}</span>
+                    <button class="btn secondary small" type="button" onclick={() => edit(n)} disabled={!!editing}>{t('common.edit')}</button>
+                  </div>
+                {/if}
+              {/each}
+            </SiteCard>
           {/if}
         {/each}
-      {/each}
-
-    {:else if tab === 'sites'}
-      <p class="hint">{t('settings.sites_hint')}</p>
-      {#each draft.sites as s, i (s.id)}
-        <div class="item">
-          <input class="input" bind:value={s.name} oninput={changed} aria-label={t('wizard.sites.name')} data-site={s.id} />
-          <select class="input pos" value={s.position || 'top'} onchange={(e) => { s.position = e.currentTarget.value; changed(); }} aria-label={t('settings.position')}>
-            <option value="top">{t('settings.position_top')}</option>
-            <option value="bottom">{t('settings.position_bottom')}</option>
-          </select>
-          {#if !draft.nodes.some((n) => siteOf(draft.nodes, n.id) === s.id)}
-            <button class="btn secondary small" type="button" onclick={() => findIn(s.id)}>🔍 {t('discover.find_short')}</button>
-          {/if}
-          {#if siteCount(s.id)}
-            <button class="btn link del" type="button" onclick={() => (deleting = { id: s.id, typed: '' })}
-              disabled={deleting?.id === s.id}>{t('settings.site_delete', { count: siteCount(s.id) })}</button>
-          {:else}
-            <button class="btn link" type="button" onclick={() => { draft.sites.splice(i, 1); changed(); }}>{t('common.remove')}</button>
-          {/if}
-        </div>
-        {#if deleting?.id === s.id && deletion}
-          <div class="box confirm" role="alertdialog" aria-labelledby="del-{s.id}">
-            <p id="del-{s.id}"><b>{t('settings.site_delete_title', { site: s.name })}</b></p>
-            <p>{t('settings.site_delete_what', { count: deletion.nodes, links: deletion.links })}</p>
-            <label class="field"><span>{t('settings.site_delete_type', { site: s.name })}</span>
-              <input class="input" bind:value={deleting.typed} autocomplete="off" spellcheck="false"
-                onkeydown={(e) => e.key === 'Enter' && deleting.typed.trim() === s.name.trim() && confirmDelete()} /></label>
-            <div class="row">
-              <button class="btn secondary small" type="button" onclick={() => (deleting = null)}>{t('common.cancel')}</button>
-              <button class="btn small danger" type="button" disabled={deleting.typed.trim() !== s.name.trim()}
-                onclick={confirmDelete}>{t('settings.site_delete_confirm', { count: deletion.nodes })}</button>
-            </div>
-          </div>
+        {#if searching && !draft.sites.some((s) => rowsOf(s.id).length)}
+          <p class="hint">{t('sites.no_match', { query: query.trim() })}</p>
         {/if}
-      {/each}
-      <button class="btn secondary small" type="button" onclick={addSite}>+ {t('wizard.sites.add')}</button>
+      </div>
+      <button class="btn secondary small add-site" type="button" onclick={addSite} disabled={!!editing}>+ {t('wizard.sites.add')}</button>
 
     {:else if tab === 'links'}
       <p class="hint">{t('settings.links_hint')}</p>
@@ -559,7 +649,7 @@
   .item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .item .input { flex: 1; min-width: 0; }
   .item .pos { flex: 0 0 170px; }
-  .del { color: var(--red); }
+  .del, .btn.link.del { color: var(--red); }
   .confirm { border-color: rgba(248, 81, 73, 0.45); margin: 8px 0 12px; }
   .confirm p { margin: 0 0 8px; }
   .confirm .row { display: flex; justify-content: flex-end; gap: 8px; }
@@ -570,8 +660,27 @@
   .nm small { color: var(--muted); font-size: 11.5px; }
   .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; color: var(--muted); }
   .narrow { max-width: 380px; }
-  .site-head { display: flex; align-items: baseline; gap: 12px; }
-  .site-head h3 { margin-bottom: 6px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .search { flex: 1; min-width: 200px; }
+  .search .input { width: 100%; box-sizing: border-box; }
+  .cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .item.dev { padding-left: calc(var(--depth) * 18px); }
+  .item.dev:last-child { border-bottom: 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 7px; vertical-align: 1px; background: var(--grey); }
+  .dot.online { background: var(--green); }
+  .dot.down { background: var(--red); }
+  .site-set { display: grid; grid-template-columns: 1fr 200px; gap: 0 12px; padding: 8px 0 4px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .site-set .set-acts, .site-set .hint { grid-column: 1 / -1; }
+  .set-acts { display: flex; align-items: center; gap: 10px; }
+  .find-in { padding: 8px 0 0; }
+  .find-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-size: 13px; }
+  .add-site { margin-bottom: 8px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (max-width: 760px) {
+    .site-set { grid-template-columns: 1fr; }
+    .item.dev { padding-left: calc(var(--depth) * 10px); }
+    .item.dev .tag { display: none; }
+  }
   h4.new { font-size: 13px; margin: 4px 0 6px; color: var(--accent); }
   .ts-sugg { border-color: var(--ts); }
   .ts-sugg .item:last-child { border-bottom: 0; }

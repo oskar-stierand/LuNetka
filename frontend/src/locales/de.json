@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "Läuft seit",
     "last_reboot": "Letzter Neustart",
-    "reboot_ran": "lief davor {duration}"
+    "reboot_ran": "lief davor {duration}",
+    "mac": "MAC-Adresse",
+    "mac_private": "zufällige (private) Adresse"
   },
   "history": {
     "title": "Verlauf",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatisch (nächster freier Port)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (jetzt {name})",
-    "link_socket_hint": "Der Port, in dem das Kabel steckt. Ein Gerät, das dort gerade automatisch sitzt, rückt auf den nächsten freien Port."
+    "link_socket_hint": "Der Port, in dem das Kabel steckt. Ein Gerät, das dort gerade automatisch sitzt, rückt auf den nächsten freien Port.",
+    "mac": "MAC-Adresse (optional)",
+    "mac_hint": "Wird mit dem Hersteller in den Gerätedetails angezeigt. Die Gerätesuche trägt sie ein.",
+    "mac_invalid": "Keine gültige MAC-Adresse (z. B. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "Die Konfiguration wurde anderswo gespeichert, nachdem du die Einstellungen geöffnet hast (z. B. ein auf der Karte umbenanntes Gerät). Speichern ersetzt diese Änderungen. Trotzdem speichern?"
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
@@ -766,5 +772,45 @@
     "banner_server": "Dies ist ein Demo-Netzwerk: erfundene Geräte mit simulierten Daten. Hier lässt sich nichts ändern.",
     "wizard_hint": "Erst einmal umsehen? Öffnen Sie ein Beispielnetzwerk mit simulierten Live-Daten.",
     "settings_hint": "Zeigt ein erfundenes Beispielnetzwerk mit simulierten Daten. Ihre Karte, Einstellungen und der Verlauf bleiben, wie sie sind."
+  },
+  "rename": {
+    "label": "Gerätename",
+    "title": "Umbenennen",
+    "hint": "Enter speichert · Esc bricht ab",
+    "empty": "Der Name darf nicht leer sein.",
+    "too_long": "Höchstens {max} Zeichen.",
+    "saving": "Speichern…",
+    "saved": "Gespeichert",
+    "failed": "Der Name konnte nicht gespeichert werden.",
+    "login": "Zum Umbenennen bitte erneut anmelden.",
+    "gone": "Dieses Gerät ist nicht mehr in der Konfiguration."
+  },
+  "sites": {
+    "search": "Geräte nach Name, IP oder MAC suchen",
+    "search_label": "Geräte suchen",
+    "devices": "Geräte: {count}",
+    "online": "{count} online",
+    "down": "{count} nicht erreichbar",
+    "unknown": "{count} unbekannt",
+    "untracked": "{count} nicht überwacht",
+    "health": "Gerätestatus",
+    "find_here": "Hier Geräte finden",
+    "add_here": "Gerät hinzufügen",
+    "settings": "Standorteinstellungen",
+    "settings_of": "Einstellungen von {site}",
+    "internet": "Internet",
+    "network": "Netz",
+    "reach": "LuNetka",
+    "reach_local": "ist hier (lokales Netz)",
+    "reach_routed": "erreicht es über eine Route (VPN / Tailscale)",
+    "reach_unreachable": "sieht dieses Netz nicht",
+    "reach_tailnet": "über Tailscale",
+    "reach_away": "ist gerade nicht hier",
+    "ports": "Ports",
+    "ports_value": "{used} von {total} belegt",
+    "checked": "Letzte Prüfung",
+    "remove": "Standort entfernen",
+    "find_title": "Geräte in {site} finden",
+    "no_match": "Kein Gerät passt zu „{query}“."
   }
 }

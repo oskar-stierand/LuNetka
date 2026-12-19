@@ -4,6 +4,7 @@
   import { defaultParent, siteOf } from '../../lib/editing.js';
   import { knownAddresses, lanNodes, mappedRouter, scanSiteNodes, tailscaleAdditions } from '../../lib/discover.js';
   import LanScan from '../discover/LanScan.svelte';
+  import { siteSubnets } from '../../lib/sites.js';
   import TailscaleList from '../discover/TailscaleList.svelte';
 
   // site: location to search for (from the map) — picks its router as parent,
@@ -24,6 +25,15 @@
   const gateway = $derived.by(() => {
     const p = draft.nodes.find((n) => n.id === parent);
     return p?.type === 'router' || p?.type === 'modem5g' ? p.address || '' : '';
+  });
+  // the network to search first: the chosen parent's /24, else the location's own
+  // (Settings → a location card → "Find devices here"), else what the server suggests
+  const prefer = $derived.by(() => {
+    const p = draft.nodes.find((n) => n.id === parent);
+    const mine = p?.address?.match(/^(\d+\.\d+\.\d+)\.\d+$/);
+    const nets = siteSubnets(draft.nodes, siteOf(draft.nodes, parent) || site);
+    if (mine && nets.includes(`${mine[1]}.0/24`)) return `${mine[1]}.0/24`;
+    return (site && siteSubnets(draft.nodes, site)[0]) || nets[0] || '';
   });
   const siteName = (id) => draft.sites.find((s) => s.id === siteOf(draft.nodes, id))?.name || '';
   const hasTailnet = $derived(draft.nodes.some((n) => n.type === 'tailscale'));
@@ -81,7 +91,7 @@
         {/each}
       </select></label>
     {#key parent}
-      <LanScan seeds={gateway ? [gateway, ...routers] : routers} {gateway} {known} onadd={addLan} />
+      <LanScan seeds={gateway ? [gateway, ...routers] : routers} {gateway} {known} {prefer} onadd={addLan} />
     {/key}
   {:else}
     {#if !hasTailnet}<p class="hint">{t('discover.new_site_tailscale')}</p>{/if}

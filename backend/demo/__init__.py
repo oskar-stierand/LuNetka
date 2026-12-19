@@ -38,7 +38,7 @@ from typing import Callable
 
 import yaml
 
-from .. import pollers, review, tailnet
+from .. import macs, pollers, review, tailnet
 from ..history import RANGES, uptime
 from ..layout import public_config
 from ..schema import Config, parse_config
@@ -462,6 +462,7 @@ class DemoRuntime:
             out[n.id] = res
         for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
             out[node_id]["tailscale"] = vpn
+        macs.attach(cfg, out)  # the config's addresses only: the demo has no ARP cache
         return out
 
     def review(self) -> dict:

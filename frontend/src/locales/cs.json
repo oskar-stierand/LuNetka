@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "Běží",
     "last_reboot": "Poslední restart",
-    "reboot_ran": "předtím běželo {duration}"
+    "reboot_ran": "předtím běželo {duration}",
+    "mac": "MAC adresa",
+    "mac_private": "náhodná (soukromá) adresa"
   },
   "history": {
     "title": "Historie",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automaticky (další volný port)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (teď {name})",
-    "link_socket_hint": "Port, do kterého vede kabel. Zařízení, které v něm teď je automaticky, se přesune na další volný port."
+    "link_socket_hint": "Port, do kterého vede kabel. Zařízení, které v něm teď je automaticky, se přesune na další volný port.",
+    "mac": "MAC adresa (nepovinné)",
+    "mac_hint": "Zobrazí se i s výrobcem v detailu zařízení. Hledání zařízení ji vyplní samo.",
+    "mac_invalid": "Tohle není platná MAC adresa (např. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "Od otevření Nastavení byla konfigurace uložena jinde (třeba přejmenování zařízení na mapě). Uložením se tyto změny přepíšou. Přesto uložit?"
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -766,5 +772,45 @@
     "banner_server": "Toto je ukázková síť: smyšlená zařízení se simulovanými daty. Nic se tu nedá změnit.",
     "wizard_hint": "Chcete se nejdřív porozhlédnout? Otevřete ukázkovou síť s živými, simulovanými daty.",
     "settings_hint": "Zobrazí smyšlenou ukázkovou síť se simulovanými daty. Vaše mapa, nastavení i historie zůstanou beze změny."
+  },
+  "rename": {
+    "label": "Název zařízení",
+    "title": "Přejmenovat",
+    "hint": "Enter uloží · Esc zruší",
+    "empty": "Název nesmí být prázdný.",
+    "too_long": "Nejvýše {max} znaků.",
+    "saving": "Ukládám…",
+    "saved": "Uloženo",
+    "failed": "Název se nepodařilo uložit.",
+    "login": "Pro přejmenování se znovu přihlaste.",
+    "gone": "Toto zařízení už v konfiguraci není."
+  },
+  "sites": {
+    "search": "Hledat zařízení podle názvu, IP nebo MAC",
+    "search_label": "Hledat zařízení",
+    "devices": "Zařízení: {count}",
+    "online": "{count} online",
+    "down": "{count} nedostupné",
+    "unknown": "{count} neznámé",
+    "untracked": "{count} se nesleduje",
+    "health": "Stav zařízení",
+    "find_here": "Najít zařízení zde",
+    "add_here": "Přidat zařízení",
+    "settings": "Nastavení lokality",
+    "settings_of": "Nastavení lokality {site}",
+    "internet": "Internet",
+    "network": "Síť",
+    "reach": "LuNetka",
+    "reach_local": "je tady (místní síť)",
+    "reach_routed": "ji vidí přes trasu (VPN / Tailscale)",
+    "reach_unreachable": "tuto síť nevidí",
+    "reach_tailnet": "přes Tailscale",
+    "reach_away": "je teď mimo",
+    "ports": "Porty",
+    "ports_value": "obsazeno {used} z {total}",
+    "checked": "Poslední kontrola",
+    "remove": "Odebrat lokalitu",
+    "find_title": "Najít zařízení v lokalitě {site}",
+    "no_match": "Hledání „{query}“ neodpovídá žádné zařízení."
   }
 }

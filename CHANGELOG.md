@@ -56,6 +56,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
+| `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
@@ -65,7 +66,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -82,7 +83,138 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 12:16: The demo network file was missing from git (this commit)
+## 2026-12-19 12:45: Location cards, MAC in the drawer, rename in place, review on the left (this commit)
+
+Four UI changes the user asked for (in Czech) after looking at the flat
+device list of a network with 3 locations and ~20 devices.
+
+**a) The network review is a left side panel**
+- "◎ Rozbor" used to open as a box laid over the top of the map. It is now
+  the same side panel as the AI assistant, in the same place on the left,
+  with the same slide-in, shadow and Escape rules (the drawer on the right
+  closes first unless focus is in the panel). Desktop: it can be open next to
+  the device drawer. Phone (≤ 760 px): full screen, one panel at a time;
+  tapping a device in the review closes it and opens the drawer.
+- **Decision: one left slot, two panels that replace each other**
+  (`App.svelte`, `left = null | 'assistant' | 'review'`). Two stacked left
+  panels would cover most of a laptop screen, and tabs inside one panel
+  would mix a chat with a report. "Explain with AI" switches the slot to the
+  assistant with the prepared prompt; the assistant then shows "← Rozbor
+  sítě" (the existing `onback`, now with a `backLabel`), so the user gets
+  back without reloading anything. The review reloads each time it opens.
+
+**b) MAC address in the device detail**
+- A row "MAC adresa" after the addresses: `AA:BB:CC:DD:EE:FF` and the vendor
+  from the offline OUI table, or "random (private) address". No row when the
+  MAC is unknown, which is normal for a device behind another router.
+- **Sources, decided:**
+  1. An optional `Node.mac` in the config (`schema.py`; any common spelling
+     is accepted and stored as `aa:bb:cc:dd:ee:ff`). The device search fills
+     it when it adds a device (`lanNodes`, `scanSiteNodes`): ARP, UniFi
+     discovery or TP-Link discovery already return it. It is also a field in
+     the device form. This is the only source that works for a remote site
+     (the cottage behind NE200): its MACs never reach the server's ARP cache,
+     but UniFi / TP-Link discovery over the subnet route does return them.
+     A random (private) Wi-Fi MAC is **not** stored: it changes per network
+     and over time.
+  2. A runtime fallback: once per poll cycle, after the pings, the ARP cache
+     is read (`backend/macs.py`, `MacCache`); a local device's MAC is kept in
+     memory, so it stays known while the server is away from the site. A
+     sighting is dropped when the device's address changes. Not written
+     anywhere: like `links.json` it is runtime data, but unlike link speeds
+     there is nothing worth keeping across a restart, because the next poll
+     learns it again.
+  - Rejected: a persisted `macs.json`. More state to explain and clean up for
+    no gain; the config field already covers the case that needs memory.
+- The backend attaches `status[id].mac = {mac, vendor, private, source}`; the
+  vendor lookup stays on the server (the OUI table is there). `/api/status`
+  and `/api/config` are public like the IP addresses already are; the MAC is
+  no more sensitive than those.
+- The demo network (`backend/demo/config.yaml` = `config.example.yaml`) has
+  fictional MACs on the router, NAS and Home Assistant with real vendor
+  prefixes, so the demo shows the row.
+
+**c) Rename a device right in the drawer**
+- For a logged-in admin the drawer title is a button: a quiet pencil appears
+  on hover (always visible on touch, `@media (hover: none)`), a click turns
+  it into a text field. Enter or leaving the field saves, Esc cancels,
+  an empty name (or over 80 characters) is refused with a message, the
+  same name saves nothing. "Ukládám… / ✓ Uloženo / error" sits next to the
+  title. Labelled field, focus ring, screen-reader text for the pencil.
+  Not logged in or in the demo: a plain title, nothing to click.
+- Saved through the existing admin API: `GET /api/admin/config`, change the
+  one name (`lib/rename.js renamed`), `PUT` the whole config with the CSRF
+  header, then reload the map. No new endpoint.
+- **Unsaved Settings drafts:** Settings is a separate screen, so in one tab
+  there is never a draft open next to the drawer. Another tab can have one.
+  Settings now remembers the config it loaded and, before saving, checks
+  whether the saved config changed since; if it did, it asks before
+  overwriting ("changed elsewhere, e.g. a rename on the map"). This also
+  covers two Settings tabs. Still last-writer-wins after the confirmation.
+
+**d) Settings → Devices built around locations**
+- The tab opens with one **card per location** (`SiteCard.svelte`, numbers
+  from `lib/sites.js siteSummary`): device count and online / down / unknown /
+  not monitored; Internet (provider from the internet node's name and
+  subtitle unless it is just "Internet", plus measured ↓/↑ or the link's
+  capacity; not repeated when the provider line already says the plan);
+  the /24 networks of its devices; how LuNetka reaches it ("je tady",
+  "přes trasu (VPN / Tailscale)", "nevidí", "je teď mimo", Tailscale), from
+  the existing `/api/admin/discover/reach` per subnet and the
+  `away_from_site` status; ports used on its routers and switches; last check.
+  Settings now reads `/api/status` (every 30 s) for these.
+- Card actions: **Find devices here** opens the existing discovery inside the
+  card, with the parent set to the location's router / switch (as before)
+  and the location's subnet filled in (`LanScan` `prefer`: the parent's /24
+  if it is the location's, else the location's first). Before, a location
+  whose top device is not of type router (NE200) got the home subnet. The
+  unreachable-subnet warning is unchanged. **Add device**, and **⚙** for the
+  location settings.
+- An opened card lists its devices as a tree (indent by depth, config order),
+  with a status dot and the existing rows and device form (checks, port
+  pins, the unsaved-changes draft and Save all unchanged).
+- A **search field** above the cards filters by name, IP, Tailscale address,
+  MAC or subtitle across all locations; matching cards open, the rest hide.
+- The Tailscale group is its own card with a purple edge.
+- **The Locations tab is gone**: name, map position and delete (with the
+  typed confirmation) are in the card's ⚙ section; "+ Přidat lokalitu" is
+  under the cards. A location is mostly its devices, and two tabs for one
+  thing was the confusing part. The map's links (`#/settings/site/<id>`,
+  `newsite`) open the card's settings instead.
+- Mobile: actions wrap under the title, facts wrap, the tree indents less and
+  hides the check tag.
+
+**New codes / strings**: `drawer.mac*`, `settings.mac*`,
+`settings.changed_elsewhere`, `rename.*`, `sites.*` in all 12 locales; the
+brand stays "LuNetka".
+
+**Verified**
+- `pytest` 420 passed (new `tests/test_macs.py`: MAC normalisation, schema,
+  ARP fallback and address change, a poll cycle with a fake ARP table, the
+  demo); `npm test` 129 passed (new `mac`, `rename`, `sites` tests);
+  `check:i18n` clean; `npm run build` with no new warnings.
+- In the browser on a scratch copy of the user's config and history
+  (`DATA_DIR` in the session scratchpad, port 8611, new admin password),
+  desktop and 375 px: review on the left with the drawer open, review → device
+  on a phone, rename (empty refused, saved, map and review updated), a MAC
+  typed in the form shown with "TP-Link Technologies", the location cards,
+  Find devices here for the cottage (192.168.50.0/24 filled in), search,
+  location settings; the built-in demo shows the router's MAC with "Ubiquiti".
+  Screenshots are in the session notes folder (`site-cards/`).
+
+**Known limitations**
+- On the development Mac, `arp -an` run from Python returns nothing (the
+  same command in a shell lists 16 entries): most likely macOS "Local
+  Network" privacy for the Python binary. Then the ARP fallback (and the
+  device search's ARP step) finds no MACs; config MACs still show. In Docker
+  on TrueNAS `/proc/net/arp` is read directly.
+- "Explain with AI" switching to the assistant and back was not clicked
+  through: the scratch copy has no API key and the demo has no assistant.
+- No scan was actually run from the card (it would probe the user's real
+  networks); adding found devices uses the unchanged `lanNodes` path.
+- Devices added by the first-run wizard get no `mac` yet (roadmap).
+
+## 2026-12-19 12:16: The demo network file was missing from git (`c2c1cac`)
 
 **What changed**
 - `backend/demo/config.yaml` (the fictional demo network) is now committed.

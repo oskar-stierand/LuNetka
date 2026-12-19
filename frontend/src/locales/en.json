@@ -69,7 +69,9 @@
     "firmware": "Firmware",
     "uptime": "Running for",
     "last_reboot": "Last reboot",
-    "reboot_ran": "had been running for {duration}"
+    "reboot_ran": "had been running for {duration}",
+    "mac": "MAC address",
+    "mac_private": "random (private) address"
   },
   "history": {
     "title": "History",
@@ -500,7 +502,11 @@
     "link_socket_auto": "Automatic (next free port)",
     "link_socket_n": "Port {n}",
     "link_socket_now": "Port {n} (now {name})",
-    "link_socket_hint": "The port the cable is plugged into. A device that sits there automatically now moves to the next free port."
+    "link_socket_hint": "The port the cable is plugged into. A device that sits there automatically now moves to the next free port.",
+    "mac": "MAC address (optional)",
+    "mac_hint": "Shown with its vendor in the device detail. The device search fills it in.",
+    "mac_invalid": "This is not a valid MAC address (e.g. AA:BB:CC:DD:EE:FF).",
+    "changed_elsewhere": "The configuration was saved elsewhere after you opened Settings (for example a device renamed on the map). Saving now replaces those changes. Save anyway?"
   },
   "discover": {
     "find": "Find devices on the network",
@@ -766,5 +772,45 @@
     "banner_server": "This is a demo network: made-up devices with simulated data. Nothing can be changed here.",
     "wizard_hint": "Want to look around first? Open an example network with live, simulated data.",
     "settings_hint": "Shows a made-up example network with simulated data. Your own map, settings and history stay as they are."
+  },
+  "rename": {
+    "label": "Device name",
+    "title": "Rename",
+    "hint": "Enter saves · Esc cancels",
+    "empty": "The name cannot be empty.",
+    "too_long": "At most {max} characters.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "The name could not be saved.",
+    "login": "Log in again to rename the device.",
+    "gone": "This device is no longer in the configuration."
+  },
+  "sites": {
+    "search": "Search devices by name, IP or MAC",
+    "search_label": "Search devices",
+    "devices": "Devices: {count}",
+    "online": "{count} online",
+    "down": "{count} down",
+    "unknown": "{count} unknown",
+    "untracked": "{count} not monitored",
+    "health": "Device states",
+    "find_here": "Find devices here",
+    "add_here": "Add device",
+    "settings": "Location settings",
+    "settings_of": "Settings of {site}",
+    "internet": "Internet",
+    "network": "Network",
+    "reach": "LuNetka",
+    "reach_local": "is here (local network)",
+    "reach_routed": "reaches it via a route (VPN / Tailscale)",
+    "reach_unreachable": "cannot see this network",
+    "reach_tailnet": "via Tailscale",
+    "reach_away": "is away from here now",
+    "ports": "Ports",
+    "ports_value": "{used} of {total} used",
+    "checked": "Last check",
+    "remove": "Remove location",
+    "find_title": "Find devices in {site}",
+    "no_match": "No device matches “{query}”."
   }
 }

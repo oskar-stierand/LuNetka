@@ -16,7 +16,7 @@ import contextlib
 
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,62}$"
 Id = Annotated[str, Field(pattern=ID_PATTERN)]
@@ -30,6 +30,18 @@ LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
 # device types that can have a port count (`Node.ports`); only a router has WAN ports
 PORT_TYPES = ("router", "switch", "ap")
 MAX_LAN_PORTS = 52
+
+MAC_PATTERN = r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
+
+
+def normalize_mac(value: Any) -> str | None:
+    """'AA-BB-CC-DD-EE-FF', 'aabb.ccdd.eeff', 'aa:bb:cc:dd:ee:ff' → 'aa:bb:cc:dd:ee:ff';
+    None when it is not a 48-bit MAC address."""
+    h = "".join(c for c in str(value) if c not in ":-. ").lower()
+    if len(h) != 12 or any(c not in "0123456789abcdef" for c in h):
+        return None
+    return ":".join(h[i:i + 2] for i in range(0, 12, 2))
+
 
 NodeType = Literal[NODE_TYPES]  # type: ignore[valid-type]
 LinkKind = Literal[LINK_KINDS]  # type: ignore[valid-type]
@@ -144,6 +156,16 @@ class Node(_Model):
     snmp: bool = False              # managed switch/router: read port speeds and traffic over SNMP v2c
     iperf3: bool = False            # runs `iperf3 -s`: LuNetka can measure the link to it
     ports: Ports | None = None      # router / switch / AP: port count, drawn as sockets on the card
+    # hardware address, usually filled by the device search (ARP, UniFi / TP-Link discovery);
+    # stored as aa:bb:cc:dd:ee:ff, any common spelling is accepted (see normalize_mac)
+    mac: str | None = Field(default=None, pattern=MAC_PATTERN)
+
+    @field_validator("mac", mode="before")
+    @classmethod
+    def _mac(cls, v: Any) -> Any:
+        if v is None or (isinstance(v, str) and not v.strip()):
+            return None
+        return normalize_mac(v) or v  # an unreadable value fails the pattern above
 
 
 # ---------------------------------------------------------------- alerts

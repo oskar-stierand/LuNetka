@@ -69,7 +69,9 @@
     "firmware": "ファームウェア",
     "uptime": "稼働時間",
     "last_reboot": "最終再起動",
-    "reboot_ran": "それまでの稼働 {duration}"
+    "reboot_ran": "それまでの稼働 {duration}",
+    "mac": "MAC アドレス",
+    "mac_private": "ランダム(プライベート)アドレス"
   },
   "history": {
     "title": "履歴",
@@ -500,7 +502,11 @@
     "link_socket_auto": "自動（次の空きポート）",
     "link_socket_n": "ポート {n}",
     "link_socket_now": "ポート {n}（現在 {name}）",
-    "link_socket_hint": "ケーブルを差しているポートです。そこに自動で割り当てられているデバイスは次の空きポートに移ります。"
+    "link_socket_hint": "ケーブルを差しているポートです。そこに自動で割り当てられているデバイスは次の空きポートに移ります。",
+    "mac": "MAC アドレス(任意)",
+    "mac_hint": "デバイス詳細にベンダーと一緒に表示されます。デバイス検索で自動入力されます。",
+    "mac_invalid": "有効な MAC アドレスではありません(例: AA:BB:CC:DD:EE:FF)。",
+    "changed_elsewhere": "設定を開いた後に、別の場所で設定が保存されました(マップでのデバイス名の変更など)。今保存するとその変更は置き換えられます。保存しますか?"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -766,5 +772,45 @@
     "banner_server": "これはデモネットワークです。架空のデバイスとシミュレーションデータです。ここでは何も変更できません。",
     "wizard_hint": "まずは見てみますか？シミュレーションによるライブデータ付きのサンプルネットワークを開けます。",
     "settings_hint": "シミュレーションデータ付きの架空のサンプルネットワークを表示します。ご自身のマップ、設定、履歴はそのままです。"
+  },
+  "rename": {
+    "label": "デバイス名",
+    "title": "名前を変更",
+    "hint": "Enter で保存 · Esc で取り消し",
+    "empty": "名前を空にはできません。",
+    "too_long": "{max} 文字以内にしてください。",
+    "saving": "保存中…",
+    "saved": "保存しました",
+    "failed": "名前を保存できませんでした。",
+    "login": "名前を変更するには再度ログインしてください。",
+    "gone": "このデバイスはもう設定にありません。"
+  },
+  "sites": {
+    "search": "名前・IP・MAC でデバイスを検索",
+    "search_label": "デバイスを検索",
+    "devices": "デバイス: {count}",
+    "online": "オンライン {count}",
+    "down": "ダウン {count}",
+    "unknown": "不明 {count}",
+    "untracked": "監視なし {count}",
+    "health": "デバイスの状態",
+    "find_here": "ここでデバイスを探す",
+    "add_here": "デバイスを追加",
+    "settings": "拠点の設定",
+    "settings_of": "{site} の設定",
+    "internet": "インターネット",
+    "network": "ネットワーク",
+    "reach": "LuNetka",
+    "reach_local": "ここにあります(ローカルネットワーク)",
+    "reach_routed": "経路経由で到達(VPN / Tailscale)",
+    "reach_unreachable": "このネットワークが見えません",
+    "reach_tailnet": "Tailscale 経由",
+    "reach_away": "現在ここにはいません",
+    "ports": "ポート",
+    "ports_value": "{total} 中 {used} 使用",
+    "checked": "最終チェック",
+    "remove": "拠点を削除",
+    "find_title": "{site} でデバイスを探す",
+    "no_match": "「{query}」に一致するデバイスはありません。"
   }
 }
