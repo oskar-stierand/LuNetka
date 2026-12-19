@@ -68,7 +68,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -85,7 +85,125 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (this commit)
+## 2026-12-19 14:43: Zoomable and pannable map (this commit)
+
+**What changed**
+- **One zoomed layer.** `TopologyMap.svelte` now draws the whole map (site
+  boxes, cards, the `.edges` / `.labels` / `.anchors` layers) inside `.map`,
+  moved with `transform: translate(x, y) scale(k)` and `transform-origin: 0 0`.
+  `.wrap` is a fixed-height viewport (`overflow: clip`) instead of a scroll
+  box. The layout inside stays the automatic one.
+- **Measuring undoes the zoom.** `measure()` and `placeLabels()` read
+  `getBoundingClientRect()` (screen pixels), subtract the layer's corner and
+  divide by the zoom the layer is drawn at right now (`mapScale()`: its
+  rendered width / `offsetWidth`, so even a running transition is measured
+  right). `edgeAnchors`, socket ends and label placement get map pixels as
+  before. The site width grip divides the pointer movement by the zoom.
+- **Pure maths in `frontend/src/lib/zoom.js`:** zoom around a point, clamp
+  0.25×–3×, fit, start view, pan bounds, pinch, drag threshold, wheel intent
+  and factor, saving the view and the re-fit rule.
+- **Controls.**
+  - Mouse wheel: zooms at the cursor. Trackpad: two-finger scroll pans, pinch
+    (ctrl + wheel; gesture events in Safari) zooms. Shift + wheel pans sideways.
+  - Drag on empty space or on a card pans (threshold 5 px, 10 px for a finger).
+    Pointer capture starts only once it is a drag, so a click still lands on
+    the card; the click after a drag or pinch is swallowed, so a drag never
+    opens the device drawer. The width grip and the +, 🔍, ✎ buttons in site
+    headers keep their own handling.
+  - Touch: one finger pans, two pinch (`touch-action: none` on the viewport).
+  - Keyboard when the map has focus: + / − / 0 (fit), by `key` and, as a
+    fallback, by physical key (`code`), because a Czech keyboard types é on
+    the 0 key.
+  - Overlay bottom right: −, the zoom in % (click = 100 %), +, fit.
+  - Tab onto a card outside the viewport pans it into view.
+- **Viewport height.** The viewport fills the window below the header and
+  legend, but is at least 60 % of the window high (`sizeWrap`, re-run when
+  something above changes size). On a short window part of the page then
+  stays visible to scroll by.
+- **Phones.** The old vertical page scroll of the map is replaced by pan and
+  pinch. A finger that pans the map past its top or bottom scrolls the page
+  on (scroll chaining), so the content above stays reachable.
+- **Peek.** `App.svelte` no longer closes a peeked chat on `pointerdown`
+  anywhere in the map. `TopologyMap` calls a new `onmapclick` prop only for a
+  real click (not a drag, not the zoom buttons), and `App` closes the peek
+  there. The `.mapzone` wrapper is gone.
+- New strings `map.region`, `region_role`, `zoom`, `zoom_in`, `zoom_out`,
+  `zoom_actual`, `zoom_fit` in all 12 locales.
+
+**Why / decisions**
+- The user wanted to zoom and pan the map. The agreed scope was zoom and pan of
+  the existing automatic layout. Free placement of cards and an infinite canvas
+  with level-of-detail were explicitly left out.
+- **CSS transform of the real DOM, not an SVG/canvas redraw:** cards, sockets
+  and lines scale together, hover, focus and clicks keep working, and the
+  browser re-rasterises text at the final zoom. `will-change: transform` is
+  set only while moving (160 ms after the last event), so text is sharp at
+  rest and not a scaled bitmap.
+- **Plain mouse wheel zooms** (like an online map) rather than scrolling the
+  page: the viewport fills the window, so there is little page to scroll,
+  and outside the map the page scrolls normally. A trackpad scroll still
+  pans: Chrome and Safari report `wheelDeltaY === -3 × deltaY` for a
+  trackpad and notches of 120 for a mouse. Firefox has no `wheelDeltaY`, so
+  there a two-finger vertical scroll zooms. Sideways scrolling always pans.
+- **Pan bounds like a scrolled page:** a dimension larger than the viewport
+  cannot be pulled past its edges; a smaller one stays inside. The map can
+  never be lost off-screen.
+- **Start view:** fit when the map is larger than the viewport, otherwise
+  100 %. Fit never enlarges above 100 %. On a phone the layout is already
+  as wide as the screen and only long, so it starts at 100 % at the top;
+  fitting the height would give an unreadable strip. The Fit button fits
+  the whole map anyway.
+- **Remembered view and re-fit rule.** The view is saved in `localStorage`
+  (`lunetka.mapView.wide` / `.narrow`, one per layout) as the zoom and the
+  map point in the middle of the viewport, so it survives a different window
+  size. Until the user zooms or pans (or after Fit) the map follows the start
+  view, so it stays fitted while cards grow with arriving statuses. A saved
+  view is dropped and the map re-fitted when a location was added or
+  removed, or the device count changed by more than a quarter (at least 3).
+  Raw size is not used: dragging a site's width must not throw the view away.
+- **A drag does not close a peeked chat.** The user may be panning to the
+  device the chat talks about. A plain click in the map still closes it as
+  before. Wheel and zoom buttons do not close it either.
+
+**Verified**
+- `frontend/tests/zoom.test.js` (11 tests): point under the cursor stays put,
+  clamping, fit, start view, pan bounds, pinch, drag threshold, wheel intent
+  and factor, saved view across window sizes, re-fit rule, storage validation.
+- `npm test` 156 passed; `check:i18n` clean; build OK; `pytest` 444 passed.
+- In the browser on scratch servers (ports 8631–8633, temp `DATA_DIR`):
+  - Demo network with `LUNETKA_DEMO=1`: starts fitted at 50 %. A real mouse
+    wheel zooms around the cursor. Drag on empty space and on a card pans.
+    A drag from a card does not open the drawer; a click does.
+  - Buttons (+, −, 100 %, fit) work; `+` is disabled at 300 %.
+  - Keys: 0 via the browser tool; + and − via dispatched key events (the tool
+    sends an empty key for them), including the `code` fallback.
+  - Line ends checked numerically at 0.5×, 0.9×, 1× and 2.44×: every line end
+    lies on its card edge or socket (0 px off; 0.9 px for the hovered card's
+    1 px lift).
+  - View restored after a reload; re-fitted when the saved view belongs to
+    another set of locations.
+  - Phone (375 × 812): 100 % at the top, viewport fills the screen below the
+    legend. Pinch via synthetic touch pointer events gives 3× around the
+    midpoint, text sharp. One-finger pan works. Neither opens the drawer; a
+    tap does.
+  - Scroll chaining at 375 × 520: the map reaches its top and the page
+    scrolls back.
+  - Admin (scratch config with a test admin, monitors removed): dragging the
+    Cabin grip resizes the box (to the 220 px minimum at 50 %), the map does
+    not pan, and the lines follow.
+  - Review panel open beside the zoomed map.
+  - Peek with a dummy AI key (no message sent): a pinned chat stays open
+    through a map drag and closes on a plain map click.
+
+**Known limitations**
+- Real multi-finger touch and a real trackpad pinch were not tested on a
+  device; both were tested only with synthetic events and the wheel/ctrl path.
+- Firefox: a two-finger trackpad scroll zooms instead of panning (no
+  `wheelDeltaY` to tell it from a mouse).
+- Text in the browser's "find in page" is not panned into view.
+- The view is per browser, not per user or per config.
+
+## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (`a44831f`)
 
 **What changed**
 - **Peek from the left edge.** When the AI assistant is available:
