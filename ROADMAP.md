@@ -337,8 +337,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       „Opustit ukázku“), pro veřejné demo `LUNETKA_DEMO=1` (jen čtení, bez
       přihlášení). Stejná síť nahradila `config.example.yaml`
 - [ ] Vyčistit osobní údaje (Tailscale IP, jména) z **historie gitu**:
-      `config.example.yaml` už je vymyšlený, ale starší commity, screenshot
-      `docs/map-ports.webp` (nahradit snímkem ukázkové sítě) a testovací data
+      `config.example.yaml` i screenshot `docs/map-ports.webp` už ukazují
+      vymyšlenou síť, ale starší commity a testovací data
       (`tests/fixtures/config_v1.yaml`, některé testy ve `frontend/tests`) je
       pořád obsahují
 - [ ] Screenshoty, dokumentace, číslovaná vydání

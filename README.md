@@ -22,7 +22,7 @@ history, its link speed and which ports it has open and what runs on them.
 
 ## What it looks like
 
-![LuNetka map: home and cottage sites drawn as trees with link types and speeds, the router showing its LAN ports, WAN socket and Wi-Fi antenna, a Tailscale overlay below, and the TrueNAS device open in the side panel with its status, link rate, history and open ports](docs/map-ports.webp)
+![LuNetka map of the built-in demo network: a home site drawn as a tree with link types and speeds, the router and switch showing their ports, devices that are switched off greyed out, a Tailscale group below, and a garden camera open in the side panel with its status, a ping-based link estimate, availability and a 24-hour history with short drops](docs/map-ports.webp)
 
 Each site is its own tree, laid out from the `parent` / `link` of every device.
 Lines show the link type (cable, Wi-Fi, internet / 5G, Tailscale) with its

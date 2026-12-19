@@ -82,7 +82,41 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 11:05: Demo mode: a fictional example network, in the app and as `LUNETKA_DEMO=1` (this commit)
+## 2026-12-19 11:54: README screenshot from the demo network (this commit)
+
+**What changed**
+- `docs/map-ports.webp` is now a screenshot of the demo network
+  (`LUNETKA_DEMO=1`, English UI, 2000 × 1117 like the old one). It shows the
+  home tree with link labels, router and switch ports, greyed-out devices
+  that are switched off, the Tailscale group, and the garden camera's side
+  panel with the ping estimate, availability and a 24 h history with short
+  drops.
+- The README alt text was updated to match.
+- `ROADMAP.md`: the open Phase 9 item no longer lists the screenshot.
+
+**Why**
+- The old screenshot showed the author's real network: device and family
+  names, and real Tailscale and LAN addresses. The user approved replacing
+  it with the demo candidate.
+
+**How**
+- A scratch `DATA_DIR` was used, and it stayed empty.
+- Headless Chrome was driven over the DevTools protocol (a throw-away script
+  in the session's scratchpad, not in the repo): language set to English,
+  the demo banner removed from the DOM for the picture, a click on "Garden
+  camera", a PNG capture at device scale 1.
+- The PNG was converted with `cwebp -q 82 -m 6` (72 KB, the old file was
+  89 KB).
+- The demo's clock is real time: it was Saturday late morning, so the office
+  PC, gaming PC and TV show as off.
+- The cabin site is cut off at the right edge behind the side panel, as the
+  old screenshot cut off the cottage.
+
+**Verified**
+- pytest, `npm test`, `check:i18n` and the build, see the commit.
+- The old file's personal data stays in git history (still open in Phase 9).
+
+## 2026-12-19 11:05: Demo mode: a fictional example network, in the app and as `LUNETKA_DEMO=1` (`9cd8ee7`)
 
 **Why**
 - There was no way to see LuNetka without setting it up, and
