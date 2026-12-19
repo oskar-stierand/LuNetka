@@ -157,7 +157,7 @@ def test_v2_passes_through_unchanged():
 
 
 def test_example_config_is_valid_v2():
-    raw = yaml.safe_load((ROOT / "config.example.yaml").read_text())
+    raw = yaml.safe_load((ROOT / "backend" / "demo" / "config.yaml").read_text())
     assert detect_version(raw) == 2
     parse_config(raw)
 

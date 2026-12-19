@@ -1,6 +1,6 @@
 """Offline MAC-vendor lookup: the first three bytes of a MAC address (the OUI)
 → the company it was assigned to, from the IEEE MA-L registry shipped in
-`oui.tsv.gz` (rebuild with `scripts/update_oui.py`). Nothing is looked up on
+`oui.tsv.gz` (rebuild with `update_oui.py` next to this file). Nothing is looked up on
 the internet.
 
 Also tells random ("private") addresses apart: phones and laptops use a

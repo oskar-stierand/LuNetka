@@ -2,7 +2,7 @@
 
 Read `CHANGELOG.md` first. Its "Project overview" section explains what LuNetka
 is, the map of the code and the principles. The entries below the overview
-explain why things are the way they are. `ROADMAP.md` holds the plan (phases).
+explain why things are the way they are. `docs/ROADMAP.md` holds the plan (phases).
 
 ## Rules
 

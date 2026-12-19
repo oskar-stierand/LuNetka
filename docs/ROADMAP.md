@@ -358,9 +358,9 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci
       a v Nastavení → Obecné (vlastní data zůstanou netknutá, banner
       „Opustit ukázku“), pro veřejné demo `LUNETKA_DEMO=1` (jen čtení, bez
-      přihlášení). Stejná síť nahradila `config.example.yaml`
+      přihlášení). Stejná síť slouží i jako ukázkový config (`backend/demo/config.yaml`)
 - [ ] Vyčistit osobní údaje (Tailscale IP, jména) z **historie gitu**:
-      `config.example.yaml` i screenshot `docs/map-ports.webp` už ukazují
+      ukázkový config i screenshot `docs/map-ports.webp` už ukazují
       vymyšlenou síť, ale starší commity a testovací data
       (`tests/fixtures/config_v1.yaml`, některé testy ve `frontend/tests`) je
       pořád obsahují
