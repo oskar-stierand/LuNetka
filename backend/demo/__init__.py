@@ -20,6 +20,9 @@ What the simulation shows (see `PROFILES`):
 - the cabin thermostat "unknown" (Home Assistant is not connected);
 - a Tailscale peer on a DERP relay, the others direct, the NAS as the host itself;
 - UniFi model, firmware and uptime; the access point reboots every 6 days;
+- the cabin's LTE router reconnecting at about 03:02 on five nights a week (the
+  provider's forced reconnect), taking the cabin behind it down for 3 minutes
+  ("outage at the same time of day" in the review and the weekly summary);
 - link speeds (SNMP, UPnP, the host's NIC, a browser test, ping estimates) and
   traffic that follows the time of day; the TV's cable negotiated 100 Mbit
   although its label says 1 Gbit (a "slow link" in the review).
@@ -32,13 +35,14 @@ from __future__ import annotations
 import hashlib
 import math
 import time
+from datetime import timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
 import yaml
 
-from .. import macs, netlog, pollers, review, tailnet
+from .. import macs, netlog, outages, pollers, review, tailnet, weekly
 from ..history import RANGES, uptime
 from ..layout import public_config
 from ..schema import Config, parse_config
@@ -50,6 +54,28 @@ LOCAL_OFFSET_S = 3600       # the demo's "local time" (UTC+1) for daily schedule
 HISTORY_DAYS = 30
 LOG_DAYS = 3                # the demo's change log reaches this far back
 RUN_SCAN_MAX_S = 2 * 86400  # how far ahead an outage's end is looked for
+DEMO_TZ = timezone(timedelta(seconds=LOCAL_OFFSET_S))
+
+# the weekly summary's text in the demo: pre-written (no API call), matching what the
+# simulation does every week; other languages get the English one
+SUMMARY_TEXTS = {
+    "en": """A fairly calm week at home; the weak spots were the garden camera and the cabin, much like the week before.
+
+- **Garden camera** dropped off many times a day, each time for a minute or two. It moved from the switch to Wi-Fi this week, so a weak signal at the edge of the garden is the likely cause. A cable, or an access point closer to it, would fix it.
+- **Cabin LTE router** went down at about 3:00 on most nights for a few minutes, and the whole cabin with it. That looks like the provider's scheduled reconnect: harmless, but some routers let you choose when it happens.
+- **Porch camera**, new this week, had a few short drops. Keep an eye on it; if they go on, check its power supply and signal.
+- The **NAS** opened ports 8443 and 32400 and closed 21. If you did not install anything new (32400 is usually Plex), check what is listening there.
+
+The old printer was removed from the map.""",
+    "cs": """Doma docela klidný týden; slabá místa byla zahradní kamera a chalupa, podobně jako týden předtím.
+
+- **Zahradní kamera** vypadávala mnohokrát denně, pokaždé na minutu nebo dvě. Tento týden se přesunula ze switche na Wi-Fi, takže pravděpodobnou příčinou je slabý signál na konci zahrady. Pomohl by kabel nebo přístupový bod blíž ke kameře.
+- **LTE router na chalupě** většinu nocí kolem 3:00 na pár minut vypadl a s ním celá chalupa. Vypadá to na plánované přepojení u operátora: neškodné, ale některé routery dovolí zvolit, kdy k němu dojde.
+- **Kamera na verandě**, nová od tohoto týdne, měla pár krátkých výpadků. Stojí za to ji sledovat; když budou pokračovat, zkontrolujte napájení a signál.
+- **NAS** otevřel porty 8443 a 32400 a zavřel 21. Pokud se nic nového neinstalovalo (32400 bývá Plex), ověřte, co na nich poslouchá.
+
+Starou tiskárnu z mapy odebrali.""",
+}
 
 
 def load_config() -> Config:
@@ -71,7 +97,8 @@ def _local_hours(t: float) -> tuple[int, float, int]:
 
 # ---------------------------------------------------------------- profiles
 # lat: (base ms, jitter ms); hours: (from, to) local time when it is on (to may be 24);
-# weekdays: only Monday–Friday; flaky / blips: see Model.state; unifi: see UNIFI.
+# weekdays: only Monday–Friday; flaky / blips: see Model.state; unifi: see UNIFI;
+# nightly: (local minute of day, minutes, weekdays) down, with every device behind it.
 PROFILES: dict[str, dict] = {
     "router": {"lat": (0.5, 0.6)},
     "switch": {"lat": (0.9, 0.8)},
@@ -85,7 +112,7 @@ PROFILES: dict[str, dict] = {
     "laptop": {"lat": (5.0, 9.0), "hours": (6, 24)},
     "phone-alex": {"lat": (9.0, 25.0)},
     "garden-cam": {"lat": (14.0, 40.0), "flaky": True},
-    "lte-router": {"lat": (38.0, 20.0)},
+    "lte-router": {"lat": (38.0, 20.0), "nightly": (3 * 60 + 2, 3, (0, 1, 3, 4, 5))},
     "subnet-router": {"lat": (40.0, 18.0)},
     "cabin-ap": {"lat": (41.0, 22.0)},
     "porch-cam": {"lat": (47.0, 30.0), "blips": True},
@@ -143,6 +170,16 @@ class Model:
         self.cfg = cfg
         self.nodes = cfg.node_map()
         self.monitored = [n.id for n in cfg.nodes if n.monitor is not None]
+        # devices with a nightly drop on the path of each device (itself included)
+        self.nightly: dict[str, list[tuple]] = {}
+        for n in cfg.nodes:
+            chain, cur, seen = [], n, set()
+            while cur is not None and cur.id not in seen:
+                seen.add(cur.id)
+                if "nightly" in PROFILES.get(cur.id, {}):
+                    chain.append(PROFILES[cur.id]["nightly"])
+                cur = self.nodes.get(cur.parent) if cur.parent else None
+            self.nightly[n.id] = chain
 
     def state(self, nid: str, t: float) -> str:
         """online | down | unknown for the sample minute that holds `t`."""
@@ -150,6 +187,10 @@ class Model:
         if p.get("unknown"):
             return "unknown"
         m = int(t // SAMPLE_S)
+        for at, length, days in self.nightly.get(nid, ()):
+            _, hour, weekday = _local_hours(t)
+            if weekday in days and at <= hour * 60 < at + length:
+                return "down"
         if nid in UNIFI:
             u = UNIFI[nid]
             if (t - u["phase"]) % u["period"] >= u["period"] - REBOOT_DOWN_S:
@@ -398,13 +439,14 @@ class DemoHistory:
             prev = st
         return tuple(runs)
 
-    def _log_entries(self, now: int) -> list[dict]:
-        """Every change-log entry of the last LOG_DAYS up to `now`, with ids (newest last)."""
+    def _log_entries(self, now: int, start: int | None = None) -> list[dict]:
+        """Every change-log entry from `start` (default: LOG_DAYS back) up to `now`, with ids
+        (newest last)."""
         cfg = self.model.cfg
         nodes = self.model.nodes
         index = {n.id: i for i, n in enumerate(cfg.nodes)}
         out: list[tuple[float, int, dict]] = []
-        start = now - LOG_DAYS * 86400
+        start = now - LOG_DAYS * 86400 if start is None else start
         confirm = 3 * cfg.refresh_seconds  # the Tracker says "down" after `failures` checks
         for nid in self.model.monitored:
             n = nodes[nid]
@@ -432,6 +474,25 @@ class DemoHistory:
         rows = [e for e in reversed(self._log_entries(now))
                 if (after is None or e["id"] > after) and (before is None or e["id"] < before)]
         return {"entries": rows[:limit], "more": len(rows) > limit}
+
+    def changes_between(self, start: float, end: float, kinds: tuple[str, ...] | None = None) -> list[dict]:
+        """The same shape as History.changes_between (oldest first)."""
+        now = int(min(end, self.clock()) // 60 * 60)
+        start = int(max(start, self.clock() - HISTORY_DAYS * 86400))
+        if now <= start:
+            return []
+        return [e for e in self._log_entries(now, start) if start <= e["ts"] < end and (not kinds or e["kind"] in kinds)]
+
+    def hourly_totals(self, start: float, end: float) -> dict[str, dict]:
+        """The same shape as History.hourly_totals."""
+        now = int(self.clock())
+        first = -(-int(start) // 3600) * 3600
+        out = {}
+        for nid in self.model.monitored:
+            a = self._hours(nid, first, min(int(end), now + 1), now)
+            if a[0] + a[1] + a[2]:
+                out[nid] = {"up": a[0], "down": a[1], "lat_sum": a[3], "lat_n": a[4]}
+        return out
 
     def flush(self) -> None:   # the History API, for code that waits for writes
         return None
@@ -467,6 +528,7 @@ class DemoRuntime:
     nothing is polled, alerted, measured or saved."""
 
     demo = True
+    tz = DEMO_TZ
 
     def __init__(self, clock: Callable[[], float] = time.time):
         self.clock = clock
@@ -481,6 +543,7 @@ class DemoRuntime:
         self.poll_duration = None
         self._cycle: int | None = None
         self._status: dict[str, dict] = {}
+        self._summary: tuple[int, dict] | None = None
 
     @property
     def refresh(self) -> int:
@@ -539,11 +602,31 @@ class DemoRuntime:
         macs.attach(cfg, out)  # the config's addresses only: the demo has no ARP cache
         return out
 
+    def outage_report(self, node: str | None = None) -> dict:
+        """Repeated outages of the demo (backend/outages.py), in the demo's local time."""
+        return outages.report(self.loaded.config, self.history, self.clock(), DEMO_TZ, node)
+
     def review(self) -> dict:
         cfg = self.loaded.config
         now = self.clock()
         return {"checked_at": self.last_poll, "days": review.HISTORY_DAYS,
-                "findings": review.run(cfg, self.status, self.history.summary(review.HISTORY_DAYS, now))}
+                "findings": review.run(cfg, self.status, self.history.summary(review.HISTORY_DAYS, now),
+                                       self.outage_report()["findings"])}
+
+    def summary(self, language: str = "en") -> dict:
+        """The demo's weekly summary: facts of the last 7 days from the simulation and a
+        pre-written text (never an API call). Recomputed once an hour."""
+        hour = int(self.clock() // 3600) * 3600
+        if self._summary is None or self._summary[0] != hour:
+            facts = weekly.compute_facts(self.loaded.config, self.history, hour - weekly.WEEK, hour, DEMO_TZ)
+            self._summary = (hour, facts)
+        facts = self._summary[1]
+        lang = language if language in SUMMARY_TEXTS else "en"
+        return {"id": f"demo-{hour}", "kind": "manual", "created": hour, "start": facts["start"],
+                "end": facts["end"], "tz": "UTC+01:00", "language": lang, "facts": facts,
+                "text": {"content": SUMMARY_TEXTS[lang], "model": weekly.MODEL, "demo": True,
+                         "usage": None, "created": hour},
+                "ai_error": None, "sent": {}, "demo": True}
 
     def public_config(self) -> dict:
         return public_config(self.loaded.config)

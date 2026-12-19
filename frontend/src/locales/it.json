@@ -183,7 +183,8 @@
     "clients_pending": "non ancora letto",
     "clients_failed": "errore: {error}",
     "clients_snmp_failed": "nessuna risposta SNMP da {devices}",
-    "clients_bad_reply": "risposta inattesa"
+    "clients_bad_reply": "risposta inattesa",
+    "summary_no_config": "Non c'è ancora una configurazione di rete."
   },
   "setup": {
     "title": "Benvenuto in LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Notifica di Home Assistant",
       "webhook": "Webhook"
     },
-    "reboot": "Segnala anche il riavvio di un dispositivo (controllo UniFi)"
+    "reboot": "Segnala anche il riavvio di un dispositivo (controllo UniFi)",
+    "weekly_summary": "Invia anche il riepilogo settimanale (il lunedì alle 7:00)",
+    "weekly_summary_hint": "Il testo dell'IA se l'assistente è attivo, altrimenti una breve riga di dati. Un webhook riceve anche i dati in JSON."
   },
   "speedtest": {
     "title": "Misura la connessione",
@@ -853,7 +856,11 @@
       "slow_link_label": "Il cavo di {name} ha negoziato solo {speed}, ma l'etichetta dice {expected}. Controlla cavo e porta, o se il dispositivo supporta solo 100 Mbit.",
       "slow_link_parent": "{name} ha negoziato solo {speed} verso {parent}, il cui collegamento ha {expected}. Rallenta tutto ciò che sta dietro.",
       "port_overflow": "{name} ha {ports} porte LAN, ma {cables} dispositivi sono collegati via cavo ({over} non ci stanno). Correggi il numero di porte o la topologia nelle Impostazioni.",
-      "site_away": "{site} è sconosciuto: LuNetka non è nella sua rete e non riesce a raggiungerla. Un subnet router Tailscale in quel sito risolve (README: Remote sites over Tailscale)."
+      "site_away": "{site} è sconosciuto: LuNetka non è nella sua rete e non riesce a raggiungerla. Un subnet router Tailscale in quel sito risolve (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} si sono interrotti insieme {times}× in {days} giorni. Sono tutti collegati dietro {name}, che è rimasto raggiungibile: controlla ciò che hanno in comune (switch o access point, porta PoE, ciabatta, cavo).",
+      "outage_time_pattern": "{name} si interrompe verso le {time}: in {on_days} giorni diversi degli ultimi {days} ({outages} interruzioni). Qualcosa di programmato, come la riconnessione notturna del provider, un timer, un backup o il risparmio energetico.",
+      "repeated_outages": "{name} si è interrotto {outages}× in {days} giorni (in totale {down}, la più lunga {longest}). Controlla il cavo, l'alimentazione, il segnale Wi-Fi o il dispositivo stesso.",
+      "repeated_reboots": "{name} si è riavviato da solo {reboots}× in {days} giorni: controlla alimentazione, firmware o temperatura."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Acceso / spento",
       "config": "Configurazione",
-      "ports": "Porte"
+      "ports": "Porte",
+      "summary": "Riepiloghi"
     },
     "source": {
       "settings": "Impostazioni",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: porta su {parent} automatica",
       "monitor_changed": "{name}: controllo {from} → {to}",
       "ports_opened": "{name}: nuove porte aperte {ports}",
-      "ports_closed": "{name}: porte chiuse {ports}"
-    }
+      "ports_closed": "{name}: porte chiuse {ports}",
+      "weekly_summary": "Riepilogo settimanale pronto: disponibilità {availability} %, interruzioni: {outages}",
+      "weekly_summary_manual": "Riepilogo degli ultimi 7 giorni pronto: disponibilità {availability} %, interruzioni: {outages}"
+    },
+    "repeats": "si ripete: {count}× in 7 giorni",
+    "repeats_hint": "Interruzioni ripetute di questo dispositivo (trovate dalle regole). Aprilo per i dettagli."
+  },
+  "summary": {
+    "open": "Riepilogo",
+    "title": "Riepilogo settimanale",
+    "pick": "Scegli un riepilogo",
+    "make": "Crea ora",
+    "making": "Creazione…",
+    "demo": "Riepilogo di esempio della rete demo degli ultimi 7 giorni. Il testo è scritto in anticipo; l'IA non è stata chiamata.",
+    "schedule": "Creato ogni lunedì alle 7:00 per la settimana precedente (fuso orario del server: {tz}). «Crea ora» riassume gli ultimi 7 giorni.",
+    "error": "Impossibile caricare il riepilogo.",
+    "empty_title": "Ancora nessun riepilogo",
+    "empty": "Il primo viene creato lunedì mattina. Puoi crearne subito uno degli ultimi 7 giorni.",
+    "ai_demo": "Testo di esempio (senza chiamare l'IA)",
+    "ai_written": "Scritto dall'IA ({model}) dai dati qui sotto",
+    "ai_cost": "costo circa {cost}",
+    "ai_off": "Solo i dati: l'assistente IA è spento. Se lo accendi, Claude Haiku 5.5 aggiunge un breve testo con spiegazioni (una chiamata a settimana, una frazione di centesimo).",
+    "ai_failed": "Non è stato possibile scrivere il testo dell'IA: {reason} I dati qui sotto sono completi.",
+    "write": "Scrivi con l'IA",
+    "rewrite": "Riscrivi",
+    "writing": "L'IA sta scrivendo…",
+    "ai_setup": "Attiva l'assistente IA",
+    "no_data": "Non c'è ancora cronologia per questo periodo.",
+    "tile": {
+      "availability": "Disponibilità",
+      "outages": "Interruzioni",
+      "downtime": "Tempo fuori servizio",
+      "changes": "Modifiche config."
+    },
+    "prev": "settimana prima: {value}",
+    "longest": "Interruzione più lunga: {name}, {duration}.",
+    "repeated": "Interruzioni ripetute",
+    "most": "Più interruzioni",
+    "outages_n": "interruzioni: {count}",
+    "sites": "Sedi",
+    "reboots": "Riavviati da soli",
+    "devices": "Dispositivi aggiunti e rimossi",
+    "ports": "Porte",
+    "ports_opened": "nuove aperte {ports}",
+    "ports_closed": "chiuse {ports}",
+    "latency": "Tempo di risposta",
+    "latency_change": "{from} → {to} ms",
+    "config": "Modifiche alla configurazione nel periodo: {count} (dettagli nel registro modifiche).",
+    "privacy": "All'IA vengono inviati solo questi dati calcolati con i nomi di dispositivi e sedi. Nessun indirizzo, configurazione o password. Si paga con la tua chiave API.",
+    "kind_weekly": "settimanale",
+    "kind_manual": "su richiesta"
+  },
+  "outages": {
+    "title": "Interruzioni ripetute (7 giorni)",
+    "latest": "Ultime interruzioni ({count})",
+    "ongoing": "ancora fuori servizio",
+    "explain": "Spiega con l'IA",
+    "ai_prompt": "Perché {name} continua a interrompersi? Spiega le interruzioni ripetute e cosa controllare per primo.",
+    "ai_prompt_all": "Spiega le interruzioni ripetute degli ultimi 7 giorni e cosa controllare per primo."
   }
 }

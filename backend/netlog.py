@@ -20,6 +20,8 @@ Where they come from (each has exactly one source, so nothing is logged twice):
 * **Ports** (`ports_opened`, `ports_closed`): a finished manual port scan with new or
   closed ports against the previous scan of the same address (a device's first
   scan is the baseline and logs nothing).
+* **Summaries** (`weekly_summary`): a weekly summary was made (backend/weekly.py),
+  with its id, availability and number of outages.
 
 Names are copied into `params` when the entry is made, so an entry about a device
 that was renamed or removed later still reads right.
@@ -36,7 +38,9 @@ CONFIG_KINDS = ("config_created", "site_added", "site_removed", "site_renamed",
                 "node_added", "node_removed", "node_renamed", "node_moved", "node_type_changed",
                 "link_changed", "socket_changed", "monitor_changed")
 PORT_KINDS = ("ports_opened", "ports_closed")
-KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS
+# a new weekly summary (backend/weekly.py): source = "weekly" | "manual"
+SUMMARY_KINDS = ("weekly_summary",)
+KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS
 
 
 def entry(kind: str, node: str | None = None, site: str | None = None, source: str | None = None,

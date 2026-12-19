@@ -56,6 +56,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
 | `backend/assistant.py` | AI assistant (phase 6): read tools + `propose_changes`, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat`, `/api/admin/assistant/proposals/{id}` |
+| `backend/outages.py` | Repeated outages (phase 6): outage episodes and reboots from the change log, the rules (≥3 own outages in 7 days, a time-of-day pattern, devices behind a common parent that stayed up, repeated reboots); merged into the review, the drawer, the change-log badge and the summary; `/api/admin/outages[/{id}]` |
+| `backend/weekly.py` | Weekly summary (phase 6): facts of a week from the history and the change log, one Claude Haiku 5.5 call that writes the text, alert-channel delivery, `<DATA_DIR>/summaries.json` (last 12), the Monday 7:00 scheduler; `/api/admin/summaries[/{id}[/text]]` |
 | `backend/proposals.py` | AI config change proposals: structured operations applied to a copy of the config, validated by the schema, diff + review warnings, in-memory store per conversation (never writes) |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
@@ -71,7 +73,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -88,7 +90,25 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 16:07: License: MIT → AGPL-3.0-or-later (this commit)
+## 2026-12-19 16:17: Merge phase 6 (weekly summary, repeated outages) into main (this commit)
+
+**What changed**
+- Merges `f7b9e5d` from `claude/serene-chaum-38e693`.
+
+**Conflicts resolved**
+- `CHANGELOG.md`: both sides' entries kept.
+- `frontend/src/App.svelte`: the first log load keeps both changes:
+  - phase 6's `logRepeats = res.repeats` (the "repeats N×" tag);
+  - main's demo start with `DEMO_UNREAD` unread entries.
+
+**Why now**
+- The git history cleanup (Phase 9) will rewrite history. Merging phase 6
+  first means its branch does not have to be replayed onto the rewritten
+  history.
+
+**Verified**
+- `pytest`, `npm test`, `check:i18n` and the build pass on the merge.
+## 2026-12-19 16:07: License: MIT → AGPL-3.0-or-later (`a5c0b2a`)
 
 **What changed**
 - `LICENSE` now holds the verbatim GNU AGPL v3 text. It was fetched from
@@ -171,6 +191,122 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - If the user saw an empty panel rather than a bell without a number, that
   was not reproduced here and is not covered by this change.
 ## 2026-12-19 15:39: Version 0.9.7 (this commit, tag `v0.9.7`)
+## 2026-12-19 16:13: Weekly summary and repeated outages; phase 6 complete (`f7b9e5d`)
+
+The last item of phase 6: "tracking over time: a weekly summary and an
+explanation of repeated outages. Rules find the problems; AI only explains them."
+The design was agreed with the user before coding: the full set of facts, the
+count and pattern rules, all four places, Monday 7:00 plus on demand, alert
+channels as an opt-in, AI automatically when the assistant is on, and a demo
+version with no API call.
+
+**Rules (`backend/outages.py`, new; pure, tested)**
+- Outage episodes (down → up) and reboots come from the change log (the
+  `changes` table). Down/up entries already carry the alerts' debounce, so one
+  failed ping is never an outage.
+- An outage is *own* unless an ancestor on the map was down at the same time
+  or rebooted within 5 minutes before it. A dead switch is one problem, not
+  six.
+- Four finding codes, in the review's shape `{code, severity, nodes, params}`:
+  - `repeated_outages`: ≥3 own outages in 7 days.
+  - `outage_time_pattern`: ≥3 different days within ±30 minutes of the same
+    clock time. The minute of day is treated as a circle, so 23:50 and 00:10
+    belong together. The cluster must also hold at least half of the device's
+    outages, or a camera that drops all day would match any hour.
+  - `outages_common_parent`: devices that went down within 2 minutes of each
+    other at least twice, and whose closest common parent stayed up. If the
+    parent went down too, its own outage already explains them.
+  - `repeated_reboots`: ≥2 reboots without an outage.
+- Devices the user switches off (phones, laptops…) and devices without a check
+  are left out, as in the review.
+- The review takes the findings and skips `repeated_outages` where
+  `frequent_outages` or flapping already says the same.
+- The drawer gets an "Opakované výpadky (7 dní)" block with the latest
+  outages and "Explain with AI".
+- The change log gets a "opakuje se N× za 7 dní" badge on down/flap rows.
+- The assistant gets a `get_outages` tool. Its description lists the code
+  meanings, so the model explains what the rules found and finds nothing new.
+
+**Summary (`backend/weekly.py`, new)**
+- `compute_facts` works only from the history and the change log:
+  - availability (own vs. the week before), outages, downtime and the longest
+    outage;
+  - per site and per device;
+  - the devices with the most outages, the repeated-outage findings and
+    reboots;
+  - config changes by kind and source;
+  - added and removed devices, opened and closed ports;
+  - latency that rose by ≥1.5× and ≥5 ms.
+  Link speeds are left out: their history is not stored (agreed with the user).
+- Scheduling:
+  - `weekly` covers the last calendar week in the server's time zone and runs
+    on Mondays at 7:00, with a check every 5 minutes, so a server that was off
+    catches up.
+  - `manual` covers the last 7 days.
+  - Local midnights are resolved again, so a week with a DST change is one
+    hour shorter or longer and still starts at Monday 00:00.
+- The AI text:
+  - One `messages.create` call: Claude Haiku 5.5, effort low, no tools, the
+    facts as JSON inside `<facts>`, with device names marked as data
+    (prompt injection).
+  - The config is not sent, so no cached prefix is needed. The cached prefix
+    the phase decided on is for the chat.
+  - Refusal, truncation and empty answers become `assistant_*` codes.
+  - Without a key, or when the API fails, the facts-only summary is kept with
+    `ai_error {reason}`, and "Write with AI" retries later.
+  - The cost is shown under the text.
+- Storage: `<DATA_DIR>/summaries.json`, the last 12. Each summary is logged as
+  a `weekly_summary` entry in the change log (new "Shrnutí" filter); clicking
+  it opens the summary.
+- Alert channels: `alerts.weekly_summary`, off by default.
+  - The message is the AI text (cut to 3,500 characters), or one line of facts
+    from `alerts.TEXTS` in the alerts language.
+  - Webhooks get the facts as JSON in `summary` (new `Message.extra`).
+  - `alerts.deliver()` sends one message to every enabled channel.
+- Demo: the facts come from the simulation. The demo LTE router now drops
+  nightly around 03:02, so the time pattern shows. The text is pre-written in
+  en and cs, and no API is called.
+
+**Frontend**
+- A `#/summary` page with a left panel and a "▤ Shrnutí" button in the header
+  for the admin:
+  - a picker for the last 12 summaries and "Make one now";
+  - the AI text, with who wrote it and the cost, or why there is none plus a
+    button;
+  - tiles compared with the week before and a section per fact;
+  - a privacy note on what is sent.
+- `summary.js` holds the pure helpers.
+- New strings in all 12 locales. LuNetka is never declined.
+
+**Verified**
+- `pytest`: 530 passed. New tests:
+  - `test_outages.py` (16): episodes, the window, the pattern including across
+    midnight, a parent that explains its children, a common parent that was
+    up or down, reboots, the report from a real History, review dedupe, the
+    demo.
+  - `test_weekly.py` (19): week bounds incl. Europe/Prague DST, facts, empty
+    history, `write_text` with a fake client (model, effort, `<facts>`, no
+    tools, cost), refusal and truncation, make with text / without a key /
+    with an auth error then a rewrite, alert sending, the schedule, the store
+    limit, the API and the demo API, the `get_outages` tool.
+  - `test_i18n`: the new codes.
+- `npm test` 183 (new `summary.test.js`, plus netlog/review/demo cases),
+  `check:i18n` and `build` pass.
+- The browser was checked on scratch servers (demo with `LUNETKA_DEMO=1`, and
+  an admin server with no key). Covered: the summary panel, the drawer block,
+  the badge in the bell, the review, the settings checkbox and the
+  facts-only summary. Two bugs found there were fixed: a missing space before
+  "·", and an empty time zone when no summary existed yet (now in `ai.tz`).
+- The real Anthropic API was never called.
+
+**Limitations**
+- A summary is written in the alerts language, or the UI language of whoever
+  clicks the button. Other languages see the facts translated, but the AI text
+  stays in that one language.
+- The common-parent rule needs the map's parents to be right.
+
+
+## 2026-12-19 15:39: Version 0.9.7 (`9364c97`, tag `v0.9.7`)
 
 **What changed**
 - Version 0.9.7 in `frontend/package.json` and the lock. The examples in

@@ -183,7 +183,8 @@
     "clients_pending": "pas encore lu",
     "clients_failed": "échec : {error}",
     "clients_snmp_failed": "pas de réponse SNMP de {devices}",
-    "clients_bad_reply": "réponse inattendue"
+    "clients_bad_reply": "réponse inattendue",
+    "summary_no_config": "Il n'y a pas encore de configuration réseau."
   },
   "setup": {
     "title": "Bienvenue dans LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Notification Home Assistant",
       "webhook": "Webhook"
     },
-    "reboot": "Signaler aussi le redémarrage d’un appareil (vérification UniFi)"
+    "reboot": "Signaler aussi le redémarrage d’un appareil (vérification UniFi)",
+    "weekly_summary": "Envoyer aussi le résumé de la semaine (le lundi à 7:00)",
+    "weekly_summary_hint": "Le texte de l'IA si l'assistant est activé, sinon une courte ligne de faits. Un webhook reçoit aussi les faits en JSON."
   },
   "speedtest": {
     "title": "Mesurer la connexion",
@@ -853,7 +856,11 @@
       "slow_link_label": "Le câble de {name} n'a négocié que {speed}, alors que son étiquette indique {expected}. Vérifiez le câble et le port, ou si l'appareil ne fait que 100 Mbit.",
       "slow_link_parent": "{name} n'a négocié que {speed} avec {parent}, dont la propre liaison a {expected}. Il ralentit tout ce qui se trouve derrière.",
       "port_overflow": "{name} a {ports} ports LAN, mais {cables} appareils y sont branchés par câble ({over} en trop). Corrigez le nombre de ports ou la topologie dans les Réglages.",
-      "site_away": "{site} est inconnu : LuNetka n'est pas sur son réseau et ne peut pas l'atteindre. Un subnet router Tailscale sur ce site règle le problème (README : Remote sites over Tailscale)."
+      "site_away": "{site} est inconnu : LuNetka n'est pas sur son réseau et ne peut pas l'atteindre. Un subnet router Tailscale sur ce site règle le problème (README : Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} sont tombés en panne ensemble {times}× en {days} jours. Ils dépendent tous de {name}, resté joignable : vérifiez ce qu'ils partagent (switch ou point d'accès, port PoE, multiprise, câble).",
+      "outage_time_pattern": "{name} tombe en panne vers {time} : {on_days} jours différents sur les {days} derniers ({outages} pannes). Quelque chose de programmé : la reconnexion nocturne du fournisseur, une minuterie, une sauvegarde ou l'économie d'énergie.",
+      "repeated_outages": "{name} est tombé en panne {outages}× en {days} jours (au total {down}, la plus longue {longest}). Vérifiez le câble, l'alimentation, le signal Wi-Fi ou l'appareil lui-même.",
+      "repeated_reboots": "{name} a redémarré de lui-même {reboots}× en {days} jours : vérifiez l'alimentation, le firmware ou la température."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Marche / arrêt",
       "config": "Configuration",
-      "ports": "Ports"
+      "ports": "Ports",
+      "summary": "Résumés"
     },
     "source": {
       "settings": "Réglages",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name} : port sur {parent} automatique",
       "monitor_changed": "{name} : vérification {from} → {to}",
       "ports_opened": "{name} : nouveaux ports ouverts {ports}",
-      "ports_closed": "{name} : ports fermés {ports}"
-    }
+      "ports_closed": "{name} : ports fermés {ports}",
+      "weekly_summary": "Résumé de la semaine prêt : disponibilité {availability} %, pannes : {outages}",
+      "weekly_summary_manual": "Résumé des 7 derniers jours prêt : disponibilité {availability} %, pannes : {outages}"
+    },
+    "repeats": "se répète : {count}× en 7 jours",
+    "repeats_hint": "Pannes répétées de cet appareil (trouvées par les règles). Ouvrez-le pour les détails."
+  },
+  "summary": {
+    "open": "Résumé",
+    "title": "Résumé de la semaine",
+    "pick": "Choisir un résumé",
+    "make": "Créer maintenant",
+    "making": "Création…",
+    "demo": "Exemple de résumé du réseau de démonstration sur les 7 derniers jours. Le texte est écrit à l'avance ; l'IA n'a pas été appelée.",
+    "schedule": "Créé chaque lundi à 7:00 pour la semaine précédente (fuseau horaire du serveur : {tz}). « Créer maintenant » résume les 7 derniers jours.",
+    "error": "Impossible de charger le résumé.",
+    "empty_title": "Pas encore de résumé",
+    "empty": "Le premier sera créé lundi matin. Vous pouvez en créer un des 7 derniers jours dès maintenant.",
+    "ai_demo": "Texte d'exemple (sans appel à l'IA)",
+    "ai_written": "Écrit par l'IA ({model}) à partir des faits ci-dessous",
+    "ai_cost": "coût env. {cost}",
+    "ai_off": "Seulement les faits : l'assistant IA est désactivé. Activé, Claude Haiku 5.5 ajoute un court texte d'explications (un appel par semaine, une fraction de centime).",
+    "ai_failed": "Le texte de l'IA n'a pas pu être écrit : {reason} Les faits ci-dessous sont complets.",
+    "write": "Écrire avec l'IA",
+    "rewrite": "Réécrire",
+    "writing": "L'IA écrit…",
+    "ai_setup": "Activer l'assistant IA",
+    "no_data": "Pas encore d'historique pour cette période.",
+    "tile": {
+      "availability": "Disponibilité",
+      "outages": "Pannes",
+      "downtime": "Durée totale des pannes",
+      "changes": "Modifs de config."
+    },
+    "prev": "semaine précédente : {value}",
+    "longest": "Panne la plus longue : {name}, {duration}.",
+    "repeated": "Pannes répétées",
+    "most": "Le plus de pannes",
+    "outages_n": "pannes : {count}",
+    "sites": "Sites",
+    "reboots": "Redémarrés d'eux-mêmes",
+    "devices": "Appareils ajoutés et retirés",
+    "ports": "Ports",
+    "ports_opened": "nouvellement ouverts {ports}",
+    "ports_closed": "fermés {ports}",
+    "latency": "Temps de réponse",
+    "latency_change": "{from} → {to} ms",
+    "config": "Modifications de configuration sur la période : {count} (détails dans le journal des changements).",
+    "privacy": "Envoyé à l'IA : uniquement ces faits calculés avec les noms des appareils et des sites. Ni adresses, ni configuration, ni mots de passe. C'est votre propre clé d'API qui paie.",
+    "kind_weekly": "hebdomadaire",
+    "kind_manual": "à la demande"
+  },
+  "outages": {
+    "title": "Pannes répétées (7 jours)",
+    "latest": "Dernières pannes ({count})",
+    "ongoing": "toujours en panne",
+    "explain": "Expliquer avec l'IA",
+    "ai_prompt": "Pourquoi {name} tombe-t-il sans cesse en panne ? Explique ses pannes répétées et quoi vérifier d'abord.",
+    "ai_prompt_all": "Explique les pannes répétées des 7 derniers jours et quoi vérifier d'abord."
   }
 }

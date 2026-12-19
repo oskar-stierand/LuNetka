@@ -13,12 +13,14 @@ export const DEMO_KEY = 'lunetka.demo';
 const ORIGINS = ['wizard', 'settings', 'map'];
 
 /** The path a map request takes in demo mode ('/api/config' → '/api/demo/config').
- *  The review and the change log are admin endpoints normally; in the demo they
- *  are public. */
+ *  The review, the change log, repeated outages and the weekly summary are admin
+ *  endpoints normally; in the demo they are public. */
 export function demoPath(path, on) {
   if (!on) return path;
   if (path.startsWith('/api/admin/review')) return '/api/demo/review';
   if (path.startsWith('/api/admin/changes')) return path.replace('/api/admin/changes', '/api/demo/changes');
+  if (path.startsWith('/api/admin/outages')) return path.replace('/api/admin/outages', '/api/demo/outages');
+  if (path.startsWith('/api/admin/summaries')) return path.replace('/api/admin/summaries', '/api/demo/summaries');
   return path.replace(/^\/api\/(config|status|history)\b/, '/api/demo/$1');
 }
 

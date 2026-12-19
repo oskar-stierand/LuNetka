@@ -183,7 +183,8 @@
     "clients_pending": "ei vielä luettu",
     "clients_failed": "virhe: {error}",
     "clients_snmp_failed": "ei SNMP-vastausta: {devices}",
-    "clients_bad_reply": "odottamaton vastaus"
+    "clients_bad_reply": "odottamaton vastaus",
+    "summary_no_config": "Verkon asetuksia ei ole vielä."
   },
   "setup": {
     "title": "Tervetuloa LuNetka-sovellukseen",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant -ilmoitus",
       "webhook": "Webhook"
     },
-    "reboot": "Ilmoita myös, kun laite käynnistyy uudelleen (UniFi-tarkistus)"
+    "reboot": "Ilmoita myös, kun laite käynnistyy uudelleen (UniFi-tarkistus)",
+    "weekly_summary": "Lähetä myös viikkokooste (maanantaisin klo 7:00)",
+    "weekly_summary_hint": "Tekoälyn teksti, kun avustaja on päällä, muuten lyhyt rivi tietoja. Webhook saa tiedot myös JSON-muodossa."
   },
   "speedtest": {
     "title": "Mittaa yhteys",
@@ -853,7 +856,11 @@
       "slow_link_label": "Laitteen {name} kaapeli neuvotteli vain {speed}, vaikka merkintä sanoo {expected}. Tarkista kaapeli ja portti tai tukeeko laite vain 100 Mbit.",
       "slow_link_parent": "{name} neuvotteli vain {speed} kohti laitetta {parent}, jonka oma yhteys on {expected}. Se hidastaa kaikkea takanaan.",
       "port_overflow": "Laitteessa {name} on {ports} LAN-porttia, mutta siihen on kytketty kaapelilla {cables} laitetta ({over} ei mahdu). Korjaa porttien määrä tai topologia Asetuksissa.",
-      "site_away": "{site}: tila tuntematon. LuNetka ei ole sen verkossa eikä tavoita sitä. Tailscale subnet router siinä paikassa korjaa tämän (README: Remote sites over Tailscale)."
+      "site_away": "{site}: tila tuntematon. LuNetka ei ole sen verkossa eikä tavoita sitä. Tailscale subnet router siinä paikassa korjaa tämän (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} katkesivat yhtä aikaa {times}× {days} päivässä. Ne kaikki ovat laitteen {name} takana, joka pysyi toiminnassa: tarkista niiden yhteiset osat (kytkin tai tukiasema, PoE-portti, jatkojohto, kaapeli).",
+      "outage_time_pattern": "{name} katkeaa noin klo {time}: {on_days} eri päivänä viimeisistä {days} ({outages} katkoa). Jotain ajastettua, kuten operaattorin yöllinen uudelleenyhdistys, ajastin, varmuuskopio tai virransäästö.",
+      "repeated_outages": "{name} katkesi {outages}× {days} päivässä (yhteensä {down}, pisin {longest}). Tarkista kaapeli, virransyöttö, Wi-Fi-signaali tai itse laite.",
+      "repeated_reboots": "{name} käynnistyi itsestään uudelleen {reboots}× {days} päivässä: tarkista virransyöttö, laiteohjelmisto tai lämpötila."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Päällä / pois",
       "config": "Asetukset",
-      "ports": "Portit"
+      "ports": "Portit",
+      "summary": "Koosteet"
     },
     "source": {
       "settings": "Asetukset",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: portti laitteessa {parent} automaattinen",
       "monitor_changed": "{name}: tarkistus {from} → {to}",
       "ports_opened": "{name}: uudet avoimet portit {ports}",
-      "ports_closed": "{name}: suljetut portit {ports}"
-    }
+      "ports_closed": "{name}: suljetut portit {ports}",
+      "weekly_summary": "Viikkokooste valmis: saatavuus {availability} %, katkot: {outages}",
+      "weekly_summary_manual": "Viimeisten 7 päivän kooste valmis: saatavuus {availability} %, katkot: {outages}"
+    },
+    "repeats": "toistuu: {count}× 7 päivässä",
+    "repeats_hint": "Tämän laitteen toistuvat katkot (säännöt löysivät). Avaa se nähdäksesi tiedot."
+  },
+  "summary": {
+    "open": "Kooste",
+    "title": "Viikkokooste",
+    "pick": "Valitse kooste",
+    "make": "Tee nyt",
+    "making": "Tehdään…",
+    "demo": "Esimerkkikooste demoverkosta viimeisiltä 7 päivältä. Teksti on kirjoitettu etukäteen; tekoälyä ei kutsuttu.",
+    "schedule": "Tehdään joka maanantai klo 7:00 edelliseltä viikolta (palvelimen aikavyöhyke: {tz}). ”Tee nyt” koostaa viimeiset 7 päivää.",
+    "error": "Koostetta ei voitu ladata.",
+    "empty_title": "Ei vielä koostetta",
+    "empty": "Ensimmäinen tehdään maanantaiaamuna. Viimeisten 7 päivän koosteen voi tehdä heti.",
+    "ai_demo": "Esimerkkiteksti (ei tekoälykutsua)",
+    "ai_written": "Tekoälyn ({model}) kirjoittama alla olevista tiedoista",
+    "ai_cost": "hinta noin {cost}",
+    "ai_off": "Vain tiedot: tekoälyavustaja on pois päältä. Kun se on päällä, Claude Haiku 5.5 kirjoittaa lyhyen selittävän tekstin (yksi kutsu viikossa, sentin murto-osa).",
+    "ai_failed": "Tekoälyn tekstiä ei voitu kirjoittaa: {reason} Alla olevat tiedot ovat täydelliset.",
+    "write": "Kirjoita tekoälyllä",
+    "rewrite": "Kirjoita uudelleen",
+    "writing": "Tekoäly kirjoittaa…",
+    "ai_setup": "Ota tekoälyavustaja käyttöön",
+    "no_data": "Tältä jaksolta ei ole vielä historiaa.",
+    "tile": {
+      "availability": "Saatavuus",
+      "outages": "Katkot",
+      "downtime": "Katkoaika yhteensä",
+      "changes": "Asetusmuutokset"
+    },
+    "prev": "edellinen viikko: {value}",
+    "longest": "Pisin katko: {name}, {duration}.",
+    "repeated": "Toistuvat katkot",
+    "most": "Eniten katkoja",
+    "outages_n": "katkoja: {count}",
+    "sites": "Sijainnit",
+    "reboots": "Käynnistyivät itsestään uudelleen",
+    "devices": "Lisätyt ja poistetut laitteet",
+    "ports": "Portit",
+    "ports_opened": "uudet avoimet {ports}",
+    "ports_closed": "suljetut {ports}",
+    "latency": "Vasteaika",
+    "latency_change": "{from} → {to} ms",
+    "config": "Asetusmuutoksia jaksolla: {count} (tiedot muutoslokissa).",
+    "privacy": "Tekoälylle lähetetään vain nämä lasketut tiedot laitteiden ja sijaintien nimineen. Ei osoitteita, asetuksia eikä salasanoja. Maksu menee omalta API-avaimeltasi.",
+    "kind_weekly": "viikoittainen",
+    "kind_manual": "pyynnöstä"
+  },
+  "outages": {
+    "title": "Toistuvat katkot (7 päivää)",
+    "latest": "Viimeisimmät katkot ({count})",
+    "ongoing": "yhä alhaalla",
+    "explain": "Selitä tekoälyllä",
+    "ai_prompt": "Miksi {name} katkeaa yhä uudelleen? Selitä toistuvat katkot ja mitä tarkistaa ensin.",
+    "ai_prompt_all": "Selitä viimeisten 7 päivän toistuvat katkot ja mitä tarkistaa ensin."
   }
 }

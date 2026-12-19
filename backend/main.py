@@ -8,7 +8,8 @@ Public (read-only, for the map):
     GET  /api/config  /api/status  /api/healthz  /api/auth
     GET  /api/history/{node_id}?range=24h|7d|30d
 Demo (public, read-only; the fictional network of backend/demo, simulated, never saved):
-    GET  /api/demo/config  /api/demo/status  /api/demo/review
+    GET  /api/demo/config  /api/demo/status  /api/demo/review  /api/demo/changes
+    GET  /api/demo/outages[/{node_id}]  /api/demo/summaries[/{id}]   (pre-written text, no API call)
     GET  /api/demo/history/{node_id}?range=24h|7d|30d
 Prometheus (off until enabled in Settings → General; optional bearer token):
     GET  /metrics                  text exposition format, see backend/metrics.py
@@ -32,6 +33,11 @@ Admin (session cookie + `X-LuNetka: 1` header):
     POST    /api/admin/password    change the admin password
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
     GET     /api/admin/review        the network review: rule findings (backend/review.py)
+    GET     /api/admin/outages[/{node_id}]  repeated outages of the last 7 days (backend/outages.py)
+    GET     /api/admin/summaries      weekly summaries, newest first (backend/weekly.py)
+    POST    /api/admin/summaries      make one now (the last 7 days; the AI text if the assistant is on)
+    GET     /api/admin/summaries/{id} one summary: facts + text
+    POST    /api/admin/summaries/{id}/text  write its AI text (again) {language?}
     POST    /api/admin/assistant/chat    one AI assistant turn, streamed as NDJSON (backend/assistant.py)
     GET     /api/admin/assistant/proposals/{id}?conversation=  a config change proposal (never saved by itself)
     DELETE  /api/admin/assistant/proposals/{id}?conversation=  discard it (marks it; touches nothing else)
@@ -40,7 +46,7 @@ Admin (session cookie + `X-LuNetka: 1` header):
     DELETE  /api/admin/ports/{node_id}   stop the running scan
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json and ports.json live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json and summaries.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
     LUNETKA_DEMO  1 = serve only the demo network, read-only (a public demo): every
                   /api/* path answers from backend/demo, admin login and saving are
@@ -69,7 +75,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, clients, metrics, discovery, linkspeed, macs, netlog, parents, pollers, portscan, presence, reboots, review, tailnet
+from . import alerts, assistant, clients, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
 from .demo import DemoRuntime
 from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
 from .history import RANGES, History
@@ -83,6 +89,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIST = ROOT / "frontend" / "dist"
 log = logging.getLogger("lunetka")
 STALE_FACTOR = 4   # /api/healthz: polling counts as stuck after this many refresh intervals…
+OUTAGES_CACHE_S = 60  # the 7-day repeated-outage report is reused this long
 STALE_MIN_S = 120  # …but never sooner (a slow cycle with many timeouts is not stuck)
 
 
@@ -131,6 +138,8 @@ class Runtime:
         self.macs = macs.MacCache()           # MACs seen in this machine's ARP cache (memory only)
         self.read_arp = discovery.read_arp_cache
         self.clients = clients.ClientLists()  # client lists for the device search (memory only)
+        self.tz = None                        # the server's local time zone (TZ)
+        self._outages: tuple[float, dict] | None = None   # (when, the 7-day report), cached briefly
         self._wake: asyncio.Event | None = None
 
     def reload(self, source: str | None = None) -> None:
@@ -245,17 +254,29 @@ class Runtime:
                 ctx.tailscale = self.tailscale
             return await pollers.poll_node(n, ctx)
 
+    def outage_report(self, node: str | None = None) -> dict:
+        """Repeated outages of the last 7 days (backend/outages.py). The whole-network report
+        is cached for OUTAGES_CACHE_S (the change log asks with every refresh). Reads SQLite:
+        call it off the event loop."""
+        if node is not None:
+            return outages.report(self.loaded.config, self.history, tz=self.tz, node=node)
+        now = time.time()
+        if self._outages is None or now - self._outages[0] > OUTAGES_CACHE_S:
+            self._outages = (now, outages.report(self.loaded.config, self.history, now, self.tz))
+        return self._outages[1]
+
     def review(self) -> dict:
         """The network review (backend/review.py): findings from the config, the last
         poll and the history. Reads SQLite: call it off the event loop."""
         cfg = self.loaded.config
         try:
             uptime = self.history.summary(review.HISTORY_DAYS)
+            repeated = self.outage_report()["findings"]
         except Exception:  # a broken history file must not break the review
             log.exception("history summary failed")
-            uptime = {}
+            uptime, repeated = {}, []
         return {"checked_at": self.last_poll, "days": review.HISTORY_DAYS,
-                "findings": review.run(cfg, self.status, uptime)}
+                "findings": review.run(cfg, self.status, uptime, repeated)}
 
     def public_config(self) -> dict:
         """Config for the map: monitors reduced to their type."""
@@ -355,6 +376,9 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         ai = assistant.Assistant(runtime, lambda: assistant_settings(store.load_secrets()),
                                  client_factory=assistant_client or assistant.default_client_factory,
                                  search_results=latest_scan)
+    # weekly summaries (backend/weekly.py): always Haiku, the same key and client as the chat
+    summaries = None if demo_only else weekly.Weekly(
+        runtime, store.data_dir, lambda: assistant_settings(store.load_secrets()), ai._client)
     speedtests = SpeedTests()
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
@@ -369,8 +393,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             yield
             return
         runtime.reload()
-        tasks = [asyncio.create_task(runtime.run()), asyncio.create_task(runtime.run_clients())] \
-            if start_polling else []
+        tasks = [asyncio.create_task(runtime.run()), asyncio.create_task(runtime.run_clients()),
+                 asyncio.create_task(summaries.run())] if start_polling else []
         yield
         for task in tasks:
             task.cancel()
@@ -385,6 +409,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     app.state.runtime = runtime
     app.state.demo = demo_rt
     app.state.assistant = ai
+    app.state.summaries = summaries
     app.state.auth = auth
 
     # ------------------------------------------------------------ helpers
@@ -464,6 +489,27 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def demo_changes(after: int | None = None, before: int | None = None, limit: int = Query(200, ge=1, le=1000)):
         """The demo's change log (public: the data is fictional)."""
         return changes_view(demo_rt, after, before, limit)
+
+    @app.get("/api/demo/outages")
+    def demo_outages():
+        """Repeated outages of the demo (public: fictional data)."""
+        return outages_view(demo_rt, None)
+
+    @app.get("/api/demo/outages/{node_id}")
+    def demo_outages_node(node_id: str):
+        return outages_view(demo_rt, node_id)
+
+    @app.get("/api/demo/summaries")
+    def demo_summaries(language: str = "en"):
+        """The demo's weekly summary (facts of the simulation, a pre-written text)."""
+        return {"summaries": [weekly.brief(demo_rt.summary(language))], "ai": {"ready": False, "demo": True}}
+
+    @app.get("/api/demo/summaries/{summary_id}")
+    def demo_summary(summary_id: str, language: str = "en"):
+        s = demo_rt.summary(language)
+        if s["id"] != summary_id:
+            raise HTTPException(404, "summary not found")
+        return s
 
     @app.get("/api/demo/review")
     def demo_review():
@@ -1025,13 +1071,69 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     # ------------------------------------------------------------ change log (the bell)
     def changes_view(rt, after: int | None, before: int | None, limit: int) -> dict:
-        return rt.history.changes(after=after, before=before, limit=limit)
+        """The log page plus `repeats`: {device: outages in 7 days} of devices with repeated
+        outages (backend/outages.py), for the "repeats" mark on their down entries."""
+        out = rt.history.changes(after=after, before=before, limit=limit)
+        try:
+            out["repeats"] = outages.repeats(rt.outage_report())
+        except Exception:  # the log itself must still load
+            log.exception("repeated outages failed")
+            out["repeats"] = {}
+        return out
+
+    def outages_view(rt, node_id: str | None) -> dict:
+        cfg = rt.loaded.config
+        if node_id is not None and (cfg is None or node_id not in cfg.node_map()):
+            raise HTTPException(404, "node not found")
+        rep = rt.outage_report(node_id)
+        ids = {i for f in rep["findings"] for i in f["nodes"]} | set(rep["nodes"])
+        return {**rep, "names": {n.id: n.name for n in cfg.nodes if n.id in ids} if cfg else {}}
 
     @app.get("/api/admin/changes", dependencies=[Depends(admin)])
     def admin_changes(after: int | None = None, before: int | None = None, limit: int = Query(200, ge=1, le=1000)):
         """The network change log, newest first (backend/netlog.py): {entries, more}.
         `after` = only newer than this id (live updates), `before` = older (paging)."""
         return changes_view(runtime, after, before, limit)
+
+    @app.get("/api/admin/outages", dependencies=[Depends(admin)])
+    async def admin_outages():
+        """Repeated outages of the last 7 days: {days, start, end, findings, nodes, names}."""
+        return await asyncio.to_thread(outages_view, runtime, None)
+
+    @app.get("/api/admin/outages/{node_id}", dependencies=[Depends(admin)])
+    async def admin_outages_node(node_id: str):
+        """One device: its findings, numbers and outages (newest first, `episodes`)."""
+        return await asyncio.to_thread(outages_view, runtime, node_id)
+
+    # ------------------------------------------------------------ weekly summaries
+    @app.get("/api/admin/summaries", dependencies=[Depends(admin)])
+    def admin_summaries():
+        """{summaries: [{id, kind, created, start, end, has_text, availability, outages}], ai: {ready, model}}."""
+        return {"summaries": [weekly.brief(s) for s in summaries.store.all()], "ai": summaries.ai_state()}
+
+    @app.post("/api/admin/summaries", dependencies=[Depends(admin)])
+    async def admin_make_summary():
+        """Make a summary of the last 7 days now (with the AI text when the assistant is on)."""
+        try:
+            return await summaries.make("manual")
+        except assistant.AssistantError as e:
+            return JSONResponse({"error": e.reason, "params": e.params}, status_code=409)
+
+    @app.get("/api/admin/summaries/{summary_id}", dependencies=[Depends(admin)])
+    def admin_summary(summary_id: str):
+        s = summaries.store.get(summary_id)
+        if s is None:
+            raise HTTPException(404, "summary not found")
+        return s
+
+    @app.post("/api/admin/summaries/{summary_id}/text", dependencies=[Depends(admin)])
+    async def admin_summary_text(summary_id: str, data: dict = Body(default={})):
+        """Write the AI text of a stored summary (again); `language` switches its language."""
+        lang = data.get("language") if isinstance(data.get("language"), str) else None
+        s = await summaries.rewrite(summary_id, lang)
+        if s is None:
+            raise HTTPException(404, "summary not found")
+        return s
 
     @app.get("/api/admin/review", dependencies=[Depends(admin)])
     def admin_review():

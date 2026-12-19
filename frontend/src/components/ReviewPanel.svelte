@@ -47,7 +47,7 @@
   }
 
   const groups = $derived(groupFindings(result?.findings));
-  const ctx = $derived({ nameOf, siteName, t, num: (n) => n.toLocaleString(locale()) });
+  const ctx = $derived({ nameOf, siteName, t, num: (n) => n.toLocaleString(locale()), locale: locale() });
   const checked = $derived(result?.checked_at ? new Date(result.checked_at * 1000).toLocaleTimeString(locale()) : null);
   const ICON = { problem: '●', warning: '▲', info: 'ℹ' };
 </script>

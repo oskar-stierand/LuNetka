@@ -245,19 +245,25 @@ RULES: tuple[Callable[..., list[Finding]], ...] = (
 
 
 def run(cfg: Config | None, status: dict[str, dict] | None = None,
-        uptime: dict[str, dict] | None = None) -> list[Finding]:
-    """All findings, most severe first (then in rule order)."""
+        uptime: dict[str, dict] | None = None, repeated: list[Finding] | None = None) -> list[Finding]:
+    """All findings, most severe first (then in rule order). `repeated`: the findings of
+    backend/outages.py (repeated outages from the change log); a device already
+    reported for low availability or flapping gets no second "repeated_outages"."""
     if cfg is None:
         return []
     status, uptime = status or {}, uptime or {}
     out: list[Finding] = []
     for rule in RULES:
         out.extend(rule(cfg, status=status, uptime=uptime))
+    flagged = {f["nodes"][0] for f in out if f["code"] in ("frequent_outages", "flapping")}
+    out.extend(f for f in repeated or [] if not (f["code"] == "repeated_outages" and f["nodes"][0] in flagged))
     return sorted(out, key=lambda f: SEVERITIES.index(f["severity"]))
 
 
 CODES = ("single_point_of_failure", "wifi_stationary", "tailscale_relayed", "unmonitored",
-         "frequent_outages", "flapping", "slow_link_label", "slow_link_parent", "port_overflow", "site_away")
+         "frequent_outages", "flapping", "slow_link_label", "slow_link_parent", "port_overflow", "site_away",
+         # backend/outages.py (repeated outages from the change log)
+         "outages_common_parent", "outage_time_pattern", "repeated_outages", "repeated_reboots")
 
 # for the AI model only (the get_review tool description), never shown in the UI
 CODE_MEANINGS = {
@@ -280,4 +286,15 @@ CODE_MEANINGS = {
                      "(params.over do not fit: nodes[1:]); the port count or the topology is wrong",
     "site_away": "the site params.site is unknown because LuNetka is not in its network and cannot reach "
                  "it; a Tailscale subnet router at that site fixes it (see LuNetka's README)",
+    "outages_common_parent": "nodes[1:] went down together params.times times in params.days days and all hang "
+                             "behind nodes[0], which itself stayed up (params.monitored false: it has no check): "
+                             "suspect what they share, e.g. the switch or AP, a PoE port, a power strip or a cable",
+    "outage_time_pattern": "nodes[0] went down on params.on_days different days around params.hour:params.minute "
+                           "local time (params.outages outages in params.days days): something scheduled, e.g. a "
+                           "provider's nightly reconnect, a timer, a backup, a firmware update or power saving",
+    "repeated_outages": "nodes[0] went down params.outages times in params.days days (params.down_s s in total, the "
+                        "longest params.longest_s s), not because of a device on its path: a loose cable or "
+                        "connector, weak Wi-Fi, power, overheating or the device itself",
+    "repeated_reboots": "nodes[0] restarted params.reboots times in params.days days by itself: power supply, "
+                        "firmware, overheating or a scheduled reboot",
 }

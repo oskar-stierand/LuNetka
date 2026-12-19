@@ -207,7 +207,7 @@ def test_history_caps_the_number_of_changes(tmp_path, monkeypatch):
 def test_config_saves_are_logged_with_their_source(tmp_path):
     with make(tmp_path) as c:
         setup_admin(c)
-        assert c.get("/api/admin/changes").json() == {"entries": [], "more": False}
+        assert c.get("/api/admin/changes").json() == {"entries": [], "more": False, "repeats": {}}
         assert c.put("/api/admin/config?source=wizard", json=base(), headers=H).status_code == 200
         data = copy.deepcopy(base())
         node(data, "pc")["name"] = "Desk PC"

@@ -104,3 +104,16 @@ def test_brand_name_is_never_declined():
     bad = {name: sorted(set(m.group(0) + text[m.end():m.end() + 6] for m in declined.finditer(text)))
            for name, text in texts.items()}
     assert not {k: v for k, v in bad.items() if v}
+
+
+def test_summary_codes_are_translated():
+    """Errors of backend/weekly.py (summary_*, assistant_*) and the outage findings of backend/outages.py."""
+    from backend import outages
+    reasons = emitted(r'AssistantError\("(\w+)"\)', "weekly.py")
+    reasons |= emitted(r'"reason": "(\w+)"', "weekly.py")
+    assert "summary_no_config" in reasons
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())
+        assert not reasons - msgs["reason"].keys(), f"{path.name}: {reasons - msgs['reason'].keys()}"
+        assert not set(outages.CODES) - msgs["review"]["code"].keys(), path.name
+        assert {"weekly_summary", "weekly_summary_manual"} <= msgs["log"]["kind"].keys(), path.name

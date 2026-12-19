@@ -184,6 +184,7 @@ class AlertSettings(_Model):
     language: Language | None = None    # message language; default = Config.language
     ha_service: str | None = Field(default=None, pattern=r"^(notify\.)?[a-z0-9_]+$")
     verify_tls: bool = True             # for Home Assistant, ntfy and webhook targets
+    weekly_summary: bool = False        # also send the weekly summary (backend/weekly.py) to the channels
 
 
 class Config(_Model):

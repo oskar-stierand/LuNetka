@@ -2,6 +2,7 @@
 // numbers; these pure helpers turn them into translation keys and params.
 // Tested with `npm test`.
 import { formatMbit } from './linkspeed.js';
+import { duration } from './netlog.js';
 
 export const SEVERITIES = ['problem', 'warning', 'info'];
 
@@ -21,9 +22,10 @@ export function findingKey(f) {
 /**
  * Params for the finding's text: device and site names looked up by id (the
  * backend sends no names), speeds formatted, device types translated.
- * ctx: {nameOf(id), siteName(id), t(key), num(n): a number in the UI language}
+ * ctx: {nameOf(id), siteName(id), t(key), num(n): a number in the UI language, locale}
  */
-export function findingParams(f, { nameOf = (id) => id, siteName = (id) => id, t = (k) => k, num = String } = {}) {
+export function findingParams(f, { nameOf = (id) => id, siteName = (id) => id, t = (k) => k, num = String,
+  locale = 'en' } = {}) {
   const p = f.params || {};
   const nodes = f.nodes || [];
   const out = { ...p, name: nodes[0] ? nameOf(nodes[0]) : '' };
@@ -33,6 +35,11 @@ export function findingParams(f, { nameOf = (id) => id, siteName = (id) => id, t
   if (p.expected_mbit != null) out.expected = formatMbit(p.expected_mbit);
   if (f.code === 'slow_link_parent' && nodes[1]) out.parent = nameOf(nodes[1]);
   if (p.availability != null) out.availability = num(p.availability);
+  // repeated outages (backend/outages.py)
+  if (p.hour != null) out.time = `${String(p.hour).padStart(2, '0')}:${String(p.minute ?? 0).padStart(2, '0')}`;
+  if (p.down_s != null) out.down = duration(p.down_s, locale);
+  if (p.longest_s != null) out.longest = duration(p.longest_s, locale);
+  if (f.code === 'outages_common_parent') out.devices_list = nodes.slice(1).map(nameOf).join(', ');
   return out;
 }
 

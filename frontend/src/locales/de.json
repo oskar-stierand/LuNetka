@@ -183,7 +183,8 @@
     "clients_pending": "noch nicht gelesen",
     "clients_failed": "Fehler: {error}",
     "clients_snmp_failed": "keine SNMP-Antwort von {devices}",
-    "clients_bad_reply": "unerwartete Antwort"
+    "clients_bad_reply": "unerwartete Antwort",
+    "summary_no_config": "Es gibt noch keine Netzwerkkonfiguration."
   },
   "setup": {
     "title": "Willkommen bei LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Home-Assistant-Benachrichtigung",
       "webhook": "Webhook"
     },
-    "reboot": "Auch melden, wenn ein Gerät neu startet (UniFi-Prüfung)"
+    "reboot": "Auch melden, wenn ein Gerät neu startet (UniFi-Prüfung)",
+    "weekly_summary": "Auch den Wochenbericht senden (montags um 7:00)",
+    "weekly_summary_hint": "Der KI-Text, wenn der Assistent an ist, sonst eine kurze Zeile mit Fakten. Ein Webhook bekommt die Fakten auch als JSON."
   },
   "speedtest": {
     "title": "Verbindung messen",
@@ -853,7 +856,11 @@
       "slow_link_label": "Das Kabel von {name} hat nur {speed} ausgehandelt, laut Beschriftung aber {expected}. Prüfen Sie Kabel und Port, oder ob das Gerät nur 100 Mbit kann.",
       "slow_link_parent": "{name} hat zu {parent} nur {speed} ausgehandelt, dessen eigene Verbindung hat {expected}. Es bremst alles dahinter.",
       "port_overflow": "{name} hat {ports} LAN-Ports, aber {cables} Geräte sind per Kabel angeschlossen ({over} passen nicht). Korrigieren Sie die Portanzahl oder die Topologie in den Einstellungen.",
-      "site_away": "{site} ist unbekannt: LuNetka ist nicht in diesem Netz und erreicht es nicht. Ein Tailscale-Subnet-Router an diesem Standort hilft (README: Remote sites over Tailscale)."
+      "site_away": "{site} ist unbekannt: LuNetka ist nicht in diesem Netz und erreicht es nicht. Ein Tailscale-Subnet-Router an diesem Standort hilft (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} sind {times}× in {days} Tagen gemeinsam ausgefallen. Alle hängen hinter {name}, das erreichbar blieb: prüfen Sie, was sie gemeinsam haben (Switch oder Access Point, PoE-Port, Steckdosenleiste, Kabel).",
+      "outage_time_pattern": "{name} fällt um etwa {time} aus: an {on_days} verschiedenen Tagen der letzten {days} ({outages} Ausfälle). Etwas Geplantes, etwa die nächtliche Zwangstrennung des Anbieters, ein Timer, ein Backup oder Energiesparen.",
+      "repeated_outages": "{name} ist {outages}× in {days} Tagen ausgefallen (insgesamt {down}, am längsten {longest}). Prüfen Sie Kabel, Stromversorgung, WLAN-Signal oder das Gerät selbst.",
+      "repeated_reboots": "{name} hat sich {reboots}× in {days} Tagen selbst neu gestartet: prüfen Sie Stromversorgung, Firmware oder Temperatur."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Ein / aus",
       "config": "Konfiguration",
-      "ports": "Ports"
+      "ports": "Ports",
+      "summary": "Berichte"
     },
     "source": {
       "settings": "Einstellungen",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: Port an {parent} automatisch",
       "monitor_changed": "{name}: Prüfung {from} → {to}",
       "ports_opened": "{name}: neu offene Ports {ports}",
-      "ports_closed": "{name}: geschlossene Ports {ports}"
-    }
+      "ports_closed": "{name}: geschlossene Ports {ports}",
+      "weekly_summary": "Wochenbericht fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}",
+      "weekly_summary_manual": "Bericht der letzten 7 Tage fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}"
+    },
+    "repeats": "wiederholt sich: {count}× in 7 Tagen",
+    "repeats_hint": "Wiederholte Ausfälle dieses Geräts (von den Regeln gefunden). Öffnen für Details."
+  },
+  "summary": {
+    "open": "Bericht",
+    "title": "Wochenbericht",
+    "pick": "Bericht wählen",
+    "make": "Jetzt erstellen",
+    "making": "Wird erstellt…",
+    "demo": "Beispielbericht des Demo-Netzes über die letzten 7 Tage. Der Text ist vorgeschrieben, keine KI wurde aufgerufen.",
+    "schedule": "Wird jeden Montag um 7:00 für die Vorwoche erstellt (Zeitzone des Servers: {tz}). „Jetzt erstellen“ fasst die letzten 7 Tage zusammen.",
+    "error": "Der Bericht konnte nicht geladen werden.",
+    "empty_title": "Noch kein Bericht",
+    "empty": "Der erste entsteht am Montagmorgen. Einen Bericht der letzten 7 Tage können Sie sofort erstellen.",
+    "ai_demo": "Beispieltext (ohne KI-Aufruf)",
+    "ai_written": "Von der KI ({model}) aus den Fakten unten geschrieben",
+    "ai_cost": "Kosten etwa {cost}",
+    "ai_off": "Nur Fakten: der KI-Assistent ist aus. Eingeschaltet schreibt Claude Haiku 5.5 einen kurzen Text mit Erklärungen dazu (ein Aufruf pro Woche, Bruchteile eines Cents).",
+    "ai_failed": "Der KI-Text konnte nicht geschrieben werden: {reason} Die Fakten unten sind vollständig.",
+    "write": "Mit KI schreiben",
+    "rewrite": "Neu schreiben",
+    "writing": "Die KI schreibt…",
+    "ai_setup": "KI-Assistenten einschalten",
+    "no_data": "Aus diesem Zeitraum gibt es noch keinen Verlauf.",
+    "tile": {
+      "availability": "Verfügbarkeit",
+      "outages": "Ausfälle",
+      "downtime": "Ausfallzeit gesamt",
+      "changes": "Konfig.-Änderungen"
+    },
+    "prev": "Vorwoche: {value}",
+    "longest": "Längster Ausfall: {name}, {duration}.",
+    "repeated": "Wiederholte Ausfälle",
+    "most": "Die meisten Ausfälle",
+    "outages_n": "Ausfälle: {count}",
+    "sites": "Standorte",
+    "reboots": "Von selbst neu gestartet",
+    "devices": "Hinzugefügte und entfernte Geräte",
+    "ports": "Ports",
+    "ports_opened": "neu offen {ports}",
+    "ports_closed": "geschlossen {ports}",
+    "latency": "Antwortzeit",
+    "latency_change": "{from} → {to} ms",
+    "config": "Konfigurationsänderungen in diesem Zeitraum: {count} (Details im Änderungsprotokoll).",
+    "privacy": "An die KI gehen nur diese berechneten Fakten mit Geräte- und Standortnamen. Keine Adressen, Konfiguration oder Passwörter. Bezahlt wird mit Ihrem eigenen API-Schlüssel.",
+    "kind_weekly": "wöchentlich",
+    "kind_manual": "auf Anfrage"
+  },
+  "outages": {
+    "title": "Wiederholte Ausfälle (7 Tage)",
+    "latest": "Letzte Ausfälle ({count})",
+    "ongoing": "noch ausgefallen",
+    "explain": "Mit KI erklären",
+    "ai_prompt": "Warum fällt {name} immer wieder aus? Erkläre die wiederholten Ausfälle und was zuerst zu prüfen ist.",
+    "ai_prompt_all": "Erkläre die wiederholten Ausfälle der letzten 7 Tage und was zuerst zu prüfen ist."
   }
 }

@@ -183,7 +183,8 @@
     "clients_pending": "még nincs beolvasva",
     "clients_failed": "hiba: {error}",
     "clients_snmp_failed": "nincs SNMP-válasz: {devices}",
-    "clients_bad_reply": "váratlan válasz"
+    "clients_bad_reply": "váratlan válasz",
+    "summary_no_config": "Még nincs hálózati konfiguráció."
   },
   "setup": {
     "title": "Üdvözöl a LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant értesítés",
       "webhook": "Webhook"
     },
-    "reboot": "Jelezze azt is, ha egy eszköz újraindul (UniFi ellenőrzés)"
+    "reboot": "Jelezze azt is, ha egy eszköz újraindul (UniFi ellenőrzés)",
+    "weekly_summary": "A heti összefoglaló küldése is (hétfőnként 7:00-kor)",
+    "weekly_summary_hint": "Bekapcsolt asszisztensnél az MI szövege, egyébként egy rövid sor tényekkel. A webhook JSON-ban is megkapja a tényeket."
   },
   "speedtest": {
     "title": "Kapcsolat mérése",
@@ -853,7 +856,11 @@
       "slow_link_label": "{name} kábele csak {speed} sebességet egyeztetett, a címkéje szerint {expected}. Ellenőrizze a kábelt és a portot, vagy hogy az eszköz csak 100 Mbitet tud-e.",
       "slow_link_parent": "{name} csak {speed} sebességet egyeztetett a(z) {parent} felé, amelynek saját kapcsolata {expected}. Lelassít mindent, ami mögötte van.",
       "port_overflow": "{name} eszköznek {ports} LAN portja van, de {cables} eszköz csatlakozik hozzá kábellel ({over} nem fér el). Javítsa a portszámot vagy a topológiát a Beállításokban.",
-      "site_away": "{site} ismeretlen: a LuNetka nincs a hálózatában, és nem éri el. Egy Tailscale subnet router azon a helyszínen megoldja (README: Remote sites over Tailscale)."
+      "site_away": "{site} ismeretlen: a LuNetka nincs a hálózatában, és nem éri el. Egy Tailscale subnet router azon a helyszínen megoldja (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} együtt estek ki {times}× {days} nap alatt. Mind a(z) {name} mögött vannak, amely elérhető maradt: ellenőrizze, ami közös bennük (switch vagy hozzáférési pont, PoE-port, elosztó, kábel).",
+      "outage_time_pattern": "A(z) {name} {time} körül esik ki: az elmúlt {days} napból {on_days} különböző napon ({outages} kiesés). Valami ütemezett, pl. a szolgáltató éjszakai újracsatlakozása, időzítő, mentés vagy energiatakarékosság.",
+      "repeated_outages": "A(z) {name} {outages}× esett ki {days} nap alatt (összesen {down}, a leghosszabb {longest}). Ellenőrizze a kábelt, a tápellátást, a Wi-Fi jelet vagy magát az eszközt.",
+      "repeated_reboots": "A(z) {name} {reboots}× indult újra magától {days} nap alatt: ellenőrizze a tápellátást, a firmware-t vagy a hőmérsékletet."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Be / ki",
       "config": "Konfiguráció",
-      "ports": "Portok"
+      "ports": "Portok",
+      "summary": "Összefoglalók"
     },
     "source": {
       "settings": "Beállítások",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: port itt: {parent} automatikus",
       "monitor_changed": "{name}: ellenőrzés {from} → {to}",
       "ports_opened": "{name}: újonnan nyitott portok {ports}",
-      "ports_closed": "{name}: lezárt portok {ports}"
-    }
+      "ports_closed": "{name}: lezárt portok {ports}",
+      "weekly_summary": "Elkészült a heti összefoglaló: rendelkezésre állás {availability} %, kiesések: {outages}",
+      "weekly_summary_manual": "Elkészült az elmúlt 7 nap összefoglalója: rendelkezésre állás {availability} %, kiesések: {outages}"
+    },
+    "repeats": "ismétlődik: {count}× 7 nap alatt",
+    "repeats_hint": "Ennek az eszköznek ismétlődő kiesései vannak (a szabályok találták). Nyissa meg a részletekért."
+  },
+  "summary": {
+    "open": "Összefoglaló",
+    "title": "Heti összefoglaló",
+    "pick": "Összefoglaló választása",
+    "make": "Készítés most",
+    "making": "Készül…",
+    "demo": "A bemutató hálózat példa-összefoglalója az elmúlt 7 napról. A szöveg előre megírt, MI nem lett meghívva.",
+    "schedule": "Minden hétfőn 7:00-kor készül az előző hétről (a szerver időzónája: {tz}). A „Készítés most” az elmúlt 7 napot foglalja össze.",
+    "error": "Az összefoglalót nem sikerült betölteni.",
+    "empty_title": "Még nincs összefoglaló",
+    "empty": "Az első hétfő reggel készül el. Az elmúlt 7 napról most is készíthet egyet.",
+    "ai_demo": "Példaszöveg (MI-hívás nélkül)",
+    "ai_written": "Az MI ({model}) írta az alábbi tényekből",
+    "ai_cost": "költség kb. {cost}",
+    "ai_off": "Csak a tények: az MI-asszisztens ki van kapcsolva. Bekapcsolva a Claude Haiku 5.5 rövid magyarázó szöveget ír hozzá (hetente egy hívás, a cent töredéke).",
+    "ai_failed": "Az MI szövegét nem sikerült megírni: {reason} Az alábbi tények teljesek.",
+    "write": "Írás MI-vel",
+    "rewrite": "Újraírás",
+    "writing": "Az MI ír…",
+    "ai_setup": "MI-asszisztens bekapcsolása",
+    "no_data": "Ebből az időszakból még nincs előzmény.",
+    "tile": {
+      "availability": "Rendelkezésre állás",
+      "outages": "Kiesések",
+      "downtime": "Kiesés összesen",
+      "changes": "Konfig.-változások"
+    },
+    "prev": "előző hét: {value}",
+    "longest": "Leghosszabb kiesés: {name}, {duration}.",
+    "repeated": "Ismétlődő kiesések",
+    "most": "A legtöbb kiesés",
+    "outages_n": "kiesések: {count}",
+    "sites": "Helyszínek",
+    "reboots": "Maguktól újraindultak",
+    "devices": "Hozzáadott és eltávolított eszközök",
+    "ports": "Portok",
+    "ports_opened": "újonnan nyitott {ports}",
+    "ports_closed": "lezárt {ports}",
+    "latency": "Válaszidő",
+    "latency_change": "{from} → {to} ms",
+    "config": "Konfigurációs változások az időszakban: {count} (részletek a változásnaplóban).",
+    "privacy": "Az MI csak ezeket a kiszámolt tényeket kapja az eszközök és helyszínek nevével. Címeket, konfigurációt vagy jelszót nem. A saját API-kulcsa fizeti.",
+    "kind_weekly": "heti",
+    "kind_manual": "kérésre"
+  },
+  "outages": {
+    "title": "Ismétlődő kiesések (7 nap)",
+    "latest": "Legutóbbi kiesések ({count})",
+    "ongoing": "még nem elérhető",
+    "explain": "Magyarázat MI-vel",
+    "ai_prompt": "Miért esik ki újra és újra a(z) {name}? Magyarázd el az ismétlődő kieséseit, és mit ellenőrizzek először.",
+    "ai_prompt_all": "Magyarázd el az elmúlt 7 nap ismétlődő kieséseit, és mit ellenőrizzek először."
   }
 }

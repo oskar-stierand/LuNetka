@@ -183,7 +183,8 @@
     "clients_pending": "aún sin leer",
     "clients_failed": "error: {error}",
     "clients_snmp_failed": "sin respuesta SNMP de {devices}",
-    "clients_bad_reply": "respuesta inesperada"
+    "clients_bad_reply": "respuesta inesperada",
+    "summary_no_config": "Aún no hay configuración de red."
   },
   "setup": {
     "title": "Bienvenido a LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Notificación de Home Assistant",
       "webhook": "Webhook"
     },
-    "reboot": "Avisar también cuando un dispositivo se reinicia (comprobación UniFi)"
+    "reboot": "Avisar también cuando un dispositivo se reinicia (comprobación UniFi)",
+    "weekly_summary": "Enviar también el resumen semanal (los lunes a las 7:00)",
+    "weekly_summary_hint": "El texto de la IA si el asistente está activo; si no, una línea corta de datos. Un webhook recibe además los datos en JSON."
   },
   "speedtest": {
     "title": "Medir la conexión",
@@ -853,7 +856,11 @@
       "slow_link_label": "El cable de {name} negoció solo {speed}, pero su etiqueta dice {expected}. Revisa el cable y el puerto, o si el dispositivo solo admite 100 Mbit.",
       "slow_link_parent": "{name} negoció solo {speed} con {parent}, cuyo propio enlace tiene {expected}. Frena todo lo que hay detrás.",
       "port_overflow": "{name} tiene {ports} puertos LAN, pero hay {cables} dispositivos conectados por cable ({over} no caben). Corrige el número de puertos o la topología en Ajustes.",
-      "site_away": "{site} es desconocido: LuNetka no está en su red y no puede alcanzarla. Un subnet router de Tailscale en ese sitio lo soluciona (README: Remote sites over Tailscale)."
+      "site_away": "{site} es desconocido: LuNetka no está en su red y no puede alcanzarla. Un subnet router de Tailscale en ese sitio lo soluciona (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} se cayeron juntos {times}× en {days} días. Todos cuelgan de {name}, que siguió funcionando: revise lo que comparten (el switch o punto de acceso, un puerto PoE, una regleta, un cable).",
+      "outage_time_pattern": "{name} se cae hacia las {time}: en {on_days} días distintos de los últimos {days} ({outages} caídas). Algo programado, como la reconexión nocturna del proveedor, un temporizador, una copia de seguridad o el ahorro de energía.",
+      "repeated_outages": "{name} se cayó {outages}× en {days} días (en total {down}, la más larga {longest}). Revise el cable, la alimentación, la señal Wi-Fi o el propio dispositivo.",
+      "repeated_reboots": "{name} se reinició solo {reboots}× en {days} días: revise la alimentación, el firmware o la temperatura."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Encendido / apagado",
       "config": "Configuración",
-      "ports": "Puertos"
+      "ports": "Puertos",
+      "summary": "Resúmenes"
     },
     "source": {
       "settings": "Ajustes",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: puerto en {parent} automático",
       "monitor_changed": "{name}: comprobación {from} → {to}",
       "ports_opened": "{name}: puertos abiertos nuevos {ports}",
-      "ports_closed": "{name}: puertos cerrados {ports}"
-    }
+      "ports_closed": "{name}: puertos cerrados {ports}",
+      "weekly_summary": "Resumen semanal listo: disponibilidad {availability} %, caídas: {outages}",
+      "weekly_summary_manual": "Resumen de los últimos 7 días listo: disponibilidad {availability} %, caídas: {outages}"
+    },
+    "repeats": "se repite: {count}× en 7 días",
+    "repeats_hint": "Caídas repetidas de este dispositivo (halladas por las reglas). Ábralo para ver detalles."
+  },
+  "summary": {
+    "open": "Resumen",
+    "title": "Resumen semanal",
+    "pick": "Elegir un resumen",
+    "make": "Crear ahora",
+    "making": "Creando…",
+    "demo": "Resumen de ejemplo de la red de demostración de los últimos 7 días. El texto está escrito de antemano; no se llamó a la IA.",
+    "schedule": "Se crea cada lunes a las 7:00 sobre la semana anterior (zona horaria del servidor: {tz}). «Crear ahora» resume los últimos 7 días.",
+    "error": "No se pudo cargar el resumen.",
+    "empty_title": "Aún no hay resúmenes",
+    "empty": "El primero se crea el lunes por la mañana. Puede crear ahora uno de los últimos 7 días.",
+    "ai_demo": "Texto de ejemplo (sin llamar a la IA)",
+    "ai_written": "Escrito por la IA ({model}) a partir de los datos de abajo",
+    "ai_cost": "coste aprox. {cost}",
+    "ai_off": "Solo los datos: el asistente de IA está apagado. Si lo activa, Claude Haiku 5.5 añade un texto corto con explicaciones (una llamada a la semana, una fracción de céntimo).",
+    "ai_failed": "No se pudo escribir el texto de la IA: {reason} Los datos de abajo están completos.",
+    "write": "Escribir con IA",
+    "rewrite": "Escribir de nuevo",
+    "writing": "La IA está escribiendo…",
+    "ai_setup": "Activar el asistente de IA",
+    "no_data": "Todavía no hay historial de este periodo.",
+    "tile": {
+      "availability": "Disponibilidad",
+      "outages": "Caídas",
+      "downtime": "Tiempo caído",
+      "changes": "Cambios de config."
+    },
+    "prev": "semana anterior: {value}",
+    "longest": "Caída más larga: {name}, {duration}.",
+    "repeated": "Caídas repetidas",
+    "most": "Más caídas",
+    "outages_n": "caídas: {count}",
+    "sites": "Ubicaciones",
+    "reboots": "Se reiniciaron solos",
+    "devices": "Dispositivos añadidos y eliminados",
+    "ports": "Puertos",
+    "ports_opened": "nuevos abiertos {ports}",
+    "ports_closed": "cerrados {ports}",
+    "latency": "Tiempo de respuesta",
+    "latency_change": "{from} → {to} ms",
+    "config": "Cambios de configuración en este periodo: {count} (detalles en el registro de cambios).",
+    "privacy": "A la IA solo se envían estos datos calculados con los nombres de dispositivos y ubicaciones. Ni direcciones, ni configuración, ni contraseñas. Se paga con su propia clave de API.",
+    "kind_weekly": "semanal",
+    "kind_manual": "a petición"
+  },
+  "outages": {
+    "title": "Caídas repetidas (7 días)",
+    "latest": "Últimas caídas ({count})",
+    "ongoing": "sigue caído",
+    "explain": "Explicar con IA",
+    "ai_prompt": "¿Por qué {name} se cae una y otra vez? Explica sus caídas repetidas y qué revisar primero.",
+    "ai_prompt_all": "Explica las caídas repetidas de los últimos 7 días y qué revisar primero."
   }
 }
