@@ -90,7 +90,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 16:23: Git history rewritten without the author's personal data (this commit)
+## 2026-12-19 20:11: Roadmap: git history cleanup done, repo is public (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`: the phase 9 item "clean personal data from the git
+  history" is checked off with the commits that did it (`1b2f2c3`,
+  `344df04`). A new open item asks GitHub Support to remove the old commits.
+- "Switch the repo back to public" is checked off. The intro and phase 3 no
+  longer say the repo is private.
+
+**Why**
+- The roadmap still described the state before the cleanup and before the
+  repository went public, so it misled readers about what is left to do.
+- The GitHub Support request is a separate item because old commits stay
+  reachable by their old SHA until GitHub removes them.
+
+**Verified**
+- `gh repo view` reports the repository as public.
+- Documentation only, no code changed.
+
+**Known limitations**
+- None.
+
+
+## 2026-12-19 16:23: Git history rewritten without the author's personal data (`344df04`)
 
 **What changed**
 - The whole history (116 commits, `main` and the tags `v0.3.0`–`v0.9.7`)

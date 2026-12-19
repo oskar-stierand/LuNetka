@@ -9,7 +9,7 @@ pak běží nonstop na NASu (jako TrueNAS aplikace) a hlásí výpadky.
 Primárně pro vlastní síť (domov, chalupa, Tailscale), ale udržované tak, aby
 šlo později zveřejnit jako open-source a nabídnout v katalogu TrueNAS.
 
-Repo je zatím soukromé.
+Repo je veřejné, licence AGPL-3.0-or-later.
 
 ## Zásadní rozhodnutí
 
@@ -83,8 +83,8 @@ Repo je zatím soukromé.
 
 - [x] Image publikovaný na GHCR (`ghcr.io/oskar-stierand/lunetka`, amd64 +
       arm64): tag `vX.Y.Z` → `X.Y.Z`, `X.Y`, `latest`; main → `edge`
-      (`.github/workflows/release.yml`, nejdřív testy). Repo soukromé,
-      balíček veřejný
+      (`.github/workflows/release.yml`, nejdřív testy). Repo i balíček
+      jsou veřejné
 - [x] Ověřený YAML pro **Custom App** na vlastním TrueNASu (25.10.8):
       `deploy/truenas-custom-app.yaml`, návod „Install on TrueNAS“ v README
 - [x] Přístup k Tailscale: aplikace Tailscale sdílí socket přes „Tailscale
@@ -414,13 +414,14 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       a v Nastavení → Obecné (vlastní data zůstanou netknutá, banner
       „Opustit ukázku“), pro veřejné demo `LUNETKA_DEMO=1` (jen čtení, bez
       přihlášení). Stejná síť slouží i jako ukázkový config (`backend/demo/config.yaml`)
-- [ ] Vyčistit osobní údaje (Tailscale IP, jména) z **historie gitu**:
-      ukázkový config i screenshot `docs/map-ports.webp` už ukazují
-      vymyšlenou síť, ale starší commity a testovací data
-      (`tests/fixtures/config_v1.yaml`, některé testy ve `frontend/tests`) je
-      pořád obsahují
+- [x] Vyčistit osobní údaje (Tailscale IP, jména, místa, MAC) z **historie
+      gitu** (19. 12. 2026): testovací data nahrazená vymyšlenou sítí
+      (`1b2f2c3`), celá historie i tagy přepsané přes `git filter-repo`
+      (`344df04`), e-mail autora je adresa GitHub noreply
+- [ ] Požádat GitHub Support o odstranění starých commitů (zůstávají
+      dosažitelné podle starého SHA a přes uzavřený pull request #1)
 - [ ] Screenshoty, dokumentace, číslovaná vydání
-- [ ] Přepnout repo zpět na veřejné
+- [x] Přepnout repo zpět na veřejné
 - [ ] Ikona aplikace v TrueNASu: logo aplikace LuNetka z webového UI
       (`frontend/public/favicon.svg`) jako PNG/SVG v metadatech katalogové
       aplikace (`app.yaml` icon, screenshoty). Custom App z YAML vlastní ikonu
