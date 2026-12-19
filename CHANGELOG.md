@@ -23,7 +23,7 @@ conversations that produced it.
 (internet → router → switch / AP → devices) for one or more locations, plus a
 **Tailscale** group, and shows live status for each device (ping, HTTP, Tailscale,
 Home Assistant entity, TrueNAS API). Target user: a homelab owner. Target
-deployment: a 24/7 **TrueNAS app** (Docker); see `ROADMAP.md`.
+deployment: a 24/7 **TrueNAS app** (Docker); see `docs/ROADMAP.md`.
 
 **Goal of the product:** after installation the user opens the browser, a
 simple wizard asks a few basic questions (in English or Czech) and the map is
@@ -57,10 +57,11 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
+| `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
-| `backend/demo/` | Demo mode: the fictional network (`config.yaml`, also `config.example.yaml`) and `DemoRuntime`, a deterministic simulation of statuses, links and history served under `/api/demo/*` or, with `LUNETKA_DEMO=1`, as the whole server |
+| `backend/demo/` | Demo mode: the fictional network (`config.yaml`, also the example config the README points to) and `DemoRuntime`, a deterministic simulation of statuses, links and history served under `/api/demo/*` or, with `LUNETKA_DEMO=1`, as the whole server |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
@@ -83,7 +84,56 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 13:12: Version 0.9.6 (this commit, tag `v0.9.6`)
+## 2026-12-19 13:16: Tidier repository: fewer loose files at the top level (this commit)
+
+**What changed**
+- `scripts/update_oui.py` → `backend/update_oui.py`, next to `oui.py` and the
+  `oui.tsv.gz` it rebuilds (its output path and usage lines follow). The
+  `scripts/` folder held only this file and is gone. `.dockerignore` keeps
+  the script out of the image.
+- `ROADMAP.md` → `docs/ROADMAP.md` (links in README, CLAUDE.md and the
+  overview above updated).
+- `config.example.yaml` deleted: it was byte-for-byte the same file as
+  `backend/demo/config.yaml`, and `tests/test_demo.py` only kept the two
+  equal. The README (quick start, Demo, Configuration), the
+  `docker-compose.yml` comment, `backend/demo/*` comments and
+  `tests/test_config.py` now point to `backend/demo/config.yaml`; the quick
+  start downloads it with `curl` straight into `data/config.yaml`. The
+  `Dockerfile` no longer copies it into `/app` (nothing there read it).
+- `.env.example` deleted: its few lines (HA_URL/HA_TOKEN,
+  TRUENAS_URL/TRUENAS_KEY, TAILSCALE_BIN) are now an example block in the
+  README where `.env` is explained. `docker-compose.yml` still loads an
+  optional `.env`.
+
+**Why**
+- The user found the repository cluttered on GitHub: many loose files at the
+  top level and folders holding a single file. The top level now has only
+  what GitHub, Docker and the Python tooling expect there.
+- The user decided each step (AskUserQuestion): the OUI script next to its
+  data rather than a new `tools/` or `dev/` folder (which would again hold one
+  file); the duplicate example config deleted rather than kept for
+  discoverability; `.env.example` merged into the README; ROADMAP into
+  `docs/`.
+- Kept on purpose: `docker-compose.yml` and `deploy/truenas-custom-app.yaml`
+  (users fetch them from raw GitHub URLs, moving them would break
+  instructions and bookmarks), `docs/brand/*.png` (not linked from anywhere,
+  but uploaded by hand as the GitHub social preview and avatar; all already
+  show "LuNetka"), every test fixture (each one is read by a test), the
+  frontend layout (Vite/npm conventions), the workflows (unchanged).
+
+**Verified**
+- `pytest`, `npm test`, `npm run check:i18n`, `npm run build` pass.
+- `git grep` finds the old paths only in older CHANGELOG entries, which stay
+  as written.
+- The Docker daemon was not running, so no local `docker build`; checked by
+  reading: the `Dockerfile` copies only `frontend/`, `requirements.txt` and
+  `backend`, none of which moved, and the workflows reference no moved path.
+
+**Known limitations**
+- An old bookmark of the raw `config.example.yaml` URL now gives 404 (the
+  user accepted this).
+
+## 2026-12-19 13:12: Version 0.9.6 (`0ff747b`, tag `v0.9.6`)
 
 **What changed**
 - Version 0.9.6 in `frontend/package.json` and the lock. The examples in

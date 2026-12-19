@@ -1,6 +1,6 @@
 """Demo mode: a fictional network with simulated live data.
 
-    backend/demo/config.yaml   the fictional network (also the repo's config.example.yaml)
+    backend/demo/config.yaml   the fictional network (also the README's example config)
 
 Nothing here touches the real network or the disk. `DemoRuntime` stands in for
 `main.Runtime` with the same read-only surface (`loaded`, `status`,

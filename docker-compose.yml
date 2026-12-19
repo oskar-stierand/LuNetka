@@ -15,7 +15,7 @@ services:
                               # every visitor (its tools see demo data only).
     volumes:
       # config.yaml + secrets.yaml (written by the setup UI; you can also copy
-      # config.example.yaml to ./data/config.yaml and edit it by hand)
+      # backend/demo/config.yaml to ./data/config.yaml and edit it by hand)
       - ./data:/data
     env_file:
       - path: .env      # optional: HA_URL/HA_TOKEN, TRUENAS_URL/TRUENAS_KEY

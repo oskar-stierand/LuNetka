@@ -10,7 +10,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-import yaml
 from fastapi.testclient import TestClient
 
 from backend import assistant, discovery, linkspeed, pollers, presence
@@ -19,7 +18,6 @@ from backend.history import RANGES
 from backend.main import create_app
 from backend.store import Secrets, Store
 
-ROOT = Path(__file__).resolve().parent.parent
 T0 = 1_797_400_000          # a fixed moment (2026-12-15, a Tuesday, mid-afternoon in the demo's time)
 CSRF = {"X-LuNetka": "1"}
 
@@ -59,11 +57,9 @@ def snapshot(d: Path) -> dict:
 
 
 # ------------------------------------------------------------------ the config
-def test_demo_config_validates_and_matches_the_example():
+def test_demo_config_validates():
     cfg = load_config()
     assert cfg.title and len(cfg.sites) == 3 and len(cfg.nodes) >= 20
-    example = yaml.safe_load((ROOT / "config.example.yaml").read_text(encoding="utf-8"))
-    assert example == yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
     # what it is meant to show off
     types = {n.monitor.type for n in cfg.nodes if n.monitor}
     assert {"ping", "http", "tailscale", "unifi"} <= types
@@ -76,7 +72,7 @@ def test_demo_config_validates_and_matches_the_example():
 def test_demo_config_is_fictional():
     """No real people, places, hosts or addresses: LAN addresses are RFC 1918,
     the rest is the Tailscale range."""
-    text = CONFIG_PATH.read_text(encoding="utf-8") + (ROOT / "config.example.yaml").read_text(encoding="utf-8")
+    text = CONFIG_PATH.read_text(encoding="utf-8")
     for word in ("192.168.0.",
                  "tail.ts.net",
                  "tail1234"):

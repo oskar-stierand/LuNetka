@@ -137,17 +137,28 @@ To update later see [Updating](#updating).
 image from source.) On TrueNAS see [Install on TrueNAS](#install-on-truenas).
 
 Open **http://localhost:8467** — the setup wizard starts. To start from the
-example instead (download
-[`config.example.yaml`](config.example.yaml) next to the compose file first):
+example instead (it is the demo network,
+[`backend/demo/config.yaml`](backend/demo/config.yaml)):
 
 ```bash
-mkdir -p data && cp config.example.yaml data/config.yaml   # edit to match your network
+mkdir -p data
+curl -fsSL -o data/config.yaml https://raw.githubusercontent.com/oskar-stierand/lunetka/main/backend/demo/config.yaml   # edit to match your network
 docker compose restart
 ```
 
 Home Assistant / TrueNAS credentials are entered in the wizard or in
 Settings → Integrations and stored in `data/secrets.yaml`. Environment
-variables from `.env` (see `.env.example`) still work as a fallback.
+variables still work as a fallback for values not set there: put them in a
+`.env` file next to `docker-compose.yml` (it is optional and never belongs in
+`config.yaml`):
+
+```bash
+HA_URL=http://homeassistant.local:8123
+HA_TOKEN=          # HA → Profile → Security → Long-lived access tokens
+TRUENAS_URL=http://truenas.local
+TRUENAS_KEY=       # TrueNAS → API Keys
+# TAILSCALE_BIN=/usr/bin/tailscale   # if tailscale is not on PATH in the container
+```
 
 **Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
 you will be asked to create a new one. The map and its configuration stay.
@@ -174,8 +185,8 @@ It is read-only: nobody can log in, Settings, device search, checks, port
 scans and the speed test are off, and it never polls or writes anything. The
 AI assistant stays off unless you give it a key with `LUNETKA_DEMO_AI_KEY`;
 then **every visitor** can use it (at your cost), and its tools only see the
-demo data. The demo network is [`config.example.yaml`](config.example.yaml)
-(the same file as `backend/demo/config.yaml`).
+demo data. The demo network is
+[`backend/demo/config.yaml`](backend/demo/config.yaml).
 
 ### Install on TrueNAS
 
@@ -461,7 +472,7 @@ Tests: `.venv/bin/pytest` and `npm test`; translations:
 
 ## Configuration
 
-`data/config.yaml` (format version 2). See `config.example.yaml` for a full,
+`data/config.yaml` (format version 2). See [`backend/demo/config.yaml`](backend/demo/config.yaml) for a full,
 commented example. The shape:
 
 ```yaml
@@ -569,7 +580,7 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) (in Czech). Done: setup in the browser, device
+See [docs/ROADMAP.md](docs/ROADMAP.md) (in Czech). Done: setup in the browser, device
 discovery, TrueNAS app, alerts, history, link speeds, open ports, the
 read-only AI assistant, the network review and Prometheus metrics. Next: the
 AI assistant proposing config changes, a macOS app, and

@@ -4,7 +4,7 @@
 # (RFC 1918 LAN addresses, Tailscale addresses from 100.64.0.0/10 that belong
 # to no real tailnet). The same file is LuNetka's built-in demo
 # (backend/demo/config.yaml, "View demo" in the app, LUNETKA_DEMO=1) and the
-# repository's config.example.yaml; tests/test_demo.py keeps the two equal.
+# example configuration the README points to.
 #
 # Normally the setup UI writes this file into the data directory
 # (data/config.yaml, /data/config.yaml in Docker). You can also copy this

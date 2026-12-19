@@ -2,8 +2,8 @@
 """Rebuild backend/oui.tsv.gz, LuNetka's offline MAC-vendor table, from the
 IEEE MA-L registry (https://standards-oui.ieee.org/oui/oui.csv).
 
-    python3 scripts/update_oui.py                 # download and rebuild
-    python3 scripts/update_oui.py path/to/oui.csv # rebuild from a downloaded file
+    python3 backend/update_oui.py                 # download and rebuild
+    python3 backend/update_oui.py path/to/oui.csv # rebuild from a downloaded file
 
 The output has one line per prefix, `AABBCC<TAB>Vendor`, sorted, gzip-compressed;
 vendor names are shortened ("TP-LINK TECHNOLOGIES CO.,LTD." → "TP-Link
@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 URL = "https://standards-oui.ieee.org/oui/oui.csv"
-OUT = Path(__file__).resolve().parent.parent / "backend" / "oui.tsv.gz"
+OUT = Path(__file__).resolve().parent / "oui.tsv.gz"
 
 # legal-form suffixes dropped from the end of a name (repeatedly)
 SUFFIX = re.compile(

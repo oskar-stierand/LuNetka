@@ -22,7 +22,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend ./backend
 COPY --from=frontend /src/dist ./frontend/dist
-COPY config.example.yaml ./
 
 # No config is baked in: on first start LuNetka shows the setup screen.
 # config.yaml and secrets.yaml live in the /data volume.
