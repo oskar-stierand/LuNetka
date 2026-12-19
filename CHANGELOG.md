@@ -83,7 +83,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 13:10: Map lines end on the card edge; cards keep their own height (this commit)
+## 2026-12-19 13:12: Version 0.9.6 (this commit, tag `v0.9.6`)
+
+**What changed**
+- Version 0.9.6 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.6`.
+
+**What 0.9.6 contains since 0.9.5**
+- Map lines without a socket end on the facing card edge with a small ring,
+  instead of running under the card; cards in a row keep their own height
+  (`21d21e9`).
+
+**Why**
+- The user asked to push and release the map fix. A patch bump, as for
+  0.9.5; no config change.
+
+**Verified**
+- On the release tree: pytest 420 passed, `npm test` 130 passed,
+  `check:i18n` (12 locales), build OK.
+
+## 2026-12-19 13:10: Map lines end on the card edge; cards keep their own height (`21d21e9`)
 
 **What changed** (`TopologyMap.svelte`, `lib/flow.js edgeAnchors`)
 - A line that does not end in a socket or antenna used to run to the middle
