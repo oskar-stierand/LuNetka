@@ -382,3 +382,15 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Pull request do community větve katalogu (až po fázi 10)
       [truenas/apps](https://github.com/truenas/apps) (před podáním ověřit
       aktuální požadavky na schválení)
+
+## Nice to have (nápady bez termínu)
+
+- [ ] **LuNetka na Raspberry Pi jako hotový obraz pro SD kartu.** Pro lidi bez
+      NASu nebo serveru: nahrát obraz na kartu, zapnout Raspberry a LuNetka
+      rovnou běží na `http://lunetka.local:8467`. Pod tím Raspberry Pi OS
+      (64bit) s předinstalovaným Dockerem a LuNetkou v host síti (sestavení
+      třeba přes `pi-gen`). Před tím ověřit image arm64 na skutečném Pi 4/5:
+      staví se automaticky, ale na hardwaru ještě neběžel. Otevřené otázky:
+      aktualizace systému a zabezpečení (kdo je udržuje), první nastavení
+      Wi-Fi a hesla, opotřebení SD karty (zápisy historie). Zatím stačí návod
+      v README: Raspberry Pi OS + Docker + `docker compose up -d`.
