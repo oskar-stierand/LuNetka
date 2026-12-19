@@ -4,6 +4,7 @@
 
   const KINDS = ['cable', 'wifi', 'internet', 'tailscale'];
   const STATES = ['online', 'down', 'unknown', 'static'];
+  let { refresh = 30 } = $props();
 </script>
 
 <div class="legend">
@@ -16,6 +17,7 @@
   {#each STATES as s (s)}
     <span class="lg"><span class="dot {s}"></span>{t(`state.${s}`)}</span>
   {/each}
+  <span class="hint">{t('app.footer', { seconds: refresh })}</span>
 </div>
 
 <style>
@@ -25,6 +27,8 @@
   }
   b { color: var(--text); font-weight: 600; margin-right: -8px; }
   .lg { display: inline-flex; align-items: center; gap: 6px; }
+  /* how the map works: pushed to the right end, wraps under the legend on narrow screens */
+  .hint { margin-left: auto; font-size: 11.5px; opacity: .85; }
   .sep { width: 1px; height: 14px; background: var(--line); }
   .ln { width: 26px; height: 0; border-top: 2.5px solid; display: inline-block; }
   .ln.cable { border-color: var(--cable); }

@@ -16,6 +16,7 @@
   import { whoami } from './lib/speedtest.js';
   import SpeedTest from './components/SpeedTest.svelte';
   import AssistantPanel from './components/AssistantPanel.svelte';
+  import { PEEK_CLOSE_MS, PEEK_OPEN_MS, canHover, peekNext } from './lib/peek.js';
   import ReviewPanel from './components/ReviewPanel.svelte';
   import { renamed } from './lib/rename.js';
 
@@ -53,6 +54,7 @@
   const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
   function openAssistant(nodeId = null) {
+    aiPeek = null; // a peek sets itself again right after (peekEvent)
     aiNode = nodeId;
     aiBack = null;
     aiFromReview = false;
@@ -79,6 +81,35 @@
     left = null;
     aiBack = null;
     aiFromReview = false;
+    peekEvent('closed');
+  }
+
+  // the chat peeks out from the left edge (lib/peek.js); null = opened the normal way
+  let aiPeek = $state(null);
+  let peekTimer = null;
+  const hover = canHover();
+  function peekEvent(event) {
+    clearTimeout(peekTimer);
+    const next = peekNext(aiPeek, event, left === null);
+    if (next.action === 'open') openAssistant(null); // resets aiPeek: the mode is set after
+    if (next.action === 'close') closeLeft();
+    aiPeek = next.mode;
+  }
+  // the timers live here; peekNext only decides
+  const peekLater = (event, ms) => {
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => peekEvent(event), ms);
+  };
+  // an unused peek: watch where the pointer is (pointerleave on the panel is not
+  // reliable when the panel slid in under a pointer that has not moved yet)
+  let peekAway = false;
+  function onpeekmove(e) {
+    if (aiPeek !== 'peek') return (peekAway = false);
+    const r = document.querySelector('aside.ai')?.getBoundingClientRect();
+    const away = !!r && e.clientX > r.right + 4;
+    if (away && !peekAway) peekLater('leave', PEEK_CLOSE_MS);
+    if (!away && peekAway) clearTimeout(peekTimer);
+    peekAway = away;
   }
 
   function selectNode(id) {
@@ -244,6 +275,8 @@
   });
 </script>
 
+<svelte:window onpointermove={onpeekmove} />
+
 <Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
   {#if phase === 'ready' && screen === 'ready' && canAsk}
     <button class="hbtn" type="button" aria-expanded={aiOpen}
@@ -305,11 +338,17 @@
       <SpeedTest {nameOf} ondone={loadStatus} />
     </div>
   {/if}
-  <Legend />
+  <Legend {refresh} />
+  {#if canAsk && hover && left === null}
+    <!-- the strip at the left edge that lets the chat peek out (lib/peek.js) -->
+    <div class="peekedge" aria-hidden="true"
+      onpointerenter={() => peekLater('edge', PEEK_OPEN_MS)} onpointerleave={() => clearTimeout(peekTimer)}></div>
+  {/if}
+  <div class="mapzone" onpointerdown={() => aiPeek && peekEvent('map')} role="presentation">
   <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
     canEdit={can.admin} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
-  <p class="foot">{t('app.footer', { seconds: refresh })}</p>
+  </div>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     ports={selected ? portPlan(nodes[selected], nodes) : null}
     socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodes), selected) : null}
@@ -324,7 +363,8 @@
   {/if}
   {#if canAsk}
     <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected} prompt={aiPrompt}
-      onclose={closeLeft} onclearnode={() => { aiNode = null; aiBack = null; }}
+      onclose={closeLeft}
+      oninteract={() => aiPeek === 'peek' && peekEvent('interact')} onclearnode={() => { aiNode = null; aiBack = null; }}
       onback={aiBack ? () => { selected = aiBack; closeLeft(); }
         : aiFromReview ? () => { aiFromReview = false; left = 'review'; } : null}
       backLabel={aiBack ? nodes[aiBack]?.name || '' : aiFromReview ? t('review.title') : ''}
@@ -335,12 +375,15 @@
 <style>
   .center { text-align: center; margin: 64px auto; }
   .muted { color: var(--muted); }
-  .foot { color: var(--muted); font-size: 11.5px; padding: 0 28px 30px; max-width: 980px; line-height: 1.5; }
   .hbtn {
     background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
     padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap;
   }
   .hbtn:hover { border-color: var(--accent); }
+  /* lets the AI chat peek out: a thin strip at the left edge, under the panel (z 50) */
+  .peekedge { position: fixed; left: 0; top: 0; bottom: 0; width: 8px; z-index: 40; }
+  .peekedge:hover { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, transparent), transparent); }
+  .mapzone { display: contents; }
   .stpanel {
     position: relative; margin: 10px 28px 0; padding: 14px 16px; max-width: 420px; background: var(--panel2);
     border: 1px solid var(--line); border-radius: 10px;
