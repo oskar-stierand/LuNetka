@@ -440,7 +440,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (`1b2f2c3`), celá historie i tagy přepsané přes `git filter-repo`
       (`344df04`), e-mail autora je adresa GitHub noreply
 - [ ] Požádat GitHub Support o odstranění starých commitů (zůstávají
-      dosažitelné podle starého SHA a přes uzavřený pull request #1)
+      dosažitelné podle starého SHA a přes uzavřený pull request #1).
+      Žádost odeslaná 19. 12. 2026, čeká se na odpověď
 - [ ] Screenshoty, dokumentace, číslovaná vydání
 - [x] Přepnout repo zpět na veřejné
 - [x] Ikona aplikace v TrueNASu: logo LuNetky na tmavém zaobleném čtverci
@@ -471,8 +472,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       `ix_values.yaml` až při přípravě PR (po přesunu image do organizace)
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
-      Request“, potom PR z forku. Čeká na přesun repa do organizace
-      `LuNetka` (a ten na GitHub Support) a na test na NASu. Postup
+      Request“, potom PR z forku. Test na NASu je hotový; čeká se na
+      přesun repa do organizace `LuNetka` (a ten na GitHub Support). Postup
       v `deploy/truenas-catalog/README.md`
 
 ## Nice to have (nápady bez termínu)
@@ -486,7 +487,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       aktualizace systému a zabezpečení (kdo je udržuje), první nastavení
       Wi-Fi a hesla, opotřebení SD karty (zápisy historie). Zatím stačí návod
       v README: Raspberry Pi OS + Docker + `docker compose up -d`.
-- [ ] **Log změn v síti a notifikační centrum (zvoneček).** LuNetka si vede
+- [x] **Log změn v síti a notifikační centrum (zvoneček).** Hotovo
+      19. 12. 2026 podle návrhu níže (zbývá jen bod „Později“). LuNetka si vede
       chronologický log toho, co se v síti změnilo:
       - přidané nebo odebrané zařízení či lokalita;
       - zapnutí a vypnutí zařízení (přechody stavu online ↔ offline);

@@ -92,7 +92,29 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 23:53: New devices from the client lists on the bell (this commit)
+## 2026-12-20 00:20: Roadmap brought up to date (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`:
+  - the change log with the bell is ticked as done; it was implemented on
+    19. 12. 2026 and only its "Later" points remain;
+  - the GitHub Support request about old commits is noted as sent and
+    waiting for an answer;
+  - the catalog PR item no longer waits on the NAS test, which is done; it
+    now waits only on the move of the repo to the `LuNetka` organization.
+
+**Why**
+- The user asked for a check that everything is merged and pushed and that
+  the roadmap, changelog and descriptions on GitHub are current.
+- The check found:
+  - every branch is merged and `main` equals `origin/main`;
+  - CI and the release image passed for `52c605c`;
+  - the changelog has no open placeholder apart from the newest entry;
+  - these three roadmap items were stale.
+
+**Verified**
+- Documentation only; `pytest` passed.
+## 2026-12-19 23:53: New devices from the client lists on the bell (`52c605c`)
 
 **What changed**
 - `backend/netlog.py`: new kinds `client_new` and `clients_new_many` and
