@@ -738,7 +738,15 @@
     "save": "Save AI settings",
     "tool_get_review": "reading the network review…",
     "tool_get_search_results": "reading the device search results…",
-    "tool_propose_changes": "preparing a proposed change…"
+    "tool_propose_changes": "preparing a proposed change…",
+    "setup_off": "The AI assistant is not turned on yet.",
+    "setup_intro": "It answers questions about your network and can prepare configuration changes. It needs your own Claude API key:",
+    "setup_step_key": "In the Claude Console (platform.claude.com), create an API key and add credit.",
+    "setup_step_enable": "In Settings → Integrations → AI assistant, paste the key, turn the assistant on and save.",
+    "setup_note": "API credit is paid separately: a Claude subscription (Pro, Max) does not cover it. Only the admin can set up the assistant.",
+    "setup_open": "Open AI settings",
+    "setup_login": "The AI assistant is on, but only for the admin. Please log in.",
+    "setup_login_btn": "Log in"
   },
   "metrics": {
     "title": "Prometheus metrics",

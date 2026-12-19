@@ -738,7 +738,15 @@
     "save": "Lagre KI-innstillinger",
     "tool_get_review": "leser nettverksgjennomgangen…",
     "tool_get_search_results": "leser resultatene fra enhetssøket…",
-    "tool_propose_changes": "forbereder en foreslått endring…"
+    "tool_propose_changes": "forbereder en foreslått endring…",
+    "setup_off": "KI-assistenten er ikke slått på ennå.",
+    "setup_intro": "Den svarer på spørsmål om nettverket ditt og kan forberede konfigurasjonsendringer. Den trenger din egen Claude API-nøkkel:",
+    "setup_step_key": "Opprett en API-nøkkel i Claude Console (platform.claude.com) og fyll på kreditt.",
+    "setup_step_enable": "Lim inn nøkkelen under Innstillinger → Integrasjoner → KI-assistent, slå på assistenten og lagre.",
+    "setup_note": "API-kreditt betales separat: et Claude-abonnement (Pro, Max) dekker det ikke. Bare administratoren kan sette opp assistenten.",
+    "setup_open": "Åpne KI-innstillinger",
+    "setup_login": "KI-assistenten er slått på, men bare for administratoren. Logg inn.",
+    "setup_login_btn": "Logg inn"
   },
   "metrics": {
     "title": "Prometheus-målinger",

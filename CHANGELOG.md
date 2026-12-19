@@ -85,6 +85,61 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
+## 2026-12-19 15:06: The AI button and panel show even when the assistant is off, with how to turn it on (this commit)
+
+**What changed**
+- The header's **✦ AI** button and the left panel, including the
+  peek-from-the-left-edge strip, now show whether the assistant is ready or
+  not. `aiPanel(can, auth)` in `frontend/src/lib/demo.js` decides what the
+  panel shows:
+  - `chat`: the assistant is ready and the admin is logged in, as before.
+  - `setup`: the assistant is off or has no key. The panel shows a short guide
+    instead of the chat:
+    - create an API key and add credit in the Claude Console;
+    - paste it in Settings → Integrations → AI assistant and turn the
+      assistant on;
+    - a note that API credit is paid separately from a Claude (Pro, Max)
+      subscription.
+
+    "Open AI settings" opens the new route `#/settings/integrations`. It
+    switches Settings to the Integrations tab and scrolls to the AI section
+    (`#ai-settings`). A visitor who is not logged in gets the login or
+    create-password step first, and the route survives it.
+  - `login`: the assistant is on, but the visitor is not logged in. The panel
+    says it is for the admin only and offers "Log in".
+  - `null`: the in-app demo without the assistant. The button stays hidden:
+    the demo has no Settings to point to.
+- New strings `assistant.setup_*` in all 12 locales. They name the Settings
+  tab and the section exactly as each locale already does.
+- `docs/ROADMAP.md` gets the "Nice to have" idea of a network change log with
+  a notification bell (log in the right panel, like device details).
+
+**Why**
+- The user wanted the AI entry point visible even before the integration is
+  set up. That way people find the feature, and the panel itself tells them
+  how to turn it on.
+- Earlier today the user bought claude.ai usage credits instead of API
+  credits, so the guide says plainly that the two are separate.
+- "Ask AI" in the device drawer and "Explain with AI" in the review still show
+  only when the assistant works. They would start a chat that cannot run.
+
+**Verified**
+- `frontend/tests/demo.test.js`: `aiPanel` covers ready, off, off and logged
+  out, on but logged out, and both demo kinds.
+- On top of the zoom merge (`b970fcd`): `npm test`, `check:i18n`, build and
+  `pytest` all pass.
+- In the browser (before the zoom merge), on a scratch server with the demo
+  network config, no AI key, port 8599:
+  - the button shows and the panel shows the guide;
+  - "Open AI settings" went through creating a throwaway test admin password,
+    then landed on Integrations at the AI section;
+  - the edge peek opens.
+
+  The server is stopped.
+
+**Known limitations**
+- The guide does not tell "turned off" apart from "no key". `/api/auth`
+  reports only whether the assistant is ready.
 ## 2026-12-19 14:43: Zoomable and pannable map (`c416abe`)
 
 **What changed**
