@@ -220,7 +220,20 @@
     "socket_not_cable": "デバイス「{node}」: ポート番号はケーブル接続でのみ指定できます。",
     "socket_without_ports": "デバイス「{node}」: {parent} にポート数が設定されていないため、ポート番号を選べません。",
     "socket_out_of_range": "デバイス「{node}」: {parent} のポートは {max} 個なので、ポート {socket} はありません。",
-    "socket_taken": "デバイス「{node}」: {parent} のポート {socket} はすでに {other} が使っています。"
+    "socket_taken": "デバイス「{node}」: {parent} のポート {socket} はすでに {other} が使っています。",
+    "proposal_unknown_op": "不明な変更: {op}。",
+    "proposal_unknown_node": "ID「{node}」のデバイスはありません。",
+    "proposal_unknown_site": "ID「{site}」の場所はありません。",
+    "proposal_duplicate_id": "ID「{id}」はすでに使われています。",
+    "proposal_field_not_allowed": "フィールド「{field}」はこの方法では変更できません。",
+    "proposal_bad_value": "「{field}」の値が無効です: {message}",
+    "proposal_link_not_found": "「{a}」と「{b}」の間に接続はありません。",
+    "proposal_too_many": "一度に変更が多すぎます(最大 {max})。",
+    "proposal_empty": "提案に変更が含まれていません。",
+    "proposal_no_change": "提案は何も変更しません。",
+    "proposal_not_found": "提案はもう存在しません。",
+    "proposal_outdated": "この提案の作成後に設定が保存されました。",
+    "proposal_no_config": "変更できる有効な保存済み設定がありません。"
   },
   "common": {
     "back": "戻る",
@@ -704,7 +717,7 @@
     "privacy": "Anthropic に送信されるもの：トポロジー、IP アドレス、機器名。",
     "cost_hint": "この回答の推定料金（Claude Console のクレジットから支払い）",
     "settings_title": "AI アシスタント",
-    "settings_hint": "マップのサイドパネルでネットワークに関する質問に答えます。できるのは読み取りだけです：設定、ライブ状態、Tailscale の機器の確認と、マップ上の機器への ping。何も変更しません。",
+    "settings_hint": "マップのサイドパネルでネットワークに関する質問に答えます。設定、ライブの状態、Tailscale のデバイス、デバイス検索を読み取り、マップのデバイスに ping できます。変更を準備することもでき、あなたが設定で確認して保存します。自分では何も保存しません。",
     "enable": "AI アシスタントを有効にする",
     "model": "モデル",
     "model_haiku": "最も安価、普段の質問には十分",
@@ -716,7 +729,9 @@
     "privacy_long": "質問ごとに Anthropic に送信されるもの：設定（機器、その名前、IP アドレス、接続方法）と、アシスタントが読み取るライブ状態。機器名はネットワーク由来のため、指示ではなくデータとして扱われます。",
     "clear_key": "キーを削除",
     "save": "AI 設定を保存",
-    "tool_get_review": "ネットワーク診断を読み込み中…"
+    "tool_get_review": "ネットワーク診断を読み込み中…",
+    "tool_get_search_results": "デバイス検索の結果を読み込み中…",
+    "tool_propose_changes": "変更の提案を準備中…"
   },
   "metrics": {
     "title": "Prometheus メトリクス",
@@ -812,5 +827,59 @@
     "remove": "拠点を削除",
     "find_title": "{site} でデバイスを探す",
     "no_match": "「{query}」に一致するデバイスはありません。"
+  },
+  "proposal": {
+    "title": "変更の提案",
+    "not_saved": "まだ保存されていません。設定で開いて確認し、保存を押してください。",
+    "open": "設定で開く",
+    "discard": "破棄",
+    "demo": "デモでは変更を保存できません。",
+    "settings_title": "AIアシスタントが提案した変更",
+    "settings_hint": "まだ何も保存されていません。✦ の付いたデバイスを確認して保存を押すか、提案を破棄してください。",
+    "changed_mark": "AIの提案で変更",
+    "add_node": "{name} を追加",
+    "under": "{parent} の下",
+    "in_site": "{site} 内",
+    "socket": "ポート {socket}",
+    "no_socket": "固定ポートなし",
+    "remove_node": "{name} を削除",
+    "add_site": "場所 {name} を追加",
+    "remove_site": "場所 {name} を削除",
+    "add_link": "接続 {a} ↔ {b}({kind})",
+    "remove_link": "接続 {a} ↔ {b} を削除({kind})",
+    "state": {
+      "saved": "保存済み",
+      "outdated": "古い",
+      "discarded": "破棄済み",
+      "superseded": "置き換え済み",
+      "expired": "期限切れ"
+    },
+    "state_hint": {
+      "saved": "変更は保存されました。",
+      "outdated": "この提案の作成後に設定が保存されました。新しい提案を依頼してください。",
+      "discarded": "提案は破棄されました。何も変更されていません。",
+      "superseded": "このチャットの新しい提案にこの変更が含まれています。",
+      "expired": "この提案はもう利用できません(期限切れ、または LuNetka が再起動されました)。もう一度質問してください。"
+    },
+    "field": {
+      "name": "名前",
+      "type": "種類",
+      "address": "アドレス",
+      "parent": "接続先",
+      "site": "場所",
+      "meta": "サブタイトル",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "中心要素",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "チェック",
+      "ports_lan": "LAN ポート",
+      "ports_wan": "WAN ポート",
+      "link_label": "接続のラベル",
+      "link_port": "スイッチのポート",
+      "position": "位置",
+      "width": "幅"
+    }
   }
 }

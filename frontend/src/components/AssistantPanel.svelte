@@ -8,14 +8,16 @@
   import { api, ApiError } from '../lib/api.js';
   import { i18n, t } from '../lib/i18n.svelte.js';
   import { MODEL_NAMES, SUGGESTIONS, formatCost, renderMarkdown, toolLabel } from '../lib/assistant.js';
+  import ProposalCard from './ProposalCard.svelte';
 
   /** open; node: the device in context (object) or null; nameOf(id); onclose;
    *  onback: return to where this was opened from (phone: the device detail; the review's
    *  "Explain with AI": the review), labelled backLabel;
    *  onclearnode: drop the device context; drawerOpen: Escape is the drawer's first;
-   *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again) */
+   *  prompt: {text, n} a question to ask at once in a new chat (a new `n` asks again);
+   *  onproposal(id): open a config change proposal in Settings (null: no Settings, the demo) */
   let { open = false, node = null, nameOf = (id) => id, onclose, onback = null, onclearnode,
-    drawerOpen = false, prompt = null, backLabel = '' } = $props();
+    drawerOpen = false, prompt = null, backLabel = '', onproposal = null } = $props();
 
   const STORE = 'lunetka.assistant';
   const saved = (() => {
@@ -23,7 +25,8 @@
   })();
   let conversation = $state(saved.conversation || null);
   let model = $state(saved.model || null);
-  let messages = $state(saved.messages || []); // {role: 'user'|'assistant', text, node?, tools?, error?, cost?}
+  // {role: 'user'|'assistant', text, node?, tools?, proposals?, error?, cost?}
+  let messages = $state(saved.messages || []);
   let input = $state('');
   let busy = $state(false);
   let controller = null;
@@ -58,7 +61,7 @@
   }
 
   async function ask(text, retry, note = null) {
-    const reply = { role: 'assistant', text: '', note, tools: [], error: null, cost: null };
+    const reply = { role: 'assistant', text: '', note, tools: [], proposals: [], error: null, cost: null };
     messages.push(reply);
     const msg = messages.at(-1); // the reactive proxy
     busy = true;
@@ -72,6 +75,7 @@
             model = ev.model;
           } else if (ev.type === 'text') msg.text += ev.text;
           else if (ev.type === 'tool') msg.tools.push(toolLabel(ev, nameOf));
+          else if (ev.type === 'proposal') msg.proposals.push({ id: ev.id, changes: ev.changes, warnings: ev.warnings, names: ev.names });
           else if (ev.type === 'done') msg.cost = ev.usage?.cost_usd ?? null;
           else if (ev.type === 'error') {
             if (ev.reason === 'assistant_expired' && retry) expired = true;
@@ -184,6 +188,9 @@
             {#each m.tools || [] as tl, j (j)}<div class="tool">· {t(tl.key, tl.params)}</div>{/each}
             <!-- renderMarkdown escapes everything: only its own tags are HTML -->
             {#if m.text}<div class="md">{@html renderMarkdown(m.text)}</div>{/if}
+            {#each m.proposals || [] as p (p.id)}
+              <ProposalCard proposal={p} {conversation} onopen={onproposal} />
+            {/each}
             {#if busy && i === messages.length - 1 && !m.text}
               <div class="thinking"><span></span><span></span><span></span> {t('assistant.thinking')}</div>
             {/if}

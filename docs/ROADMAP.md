@@ -148,9 +148,14 @@ nezapne a nezadá klíč k API.
       `get_tailscale_peers`, `ping(node)`. Odpovídá v jazyce UI, text
       přichází postupně. Na telefonu celá obrazovka a vždy jen jeden panel
       (z detailu se dá vrátit „← zařízení“). Jen pro přihlášeného správce.
-- [ ] Návrhy změn konfigurace: AI nic neukládá, změnu připraví jako neuložené
+- [x] Návrhy změn konfigurace: AI nic neukládá, změnu připraví jako neuložené
       změny v Nastavení a uživatel ji potvrdí. Také návrh typů a zapojení
-      z výsledků hledání a srozumitelné vysvětlení chyb konfigurace.
+      z výsledků hledání a srozumitelné vysvětlení chyb konfigurace. Hotovo:
+      nástroj `propose_changes` se strukturovanými operacemi
+      (`backend/proposals.py`, ověřené schématem, rozdíl spočítaný z konfigurací),
+      karta v chatu s „Otevřít v Nastavení“ / „Zahodit“, `get_search_results`,
+      chyby konfigurace jako kódy v `get_config`. Upozornění a integrace AI měnit
+      nemůže.
 - [x] Rozbor sítě na vyžádání: jediná místa selhání, zařízení na Wi-Fi, která
       patří na kabel, Tailscale přes relay (NAT, blokovaný UDP), nehlídaná
       zařízení. Hotovo: pevná pravidla v `backend/review.py` (navíc časté

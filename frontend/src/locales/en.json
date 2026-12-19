@@ -220,7 +220,20 @@
     "socket_not_cable": "Device “{node}”: a port number can only be set on a cable link.",
     "socket_without_ports": "Device “{node}”: {parent} has no port count, so there is no port number to pick.",
     "socket_out_of_range": "Device “{node}”: {parent} has {max} ports, so there is no port {socket}.",
-    "socket_taken": "Device “{node}”: port {socket} on {parent} is already taken by {other}."
+    "socket_taken": "Device “{node}”: port {socket} on {parent} is already taken by {other}.",
+    "proposal_unknown_op": "Unknown change: {op}.",
+    "proposal_unknown_node": "No device with the id “{node}”.",
+    "proposal_unknown_site": "No location with the id “{site}”.",
+    "proposal_duplicate_id": "The id “{id}” is already used.",
+    "proposal_field_not_allowed": "The field “{field}” cannot be changed this way.",
+    "proposal_bad_value": "Invalid value of “{field}”: {message}",
+    "proposal_link_not_found": "There is no link between “{a}” and “{b}”.",
+    "proposal_too_many": "Too many changes at once (at most {max}).",
+    "proposal_empty": "The proposal contains no changes.",
+    "proposal_no_change": "The proposal changes nothing.",
+    "proposal_not_found": "The proposal no longer exists.",
+    "proposal_outdated": "The configuration was saved after this proposal was made.",
+    "proposal_no_config": "There is no valid saved configuration to change."
   },
   "common": {
     "back": "Back",
@@ -704,7 +717,7 @@
     "privacy": "Sent to Anthropic: the topology, IP addresses and device names.",
     "cost_hint": "Estimated price of this answer, paid from your Claude Console credit",
     "settings_title": "AI assistant",
-    "settings_hint": "Answers questions about your network in the map's side panel. It can only read: the configuration, live states, the Tailscale devices, and ping a device from the map. It changes nothing.",
+    "settings_hint": "Answers questions about your network in the map's side panel. It reads the configuration, live states, the Tailscale devices and the device search, and can ping a device from the map. It can prepare a change, which you review and save in Settings: it never saves anything itself.",
     "enable": "Turn on the AI assistant",
     "model": "Model",
     "model_haiku": "the cheapest, enough for everyday questions",
@@ -716,7 +729,9 @@
     "privacy_long": "What is sent to Anthropic with each question: the configuration (devices, their names, IP addresses, how they are connected) and the live states the assistant reads. Device names come from the network and are treated as data, never as instructions.",
     "clear_key": "Remove key",
     "save": "Save AI settings",
-    "tool_get_review": "reading the network review…"
+    "tool_get_review": "reading the network review…",
+    "tool_get_search_results": "reading the device search results…",
+    "tool_propose_changes": "preparing a proposed change…"
   },
   "metrics": {
     "title": "Prometheus metrics",
@@ -812,5 +827,59 @@
     "remove": "Remove location",
     "find_title": "Find devices in {site}",
     "no_match": "No device matches “{query}”."
+  },
+  "proposal": {
+    "title": "Proposed change",
+    "not_saved": "Not saved yet. Open it in Settings, review it and press Save.",
+    "open": "Open in Settings",
+    "discard": "Discard",
+    "demo": "The demo cannot save changes.",
+    "settings_title": "Changes proposed by the AI assistant",
+    "settings_hint": "Nothing is saved yet. Review the devices marked ✦ and press Save, or discard the proposal.",
+    "changed_mark": "Changed by the AI proposal",
+    "add_node": "add {name}",
+    "under": "under {parent}",
+    "in_site": "in {site}",
+    "socket": "port {socket}",
+    "no_socket": "no fixed port",
+    "remove_node": "remove {name}",
+    "add_site": "add location {name}",
+    "remove_site": "remove location {name}",
+    "add_link": "link {a} ↔ {b} ({kind})",
+    "remove_link": "remove link {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "saved",
+      "outdated": "outdated",
+      "discarded": "discarded",
+      "superseded": "replaced",
+      "expired": "expired"
+    },
+    "state_hint": {
+      "saved": "The change is saved.",
+      "outdated": "The configuration was saved after this proposal was made. Ask again for a new one.",
+      "discarded": "The proposal was discarded. Nothing was changed.",
+      "superseded": "A newer proposal in this chat includes this change.",
+      "expired": "This proposal is no longer available (it expired or LuNetka was restarted). Ask again."
+    },
+    "field": {
+      "name": "Name",
+      "type": "Type",
+      "address": "Address",
+      "parent": "Connected to",
+      "site": "Location",
+      "meta": "Subtitle",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Central element",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Check",
+      "ports_lan": "LAN ports",
+      "ports_wan": "WAN ports",
+      "link_label": "Link label",
+      "link_port": "Switch port",
+      "position": "Position",
+      "width": "Width"
+    }
   }
 }

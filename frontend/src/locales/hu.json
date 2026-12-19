@@ -220,7 +220,20 @@
     "socket_not_cable": "„{node}” eszköz: portszámot csak kábeles kapcsolatnál lehet megadni.",
     "socket_without_ports": "„{node}” eszköz: {parent} esetében nincs megadva a portok száma, így nincs mit választani.",
     "socket_out_of_range": "„{node}” eszköz: {parent} {max} portos, így nincs {socket}. port.",
-    "socket_taken": "„{node}” eszköz: {parent} {socket}. portját már {other} foglalja."
+    "socket_taken": "„{node}” eszköz: {parent} {socket}. portját már {other} foglalja.",
+    "proposal_unknown_op": "Ismeretlen módosítás: {op}.",
+    "proposal_unknown_node": "Nincs „{node}” azonosítójú eszköz.",
+    "proposal_unknown_site": "Nincs „{site}” azonosítójú helyszín.",
+    "proposal_duplicate_id": "A(z) „{id}” azonosító már foglalt.",
+    "proposal_field_not_allowed": "A(z) „{field}” mező így nem módosítható.",
+    "proposal_bad_value": "Érvénytelen érték: „{field}”: {message}",
+    "proposal_link_not_found": "„{a}” és „{b}” között nincs kapcsolat.",
+    "proposal_too_many": "Túl sok módosítás egyszerre (legfeljebb {max}).",
+    "proposal_empty": "A javaslat nem tartalmaz módosítást.",
+    "proposal_no_change": "A javaslat semmit sem változtat.",
+    "proposal_not_found": "A javaslat már nem létezik.",
+    "proposal_outdated": "A konfigurációt a javaslat után mentették.",
+    "proposal_no_config": "Nincs érvényes mentett konfiguráció, amit módosítani lehetne."
   },
   "common": {
     "back": "Vissza",
@@ -704,7 +717,7 @@
     "privacy": "Az Anthropicnak elküldve: a topológia, az IP-címek és az eszközök nevei.",
     "cost_hint": "A válasz becsült ára, a Claude Console-egyenlegedből fizetve",
     "settings_title": "AI-asszisztens",
-    "settings_hint": "Válaszol a hálózatodról szóló kérdésekre a térkép oldalpaneljén. Csak olvasni tud: a konfigurációt, az élő állapotokat, a Tailscale-eszközöket, és megpingelhet egy eszközt a térképről. Semmit nem módosít.",
+    "settings_hint": "A térkép oldalsó paneljén válaszol a hálózatodról szóló kérdésekre. Olvassa a konfigurációt, az élő állapotokat, a Tailscale-eszközöket és az eszközkeresést, és megpingelhet egy eszközt a térképről. Előkészíthet egy módosítást, amelyet te nézel át és mentesz a Beállításokban: maga soha semmit nem ment.",
     "enable": "AI-asszisztens bekapcsolása",
     "model": "Modell",
     "model_haiku": "a legolcsóbb, a mindennapi kérdésekhez elég",
@@ -716,7 +729,9 @@
     "privacy_long": "Mit küld minden kérdéssel az Anthropicnak: a konfigurációt (eszközök, nevük, IP-címük, hogyan vannak bekötve) és az élő állapotokat, amelyeket az asszisztens elolvas. Az eszközök nevei a hálózatból származnak, és adatként kezeljük őket, soha nem utasításként.",
     "clear_key": "Kulcs eltávolítása",
     "save": "AI-beállítások mentése",
-    "tool_get_review": "a hálózatelemzés olvasása…"
+    "tool_get_review": "a hálózatelemzés olvasása…",
+    "tool_get_search_results": "az eszközkeresés eredményeinek olvasása…",
+    "tool_propose_changes": "módosítási javaslat előkészítése…"
   },
   "metrics": {
     "title": "Prometheus-metrikák",
@@ -812,5 +827,59 @@
     "remove": "Helyszín eltávolítása",
     "find_title": "Eszközök keresése itt: {site}",
     "no_match": "Egy eszköz sem felel meg ennek: „{query}”."
+  },
+  "proposal": {
+    "title": "Javasolt módosítás",
+    "not_saved": "Még nincs mentve. Nyisd meg a Beállításokban, nézd át, és nyomd meg a Mentés gombot.",
+    "open": "Megnyitás a Beállításokban",
+    "discard": "Elvetés",
+    "demo": "A demó nem ment módosításokat.",
+    "settings_title": "Az AI-asszisztens által javasolt módosítások",
+    "settings_hint": "Még semmi sincs mentve. Nézd át a ✦ jellel jelölt eszközöket, és nyomd meg a Mentés gombot, vagy vesd el a javaslatot.",
+    "changed_mark": "Az AI-javaslat módosította",
+    "add_node": "{name} hozzáadása",
+    "under": "{parent} mögé",
+    "in_site": "itt: {site}",
+    "socket": "{socket}. port",
+    "no_socket": "nincs rögzített port",
+    "remove_node": "{name} eltávolítása",
+    "add_site": "{name} helyszín hozzáadása",
+    "remove_site": "{name} helyszín eltávolítása",
+    "add_link": "kapcsolat: {a} ↔ {b} ({kind})",
+    "remove_link": "kapcsolat eltávolítása: {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "mentve",
+      "outdated": "elavult",
+      "discarded": "elvetve",
+      "superseded": "lecserélve",
+      "expired": "lejárt"
+    },
+    "state_hint": {
+      "saved": "A módosítás mentve.",
+      "outdated": "A konfigurációt a javaslat után mentették. Kérj újat.",
+      "discarded": "A javaslatot elvetetted. Semmi sem változott.",
+      "superseded": "Egy újabb javaslat ebben a csevegésben tartalmazza ezt a módosítást.",
+      "expired": "Ez a javaslat már nem érhető el (lejárt, vagy a LuNetka újraindult). Kérdezz újra."
+    },
+    "field": {
+      "name": "Név",
+      "type": "Típus",
+      "address": "Cím",
+      "parent": "Csatlakozik ehhez",
+      "site": "Helyszín",
+      "meta": "Alcím",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Központi elem",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Ellenőrzés",
+      "ports_lan": "LAN-portok",
+      "ports_wan": "WAN-portok",
+      "link_label": "Kapcsolat felirata",
+      "link_port": "Switch-port",
+      "position": "Elhelyezés",
+      "width": "Szélesség"
+    }
   }
 }

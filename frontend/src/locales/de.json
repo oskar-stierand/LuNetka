@@ -220,7 +220,20 @@
     "socket_not_cable": "Gerät „{node}“: Eine Portnummer gibt es nur bei einer Kabelverbindung.",
     "socket_without_ports": "Gerät „{node}“: {parent} hat keine Portanzahl, daher gibt es keine Portnummer zur Auswahl.",
     "socket_out_of_range": "Gerät „{node}“: {parent} hat {max} Ports, Port {socket} gibt es also nicht.",
-    "socket_taken": "Gerät „{node}“: Port {socket} an {parent} ist schon durch {other} belegt."
+    "socket_taken": "Gerät „{node}“: Port {socket} an {parent} ist schon durch {other} belegt.",
+    "proposal_unknown_op": "Unbekannte Änderung: {op}.",
+    "proposal_unknown_node": "Kein Gerät mit der ID „{node}“.",
+    "proposal_unknown_site": "Kein Standort mit der ID „{site}“.",
+    "proposal_duplicate_id": "Die ID „{id}“ ist schon vergeben.",
+    "proposal_field_not_allowed": "Das Feld „{field}“ lässt sich so nicht ändern.",
+    "proposal_bad_value": "Ungültiger Wert für „{field}“: {message}",
+    "proposal_link_not_found": "Zwischen „{a}“ und „{b}“ gibt es keine Verbindung.",
+    "proposal_too_many": "Zu viele Änderungen auf einmal (höchstens {max}).",
+    "proposal_empty": "Der Vorschlag enthält keine Änderungen.",
+    "proposal_no_change": "Der Vorschlag ändert nichts.",
+    "proposal_not_found": "Den Vorschlag gibt es nicht mehr.",
+    "proposal_outdated": "Die Konfiguration wurde nach diesem Vorschlag gespeichert.",
+    "proposal_no_config": "Es gibt keine gültige gespeicherte Konfiguration zum Ändern."
   },
   "common": {
     "back": "Zurück",
@@ -704,7 +717,7 @@
     "privacy": "An Anthropic gesendet: Topologie, IP-Adressen und Gerätenamen.",
     "cost_hint": "Geschätzter Preis dieser Antwort, bezahlt aus deinem Claude-Console-Guthaben",
     "settings_title": "KI-Assistent",
-    "settings_hint": "Beantwortet Fragen zu deinem Netzwerk in der Seitenleiste der Karte. Er kann nur lesen: die Konfiguration, Live-Status, die Tailscale-Geräte und ein Gerät der Karte anpingen. Er ändert nichts.",
+    "settings_hint": "Beantwortet Fragen zu deinem Netzwerk in der Seitenleiste der Karte. Er liest die Konfiguration, Live-Status, die Tailscale-Geräte und die Gerätesuche und kann ein Gerät der Karte anpingen. Er kann eine Änderung vorbereiten, die du in den Einstellungen prüfst und speicherst: Er selbst speichert nie etwas.",
     "enable": "KI-Assistent einschalten",
     "model": "Modell",
     "model_haiku": "am günstigsten, reicht für Alltagsfragen",
@@ -716,7 +729,9 @@
     "privacy_long": "Was mit jeder Frage an Anthropic geht: die Konfiguration (Geräte, ihre Namen, IP-Adressen, wie sie verbunden sind) und die Live-Status, die der Assistent liest. Gerätenamen stammen aus dem Netzwerk und gelten als Daten, nie als Anweisungen.",
     "clear_key": "Schlüssel entfernen",
     "save": "KI-Einstellungen speichern",
-    "tool_get_review": "lese die Netzwerkprüfung…"
+    "tool_get_review": "lese die Netzwerkprüfung…",
+    "tool_get_search_results": "lese die Ergebnisse der Gerätesuche…",
+    "tool_propose_changes": "bereite eine vorgeschlagene Änderung vor…"
   },
   "metrics": {
     "title": "Prometheus-Metriken",
@@ -812,5 +827,59 @@
     "remove": "Standort entfernen",
     "find_title": "Geräte in {site} finden",
     "no_match": "Kein Gerät passt zu „{query}“."
+  },
+  "proposal": {
+    "title": "Vorgeschlagene Änderung",
+    "not_saved": "Noch nicht gespeichert. In den Einstellungen öffnen, prüfen und Speichern drücken.",
+    "open": "In den Einstellungen öffnen",
+    "discard": "Verwerfen",
+    "demo": "Die Demo speichert keine Änderungen.",
+    "settings_title": "Vom KI-Assistenten vorgeschlagene Änderungen",
+    "settings_hint": "Noch ist nichts gespeichert. Prüfe die mit ✦ markierten Geräte und drücke Speichern, oder verwirf den Vorschlag.",
+    "changed_mark": "Vom KI-Vorschlag geändert",
+    "add_node": "{name} hinzufügen",
+    "under": "an {parent}",
+    "in_site": "in {site}",
+    "socket": "Port {socket}",
+    "no_socket": "kein fester Port",
+    "remove_node": "{name} entfernen",
+    "add_site": "Standort {name} hinzufügen",
+    "remove_site": "Standort {name} entfernen",
+    "add_link": "Verbindung {a} ↔ {b} ({kind})",
+    "remove_link": "Verbindung {a} ↔ {b} entfernen ({kind})",
+    "state": {
+      "saved": "gespeichert",
+      "outdated": "veraltet",
+      "discarded": "verworfen",
+      "superseded": "ersetzt",
+      "expired": "abgelaufen"
+    },
+    "state_hint": {
+      "saved": "Die Änderung ist gespeichert.",
+      "outdated": "Die Konfiguration wurde nach diesem Vorschlag gespeichert. Bitte um einen neuen.",
+      "discarded": "Der Vorschlag wurde verworfen. Nichts wurde geändert.",
+      "superseded": "Ein neuerer Vorschlag in diesem Chat enthält diese Änderung.",
+      "expired": "Dieser Vorschlag ist nicht mehr verfügbar (abgelaufen oder LuNetka wurde neu gestartet). Frag noch einmal."
+    },
+    "field": {
+      "name": "Name",
+      "type": "Typ",
+      "address": "Adresse",
+      "parent": "Verbunden mit",
+      "site": "Standort",
+      "meta": "Untertitel",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Zentrales Element",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Prüfung",
+      "ports_lan": "LAN-Ports",
+      "ports_wan": "WAN-Ports",
+      "link_label": "Verbindungsbeschriftung",
+      "link_port": "Switch-Port",
+      "position": "Position",
+      "width": "Breite"
+    }
   }
 }

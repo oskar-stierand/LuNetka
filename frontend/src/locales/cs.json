@@ -220,7 +220,20 @@
     "socket_not_cable": "Zařízení „{node}“: číslo portu lze zadat jen u připojení kabelem.",
     "socket_without_ports": "Zařízení „{node}“: {parent} nemá zadaný počet portů, takže není z čeho vybrat číslo portu.",
     "socket_out_of_range": "Zařízení „{node}“: {parent} má {max} portů, port {socket} tedy neexistuje.",
-    "socket_taken": "Zařízení „{node}“: port {socket} na {parent} už zabírá {other}."
+    "socket_taken": "Zařízení „{node}“: port {socket} na {parent} už zabírá {other}.",
+    "proposal_unknown_op": "Neznámá změna: {op}.",
+    "proposal_unknown_node": "Zařízení s id „{node}“ neexistuje.",
+    "proposal_unknown_site": "Lokalita s id „{site}“ neexistuje.",
+    "proposal_duplicate_id": "Id „{id}“ už je použité.",
+    "proposal_field_not_allowed": "Pole „{field}“ takto změnit nejde.",
+    "proposal_bad_value": "Neplatná hodnota „{field}“: {message}",
+    "proposal_link_not_found": "Mezi „{a}“ a „{b}“ žádné spojení není.",
+    "proposal_too_many": "Příliš mnoho změn najednou (nejvýš {max}).",
+    "proposal_empty": "Návrh neobsahuje žádné změny.",
+    "proposal_no_change": "Návrh nic nemění.",
+    "proposal_not_found": "Návrh už neexistuje.",
+    "proposal_outdated": "Konfigurace byla uložena až po vytvoření tohoto návrhu.",
+    "proposal_no_config": "Není uložená platná konfigurace, kterou by šlo změnit."
   },
   "common": {
     "back": "Zpět",
@@ -704,7 +717,7 @@
     "privacy": "Do Anthropicu se posílá topologie, IP adresy a jména zařízení.",
     "cost_hint": "Odhad ceny této odpovědi, platí se z kreditu v Claude Console",
     "settings_title": "AI asistent",
-    "settings_hint": "Odpovídá na otázky o tvé síti v postranním panelu mapy. Umí jen číst: konfiguraci, živé stavy, zařízení v Tailscale a pingnout zařízení z mapy. Nic nemění.",
+    "settings_hint": "Odpovídá na otázky o tvé síti v postranním panelu mapy. Čte konfiguraci, živé stavy, zařízení v Tailscale a výsledky hledání zařízení a umí pingnout zařízení z mapy. Umí připravit změnu, kterou zkontroluješ a uložíš v Nastavení: sám nikdy nic neukládá.",
     "enable": "Zapnout AI asistenta",
     "model": "Model",
     "model_haiku": "nejlevnější, na běžné otázky stačí",
@@ -716,7 +729,9 @@
     "privacy_long": "Co se s každou otázkou posílá do Anthropicu: konfigurace (zařízení, jejich jména, IP adresy, jak jsou zapojená) a živé stavy, které si asistent přečte. Jména zařízení pocházejí ze sítě a berou se jako data, nikdy jako pokyny.",
     "clear_key": "Odebrat klíč",
     "save": "Uložit nastavení AI",
-    "tool_get_review": "čtu rozbor sítě…"
+    "tool_get_review": "čtu rozbor sítě…",
+    "tool_get_search_results": "čtení výsledků hledání zařízení…",
+    "tool_propose_changes": "příprava návrhu změny…"
   },
   "metrics": {
     "title": "Metriky pro Prometheus",
@@ -812,5 +827,59 @@
     "remove": "Odebrat lokalitu",
     "find_title": "Najít zařízení v lokalitě {site}",
     "no_match": "Hledání „{query}“ neodpovídá žádné zařízení."
+  },
+  "proposal": {
+    "title": "Navržená změna",
+    "not_saved": "Zatím neuloženo. Otevři ji v Nastavení, zkontroluj a stiskni Uložit.",
+    "open": "Otevřít v Nastavení",
+    "discard": "Zahodit",
+    "demo": "Demo změny neukládá.",
+    "settings_title": "Změny navržené AI asistentem",
+    "settings_hint": "Zatím nic není uloženo. Zkontroluj zařízení označená ✦ a stiskni Uložit, nebo návrh zahoď.",
+    "changed_mark": "Změněno návrhem AI",
+    "add_node": "přidat {name}",
+    "under": "pod {parent}",
+    "in_site": "v lokalitě {site}",
+    "socket": "port {socket}",
+    "no_socket": "bez pevného portu",
+    "remove_node": "odebrat {name}",
+    "add_site": "přidat lokalitu {name}",
+    "remove_site": "odebrat lokalitu {name}",
+    "add_link": "spojení {a} ↔ {b} ({kind})",
+    "remove_link": "odebrat spojení {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "uloženo",
+      "outdated": "zastaralé",
+      "discarded": "zahozeno",
+      "superseded": "nahrazeno",
+      "expired": "vypršelo"
+    },
+    "state_hint": {
+      "saved": "Změna je uložená.",
+      "outdated": "Konfigurace byla uložena až po vytvoření tohoto návrhu. Požádej o nový.",
+      "discarded": "Návrh byl zahozen. Nic se nezměnilo.",
+      "superseded": "Novější návrh v tomto chatu tuto změnu obsahuje.",
+      "expired": "Tento návrh už není k dispozici (vypršel nebo byla LuNetka restartována). Zeptej se znovu."
+    },
+    "field": {
+      "name": "Název",
+      "type": "Typ",
+      "address": "Adresa",
+      "parent": "Připojeno k",
+      "site": "Lokalita",
+      "meta": "Podtitulek",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Centrální prvek",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Kontrola",
+      "ports_lan": "LAN porty",
+      "ports_wan": "WAN porty",
+      "link_label": "Popisek spojení",
+      "link_port": "Port switche",
+      "position": "Umístění",
+      "width": "Šířka"
+    }
   }
 }

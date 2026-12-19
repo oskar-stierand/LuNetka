@@ -32,6 +32,8 @@ Admin (session cookie + `X-LuNetka: 1` header):
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
     GET     /api/admin/review        the network review: rule findings (backend/review.py)
     POST    /api/admin/assistant/chat    one AI assistant turn, streamed as NDJSON (backend/assistant.py)
+    GET     /api/admin/assistant/proposals/{id}?conversation=  a config change proposal (never saved by itself)
+    DELETE  /api/admin/assistant/proposals/{id}?conversation=  discard it (marks it; touches nothing else)
     POST    /api/admin/ports/{node_id}   start an open-port scan of the device {mode: common|full}
     GET     /api/admin/ports/{node_id}   the running scan or the last stored one (ports.json)
     DELETE  /api/admin/ports/{node_id}   stop the running scan
@@ -284,13 +286,23 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         ai = assistant.Assistant(demo_rt, lambda: demo_assistant_settings(store.load_secrets()),
                                  client_factory=assistant_client or assistant.default_client_factory,
                                  ping=demo_rt.ping)
-    else:
+    scans: dict[str, discovery.ScanJob] = {}
+
+    def latest_scan() -> dict | None:
+        """The newest finished device search (the assistant's get_search_results)."""
+        done = [j for j in scans.values() if j.state == "done"]
+        if not done:
+            return None
+        job = max(done, key=lambda j: j.started)
+        return {**job.view(), "gateway": job.gateway}
+
+    if not demo_only:
         ai = assistant.Assistant(runtime, lambda: assistant_settings(store.load_secrets()),
-                                 client_factory=assistant_client or assistant.default_client_factory)
+                                 client_factory=assistant_client or assistant.default_client_factory,
+                                 search_results=latest_scan)
     speedtests = SpeedTests()
     auth = Auth(store.data_dir)
     throttle = LoginThrottle()
-    scans: dict[str, discovery.ScanJob] = {}
     scan_tasks: set[asyncio.Task] = set()
     port_store = portscan.PortStore(store.data_dir)
     port_jobs: dict[str, portscan.PortScanJob] = {}   # node id → latest scan started since the app started
@@ -937,6 +949,23 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
         return StreamingResponse(events(), media_type="application/x-ndjson",
                                  headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+    @app.get("/api/admin/assistant/proposals/{proposal_id}", dependencies=[Depends(chat_access)])
+    def admin_assistant_proposal(proposal_id: str, conversation: str = Query(...)):
+        """A config change proposal of the AI chat: {id, state, changes, warnings, names,
+        config}. Read-only: Settings loads `config` as unsaved changes and the user saves
+        it with PUT /api/admin/config. 404 once it expired or for another chat."""
+        view = ai.proposal_view(proposal_id, conversation)
+        if view is None:
+            raise HTTPException(404, "proposal not found")
+        return view
+
+    @app.delete("/api/admin/assistant/proposals/{proposal_id}", dependencies=[Depends(chat_access)])
+    def admin_assistant_discard(proposal_id: str, conversation: str = Query(...)):
+        """Discard: only marks the proposal (the config is not touched)."""
+        if not ai.discard_proposal(proposal_id, conversation):
+            raise HTTPException(404, "proposal not found")
+        return {"ok": True}
 
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,

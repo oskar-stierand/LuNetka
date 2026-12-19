@@ -220,7 +220,20 @@
     "socket_not_cable": "Dispositivo «{node}»: il numero di porta si può indicare solo per un collegamento via cavo.",
     "socket_without_ports": "Dispositivo «{node}»: {parent} non ha un numero di porte, quindi non c’è una porta da scegliere.",
     "socket_out_of_range": "Dispositivo «{node}»: {parent} ha {max} porte, quindi la porta {socket} non esiste.",
-    "socket_taken": "Dispositivo «{node}»: la porta {socket} di {parent} è già occupata da {other}."
+    "socket_taken": "Dispositivo «{node}»: la porta {socket} di {parent} è già occupata da {other}.",
+    "proposal_unknown_op": "Modifica sconosciuta: {op}.",
+    "proposal_unknown_node": "Nessun dispositivo con l’id «{node}».",
+    "proposal_unknown_site": "Nessuna posizione con l’id «{site}».",
+    "proposal_duplicate_id": "L’id «{id}» è già in uso.",
+    "proposal_field_not_allowed": "Il campo «{field}» non si può cambiare così.",
+    "proposal_bad_value": "Valore non valido per «{field}»: {message}",
+    "proposal_link_not_found": "Non c’è nessun collegamento tra «{a}» e «{b}».",
+    "proposal_too_many": "Troppe modifiche insieme (al massimo {max}).",
+    "proposal_empty": "La proposta non contiene modifiche.",
+    "proposal_no_change": "La proposta non cambia nulla.",
+    "proposal_not_found": "La proposta non esiste più.",
+    "proposal_outdated": "La configurazione è stata salvata dopo questa proposta.",
+    "proposal_no_config": "Non c’è una configurazione salvata valida da modificare."
   },
   "common": {
     "back": "Indietro",
@@ -704,7 +717,7 @@
     "privacy": "Inviato ad Anthropic: la topologia, gli indirizzi IP e i nomi dei dispositivi.",
     "cost_hint": "Prezzo stimato di questa risposta, pagato con il tuo credito Claude Console",
     "settings_title": "Assistente IA",
-    "settings_hint": "Risponde alle domande sulla tua rete nel pannello laterale della mappa. Può solo leggere: la configurazione, gli stati in tempo reale, i dispositivi Tailscale ed eseguire il ping di un dispositivo della mappa. Non modifica nulla.",
+    "settings_hint": "Risponde alle domande sulla tua rete nel pannello laterale della mappa. Legge la configurazione, gli stati in tempo reale, i dispositivi Tailscale e la ricerca dispositivi, e può fare ping a un dispositivo della mappa. Può preparare una modifica che controlli e salvi nelle Impostazioni: non salva mai nulla da solo.",
     "enable": "Attiva l’assistente IA",
     "model": "Modello",
     "model_haiku": "il più economico, basta per le domande di tutti i giorni",
@@ -716,7 +729,9 @@
     "privacy_long": "Cosa viene inviato ad Anthropic a ogni domanda: la configurazione (dispositivi, i loro nomi, indirizzi IP, come sono collegati) e gli stati in tempo reale che l’assistente legge. I nomi dei dispositivi vengono dalla rete e sono trattati come dati, mai come istruzioni.",
     "clear_key": "Rimuovi la chiave",
     "save": "Salva impostazioni IA",
-    "tool_get_review": "leggo l'analisi della rete…"
+    "tool_get_review": "leggo l'analisi della rete…",
+    "tool_get_search_results": "lettura dei risultati della ricerca dispositivi…",
+    "tool_propose_changes": "preparazione di una modifica proposta…"
   },
   "metrics": {
     "title": "Metriche Prometheus",
@@ -812,5 +827,59 @@
     "remove": "Rimuovi sede",
     "find_title": "Trova dispositivi in {site}",
     "no_match": "Nessun dispositivo corrisponde a «{query}»."
+  },
+  "proposal": {
+    "title": "Modifica proposta",
+    "not_saved": "Non ancora salvata. Aprila nelle Impostazioni, controllala e premi Salva.",
+    "open": "Apri nelle Impostazioni",
+    "discard": "Scarta",
+    "demo": "La demo non salva le modifiche.",
+    "settings_title": "Modifiche proposte dall’assistente IA",
+    "settings_hint": "Non è ancora salvato nulla. Controlla i dispositivi segnati con ✦ e premi Salva, oppure scarta la proposta.",
+    "changed_mark": "Modificato dalla proposta dell’IA",
+    "add_node": "aggiungi {name}",
+    "under": "dietro {parent}",
+    "in_site": "in {site}",
+    "socket": "porta {socket}",
+    "no_socket": "nessuna porta fissa",
+    "remove_node": "rimuovi {name}",
+    "add_site": "aggiungi la posizione {name}",
+    "remove_site": "rimuovi la posizione {name}",
+    "add_link": "collegamento {a} ↔ {b} ({kind})",
+    "remove_link": "rimuovi il collegamento {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "salvata",
+      "outdated": "superata",
+      "discarded": "scartata",
+      "superseded": "sostituita",
+      "expired": "scaduta"
+    },
+    "state_hint": {
+      "saved": "La modifica è salvata.",
+      "outdated": "La configurazione è stata salvata dopo questa proposta. Chiedine una nuova.",
+      "discarded": "La proposta è stata scartata. Non è cambiato nulla.",
+      "superseded": "Una proposta più recente in questa chat include questa modifica.",
+      "expired": "Questa proposta non è più disponibile (è scaduta o LuNetka è stata riavviata). Chiedi di nuovo."
+    },
+    "field": {
+      "name": "Nome",
+      "type": "Tipo",
+      "address": "Indirizzo",
+      "parent": "Collegato a",
+      "site": "Posizione",
+      "meta": "Sottotitolo",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Elemento centrale",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Controllo",
+      "ports_lan": "Porte LAN",
+      "ports_wan": "Porte WAN",
+      "link_label": "Etichetta del collegamento",
+      "link_port": "Porta dello switch",
+      "position": "Collocazione",
+      "width": "Larghezza"
+    }
   }
 }

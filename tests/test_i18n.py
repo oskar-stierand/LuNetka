@@ -68,6 +68,17 @@ def test_assistant_codes_are_translated():
         assert "assistant" in msgs["integration"]
 
 
+def test_proposal_codes_are_translated():
+    """proposal_* issue codes from backend/proposals.py (sent to the model, shown on a failed
+    proposal card) and the review codes its warnings reuse."""
+    codes = emitted(r'"(proposal_\w+)"', "proposals.py")
+    assert {"proposal_unknown_node", "proposal_duplicate_id", "proposal_outdated"} <= codes
+    for path in LOCALES.glob("*.json"):
+        msgs = json.loads(path.read_text())
+        assert not codes - msgs["issue"].keys(), f"{path.name}: {codes - msgs['issue'].keys()}"
+        assert "proposal" in msgs and "assistant" in msgs
+
+
 def test_brand_name_is_never_declined():
     """LuNetka is a brand: it stays "LuNetka" in every language, never
     declined (no "LuNetky", "LuNetkou", "LuNetkan", "LuNetkát"…). A hyphen

@@ -54,7 +54,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/metrics.py` | Prometheus `/metrics` (off until enabled, optional bearer token): hand-written text exposition from the in-memory statuses, link view and poll counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
 | `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
-| `backend/assistant.py` | AI assistant (phase 6): read-only tools, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat` |
+| `backend/assistant.py` | AI assistant (phase 6): read tools + `propose_changes`, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat`, `/api/admin/assistant/proposals/{id}` |
+| `backend/proposals.py` | AI config change proposals: structured operations applied to a copy of the config, validated by the schema, diff + review warnings, in-memory store per conversation (never writes) |
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
@@ -67,7 +68,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan and Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading) tested with `node --test` |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -84,7 +85,104 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 13:22: `iw` in the Docker image (this commit)
+## 2026-12-19 13:58: AI config change proposals (this commit)
+
+Phase 6 roadmap item "Návrhy změn konfigurace": the user asks the assistant for a
+change ("add a printer at 192.168.0.50 behind the switch on port 7, ping check",
+"move Apple TV to cable on LAN 3"), the assistant prepares it, the user sees
+exactly what changes and saves it. **The AI never saves anything.**
+
+**Backend (`backend/proposals.py`, new; `backend/assistant.py`; `backend/main.py`)**
+- New tool `propose_changes {operations, based_on?}`. Operations are structured,
+  never YAML: `add_node`, `update_node {id, set}`, `move_node {id, parent?, site?,
+  link?}` (link keys merge; a new parent or a non-cable kind drops the old socket),
+  `remove_node {id, children: move_up|remove}` (extra links to removed devices go
+  too), `add_site`, `update_site`, `add_link`, `remove_link`. Ids are generated
+  from names when omitted (`slug_id`, ASCII-folded, unique). At most 50 per call.
+- They are applied to a deep copy of the saved config and validated with the real
+  schema (`parse_config`). Failures come back to the model as codes (`proposal_*`
+  plus the schema's own: `socket_out_of_range`, `socket_taken`, `parent_cycle`,
+  `invalid_field`, …) with `is_error`, so it can fix them and retry.
+- A proposal stores base config, proposed config, operations, a **diff computed
+  from the two configs** (`{kind, node, fields: [{field, from, to}]}`: what Save
+  would really change, not the model's own account) and warnings: findings of the
+  config-only review rules (`wifi_stationary`, `port_overflow`,
+  `single_points_of_failure`, `unmonitored` for added devices) that the change
+  introduces. Stored in memory per conversation, TTL 2 h, max 40.
+- State against the saved config: `open` (saved config = base), `saved` (= the
+  proposal), `outdated` (saved elsewhere meanwhile), `discarded`, `superseded`
+  (`based_on` builds a follow-up on an unsaved proposal so the newest one holds
+  both changes).
+- `GET /api/admin/assistant/proposals/{id}?conversation=` (state, diff, names,
+  proposed config) and `DELETE` (discard: only marks it). Same access as the chat.
+  Wrong conversation → 404, so a proposal is scoped to its chat.
+- New read-only tool `get_search_results`: the newest finished device search job
+  (the existing `ScanJob` data, nothing new is scanned), with `in_config` = the
+  device of the config with that address or MAC, so the model can suggest types
+  and parents for the new ones.
+- `get_config` now carries `state` and `issues` (codes with path and params); the
+  system prompt tells the model to explain such codes in plain words, to call
+  `propose_changes` for any requested change, to summarise briefly and never to
+  claim a change is saved.
+
+**Security reasoning.** No assistant code path writes `config.yaml` (tests hash
+the whole `DATA_DIR` before and after proposing and discarding). A proposal is
+inert until the human opens it, reviews the computed diff and presses the normal
+Save, which goes through `PUT /api/admin/config`, the schema and the conflict
+check. Operations only accept whitelisted topology fields, and ids must exist (or
+be added by the same proposal). **Alerts, integrations, title, language and
+refresh are out of scope on purpose**: alert settings point at channels whose
+credentials live in `secrets.yaml`, integrations *are* credentials, and none of it
+helps the topology requests this is for. Device names, SSDP data and host names
+stay untrusted data; a name written like an instruction can at most end up in a
+proposal the user sees and rejects. One thing worth knowing: an `http` check URL
+is a topology field, so a proposal can set one; the human sees it in the diff.
+
+**Frontend**
+- `frontend/src/lib/proposals.js` (pure, `tests/proposals.test.js`): diff →
+  lines ("+ přidat Label printer (192.168.1.55) pod Switch, port 6, Ping",
+  "~ Study PC: Připojeno k: Router → Switch, Wi-Fi → kabel (RJ45), port 8",
+  "− odebrat …"), changed devices, the locations to open, `draftFromProposal`,
+  card state, the tab-local "saved here" marks.
+- `ProposalCard.svelte` in the chat: the lines, warnings (the review's own
+  texts), state badge, **Zahodit** and **Otevřít v Nastavení**. Its state is asked
+  from the server whenever it is shown. In the server demo there is no Settings,
+  so the card says the demo cannot save.
+- "Otevřít v Nastavení" goes to `#/settings/proposal/<id>`: Settings fetches the
+  proposal and the saved config; an open proposal becomes the draft as unsaved
+  changes, with a box listing the changes, ✦ marks on changed devices, their
+  location cards opened, and a Discard that reloads the saved config. The
+  conflict base (`loadedJson`) is the saved config, so Save still warns when it
+  was changed elsewhere. A proposal that is no longer open is not loaded; a note
+  says why.
+- **Merge vs. ask:** neither is needed. The Settings draft exists only while
+  Settings is open, and the assistant panel lives on the map, so opening a
+  proposal always starts from the saved config; there is never a second draft.
+  Leaving Settings with unsaved changes already asks to discard them.
+- Mobile: the panel is full screen; the button closes it and opens Settings.
+- 12 locales: `proposal.*`, `issue.proposal_*`, two tool labels and the updated
+  assistant description in Settings ("it can prepare a change, which you review
+  and save in Settings: it never saves anything itself").
+
+**Verified:** pytest 444 passed (new `tests/test_proposals.py`: every operation on
+a fixture, codes for unknown id / socket out of range / taken / duplicate id /
+parent cycle / disallowed fields, diff, warnings, TTL and conversation scoping,
+`based_on`, DATA_DIR untouched, endpoints admin-only, fake Anthropic client only);
+`npm test` 138, `npm run check:i18n`, `npm run build`. Browser check on a scratch
+copy of `backend/demo/config.yaml` with a scripted fake client on a spare port:
+the card appeared, "Otevřít v Nastavení" showed the unsaved changes, Save wrote
+them to the scratch config (no conflict prompt) and the card turned "uloženo";
+on a 375 px phone viewport a second proposal was discarded (config byte-identical)
+and a third opened in Settings and was discarded there. The real Anthropic API was
+not called, so how well a real model fills the operations is not verified yet.
+
+**Limitations:** proposals are lost on restart (the card then says "vypršelo");
+deleting a location, alerts and general settings cannot be proposed; a proposal
+saved with further edits made in Settings shows "uloženo" only in the tab that
+saved it (elsewhere it reads "zastaralé"); the device search the assistant sees is
+the newest one since LuNetka started (jobs live in memory).
+
+## 2026-12-19 13:22: `iw` in the Docker image (`a372f22`)
 
 **What changed**
 - The `Dockerfile` installs `iw` next to `iputils-ping`, `curl` and `iperf3`.

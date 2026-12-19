@@ -17,6 +17,8 @@
   import { applyMatch, matchKey, matchText, needsAction } from '../../lib/tailnet.js';
   import { matchNode, siteReach, siteSummary, siteTree } from '../../lib/sites.js';
   import SiteCard from './SiteCard.svelte';
+  import { affectedSites, changeLine, changedNodes, draftFromProposal, markProposalSaved, storedConversation }
+    from '../../lib/proposals.js';
 
   // prefill: a check to put into the opened device's form (from the port scan; not saved until the user saves)
   let { intent = null, prefill = null, onprefilled, onsaved, onclose, onloggedout, ondemo = null } = $props();
@@ -67,6 +69,7 @@
       draft.alerts = withDefaults(draft.alerts);
       if (draft.sites.length === 1) openCards.add(draft.sites[0].id);
       loadedJson = JSON.stringify(res.config);
+      if (intent?.kind === 'proposal') await loadProposal(intent.id, res);
       openRequested();
       loadStatus();
       loadMatches();
@@ -78,6 +81,42 @@
       else loadError = t('app.api_error');
     }
   });
+
+  // ------------------------------------------------------------ AI change proposal
+  // The assistant's "Open in Settings" (#/settings/proposal/<id>): its proposed config
+  // becomes this draft as unsaved changes; the user reviews it and presses Save, which
+  // runs the usual conflict check against the config the proposal started from.
+  // There is never a second draft to merge with: the draft lives only while Settings
+  // is open, and the assistant panel is on the map, so opening a proposal always
+  // starts from the saved config. A proposal that is no longer open (saved elsewhere
+  // meanwhile, discarded, expired) is not loaded; a note says why.
+  let proposal = $state(null); // {id, changes, names, warnings} while the draft is a proposal
+  let proposalNote = $state(''); // why a proposal was not loaded
+  const proposalChanged = $derived(proposal ? changedNodes(proposal.changes) : new Set());
+
+  async function loadProposal(id, current) {
+    let view = null;
+    try {
+      view = await api.proposal(id, storedConversation(sessionStorage));
+    } catch { /* expired, or another tab's chat */ }
+    const r = draftFromProposal(view, current);
+    if (r.state) {
+      proposalNote = t(`proposal.state_hint.${r.state}`);
+      return;
+    }
+    draft = r.draft;
+    loadedJson = r.loadedJson;
+    proposal = { id, changes: view.changes, names: view.names, warnings: view.warnings };
+    for (const s of affectedSites(view.changes, view.config)) openCards.add(s);
+    changed();
+  }
+
+  async function discardProposal() {
+    if (!proposal) return;
+    api.discardProposal(proposal.id, storedConversation(sessionStorage)).catch(() => {});
+    proposal = null;
+    await loadDraft();
+  }
 
   // opened from the map (see App.svelte `intent`): go straight to the right place
   let findSite = $state(null);
@@ -308,6 +347,8 @@
       loadedJson = JSON.stringify((await api.adminConfig().catch(() => null))?.config ?? payload);
       dirty = false;
       saved = true;
+      if (proposal) markProposalSaved(sessionStorage, proposal.id);
+      proposal = null;
       onsaved?.();
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return onloggedout?.();
@@ -429,6 +470,21 @@
       {/each}
     </nav>
 
+    {#if proposalNote}<p class="hint note" role="status">✦ {proposalNote}</p>{/if}
+    {#if proposal}
+      <div class="box ai-prop" role="status">
+        <b>✦ {t('proposal.settings_title')}</b>
+        <p class="hint">{t('proposal.settings_hint')}</p>
+        <ul>
+          {#each proposal.changes.map((c) => changeLine(c, { t, names: proposal.names })) as l, i (i)}
+            <li><span class="sign">{l.sign}</span>{l.text}</li>
+          {/each}
+        </ul>
+        <div class="row-btns end">
+          <button class="btn link small" type="button" onclick={discardProposal}>{t('proposal.discard')}</button>
+        </div>
+      </div>
+    {/if}
     {#if tab === 'devices'}
       {#if pending.length}
         <div class="box ts-sugg">
@@ -526,7 +582,7 @@
                   {@const st = n.monitor ? status[n.id]?.state : null}
                   <div class="item dev" style="--depth: {searching ? 0 : Math.min(depth, 6)}">
                     <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
-                    <span class="nm"><b>{#if n.monitor}<i class="dot {st || 'pending'}" aria-hidden="true"></i>{/if}{n.name}</b>
+                    <span class="nm"><b>{#if n.monitor}<i class="dot {st || 'pending'}" aria-hidden="true"></i>{/if}{n.name}{#if proposalChanged.has(n.id)}<span class="ai-mark" title={t('proposal.changed_mark')}>✦</span>{/if}</b>
                       <small>{n.parent ? t('settings.via', { parent: nodeName(n.parent) }) : t('settings.root')}{n.address ? ` · ${n.address}` : ''}</small></span>
                     <span class="tag">{t(`monitor.${n.monitor?.type || 'none'}`)}</span>
                     <button class="btn secondary small" type="button" onclick={() => edit(n)} disabled={!!editing}>{t('common.edit')}</button>
@@ -686,4 +742,11 @@
   .ts-sugg .item:last-child { border-bottom: 0; }
   .row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
   a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+  .ai-prop { border-color: rgba(74, 168, 255, 0.45); margin-bottom: 14px; }
+  .ai-prop ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; line-height: 1.5; }
+  .ai-prop li { display: flex; gap: 6px; overflow-wrap: anywhere; }
+  .ai-prop .sign { font-family: ui-monospace, Menlo, monospace; font-weight: 700; width: 12px; flex: none; text-align: center; color: var(--accent); }
+  .row-btns.end { justify-content: flex-end; margin: 6px 0 0; }
+  .ai-mark { color: var(--accent); font-weight: 400; margin-left: 4px; }
+  .note { margin: 0 0 12px; }
 </style>
