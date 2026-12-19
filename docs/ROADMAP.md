@@ -347,6 +347,14 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       zařízení“, rozbalení na strom zařízení, hledání napříč lokalitami.
       Název, umístění a smazání lokality jsou v kartě (⚙); záložka Lokality
       zmizela.
+- [x] **Přibližování a posouvání mapy:** kolečko myši přibližuje u kurzoru,
+      na touchpadu dva prsty posouvají a sevření přibližuje, tažením (i za
+      kartu) se mapa posune, na telefonu jeden prst posouvá a dva přibližují.
+      Ovládání +, −, 100 % a „Přizpůsobit obrazovce“, klávesy + − 0. Začíná
+      celá mapa na obrazovce (je-li větší), pohled si prohlížeč pamatuje
+      a po větší změně rozložení (nová lokalita, o čtvrtinu víc zařízení)
+      mapu znovu přizpůsobí. Rozložení zůstává automatické.
+- [ ] Později možná: volné rozmístění karet tažením (uložené pozice).
 - [ ] Později: shrnutí karet i na mapě (třeba v záhlaví lokality).
 - [ ] Později: MAC adresa i pro zařízení přidaná průvodcem (teď jen z hledání
       v Nastavení a z ARP).
