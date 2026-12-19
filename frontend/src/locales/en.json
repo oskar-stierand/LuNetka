@@ -757,5 +757,14 @@
       "port_overflow": "{name} has {ports} LAN ports, but {cables} devices are connected to it by cable ({over} do not fit). Fix the port count or the topology in Settings.",
       "site_away": "{site} is unknown: LuNetka is not in its network and cannot reach it. A Tailscale subnet router at that site fixes this (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Demo network",
+    "view": "View demo",
+    "leave": "Leave demo",
+    "banner": "This is a demo network: made-up devices with simulated data. Your own map and settings are untouched.",
+    "banner_server": "This is a demo network: made-up devices with simulated data. Nothing can be changed here.",
+    "wizard_hint": "Want to look around first? Open an example network with live, simulated data.",
+    "settings_hint": "Shows a made-up example network with simulated data. Your own map, settings and history stay as they are."
   }
 }

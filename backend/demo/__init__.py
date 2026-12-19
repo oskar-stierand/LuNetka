@@ -1,0 +1,487 @@
+"""Demo mode: a fictional network with simulated live data.
+
+    backend/demo/config.yaml   the fictional network (also the repo's config.example.yaml)
+
+Nothing here touches the real network or the disk. `DemoRuntime` stands in for
+`main.Runtime` with the same read-only surface (`loaded`, `status`,
+`last_poll`, `history.query`, `history.summary`, `review()`, `tailscale`,
+`public_config()`), so the API, the network review and the AI assistant's tools
+work on it unchanged. It has no poll loop: the status of a moment is a pure
+function of the device id and the time (`Model`), computed when asked and
+cached for one refresh interval. The history is the same function sampled once
+a minute back in time (`DemoHistory`), so the drawer's sparklines, the
+availability figures and the live map always agree, and tests can pin the clock.
+
+What the simulation shows (see `PROFILES`):
+- most devices online with jittered latency (cabin devices slower, over LTE);
+- desktops, the TV and laptops that are on only at some hours;
+- the garden camera dropping off Wi-Fi now and then (alerts excluded for it),
+  the porch camera with a short drop about once a day ("flapping" in the review);
+- the cabin thermostat "unknown" (Home Assistant is not connected);
+- a Tailscale peer on a DERP relay, the others direct, the NAS as the host itself;
+- UniFi model, firmware and uptime; the access point reboots every 6 days;
+- link speeds (SNMP, UPnP, the host's NIC, a browser test, ping estimates) and
+  traffic that follows the time of day; the TV's cable negotiated 100 Mbit
+  although its label says 1 Gbit (a "slow link" in the review).
+
+Determinism: random-looking values come from a hash of (device, purpose, time
+slot), never from `random`, so the same clock gives the same answer.
+"""
+from __future__ import annotations
+
+import hashlib
+import math
+import time
+from functools import lru_cache
+from pathlib import Path
+from typing import Callable
+
+import yaml
+
+from .. import pollers, review, tailnet
+from ..history import RANGES, uptime
+from ..layout import public_config
+from ..schema import Config, parse_config
+from ..store import LoadResult
+
+CONFIG_PATH = Path(__file__).with_name("config.yaml")
+SAMPLE_S = 60               # the history is sampled once a minute
+LOCAL_OFFSET_S = 3600       # the demo's "local time" (UTC+1) for daily schedules
+HISTORY_DAYS = 30
+
+
+def load_config() -> Config:
+    return parse_config(yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")))
+
+
+def _u(*parts) -> float:
+    """A uniform number in [0, 1) from the parts: deterministic 'randomness'."""
+    h = hashlib.blake2b(repr(parts).encode(), digest_size=8).digest()
+    return int.from_bytes(h, "big") / 2**64
+
+
+def _local_hours(t: float) -> tuple[int, float, int]:
+    """(day number, hour of day as a float, weekday 0 = Monday) in the demo's local time."""
+    lt = t + LOCAL_OFFSET_S
+    day = int(lt // 86400)
+    return day, (lt % 86400) / 3600, (day + 3) % 7   # 1970-01-01 was a Thursday
+
+
+# ---------------------------------------------------------------- profiles
+# lat: (base ms, jitter ms); hours: (from, to) local time when it is on (to may be 24);
+# weekdays: only Monday–Friday; flaky / blips: see Model.state; unifi: see UNIFI.
+PROFILES: dict[str, dict] = {
+    "router": {"lat": (0.5, 0.6)},
+    "switch": {"lat": (0.9, 0.8)},
+    "nas": {"lat": (0.1, 0.1)},
+    "ap": {"lat": (1.4, 1.5)},
+    "study-pc": {"lat": (4.0, 6.0), "hours": (7, 24)},
+    "office-pc": {"lat": (0.7, 0.5), "hours": (7, 19), "weekdays": True},
+    "homeassistant": {"lat": (18.0, 12.0)},
+    "gaming-pc": {"lat": (0.6, 0.4), "hours": (14, 24)},
+    "tv": {"lat": (1.1, 0.9), "hours": (17, 24)},
+    "laptop": {"lat": (5.0, 9.0), "hours": (6, 24)},
+    "phone-alex": {"lat": (9.0, 25.0)},
+    "garden-cam": {"lat": (14.0, 40.0), "flaky": True},
+    "lte-router": {"lat": (38.0, 20.0)},
+    "subnet-router": {"lat": (40.0, 18.0)},
+    "cabin-ap": {"lat": (41.0, 22.0)},
+    "porch-cam": {"lat": (47.0, 30.0), "blips": True},
+    "thermostat": {"unknown": True},
+    "travel-laptop": {"lat": (60.0, 30.0), "hours": (8, 24)},
+    "phone-sam": {"lat": (90.0, 40.0)},
+    "vps": {"lat": (22.0, 5.0)},
+}
+
+# UniFi devices: what their discovery reply says, and the reboot schedule
+# (a boot every `period` seconds at `phase`; down for the two minutes before it)
+UNIFI: dict[str, dict] = {
+    "router": {"model": "UniFi Dream Router", "short_model": "UDR", "hostname": "router",
+               "firmware": "UDR.al324.v4.1.13.15384.241009.1745", "period": 41 * 86400, "phase": 5 * 3600},
+    "switch": {"model": "USW-Lite-8-PoE", "short_model": "USL8LP", "hostname": "switch",
+               "firmware": "USL8LP.realtek.v7.1.26.15869.241105.1524", "period": 29 * 86400, "phase": 17 * 3600},
+    "ap": {"model": "U6-Lite", "short_model": "UAL6", "hostname": "ap-upstairs",
+           "firmware": "UAL6.mt7621.v6.6.77.15402.240917.1729", "period": 6 * 86400, "phase": 3 * 3600 + 1234},
+}
+REBOOT_DOWN_S = 120
+
+# the fake `tailscale status --json`: node id → peer data (NAS = this host)
+TAILNET = {
+    "nas": {"HostName": "nas", "OS": "linux", "self": True},
+    "subnet-router": {"HostName": "cabin-gw", "OS": "linux", "CurAddr": "203.0.113.20:41641"},
+    "travel-laptop": {"HostName": "travel-laptop", "OS": "macOS", "CurAddr": "198.51.100.4:41641"},
+    "phone-sam": {"HostName": "phone-sam", "OS": "iOS", "CurAddr": ""},   # relayed
+    "vps": {"HostName": "vps", "OS": "linux", "CurAddr": "198.51.100.9:41641"},
+}
+RELAY = "ams"
+
+
+class Model:
+    """State and latency of every demo device at any moment, as pure functions."""
+
+    def __init__(self, cfg: Config):
+        self.cfg = cfg
+        self.nodes = cfg.node_map()
+        self.monitored = [n.id for n in cfg.nodes if n.monitor is not None]
+
+    def state(self, nid: str, t: float) -> str:
+        """online | down | unknown for the sample minute that holds `t`."""
+        p = PROFILES.get(nid, {})
+        if p.get("unknown"):
+            return "unknown"
+        m = int(t // SAMPLE_S)
+        if nid in UNIFI:
+            u = UNIFI[nid]
+            if (t - u["phase"]) % u["period"] >= u["period"] - REBOOT_DOWN_S:
+                return "down"
+        if "hours" in p:
+            day, hour, weekday = _local_hours(t)
+            start, end = p["hours"]
+            start += _u(nid, "start", day) - 0.5   # ± half an hour from day to day
+            end = min(24.0, end + _u(nid, "end", day) - 0.5) if end < 24 else 24.0
+            if not (start <= hour < end) or (p.get("weekdays") and weekday >= 5):
+                return "down"
+        if p.get("flaky"):  # a drop of 1–3 minutes in about one 10-minute block of eight
+            block = m // 10
+            if _u(nid, "block", block) < 0.12:
+                first = int(_u(nid, "first", block) * 10)
+                if first <= m % 10 < first + 1 + int(_u(nid, "len", block) * 3):
+                    return "down"
+        if p.get("blips") and _u(nid, "hour", m // 60) < 0.05 and m % 60 == int(_u(nid, "minute", m // 60) * 60):
+            return "down"   # one lost minute in about one hour of twenty
+        return "online"
+
+    def latency(self, nid: str, slot: int) -> float | None:
+        base, jitter = PROFILES.get(nid, {}).get("lat", (1.0, 1.0))
+        v = base + jitter * _u(nid, "lat", slot) ** 2
+        if _u(nid, "spike", slot) < 0.04:
+            v *= 4
+        return round(v, 1)
+
+    def uptime(self, nid: str, t: float) -> int:
+        u = UNIFI[nid]
+        return int((t - u["phase"]) % u["period"])
+
+    def last_reboot(self, nid: str, now: float) -> dict | None:
+        """{"at": boot time, "previous_uptime": s} of the latest boot within the history."""
+        if nid not in UNIFI:
+            return None
+        u = UNIFI[nid]
+        at = now - self.uptime(nid, now)
+        if now - at > 90 * 86400:
+            return None
+        return {"at": int(at), "previous_uptime": int(u["period"] - REBOOT_DOWN_S)}
+
+
+def _daily(t: float) -> float:
+    """0.25 at night … 1.0 in the evening: how busy the network is."""
+    _, hour, _ = _local_hours(t)
+    return 0.25 + 0.75 * max(0.0, math.sin(math.pi * (hour - 6) / 18)) if 6 <= hour else 0.25
+
+
+# ---------------------------------------------------------------- tailscale
+class DemoTailscale(pollers.TailscaleCache):
+    """A TailscaleCache fed with a made-up `tailscale status --json`, so the real
+    lookup / overlay code decides direct, relay and offline. `refresh` never
+    asks a real tailscaled."""
+
+    def __init__(self, model: Model):
+        super().__init__()
+        self.model = model
+        self.set_time(time.time())
+
+    async def refresh(self) -> None:  # noqa: D401 — deliberately does nothing
+        return None
+
+    def set_time(self, t: float) -> None:
+        def entry(nid: str, p: dict) -> dict:
+            n = self.model.nodes[nid]
+            ip = n.tailscale or n.address
+            online = p.get("self") or self.model.state(nid, t) == "online"
+            d = {"HostName": p["HostName"], "DNSName": f"{p['HostName']}.example.ts.net.",
+                 "TailscaleIPs": [ip], "OS": p["OS"], "Online": bool(online), "Relay": RELAY}
+            if p.get("CurAddr"):
+                d["CurAddr"] = p["CurAddr"]
+            return d
+
+        self_id = next(k for k, v in TAILNET.items() if v.get("self"))
+        self.load_status({"Self": entry(self_id, TAILNET[self_id]),
+                          "Peer": {nid: entry(nid, p) for nid, p in TAILNET.items() if not p.get("self")}})
+
+
+# ---------------------------------------------------------------- link speeds
+def _snmp(port: int, mbit: float, t: float) -> dict:
+    return {"mbit": mbit, "source": "snmp", "at": t, "params": {"switch": "Switch", "port": f"Port {port}"}}
+
+
+SWITCH_PORTS = {"printer": (2, 100), "office-pc": (3, 1000), "homeassistant": (4, 1000),
+                "gaming-pc": (5, 1000), "tv": (7, 100)}
+# typical traffic (rx, tx Mbit/s) at the busiest hour
+TRAFFIC = {"router": (180, 40), "switch": (95, 22), "office-pc": (12, 4), "homeassistant": (1.5, 0.8),
+           "gaming-pc": (60, 6), "tv": (24, 0.6), "printer": (0.05, 0.02)}
+ESTIMATES = {"study-pc": 180, "garden-cam": 6, "porch-cam": 12, "lte-router": 74}
+
+
+def link_view(model: Model, nid: str, t: float, refresh: int, online: bool) -> dict | None:
+    """What linkspeed.LinkSpeed.view() would say for the node's uplink."""
+    day0 = (t + LOCAL_OFFSET_S) // 86400 * 86400 - LOCAL_OFFSET_S
+    out: dict = {}
+    if nid == "router":
+        out["negotiated"] = {"mbit": 1000.0, "source": "upnp_wan", "at": t,
+                             "params": {"down_mbit": 1000.0, "up_mbit": 500.0, "access": "Ethernet",
+                                        "router": "192.168.1.1"}}
+    elif nid == "switch":
+        out["negotiated"] = _snmp(1, 1000.0, t)
+    elif nid == "nas":
+        out["negotiated"] = {"mbit": 1000.0, "source": "host_ethernet", "at": t, "params": {"iface": "eth0"}}
+    elif nid in SWITCH_PORTS:
+        port, mbit = SWITCH_PORTS[nid]
+        # a switched-off PC takes its port down; the printer and the TV (standby) keep theirs
+        if not online and nid not in ("printer", "tv"):
+            return {"notes": [{"source": "snmp", "reason": "snmp_port_down",
+                               "params": {"switch": "Switch", "port": f"Port {port}"}}]}
+        out["negotiated"] = _snmp(port, float(mbit), t)
+    if nid == "laptop":
+        out["measured"] = {"down_mbit": 412.0, "up_mbit": 188.0, "source": "browser", "at": day0 + 9.5 * 3600
+                           if t >= day0 + 9.5 * 3600 else day0 - 14.5 * 3600}
+    if nid in ESTIMATES:
+        out["estimate"] = {"mbit": float(ESTIMATES[nid]), "source": "ping_slope", "at": day0 + 3 * 3600}
+    if nid in TRAFFIC and online:
+        rx, tx = TRAFFIC[nid]
+        cycle = int(t // refresh)
+        f = _daily(t)
+        src = "upnp" if nid == "router" else "snmp"
+        params = {"seconds": refresh} if src == "upnp" else {**out["negotiated"]["params"], "seconds": refresh}
+        out["traffic"] = {"rx_mbit": round(rx * f * (0.4 + _u(nid, "rx", cycle)), 2),
+                          "tx_mbit": round(tx * f * (0.4 + _u(nid, "tx", cycle)), 2),
+                          "source": src, "at": t, "params": params}
+    return out or None
+
+
+# ---------------------------------------------------------------- history
+class DemoHistory:
+    """`history.History`'s read side, computed from the model (no SQLite, no files)."""
+
+    def __init__(self, model: Model):
+        self.model = model
+        self._hour = lru_cache(maxsize=60_000)(self._hour_uncached)
+
+    def _samples(self, nid: str, start: int, end: int):
+        """(state, latency) once a minute in [start, end)."""
+        first = -(-start // SAMPLE_S) * SAMPLE_S
+        for ts in range(first, end, SAMPLE_S):
+            st = self.model.state(nid, ts)
+            yield st, (self.model.latency(nid, ts // SAMPLE_S) if st == "online" else None)
+
+    def _aggregate(self, nid: str, start: int, end: int) -> tuple:
+        """(up, down, unknown, lat_sum, lat_n, lat_max, flaps, first, last) where first/last
+        are the first and last online-or-down states (for flaps across the edges)."""
+        up = down = unknown = lat_n = flaps = 0
+        lat_sum, lat_max = 0.0, None
+        first = last = None
+        for st, lat in self._samples(nid, start, end):
+            if st == "unknown":
+                unknown += 1
+                continue
+            if st == "online":
+                up += 1
+            else:
+                down += 1
+                if last == "online":
+                    flaps += 1
+            first = first or st
+            last = st
+            if lat is not None:
+                lat_sum += lat
+                lat_n += 1
+                lat_max = lat if lat_max is None else max(lat_max, lat)
+        return up, down, unknown, lat_sum, lat_n, lat_max, flaps, first, last
+
+    def _hour_uncached(self, nid: str, hour: int) -> tuple:
+        return self._aggregate(nid, hour, hour + 3600)
+
+    def _hours(self, nid: str, start: int, end: int, now: int) -> tuple:
+        """Aggregate of whole hours from start to end (an hour still running counts up to now)."""
+        acc = [0, 0, 0, 0.0, 0, None, 0, None, None]
+        for hour in range(start - start % 3600, end, 3600):
+            part = self._hour(nid, hour) if hour + 3600 <= now else self._aggregate(nid, hour, min(now + 1, hour + 3600))
+            _merge(acc, part)
+        return tuple(acc)
+
+    def query(self, key: str, range_: str = "24h", now: float | None = None) -> dict:
+        """The same shape as History.query."""
+        now = int(time.time() if now is None else now)
+        length, bucket, table = RANGES[range_]
+        end = now - now % bucket + bucket
+        start = end - length
+        out: dict = {"range": range_, "start": start, "end": end, "bucket_s": bucket, "points": [],
+                     "uptime": {r: None for r in RANGES}, "latency": {"avg": None, "max": None},
+                     "last_reboot": None}
+        if key not in self.model.monitored:
+            return out
+        lat_sum = lat_n = 0.0
+        lat_max = None
+        for b in range(start, min(end, now + 1), bucket):
+            if table == "samples":
+                a = self._aggregate(key, max(b, now - 7 * 86400), min(b + bucket, now + 1))
+            else:
+                a = self._hours(key, b, b + bucket, now)
+            up, down, unknown, ls, ln, mx = a[:6]
+            if up + down + unknown == 0:
+                continue
+            avg = ls / ln if ln else None
+            out["points"].append({"t": b, "up": up, "down": down, "unknown": unknown,
+                                  "lat": _r(avg), "lat_max": _r(mx)})
+            if avg is not None:
+                n = up + down + unknown
+                lat_sum += avg * n
+                lat_n += n
+            if mx is not None:
+                lat_max = mx if lat_max is None else max(lat_max, mx)
+        out["latency"] = {"avg": _r(lat_sum / lat_n) if lat_n else None, "max": _r(lat_max)}
+        out["last_reboot"] = self.model.last_reboot(key, now)
+        day = self._aggregate(key, now - 86400 + 1, now + 1)
+        out["uptime"]["24h"] = uptime(day[0], day[1])
+        for r in ("7d", "30d"):  # whole hours that start inside the range, as History does
+            first = -(-(now - RANGES[r][0]) // 3600) * 3600
+            a = self._hours(key, first, now + 1, now)
+            out["uptime"][r] = uptime(a[0], a[1])
+        return out
+
+    def summary(self, days: int = 7, now: float | None = None) -> dict[str, dict]:
+        """The same shape as History.summary: {node: {"up", "down", "flaps"}}."""
+        now = int(time.time() if now is None else now)
+        since = now - min(days, 7) * 86400
+        out = {}
+        for nid in self.model.monitored:
+            a = self._hours(nid, -(-since // 3600) * 3600, now + 1, now)
+            if a[0] + a[1]:
+                out[nid] = {"up": a[0], "down": a[1], "flaps": a[6]}
+        return out
+
+    def flush(self) -> None:   # the History API, for code that waits for writes
+        return None
+
+    def close(self) -> None:
+        return None
+
+
+def _merge(acc: list, part: tuple) -> None:
+    up, down, unknown, ls, ln, mx, flaps, first, last = part
+    if first is not None:
+        if acc[8] == "online" and first == "down":
+            flaps += 1
+        acc[7] = acc[7] or first
+        acc[8] = last
+    acc[0] += up
+    acc[1] += down
+    acc[2] += unknown
+    acc[3] += ls
+    acc[4] += ln
+    if mx is not None:
+        acc[5] = mx if acc[5] is None else max(acc[5], mx)
+    acc[6] += flaps
+
+
+def _r(v: float | None) -> float | None:
+    return round(v, 1) if v is not None else None
+
+
+# ---------------------------------------------------------------- runtime
+class DemoRuntime:
+    """The demo network, served under the same API as the real one. Read-only:
+    nothing is polled, alerted, measured or saved."""
+
+    demo = True
+
+    def __init__(self, clock: Callable[[], float] = time.time):
+        self.clock = clock
+        cfg = load_config()
+        self.loaded = LoadResult("ready", cfg, source=CONFIG_PATH)
+        self.model = Model(cfg)
+        self.history = DemoHistory(self.model)
+        self.tailscale = DemoTailscale(self.model)
+        self.started = clock()
+        self.polls = 0
+        self.poll_errors = 0
+        self.poll_duration = None
+        self._cycle: int | None = None
+        self._status: dict[str, dict] = {}
+
+    @property
+    def refresh(self) -> int:
+        return self.loaded.config.refresh_seconds
+
+    @property
+    def last_poll(self) -> float:
+        return int(self.clock() // self.refresh) * self.refresh
+
+    @property
+    def status(self) -> dict[str, dict]:
+        cycle = int(self.clock() // self.refresh)
+        if cycle != self._cycle:
+            self._status = self.poll(cycle * self.refresh)
+            self._cycle = cycle
+            self.polls += 1
+        return self._status
+
+    def poll(self, t: float) -> dict[str, dict]:
+        """One simulated poll cycle at time t: the statuses a real Runtime would hold."""
+        cfg = self.loaded.config
+        model = self.model
+        self.tailscale.set_time(t)
+        cycle = int(t // self.refresh)
+        out: dict[str, dict] = {}
+        for n in cfg.nodes:
+            m = n.monitor
+            state = model.state(n.id, t)
+            lat = model.latency(n.id, cycle) if state == "online" else None
+            if m is None:
+                res = pollers.result("static", "static")
+            elif m.type == "tailscale":
+                res = self.tailscale.lookup(m.target or n.tailscale or n.address)
+            elif m.type == "home_assistant":
+                res = pollers.result("unknown", "integration_not_configured", integration="home_assistant")
+            elif m.type == "unifi":
+                info = {k: v for k, v in UNIFI[n.id].items() if k not in ("period", "phase")}
+                res = pollers.result("online", "unifi_up", lat, **info, uptime=model.uptime(n.id, t)) \
+                    if state == "online" else pollers.result("down", "unifi_no_reply")
+                boot = t - model.uptime(n.id, t)
+                if state == "online" and t - boot < self.refresh:   # came back this cycle
+                    res["reboot"] = {"at": int(boot), "previous_uptime": UNIFI[n.id]["period"] - REBOOT_DOWN_S}
+            elif m.type == "http":
+                res = pollers.result("online", "http_status", lat, status=200) if state == "online" \
+                    else pollers.result("down", "unreachable")
+            else:
+                res = pollers.result("online", "reachable", lat) if state == "online" \
+                    else pollers.result("down", "unreachable")
+            res["updated"] = t
+            link = link_view(model, n.id, t, self.refresh, state == "online" or m is None)
+            if link:
+                res["link"] = link
+            out[n.id] = res
+        for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
+            out[node_id]["tailscale"] = vpn
+        return out
+
+    def review(self) -> dict:
+        cfg = self.loaded.config
+        now = self.clock()
+        return {"checked_at": self.last_poll, "days": review.HISTORY_DAYS,
+                "findings": review.run(cfg, self.status, self.history.summary(review.HISTORY_DAYS, now))}
+
+    def public_config(self) -> dict:
+        return public_config(self.loaded.config)
+
+    async def ping(self, host: str, timeout: float = 2) -> tuple[bool, float | None]:
+        """The assistant's `ping` tool on demo data: the simulated state, no packet sent."""
+        now = self.clock()
+        for n in self.loaded.config.nodes:
+            if host and host in (n.address, n.tailscale):
+                if self.model.state(n.id, now) == "online":
+                    return True, self.model.latency(n.id, int(now // self.refresh))
+                return False, None
+        return False, None
+
+
+__all__ = ["CONFIG_PATH", "DemoRuntime", "DemoHistory", "Model", "load_config"]

@@ -757,5 +757,14 @@
       "port_overflow": "{name} hat {ports} LAN-Ports, aber {cables} Geräte sind per Kabel angeschlossen ({over} passen nicht). Korrigieren Sie die Portanzahl oder die Topologie in den Einstellungen.",
       "site_away": "{site} ist unbekannt: LuNetka ist nicht in diesem Netz und erreicht es nicht. Ein Tailscale-Subnet-Router an diesem Standort hilft (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Demo-Netzwerk",
+    "view": "Demo ansehen",
+    "leave": "Demo verlassen",
+    "banner": "Dies ist ein Demo-Netzwerk: erfundene Geräte mit simulierten Daten. Ihre eigene Karte und Einstellungen bleiben unverändert.",
+    "banner_server": "Dies ist ein Demo-Netzwerk: erfundene Geräte mit simulierten Daten. Hier lässt sich nichts ändern.",
+    "wizard_hint": "Erst einmal umsehen? Öffnen Sie ein Beispielnetzwerk mit simulierten Live-Daten.",
+    "settings_hint": "Zeigt ein erfundenes Beispielnetzwerk mit simulierten Daten. Ihre Karte, Einstellungen und der Verlauf bleiben, wie sie sind."
   }
 }

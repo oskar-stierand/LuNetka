@@ -757,5 +757,14 @@
       "port_overflow": "{name} ma portów LAN: {ports}, ale kablem podłączono urządzeń: {cables} (nie mieści się: {over}). Popraw liczbę portów lub topologię w Ustawieniach.",
       "site_away": "{site} ma stan nieznany: LuNetka nie jest w tej sieci i nie może jej osiągnąć. Pomoże subnet router Tailscale w tej lokalizacji (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Sieć demonstracyjna",
+    "view": "Zobacz demo",
+    "leave": "Zamknij demo",
+    "banner": "To jest sieć demonstracyjna: zmyślone urządzenia z symulowanymi danymi. Twoja mapa i ustawienia pozostają bez zmian.",
+    "banner_server": "To jest sieć demonstracyjna: zmyślone urządzenia z symulowanymi danymi. Niczego nie można tu zmienić.",
+    "wizard_hint": "Chcesz się najpierw rozejrzeć? Otwórz przykładową sieć z symulowanymi danymi na żywo.",
+    "settings_hint": "Pokazuje zmyśloną przykładową sieć z symulowanymi danymi. Twoja mapa, ustawienia i historia pozostają bez zmian."
   }
 }

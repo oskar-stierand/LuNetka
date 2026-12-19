@@ -2,6 +2,13 @@
 // Mutating requests carry `X-LuNetka: 1` (required by the backend as CSRF protection).
 
 import { ndjsonSplitter } from './assistant.js';
+import { demoPath } from './demo.js';
+
+// Demo mode (lib/demo.js): map requests go to /api/demo/* while this is on.
+let demo = false;
+export function setDemo(on) {
+  demo = !!on;
+}
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -58,9 +65,10 @@ async function assistantChat(body, onEvent, signal) {
 
 export const api = {
   assistantChat,
-  config: () => request('GET', '/api/config'),
-  status: () => request('GET', '/api/status'),
-  history: (id, range) => request('GET', `/api/history/${encodeURIComponent(id)}?range=${encodeURIComponent(range)}`),
+  config: () => request('GET', demoPath('/api/config', demo)),
+  status: () => request('GET', demoPath('/api/status', demo)),
+  history: (id, range) =>
+    request('GET', demoPath(`/api/history/${encodeURIComponent(id)}?range=${encodeURIComponent(range)}`, demo)),
   auth: () => request('GET', '/api/auth'),
   setupPassword: (password) => request('POST', '/api/setup/password', { password }),
   login: (password) => request('POST', '/api/login', { password }),
@@ -86,7 +94,7 @@ export const api = {
   ports: (id) => request('GET', `/api/admin/ports/${encodeURIComponent(id)}`),
   scanPorts: (id, mode) => request('POST', `/api/admin/ports/${encodeURIComponent(id)}`, { mode }),
   stopPorts: (id) => request('DELETE', `/api/admin/ports/${encodeURIComponent(id)}`),
-  review: () => request('GET', '/api/admin/review'),
+  review: () => request('GET', demoPath('/api/admin/review', demo)),
   iperf3: (id) => request('POST', `/api/admin/iperf3/${encodeURIComponent(id)}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',

@@ -9,8 +9,8 @@
   import StepSite from './StepSite.svelte';
   import StepTailscale from './StepTailscale.svelte';
 
-  /** auth: /api/auth response at the time the wizard opened */
-  let { auth, ondone } = $props();
+  /** auth: /api/auth response at the time the wizard opened; ondemo: show the demo network */
+  let { auth, ondone, ondemo = null } = $props();
 
   // decided once when the wizard opens (setting the password must not remove the step)
   const needsPassword = untrack(() => !auth.password_set);
@@ -161,6 +161,12 @@
       <input class="input" bind:value={answers.title} placeholder={t('wizard.defaults.network')} />
       <small>{t('wizard.welcome.name_hint')}</small>
     </label>
+    {#if ondemo}
+      <div class="demo-offer">
+        <span>{t('demo.wizard_hint')}</span>
+        <button class="btn secondary small" type="button" onclick={ondemo}>{t('demo.view')}</button>
+      </div>
+    {/if}
 
   {:else if step.id === 'password'}
     <h2>{t('wizard.password.title')}</h2>
@@ -270,4 +276,7 @@
   .mode small { color: var(--muted); font-size: 12.5px; }
   .rec { font-size: 11px; font-weight: 500; color: var(--accent); margin-left: 6px; }
   .file { display: inline-block; margin-bottom: 12px; }
+  .demo-offer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding: 12px 14px;
+    border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 13px; }
+  .demo-offer span { flex: 1 1 220px; }
 </style>

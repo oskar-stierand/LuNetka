@@ -59,6 +59,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
+| `backend/demo/` | Demo mode: the fictional network (`config.yaml`, also `config.example.yaml`) and `DemoRuntime`, a deterministic simulation of statuses, links and history served under `/api/demo/*` or, with `LUNETKA_DEMO=1`, as the whole server |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
 | `frontend/src/App.svelte` | Screen routing: loading / wizard / login / settings / map / error |
 | `frontend/src/components/setup/*` | First-run wizard |
@@ -80,6 +81,195 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
+
+## 2026-12-19 11:54: README screenshot from the demo network (this commit)
+
+**What changed**
+- `docs/map-ports.webp` is now a screenshot of the demo network
+  (`LUNETKA_DEMO=1`, English UI, 2000 × 1117 like the old one). It shows the
+  home tree with link labels, router and switch ports, greyed-out devices
+  that are switched off, the Tailscale group, and the garden camera's side
+  panel with the ping estimate, availability and a 24 h history with short
+  drops.
+- The README alt text was updated to match.
+- `ROADMAP.md`: the open Phase 9 item no longer lists the screenshot.
+
+**Why**
+- The old screenshot showed the author's real network: device and family
+  names, and real Tailscale and LAN addresses. The user approved replacing
+  it with the demo candidate.
+
+**How**
+- A scratch `DATA_DIR` was used, and it stayed empty.
+- Headless Chrome was driven over the DevTools protocol (a throw-away script
+  in the session's scratchpad, not in the repo): language set to English,
+  the demo banner removed from the DOM for the picture, a click on "Garden
+  camera", a PNG capture at device scale 1.
+- The PNG was converted with `cwebp -q 82 -m 6` (72 KB, the old file was
+  89 KB).
+- The demo's clock is real time: it was Saturday late morning, so the office
+  PC, gaming PC and TV show as off.
+- The cabin site is cut off at the right edge behind the side panel, as the
+  old screenshot cut off the cottage.
+
+**Verified**
+- pytest, `npm test`, `check:i18n` and the build, see the commit.
+- The old file's personal data stays in git history (still open in Phase 9).
+
+## 2026-12-19 11:05: Demo mode: a fictional example network, in the app and as `LUNETKA_DEMO=1` (`9cd8ee7`)
+
+**Why**
+- There was no way to see LuNetka without setting it up, and
+  `config.example.yaml` was the author's real network (personal names, real
+  Tailscale IPs). The user asked for an in-app "show an example network"
+  button. The same demo serves new users, a future public demo on
+  lunetka.com, and the Phase 9 clean-up.
+
+**What changed**
+- `backend/demo/config.yaml`: a made-up network. Everything in it is invented.
+  - Home: fiber → UniFi router (4 LAN + WAN), an 8-port SNMP switch with
+    pinned sockets (printer, office PC, Home Assistant, gaming PC, TV), a NAS
+    that "runs LuNetka", an AP with Wi-Fi laptop, phone and a garden camera,
+    and a Wi-Fi desktop.
+  - Cabin: LTE router, a Tailscale subnet router, an AP, a porch camera and a
+    Home Assistant thermostat.
+  - Tailscale group: travel laptop, phone, cloud VPS.
+  - Addresses are RFC 1918 and 100.70.x (Tailscale range). Checks used: ping,
+    http, tailscale, unifi, home_assistant. The garden camera is in
+    `alerts.exclude`.
+  - Names are plain English ("Router", "Cabin", "Phone (Alex)"); they are config
+    data, so they stay as they are in every locale.
+- `config.example.yaml` is now the same file, with its format comments
+  updated (`ports`, `link.socket`, `alerts`). `tests/test_demo.py` keeps the two
+  equal and checks that no real name or address comes back.
+- `backend/demo/__init__.py`, `DemoRuntime`: the same read-only surface as
+  `main.Runtime` (`loaded`, `status`, `last_poll`, `history`, `review()`,
+  `tailscale`, `public_config()`), so the API, the review rules and the
+  assistant tools run on it unchanged.
+  - **No poll loop.** A device's state is a pure function of (device, time),
+    made from a hash of (device, purpose, time slot) instead of `random`. It is
+    computed on request and cached for one refresh interval. The result is
+    deterministic, so tests pin the clock.
+  - What it shows:
+    - jittered latency, slower at the cabin;
+    - desktops, TV and laptops on only at some hours (office PC on weekdays);
+    - the garden camera dropping off Wi-Fi in short bursts, about 2 % of the
+      time ("frequent outages" in the review);
+    - the porch camera losing a minute about once a day ("flapping");
+    - the thermostat "unknown" (`integration_not_configured`);
+    - the AP rebooting every 6 days (`last_reboot` in the drawer; a `reboot`
+      mark in the cycle it comes back);
+    - UniFi model, firmware and uptime;
+    - link values from SNMP, UPnP WAN, the host NIC, a browser test and ping
+      estimates, with traffic that follows the time of day;
+    - the TV's port at 100 Mbit under a "1 Gbit" label ("slow link").
+  - **Tailscale:** `DemoTailscale` is a `TailscaleCache` loaded with a made-up
+    `tailscale status --json` (NAS = self, one peer without `CurAddr` →
+    relay "ams"). Its `refresh()` does nothing. The real `lookup` and
+    `tailnet.overlay` code then decides direct, relay and offline.
+  - **History:** `DemoHistory` samples the same function once a minute back in
+    time. Whole hours are cached (lru), the running hour is computed up to
+    now. It returns `History.query` / `History.summary` shapes, so sparklines,
+    24 h / 7 d / 30 d availability and the review agree with the live map. No
+    SQLite, no file.
+- `backend/main.py`:
+  - **In the app:** new public read-only endpoints
+    `/api/demo/{config,status,history/{id},review}` over an always-present
+    `DemoRuntime`. The demo review is public because the data is fictional.
+  - **`LUNETKA_DEMO=1`** (`demo_env()`, or `create_app(demo_only=True)`):
+    `runtime` *is* the demo, so every public path serves it.
+    - `/api/auth` says `demo: true, logged_in: false`.
+    - Every `/api/admin/*` route answers 403 `demo_read_only`, and so do setup,
+      login and the speed test.
+    - `/metrics` gives 404. `/api/healthz` is never stale (there is no loop to
+      get stuck).
+    - The lifespan loads, polls and closes nothing.
+    - The AI assistant is built on the demo runtime with `ping=demo.ping` (the
+      simulated state, no packet). Its key comes from `secrets.yaml` if
+      enabled there, else from `LUNETKA_DEMO_AI_KEY`. The chat then needs only
+      the CSRF header, no login.
+  - `/api/config` carries `demo: bool`, `/api/auth` carries `demo: bool`.
+  - `Runtime.public_config` moved to `layout.public_config`, shared by both
+    runtimes.
+- Frontend:
+  - `lib/demo.js` (tested): `demoPath` maps `/api/config|status|history` and
+    the review to `/api/demo/*`. `readDemo` / `writeDemo` keep the in-app
+    demo and where it was opened (`wizard` | `settings`) in sessionStorage, so
+    it is per tab and survives a reload. `leaveRoute` says where to go back.
+    `demoFeatures` says what the map offers.
+  - `api.js` has a `setDemo()` switch, so `NodeHistory` and `ReviewPanel` work
+    unchanged.
+  - `App.svelte`, in demo mode:
+    - shows the map with an amber banner ("Leave demo" only for the in-app
+      demo);
+    - offers the review;
+    - hides Settings / login, edit actions, port scans, iperf3, the speed
+      test, the Tailscale hint and "Ask AI" (in the in-app demo the AI would
+      run on the real server, so it stays off);
+    - keeps the user's language (the demo config's `language: en` is ignored).
+  - "View demo" was added on the wizard's welcome step and in Settings →
+    General (with the unsaved-changes prompt).
+  - 7 new `demo.*` strings in all 12 locales.
+- README (Features, a "Demo" section), `docker-compose.yml` comments,
+  ROADMAP Phase 9 item (added and ticked).
+- Still open in Phase 9: personal data in git history, the README screenshot
+  and two test fixtures. History was **not** rewritten.
+
+**Decisions**
+- **A separate in-memory runtime under `/api/demo/*`** instead of a request
+  flag or swapping the server's runtime. The real runtime keeps polling,
+  alerting and recording untouched while one browser tab looks at the demo.
+  No code path of the demo holds a `Store`, `Alerts`, `LinkSpeed` or `History`
+  (a test asserts this), so it cannot write to `data/`, send an alert or show
+  up in `/metrics`.
+- **Computed instead of simulated over time:** no background task, nothing
+  to start or stop, the same answer for the same clock, and a 30-day history
+  from the first request.
+- **`LUNETKA_DEMO=1` turns admin login off** instead of offering read-only
+  Settings. Settings can run checks, LAN scans, port scans, iperf3 and
+  integration tests against arbitrary addresses. On a public server each of
+  those would need its own guard, and one missed guard is an open scanner.
+  One 403 on every admin route is easy to verify.
+- The in-app demo is public on purpose (the wizard runs before any login).
+  It reveals nothing about the real network.
+
+**Verified**
+- pytest 406 passed, including `tests/test_demo.py`:
+  - the schema accepts the config, and the example equals it;
+  - fictional-data checks;
+  - poller states;
+  - determinism;
+  - history shapes and review findings;
+  - assistant tools on demo data;
+  - real network calls trapped and asserted unused (ping, TCP, UDP/UniFi,
+    tailscaled, subprocess, `httpx.AsyncClient.send`, `socket.connect`,
+    `LinkSpeed.refresh`);
+  - an empty `DATA_DIR` stays empty;
+  - an existing config + secrets stay byte- and mtime-identical while the demo
+    is used, and `/metrics` has no demo device;
+  - `LUNETKA_DEMO=1` rejects saving, login, setup, discovery, checks and the
+    speed test, writes nothing, and turns the assistant on only with a key.
+- `npm test` (111, incl. `tests/demo.test.js`), `check:i18n` (12 locales),
+  build.
+- Browser, scratch data dirs, ports 8571–8573, Czech UI:
+  - (a) empty data dir → wizard → "Prohlédnout ukázku" → demo map, review,
+    drawer with 24 h / 7 d / 30 d history, a reload stays in the demo,
+    "Opustit ukázku" → wizard; the data dir was still empty;
+  - (b) scratch config + admin → Settings → Obecné → demo → back to
+    Settings; `config.yaml` was byte-identical (shasum);
+  - (c) `LUNETKA_DEMO=1` → read-only banner, no Settings / login / speed
+    test; `PUT /api/admin/config` 403, `/metrics` 404; the data dir stayed
+    empty.
+  - Desktop and mobile (375 px) widths. Servers stopped afterwards.
+
+**Known limitations**
+- The demo clock is real time, so what is down depends on the hour (at night
+  the desktops and TV are off). "Local time" is a fixed UTC+1.
+- The README screenshot (`docs/map-ports.webp`) still shows the real
+  network. A candidate from the demo was made but not swapped in without the
+  user's OK.
+- On a `LUNETKA_DEMO` server with `LUNETKA_DEMO_AI_KEY`, every visitor
+  spends the key (documented in the README).
 
 ## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (this commit)
 

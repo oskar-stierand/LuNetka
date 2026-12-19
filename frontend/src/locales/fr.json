@@ -757,5 +757,14 @@
       "port_overflow": "{name} a {ports} ports LAN, mais {cables} appareils y sont branchés par câble ({over} en trop). Corrigez le nombre de ports ou la topologie dans les Réglages.",
       "site_away": "{site} est inconnu : LuNetka n'est pas sur son réseau et ne peut pas l'atteindre. Un subnet router Tailscale sur ce site règle le problème (README : Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Réseau de démonstration",
+    "view": "Voir la démo",
+    "leave": "Quitter la démo",
+    "banner": "Ceci est un réseau de démonstration : des appareils fictifs avec des données simulées. Votre carte et vos réglages ne sont pas modifiés.",
+    "banner_server": "Ceci est un réseau de démonstration : des appareils fictifs avec des données simulées. Rien ne peut être modifié ici.",
+    "wizard_hint": "Envie de jeter un œil d’abord ? Ouvrez un réseau d’exemple avec des données simulées en direct.",
+    "settings_hint": "Affiche un réseau d’exemple fictif avec des données simulées. Votre carte, vos réglages et l’historique restent tels quels."
   }
 }

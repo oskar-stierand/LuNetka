@@ -757,5 +757,14 @@
       "port_overflow": "Laitteessa {name} on {ports} LAN-porttia, mutta siihen on kytketty kaapelilla {cables} laitetta ({over} ei mahdu). Korjaa porttien määrä tai topologia Asetuksissa.",
       "site_away": "{site}: tila tuntematon. LuNetka ei ole sen verkossa eikä tavoita sitä. Tailscale subnet router siinä paikassa korjaa tämän (README: Remote sites over Tailscale)."
     }
+  },
+  "demo": {
+    "title": "Esittelyverkko",
+    "view": "Katso esittely",
+    "leave": "Poistu esittelystä",
+    "banner": "Tämä on esittelyverkko: keksittyjä laitteita simuloiduilla tiedoilla. Oma karttasi ja asetuksesi pysyvät ennallaan.",
+    "banner_server": "Tämä on esittelyverkko: keksittyjä laitteita simuloiduilla tiedoilla. Täällä ei voi muuttaa mitään.",
+    "wizard_hint": "Haluatko ensin katsella ympärillesi? Avaa esimerkkiverkko, jossa on simuloitua reaaliaikaista dataa.",
+    "settings_hint": "Näyttää keksityn esimerkkiverkon simuloiduilla tiedoilla. Oma karttasi, asetuksesi ja historiasi pysyvät ennallaan."
   }
 }

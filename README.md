@@ -22,7 +22,7 @@ history, its link speed and which ports it has open and what runs on them.
 
 ## What it looks like
 
-![LuNetka map: home and cottage sites drawn as trees with link types and speeds, the router showing its LAN ports, WAN socket and Wi-Fi antenna, a Tailscale overlay below, and the TrueNAS device open in the side panel with its status, link rate, history and open ports](docs/map-ports.webp)
+![LuNetka map of the built-in demo network: a home site drawn as a tree with link types and speeds, the router and switch showing their ports, devices that are switched off greyed out, a Tailscale group below, and a garden camera open in the side panel with its status, a ping-based link estimate, availability and a 24-hour history with short drops](docs/map-ports.webp)
 
 Each site is its own tree, laid out from the `parent` / `link` of every device.
 Lines show the link type (cable, Wi-Fi, internet / 5G, Tailscale) with its
@@ -113,6 +113,11 @@ TrueNAS in it.
   suggest what to do; the rules find the problems, the AI only explains.
 - **Secrets stay out of config** — credentials live in `data/secrets.yaml`
   (mode 600) or env vars, so `config.yaml` is safe to share or screenshot.
+- **Demo network** — "View demo" on the wizard's first screen (or in
+  *Settings → General*) shows a made-up example network with simulated live
+  data, history and review findings, without touching your own setup. A
+  server started with `LUNETKA_DEMO=1` shows only the demo, read-only (see
+  [Demo](#demo)).
 - **Single container**, `docker compose up`.
 
 ## Quick start
@@ -146,6 +151,31 @@ variables from `.env` (see `.env.example`) still work as a fallback.
 
 **Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
 you will be asked to create a new one. The map and its configuration stay.
+
+### Demo
+
+Want to look before you set anything up? On the wizard's first screen (or
+later in *Settings → General*) click **View demo**: the map switches to a
+made-up network (a home with a switch, NAS and Wi-Fi devices, a cabin behind a
+Tailscale subnet router, a few Tailscale devices) with simulated statuses,
+link speeds, 30 days of history and network review findings. **Leave demo**
+takes you back. Your own configuration, history and secrets are not touched:
+the server computes the demo in memory, writes nothing to `data/`, sends no
+alerts from it and keeps it out of `/metrics`.
+
+To run a server that shows only the demo (a public demo page), set
+`LUNETKA_DEMO=1`:
+
+```bash
+docker run -d -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka:latest
+```
+
+It is read-only: nobody can log in, Settings, device search, checks, port
+scans and the speed test are off, and it never polls or writes anything. The
+AI assistant stays off unless you give it a key with `LUNETKA_DEMO_AI_KEY`;
+then **every visitor** can use it (at your cost), and its tools only see the
+demo data. The demo network is [`config.example.yaml`](config.example.yaml)
+(the same file as `backend/demo/config.yaml`).
 
 ### Install on TrueNAS
 
