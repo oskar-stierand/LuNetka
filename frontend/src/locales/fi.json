@@ -888,5 +888,63 @@
       "position": "Paikka",
       "width": "Leveys"
     }
+  },
+  "log": {
+    "title": "Muutosloki",
+    "unread": "{count} uutta",
+    "mark_read": "Merkitse kaikki luetuiksi",
+    "fullscreen": "Avaa koko sivulle",
+    "back_map": "Takaisin karttaan",
+    "filter": "Suodata lokia",
+    "site": "Sijainti",
+    "all_sites": "Kaikki sijainnit",
+    "today": "Tänään",
+    "yesterday": "Eilen",
+    "ago_now": "juuri nyt",
+    "ago_min": "{n} min sitten",
+    "ago_h": "{n} t sitten",
+    "via": "lähde: {source}",
+    "flaps": "{name}: katko {count}×",
+    "flaps_total": "katkoja yhteensä {duration}",
+    "open_device": "Avaa {name}",
+    "load_more": "Näytä vanhemmat",
+    "empty": "Ei vielä muutoksia. Tähän tulevat laitteiden katkot ja palautumiset, asetusten muutokset ja porttiskannausten havaitsemat muutokset.",
+    "empty_filtered": "Mikään muutos ei vastaa suodattimia.",
+    "error": "Muutoslokin lataus epäonnistui.",
+    "group": {
+      "state": "Päällä / pois",
+      "config": "Asetukset",
+      "ports": "Portit"
+    },
+    "source": {
+      "settings": "Asetukset",
+      "assistant": "tekoälyn ehdotus",
+      "wizard": "ohjattu asennus",
+      "rename": "uudelleennimeäminen laitteen tiedoissa",
+      "import": "varmuuskopion tuonti"
+    },
+    "kind": {
+      "down": "{name}: katko",
+      "up": "{name}: taas verkossa",
+      "up_after": "{name}: taas verkossa, katko kesti {duration}",
+      "reboot": "{name}: uudelleenkäynnistys",
+      "reboot_after": "{name}: uudelleenkäynnistys, käyntiaika ennen {duration}",
+      "config_created": "Verkkokartta luotu (laitteet: {nodes}, sijainnit: {sites})",
+      "site_added": "Sijainti {name}: lisätty",
+      "site_removed": "Sijainti {name}: poistettu",
+      "site_renamed": "Sijainti {from}: uusi nimi {to}",
+      "node_added": "{name}: lisätty (yhteys: {parent})",
+      "node_added_root": "{name}: lisätty",
+      "node_removed": "{name}: poistettu",
+      "node_renamed": "{from}: uusi nimi {to}",
+      "node_moved": "{name}: siirretty {from} → {to}",
+      "node_type_changed": "{name}: tyyppi {from} → {to}",
+      "link_changed": "{name}: yhteys {from} → {to}",
+      "socket_changed": "{name}: portti {to} laitteessa {parent}",
+      "socket_auto": "{name}: portti laitteessa {parent} automaattinen",
+      "monitor_changed": "{name}: tarkistus {from} → {to}",
+      "ports_opened": "{name}: uudet avoimet portit {ports}",
+      "ports_closed": "{name}: suljetut portit {ports}"
+    }
   }
 }

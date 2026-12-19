@@ -38,7 +38,7 @@ from typing import Callable
 
 import yaml
 
-from .. import macs, pollers, review, tailnet
+from .. import macs, netlog, pollers, review, tailnet
 from ..history import RANGES, uptime
 from ..layout import public_config
 from ..schema import Config, parse_config
@@ -48,6 +48,8 @@ CONFIG_PATH = Path(__file__).with_name("config.yaml")
 SAMPLE_S = 60               # the history is sampled once a minute
 LOCAL_OFFSET_S = 3600       # the demo's "local time" (UTC+1) for daily schedules
 HISTORY_DAYS = 30
+LOG_DAYS = 3                # the demo's change log reaches this far back
+RUN_SCAN_MAX_S = 2 * 86400  # how far ahead an outage's end is looked for
 
 
 def load_config() -> Config:
@@ -104,6 +106,24 @@ UNIFI: dict[str, dict] = {
            "firmware": "UAL6.mt7621.v6.6.77.15402.240917.1729", "period": 6 * 86400, "phase": 3 * 3600 + 1234},
 }
 REBOOT_DOWN_S = 120
+
+# made-up config and port changes for the demo's change log: (days ago, (hour, minute) local, entry)
+_E = netlog.entry
+DEMO_EDITS = [
+    (2, (9, 41), _E("node_removed", "old-printer", "home", "settings", name="Old printer", type="other")),
+    (2, (9, 44), _E("node_added", "porch-cam", "cabin", "settings", name="Porch camera", type="other",
+                    parent="cabin-ap", parent_name="Cabin AP")),
+    (1, (20, 15), _E("node_moved", "garden-cam", "home", "assistant", name="Garden camera",
+                     from_parent="switch", to_parent="ap", from_name="Switch", to_name="Access point")),
+    (1, (20, 15), _E("link_changed", "garden-cam", "home", "assistant", name="Garden camera",
+                     **{"from": "cable", "to": "wifi"})),
+    (1, (21, 3), _E("ports_opened", "nas", "home", name="NAS", ports=[8443, 32400])),
+    (1, (21, 3), _E("ports_closed", "nas", "home", name="NAS", ports=[21])),
+    (0, (8, 5), _E("node_renamed", "tv", "home", "rename", name="Living room TV",
+                   **{"from": "TV", "to": "Living room TV"})),
+    (0, (8, 30), _E("socket_changed", "gaming-pc", "home", "settings", name="Gaming PC", parent_name="Switch",
+                    **{"from": None, "to": 4})),
+]
 
 # the fake `tailscale status --json`: node id → peer data (NAS = this host)
 TAILNET = {
@@ -262,9 +282,11 @@ def link_view(model: Model, nid: str, t: float, refresh: int, online: bool) -> d
 class DemoHistory:
     """`history.History`'s read side, computed from the model (no SQLite, no files)."""
 
-    def __init__(self, model: Model):
+    def __init__(self, model: Model, clock: Callable[[], float] = time.time):
         self.model = model
+        self.clock = clock
         self._hour = lru_cache(maxsize=60_000)(self._hour_uncached)
+        self._runs = lru_cache(maxsize=10_000)(self._runs_uncached)
 
     def _samples(self, nid: str, start: int, end: int):
         """(state, latency) once a minute in [start, end)."""
@@ -359,6 +381,58 @@ class DemoHistory:
                 out[nid] = {"up": a[0], "down": a[1], "flaps": a[6]}
         return out
 
+    # ---------------------------------------------------------- change log
+    def _runs_uncached(self, nid: str, hour: int) -> tuple:
+        """Outages that start in this hour: ((start, end), ...), end = first online-or-unknown
+        minute (None if not found within RUN_SCAN_MAX_S). One lost minute is four failed
+        checks at the demo's 15 s refresh, so every run counts, as in the real Tracker."""
+        runs = []
+        prev = self.model.state(nid, hour - SAMPLE_S)
+        for ts in range(hour, hour + 3600, SAMPLE_S):
+            st = self.model.state(nid, ts)
+            if st == "down" and prev != "down":
+                end = ts + SAMPLE_S
+                while end < ts + RUN_SCAN_MAX_S and self.model.state(nid, end) == "down":
+                    end += SAMPLE_S
+                runs.append((ts, end if end < ts + RUN_SCAN_MAX_S else None))
+            prev = st
+        return tuple(runs)
+
+    def _log_entries(self, now: int) -> list[dict]:
+        """Every change-log entry of the last LOG_DAYS up to `now`, with ids (newest last)."""
+        cfg = self.model.cfg
+        nodes = self.model.nodes
+        index = {n.id: i for i, n in enumerate(cfg.nodes)}
+        out: list[tuple[float, int, dict]] = []
+        start = now - LOG_DAYS * 86400
+        confirm = 3 * cfg.refresh_seconds  # the Tracker says "down" after `failures` checks
+        for nid in self.model.monitored:
+            n = nodes[nid]
+            site = cfg.site_of(nid)
+            for hour in range(start - start % 3600, now + 1, 3600):
+                for a, b in self._runs(nid, hour):
+                    if start <= a + confirm <= now:
+                        out.append((a + confirm, index[nid], netlog.entry("down", nid, site, name=n.name,
+                                                                           reason="unreachable")))
+                    if b is not None and start <= b <= now:
+                        out.append((b, index[nid], netlog.entry("up", nid, site, name=n.name, duration_s=b - a)))
+        # a few made-up edits, at fixed local times of the last days
+        day = (now + LOCAL_OFFSET_S) // 86400
+        for k, (days_ago, (h, m), e) in enumerate(DEMO_EDITS):
+            ts = (day - days_ago) * 86400 - LOCAL_OFFSET_S + h * 3600 + m * 60
+            if start <= ts <= now:
+                out.append((ts, 90 + k, e))
+        out.sort(key=lambda x: (x[0], x[1]))
+        return [{"id": int(ts) * 100 + i, "ts": ts, **e} for ts, i, e in out]
+
+    def changes(self, after: int | None = None, before: int | None = None, limit: int = 200,
+                now: float | None = None) -> dict:
+        """The same shape as History.changes: {"entries": newest first, "more"}."""
+        now = int((self.clock() if now is None else now) // 60 * 60)
+        rows = [e for e in reversed(self._log_entries(now))
+                if (after is None or e["id"] > after) and (before is None or e["id"] < before)]
+        return {"entries": rows[:limit], "more": len(rows) > limit}
+
     def flush(self) -> None:   # the History API, for code that waits for writes
         return None
 
@@ -399,7 +473,7 @@ class DemoRuntime:
         cfg = load_config()
         self.loaded = LoadResult("ready", cfg, source=CONFIG_PATH)
         self.model = Model(cfg)
-        self.history = DemoHistory(self.model)
+        self.history = DemoHistory(self.model, clock)
         self.tailscale = DemoTailscale(self.model)
         self.started = clock()
         self.polls = 0

@@ -13,6 +13,8 @@ test('demoPath sends map requests to the demo endpoints only when on', () => {
   assert.equal(demoPath('/api/status', true), '/api/demo/status');
   assert.equal(demoPath('/api/history/nas?range=7d', true), '/api/demo/history/nas?range=7d');
   assert.equal(demoPath('/api/admin/review', true), '/api/demo/review');
+  assert.equal(demoPath('/api/admin/changes?limit=5&after=3', true), '/api/demo/changes?limit=5&after=3');
+  assert.equal(demoPath('/api/admin/changes?limit=5', false), '/api/admin/changes?limit=5');
   // everything else is left alone (and the server refuses it in a demo anyway)
   assert.equal(demoPath('/api/auth', true), '/api/auth');
   assert.equal(demoPath('/api/admin/config', true), '/api/admin/config');
@@ -52,14 +54,14 @@ test('leaveRoute goes back to Settings or the start', () => {
 test('demoFeatures: nothing that changes or measures in a demo', () => {
   const admin = { logged_in: true, assistant: true };
   assert.deepEqual(demoFeatures({ auth: admin }),
-    { on: false, admin: true, review: true, ai: true, speedtest: true, settings: true, leave: false });
+    { on: false, admin: true, review: true, log: true, ai: true, speedtest: true, settings: true, leave: false });
   assert.deepEqual(demoFeatures({ auth: { logged_in: false, assistant: true } }),
-    { on: false, admin: false, review: false, ai: false, speedtest: true, settings: true, leave: false });
+    { on: false, admin: false, review: false, log: false, ai: false, speedtest: true, settings: true, leave: false });
   // the in-app demo: review yes, AI no (it would run on the real server), leave yes
   assert.deepEqual(demoFeatures({ local: true, auth: admin }),
-    { on: true, admin: false, review: true, ai: false, speedtest: false, settings: false, leave: true });
+    { on: true, admin: false, review: true, log: true, ai: false, speedtest: false, settings: false, leave: true });
   // a LUNETKA_DEMO server: the AI only when a key is set, nothing to leave
   assert.deepEqual(demoFeatures({ server: true, auth: { logged_in: false, assistant: true, demo: true } }),
-    { on: true, admin: false, review: true, ai: true, speedtest: false, settings: false, leave: false });
+    { on: true, admin: false, review: true, log: true, ai: true, speedtest: false, settings: false, leave: false });
   assert.equal(demoFeatures({ server: true, auth: { assistant: false } }).ai, false);
 });

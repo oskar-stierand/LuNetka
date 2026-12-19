@@ -888,5 +888,63 @@
       "position": "位置",
       "width": "幅"
     }
+  },
+  "log": {
+    "title": "変更ログ",
+    "unread": "新着 {count}",
+    "mark_read": "すべて既読にする",
+    "fullscreen": "ページ全体で開く",
+    "back_map": "マップに戻る",
+    "filter": "ログを絞り込む",
+    "site": "拠点",
+    "all_sites": "すべての拠点",
+    "today": "今日",
+    "yesterday": "昨日",
+    "ago_now": "たった今",
+    "ago_min": "{n} 分前",
+    "ago_h": "{n} 時間前",
+    "via": "{source} から",
+    "flaps": "{name}: {count} 回停止",
+    "flaps_total": "停止合計 {duration}",
+    "open_device": "{name} を開く",
+    "load_more": "さらに古いものを表示",
+    "empty": "まだ変更はありません。デバイスの停止と復旧、設定の変更、ポートスキャンで見つかった変化がここに表示されます。",
+    "empty_filtered": "フィルターに一致する変更はありません。",
+    "error": "変更ログを読み込めませんでした。",
+    "group": {
+      "state": "オン / オフ",
+      "config": "設定",
+      "ports": "ポート"
+    },
+    "source": {
+      "settings": "設定",
+      "assistant": "AI の提案",
+      "wizard": "セットアップウィザード",
+      "rename": "デバイス詳細での名前変更",
+      "import": "バックアップのインポート"
+    },
+    "kind": {
+      "down": "{name} が停止しました",
+      "up": "{name} が復旧しました",
+      "up_after": "{name} が復旧しました（停止時間 {duration}）",
+      "reboot": "{name} が再起動しました",
+      "reboot_after": "{name} が再起動しました（再起動前の稼働時間 {duration}）",
+      "config_created": "ネットワークマップを作成しました（デバイス: {nodes}、拠点: {sites}）",
+      "site_added": "拠点 {name} を追加",
+      "site_removed": "拠点 {name} を削除",
+      "site_renamed": "拠点名を変更: {from} → {to}",
+      "node_added": "{name} を追加（接続先: {parent}）",
+      "node_added_root": "{name} を追加",
+      "node_removed": "{name} を削除",
+      "node_renamed": "名前を変更: {from} → {to}",
+      "node_moved": "{name} の接続先: {from} → {to}",
+      "node_type_changed": "{name} の種類: {from} → {to}",
+      "link_changed": "{name} の接続方式: {from} → {to}",
+      "socket_changed": "{name} を {parent} のポート {to} に接続",
+      "socket_auto": "{name}: {parent} のポートを自動に",
+      "monitor_changed": "{name} のチェック: {from} → {to}",
+      "ports_opened": "{name}: 新たに開いたポート {ports}",
+      "ports_closed": "{name}: 閉じたポート {ports}"
+    }
   }
 }

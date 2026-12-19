@@ -888,5 +888,63 @@
       "position": "位置",
       "width": "宽度"
     }
+  },
+  "log": {
+    "title": "变更日志",
+    "unread": "{count} 条新",
+    "mark_read": "全部标为已读",
+    "fullscreen": "以整页打开",
+    "back_map": "返回地图",
+    "filter": "筛选日志",
+    "site": "位置",
+    "all_sites": "所有位置",
+    "today": "今天",
+    "yesterday": "昨天",
+    "ago_now": "刚刚",
+    "ago_min": "{n} 分钟前",
+    "ago_h": "{n} 小时前",
+    "via": "来源：{source}",
+    "flaps": "{name}：离线 {count} 次",
+    "flaps_total": "共离线 {duration}",
+    "open_device": "打开 {name}",
+    "load_more": "显示更早",
+    "empty": "暂无变更。设备离线与恢复、配置修改以及端口扫描发现的变化会显示在这里。",
+    "empty_filtered": "没有符合筛选条件的变更。",
+    "error": "无法加载变更日志。",
+    "group": {
+      "state": "上线 / 离线",
+      "config": "配置",
+      "ports": "端口"
+    },
+    "source": {
+      "settings": "设置",
+      "assistant": "AI 建议",
+      "wizard": "设置向导",
+      "rename": "在设备详情中重命名",
+      "import": "导入备份"
+    },
+    "kind": {
+      "down": "{name} 已离线",
+      "up": "{name} 已恢复在线",
+      "up_after": "{name} 已恢复在线（离线 {duration}）",
+      "reboot": "{name} 已重启",
+      "reboot_after": "{name} 已重启（重启前已运行 {duration}）",
+      "config_created": "已创建网络地图（设备：{nodes}，位置：{sites}）",
+      "site_added": "已添加位置 {name}",
+      "site_removed": "已删除位置 {name}",
+      "site_renamed": "位置已重命名：{from} → {to}",
+      "node_added": "已添加 {name}，连接到 {parent}",
+      "node_added_root": "已添加 {name}",
+      "node_removed": "已删除 {name}",
+      "node_renamed": "已重命名：{from} → {to}",
+      "node_moved": "{name} 改接：{from} → {to}",
+      "node_type_changed": "{name} 类型：{from} → {to}",
+      "link_changed": "{name} 连接方式：{from} → {to}",
+      "socket_changed": "{name} 接到 {parent} 的端口 {to}",
+      "socket_auto": "{name}：{parent} 上的端口改为自动",
+      "monitor_changed": "{name} 检查方式：{from} → {to}",
+      "ports_opened": "{name}：新开放的端口 {ports}",
+      "ports_closed": "{name}：已关闭的端口 {ports}"
+    }
   }
 }

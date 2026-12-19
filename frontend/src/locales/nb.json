@@ -888,5 +888,63 @@
       "position": "Posisjon",
       "width": "Bredde"
     }
+  },
+  "log": {
+    "title": "Endringslogg",
+    "unread": "{count} nye",
+    "mark_read": "Merk alt som lest",
+    "fullscreen": "Åpne som hel side",
+    "back_map": "Tilbake til kartet",
+    "filter": "Filtrer loggen",
+    "site": "Sted",
+    "all_sites": "Alle steder",
+    "today": "I dag",
+    "yesterday": "I går",
+    "ago_now": "akkurat nå",
+    "ago_min": "for {n} min siden",
+    "ago_h": "for {n} t siden",
+    "via": "via {source}",
+    "flaps": "{name}: nede {count}×",
+    "flaps_total": "nede {duration} totalt",
+    "open_device": "Åpne {name}",
+    "load_more": "Vis eldre",
+    "empty": "Ingen endringer ennå. Her vises enheter som går ned og kommer tilbake, endringer i konfigurasjonen og endringer fra portskanninger.",
+    "empty_filtered": "Ingen endringer passer filtrene.",
+    "error": "Kunne ikke laste endringsloggen.",
+    "group": {
+      "state": "På / av",
+      "config": "Konfigurasjon",
+      "ports": "Porter"
+    },
+    "source": {
+      "settings": "Innstillinger",
+      "assistant": "AI-forslag",
+      "wizard": "oppsettsveiviseren",
+      "rename": "nytt navn i enhetsdetaljen",
+      "import": "import av sikkerhetskopi"
+    },
+    "kind": {
+      "down": "{name} er nede",
+      "up": "{name} er oppe igjen",
+      "up_after": "{name} er oppe igjen etter {duration}",
+      "reboot": "{name} har startet på nytt",
+      "reboot_after": "{name} startet på nytt etter {duration} oppetid",
+      "config_created": "Nettverkskart opprettet (enheter: {nodes}, steder: {sites})",
+      "site_added": "Sted {name} lagt til",
+      "site_removed": "Sted {name} fjernet",
+      "site_renamed": "Sted {from} fikk nytt navn: {to}",
+      "node_added": "{name} lagt til, koblet til {parent}",
+      "node_added_root": "{name} lagt til",
+      "node_removed": "{name} fjernet",
+      "node_renamed": "{from} fikk nytt navn: {to}",
+      "node_moved": "{name} flyttet: {from} → {to}",
+      "node_type_changed": "{name}: type {from} → {to}",
+      "link_changed": "{name}: tilkobling {from} → {to}",
+      "socket_changed": "{name} koblet til port {to} på {parent}",
+      "socket_auto": "{name}: port på {parent} automatisk",
+      "monitor_changed": "{name}: sjekk {from} → {to}",
+      "ports_opened": "{name}: nye åpne porter {ports}",
+      "ports_closed": "{name}: lukkede porter {ports}"
+    }
   }
 }

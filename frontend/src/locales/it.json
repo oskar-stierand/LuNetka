@@ -888,5 +888,63 @@
       "position": "Collocazione",
       "width": "Larghezza"
     }
+  },
+  "log": {
+    "title": "Registro modifiche",
+    "unread": "{count} nuove",
+    "mark_read": "Segna tutto come letto",
+    "fullscreen": "Apri a pagina intera",
+    "back_map": "Torna alla mappa",
+    "filter": "Filtra il registro",
+    "site": "Sede",
+    "all_sites": "Tutte le sedi",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "ago_now": "adesso",
+    "ago_min": "{n} min fa",
+    "ago_h": "{n} h fa",
+    "via": "tramite {source}",
+    "flaps": "{name}: {count}× fuori servizio",
+    "flaps_total": "{duration} fuori servizio in totale",
+    "open_device": "Apri {name}",
+    "load_more": "Mostra precedenti",
+    "empty": "Ancora nessuna modifica. Qui compariranno guasti e ripristini dei dispositivi, modifiche alla configurazione e cambiamenti rilevati dalle scansioni delle porte.",
+    "empty_filtered": "Nessuna modifica corrisponde ai filtri.",
+    "error": "Impossibile caricare il registro modifiche.",
+    "group": {
+      "state": "Acceso / spento",
+      "config": "Configurazione",
+      "ports": "Porte"
+    },
+    "source": {
+      "settings": "Impostazioni",
+      "assistant": "proposta dell’IA",
+      "wizard": "procedura guidata",
+      "rename": "rinomina nel dettaglio",
+      "import": "importazione backup"
+    },
+    "kind": {
+      "down": "{name} non risponde",
+      "up": "{name} è di nuovo online",
+      "up_after": "{name} è di nuovo online dopo {duration}",
+      "reboot": "Riavvio di {name}",
+      "reboot_after": "Riavvio di {name} dopo {duration} di funzionamento",
+      "config_created": "Mappa di rete creata (dispositivi: {nodes}, sedi: {sites})",
+      "site_added": "Sede {name} aggiunta",
+      "site_removed": "Sede {name} rimossa",
+      "site_renamed": "Sede {from} rinominata in {to}",
+      "node_added": "{name} aggiunto, collegato a {parent}",
+      "node_added_root": "{name} aggiunto",
+      "node_removed": "{name} rimosso",
+      "node_renamed": "{from} rinominato in {to}",
+      "node_moved": "{name} ricollegato: {from} → {to}",
+      "node_type_changed": "{name}: tipo {from} → {to}",
+      "link_changed": "{name}: connessione {from} → {to}",
+      "socket_changed": "{name} collegato alla porta {to} di {parent}",
+      "socket_auto": "{name}: porta su {parent} automatica",
+      "monitor_changed": "{name}: controllo {from} → {to}",
+      "ports_opened": "{name}: nuove porte aperte {ports}",
+      "ports_closed": "{name}: porte chiuse {ports}"
+    }
   }
 }

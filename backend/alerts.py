@@ -229,13 +229,20 @@ class _Track:
 
 
 class Tracker:
-    def __init__(self):
+    """`log_all=True` is the network change log's tracker (backend/netlog.py): the same
+    debounce (`alerts.failures`), but every monitored device and every kind of event,
+    whatever `alerts.exclude`, `alerts.recovery` and `alerts.reboot` say."""
+
+    def __init__(self, log_all: bool = False):
         self.tracks: dict[str, _Track] = {}
+        self.log_all = log_all
 
     def update(self, cfg: Config, status: dict[str, dict], now: float | None = None) -> list[Event]:
         now = time.time() if now is None else now
         a = cfg.alerts
-        exclude = set(a.exclude)
+        exclude = set() if self.log_all else set(a.exclude)
+        recovery = self.log_all or a.recovery
+        want_reboot = self.log_all or a.reboot
         events: list[Event] = []
         seen: set[str] = set()
         for n in cfg.nodes:
@@ -253,7 +260,7 @@ class Tracker:
                                            since=now if down else None)
                 continue
             if state == "online":
-                if tr.down and tr.announced and a.recovery:
+                if tr.down and tr.announced and recovery:
                     events.append(Event("up", n.id, n.name, cfg.site_of(n.id), st,
                                         now - tr.since if tr.since is not None else None))
                 tr.fails, tr.down, tr.announced, tr.since = 0, False, False, None
@@ -266,7 +273,7 @@ class Tracker:
                     events.append(Event("down", n.id, n.name, cfg.site_of(n.id), st))
             # "unknown" (or anything else): no information, keep the counters
             reboot = st.get("reboot")
-            if reboot and a.reboot:  # reboots.py: uptime dropped without an announced outage
+            if reboot and want_reboot:  # reboots.py: uptime dropped without an announced outage
                 events.append(Event("reboot", n.id, n.name, cfg.site_of(n.id), st,
                                     previous_uptime_s=reboot.get("previous_uptime"),
                                     rebooted_at=reboot.get("at")))
