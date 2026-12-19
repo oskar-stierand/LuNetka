@@ -90,7 +90,48 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 16:19: Roadmap: a trial AI assistant without the user's own key (this commit)
+## 2026-12-19 16:22: Test data without the author's real network (this commit)
+
+**What changed**
+- Test fixtures, tests, README, roadmap and older changelog entries no longer
+  contain the author's real network. Replaced, everywhere with one rule list:
+  - real Tailscale addresses → the demo's `100.70.x` addresses;
+  - device and host names of family members' computers, the laptop, the
+    phone and the robot vacuum → demo-style names (Study PC, Gaming PC,
+    Office PC, Travel laptop, Phone-Sam, Vacuum);
+  - the home city, the cottage village, map titles → neutral names
+    (Domov, Chalupa Zelená, Domeček, Pohádkov);
+  - the cottage LAN → the demo cabin's `192.168.50.0/24` (host numbers kept);
+    two home LAN hosts → other free hosts in the same `/24`;
+  - five real MAC addresses → the same vendor prefix with a made-up device
+    part (the vendor lookups in the tests still work);
+  - the internet providers' plan names → "Example Fiber" / "Example Mobile".
+- The two captured discovery replies (`tests/fixtures/*.hex`) are edited at
+  byte level: the UniFi AP's MAC, IP and host name (same length), and the
+  Tapo reply's IP and MAC, with the TDP payload size in its header fixed.
+- `tests/test_demo.py` guarded the demo against a list of the real words,
+  which leaked them. It now checks only generic test markers; the check that
+  every demo address is private or Tailscale stays.
+
+**Why**
+- The repository is public and LuNetka is meant to be widely used. Real
+  addresses, names and places of the author's home do not belong in it.
+- This commit cleans the current tree. The same rule list then rewrites the
+  whole git history (roadmap phase 9), so old commits match.
+- Generic values stay: `192.168.0.1`, common hardware models, the provider
+  name used as a placeholder, the `tail.ts.net` names that were always
+  made up. No tokens or passwords were found in the history.
+
+**Verified**
+- `pytest` (530 passed), `npm test` (184 passed), `check:i18n`, build.
+- A search of the tree for every inventoried name, address and MAC finds
+  nothing (`100.101.102.103` in `test_portscan.py` is a made-up example).
+
+**Known limitations**
+- Commit hashes quoted in this changelog point to the old history until the
+  rewrite; after it they need the new hashes.
+
+## 2026-12-19 16:19: Roadmap: a trial AI assistant without the user's own key (`0124639`)
 
 **What changed**
 - `docs/ROADMAP.md`, under "Nice to have": an idea for a small daily AI
