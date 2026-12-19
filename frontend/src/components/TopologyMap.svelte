@@ -3,7 +3,7 @@
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
   import { t } from '../lib/i18n.svelte.js';
-  import { arcOffsets, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
+  import { arcOffsets, edgeAnchors, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
   import { litPath } from '../lib/path.js';
   import { withLinkLabels } from '../lib/linkspeed.js';
   import { portPlans, socketEnds, socketRows } from '../lib/sockets.js';
@@ -188,8 +188,13 @@
         const q = box(cardEls[e.b]);
         // a tree link into a device with a port count ends in its socket / antenna
         const ends = !e.vpn && nodes[e.b]?.parent === e.a ? socketEnds(plans, e.a, e.b) : { a: null, b: null };
-        const sa = sockAt(e.a, ends.a) || p;
-        const sb = sockAt(e.b, ends.b) || q;
+        const sockA = sockAt(e.a, ends.a);
+        const sockB = sockAt(e.b, ends.b);
+        // without a socket the line ends on the card's edge (the side facing the
+        // other end), not in its middle under the card
+        const anchor = edgeAnchors(sockA || p, sockB || q);
+        const sa = sockA || anchor.a;
+        const sb = sockB || anchor.b;
         let { lx, ly } = labelPoint(p, q);
         // When a row of children wraps, the midpoint of a line to the second
         // row lands behind a card of the first row. Put the label in the gap
@@ -209,7 +214,7 @@
           const k = (ly - sa.cy) / (sb.cy - sa.cy);
           if (k > 0 && k < 1) lx = sa.cx + (sb.cx - sa.cx) * k;
         }
-        return { ...e, x1: sa.cx, y1: sa.cy, x2: sb.cx, y2: sb.cy, lx, ly };
+        return { ...e, x1: sa.cx, y1: sa.cy, x2: sb.cx, y2: sb.cy, lx, ly, dotA: !sockA, dotB: !sockB };
       });
     tick().then(placeLabels);
   }
@@ -273,6 +278,26 @@
     || (e.vpn && status?.[e.b]?.tailscale?.state === 'down');
   const edgeClass = (e) =>
     !lit ? '' : lit.edges.has(`${e.a}|${e.b}`) ? 'hl' : 'dim';
+
+  // a small connector where lines meet a card edge (one per point, even when
+  // several lines leave there); sockets and antennas are drawn on the card itself
+  const dots = $derived.by(() => {
+    const out = new Map();
+    for (const e of lines) {
+      for (const [on, x, y] of [[e.dotA, e.x1, e.y1], [e.dotB, e.x2, e.y2]]) {
+        if (!on) continue;
+        const k = `${Math.round(x)},${Math.round(y)}`;
+        const cls = edgeClass(e);
+        const d = out.get(k);
+        if (!d) out.set(k, { k, x, y, kind: e.kind, cls, off: isOff(e) });
+        else {
+          if (cls === 'hl' || (cls === '' && d.cls === 'dim')) d.cls = cls;
+          if (!isOff(e)) d.off = false;
+        }
+      }
+    }
+    return [...out.values()];
+  });
 </script>
 
 <!-- one RJ45 jack, the same size on every device: body, opening with the
@@ -410,6 +435,11 @@
         </span>
       {/each}
     </div>
+    <svg class="anchors" width={size.w} height={size.h} viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
+      {#each dots as d (d.k)}
+        <circle class="adot {d.kind} {d.cls}" class:off={d.off} cx={d.x} cy={d.y} r="3.2" />
+      {/each}
+    </svg>
     <div class="scene">
       {#if topSites.length}
         <div class="top">{#each topSites as site (site.id)}{@render tree(site)}{/each}</div>
@@ -448,7 +478,8 @@
     padding: 10px 18px; font: inherit; font-size: 12.5px; cursor: pointer;
   }
   .newsite:hover { border-color: var(--accent); color: var(--text); }
-  .level { display: flex; justify-content: center; gap: 18px; flex-wrap: nowrap; }
+  /* cards keep their own height (no stretching to the tallest one in the row) */
+  .level { display: flex; justify-content: center; align-items: flex-start; gap: 18px; flex-wrap: nowrap; }
   /* a location with a set width: its rows wrap into a grid */
   .tree { position: relative; box-sizing: border-box; }
   .tree.fixed { min-width: 0; max-width: 100%; }
@@ -557,6 +588,11 @@
   @media (prefers-reduced-motion: reduce) { .flow { display: none; } }
 
   .labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  /* above the cards: the dot sits on the card's border */
+  .anchors { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .adot { fill: var(--bg); stroke-width: 1.6; stroke: var(--cable); transition: opacity 0.15s; }
+  .adot.wifi { stroke: var(--wifi); } .adot.internet { stroke: var(--net); } .adot.tailscale { stroke: var(--ts); }
+  .adot.off { opacity: 0.35; } .adot.dim { opacity: 0.15; } .adot.hl { stroke: var(--accent); }
   .elabel {
     position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px;
     background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: 10px;

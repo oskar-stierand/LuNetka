@@ -120,3 +120,21 @@ export function arcOffsets(parent, children, { flat = 0.32, maxExtra = 150 } = {
     return Math.round(v * Math.sqrt(Math.max(0, 1 - t * t)) - depth);
   });
 }
+
+/**
+ * Where a line meets two cards that have no socket for it: the middle of the
+ * card edge that faces the other card, so a line never runs under its own
+ * card. One card below the other (its top under the first one's bottom) →
+ * bottom edge to top edge; otherwise side to side. p, q: {cx, cy, w, h}.
+ * → {a: {cx, cy, side}, b: {cx, cy, side}}, side = top | bottom | left | right
+ */
+export function edgeAnchors(p, q) {
+  const at = (r, side) => ({
+    side,
+    cx: side === 'left' ? r.cx - r.w / 2 : side === 'right' ? r.cx + r.w / 2 : r.cx,
+    cy: side === 'top' ? r.cy - r.h / 2 : side === 'bottom' ? r.cy + r.h / 2 : r.cy,
+  });
+  if (q.cy - q.h / 2 >= p.cy + p.h / 2) return { a: at(p, 'bottom'), b: at(q, 'top') };
+  if (p.cy - p.h / 2 >= q.cy + q.h / 2) return { a: at(p, 'top'), b: at(q, 'bottom') };
+  return q.cx >= p.cx ? { a: at(p, 'right'), b: at(q, 'left') } : { a: at(p, 'left'), b: at(q, 'right') };
+}

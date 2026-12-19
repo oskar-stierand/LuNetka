@@ -83,7 +83,46 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 12:55: Version 0.9.5 (this commit, tag `v0.9.5`)
+## 2026-12-19 13:10: Map lines end on the card edge; cards keep their own height (this commit)
+
+**What changed** (`TopologyMap.svelte`, `lib/flow.js edgeAnchors`)
+- A line that does not end in a socket or antenna used to run to the middle
+  of the card and hide under it, so it looked as if it went under the box and
+  out the other side. It now ends in the middle of the card edge that faces
+  the other end: bottom edge → top edge when one card is below the other,
+  side to side when they sit next to each other (the arc lifts outer
+  children beside their parent). Several lines leaving one card share that
+  one point, like a hub.
+- A small ring is drawn on the card border where lines meet it, in the
+  line's colour; it dims and lights up with the hover path, like the line.
+  It sits in its own SVG layer above the cards (`.anchors`, no pointer
+  events).
+- Devices with ports (sockets, WAN, antenna) are unchanged: a line that has
+  a socket still ends in it.
+- Cards in one row no longer stretch to the tallest one
+  (`.level { align-items: flex-start }`), so a short card (Tapo, TV) has
+  no empty space at the bottom.
+
+**Why**
+- The user found the lines under the boxes confusing and the stretched
+  cards wasteful (screenshots of Home and Cottage). Ending at a fixed point
+  on the edge was the user's own suggestion; choosing the facing edge keeps
+  that for cards placed beside their parent too.
+
+**Verified**
+- `npm test` 130 passed (new `edgeAnchors` test), build OK.
+- In the browser on the scratch copy and in the demo, desktop and 375 px:
+  lines end on the edges with a ring, Tailscale lines leave a device's bottom
+  edge and enter the Tailscale node's top edge, socket lines unchanged,
+  cards only as tall as their content.
+
+**Known limitations**
+- A long line between trees (Tailscale) can still cross the cards of a
+  lower row on its way; there is no routing around cards. Lines from a
+  switch's sockets to its children can pass behind a lowered sibling card
+  (the arc), as before.
+
+## 2026-12-19 12:55: Version 0.9.5 (`ab788cb`, tag `v0.9.5`)
 
 **What changed**
 - Version 0.9.5 in `frontend/package.json` and the lock. The examples in

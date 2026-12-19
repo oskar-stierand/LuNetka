@@ -85,3 +85,18 @@ test('arcOffsets: middle lowered, outer lifted, symmetric', () => {
   assert.equal(arcOffsets(parent, narrow)[1], 0);
   assert.deepEqual(arcOffsets(parent, kids.slice(0, 2)), [0, 0]);
 });
+
+test('edgeAnchors: bottom edge to top edge, else side to side', async () => {
+  const { edgeAnchors } = await import('../src/lib/flow.js');
+  const parent = { cx: 100, cy: 50, w: 176, h: 60 };
+  const child = { cx: 300, cy: 200, w: 176, h: 80 };
+  assert.deepEqual(edgeAnchors(parent, child),
+    { a: { side: 'bottom', cx: 100, cy: 80 }, b: { side: 'top', cx: 300, cy: 160 } });
+  assert.deepEqual(edgeAnchors(child, parent),
+    { a: { side: 'top', cx: 300, cy: 160 }, b: { side: 'bottom', cx: 100, cy: 80 } });
+  // lifted beside the parent (the arc): sides facing each other
+  const beside = { cx: 320, cy: 90, w: 176, h: 60 };
+  assert.deepEqual(edgeAnchors(parent, beside),
+    { a: { side: 'right', cx: 188, cy: 50 }, b: { side: 'left', cx: 232, cy: 90 } });
+  assert.deepEqual(edgeAnchors(beside, parent).a.side, 'left');
+});
