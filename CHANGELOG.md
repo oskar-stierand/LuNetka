@@ -82,7 +82,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 11:54: README screenshot from the demo network (this commit)
+## 2026-12-19 12:16: The demo network file was missing from git (this commit)
+
+**What changed**
+- `backend/demo/config.yaml` (the fictional demo network) is now committed.
+  `.gitignore` ignores every `config.yaml` so a personal config is never
+  committed, and that rule swallowed the demo file too.
+  - The demo branch (`9cd8ee7`, `d8ffb9e`) passed its tests only because the
+    file was present, untracked, in the session's worktree. Right after the
+    merge, `pytest` in the main checkout failed with 14 errors
+    (`FileNotFoundError`).
+  - A release built from it would have had no demo.
+- `.gitignore` gets a `!backend/demo/config.yaml` exception, on its own line;
+  gitignore has no trailing comments.
+- `.dockerignore` gets the same exception, explicitly. Its root `config.yaml`
+  rule should not reach `backend/demo/`, but the line costs nothing.
+
+**Verified**
+- `git check-ignore` no longer matches the file.
+- pytest went from 14 errors to 406 passed.
+- The file contains none of the user's real names or addresses, checked by
+  grep for the known names and the 192.168.0/254 and real Tailscale
+  addresses.
+
+## 2026-12-19 11:54: README screenshot from the demo network (`d8ffb9e`)
 
 **What changed**
 - `docs/map-ports.webp` is now a screenshot of the demo network
@@ -271,7 +294,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - On a `LUNETKA_DEMO` server with `LUNETKA_DEMO_AI_KEY`, every visitor
   spends the key (documented in the README).
 
-## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (this commit)
+## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (`a4ec3d1`)
 
 **What changed** (`ROADMAP.md`)
 - Phases 3, 4, 5, 8, 10, 11 and 12 get the ✅ in their heading. Every item

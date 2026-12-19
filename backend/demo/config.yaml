@@ -1,0 +1,271 @@
+# LuNetka — example topology (config format version 2).
+#
+# A fictional network: every name, place and address below is made up
+# (RFC 1918 LAN addresses, Tailscale addresses from 100.64.0.0/10 that belong
+# to no real tailnet). The same file is LuNetka's built-in demo
+# (backend/demo/config.yaml, "View demo" in the app, LUNETKA_DEMO=1) and the
+# repository's config.example.yaml; tests/test_demo.py keeps the two equal.
+#
+# Normally the setup UI writes this file into the data directory
+# (data/config.yaml, /data/config.yaml in Docker). You can also copy this
+# example there and edit it by hand. Credentials NEVER go here: they live in
+# data/secrets.yaml (written by the UI) or in environment variables (.env).
+#
+# How it works:
+#   sites  — one tree each ("where is the equipment?")
+#   nodes  — every device says where it is plugged in (`parent`) and how
+#            (`link`); the rows of the tree are derived from that.
+#            Nodes without a parent need a `site`; children inherit it.
+#   links  — only extra connections outside the trees.
+#   tailscale (per node, optional) — the device's Tailscale IP or MagicDNS name.
+#            The map then draws a Tailscale line to it and shows its VPN state.
+#            Not needed when `address` already is the Tailscale IP.
+#   ports (router / switch / AP, optional) — {lan: N, wan: M}: drawn as sockets
+#            on the card. link.socket pins a cable to one of them; without it
+#            cables fill the free sockets in order.
+#   alerts — when and where to send notifications (channels need credentials
+#            in secrets.yaml); `exclude` lists devices that never alert.
+#
+# monitor (optional; omitted = static network element):
+#   {type: ping}                      ICMP to `address` (or `target`); add `port` for TCP
+#   {type: http, url: ...}            HTTP(S) health check; `verify_tls: false` for self-signed
+#   {type: tailscale}                 peer online + direct/relay, by `address` (TS IP or hostname)
+#   {type: home_assistant, entity: …} entity state via the HA API (needs HA credentials)
+#   {type: truenas}                   TrueNAS API reachability + version (needs TrueNAS credentials)
+#   {type: unifi}                     Ubiquiti gear: UniFi discovery on UDP 10001 (no password);
+#                                     model, firmware, uptime, and alerts when the device reboots
+#
+# link.kind: cable | wifi | internet | tailscale
+
+version: 2
+title: "LuNetka demo"
+language: en              # default UI language: en cs de es fr it hu nb pl fi ja zh
+refresh_seconds: 15
+
+sites:
+  - {id: home,  name: "🏠 Home"}
+  - {id: cabin, name: "🌲 Cabin"}
+  - {id: tail,  name: "🔗 Tailscale", position: bottom}
+
+nodes:
+  # ---- Home ----
+  - id: inet-home
+    type: internet
+    name: Internet
+    site: home
+    meta: "Fiber · 1 Gbit / 500 Mbit"
+    fields: {Provider: Example Fiber, Type: Fiber, Speed: "1 Gbit ↓ / 500 Mbit ↑"}
+  - id: router
+    type: router
+    name: Router
+    parent: inet-home
+    link: {kind: internet, label: "Fiber · 1 Gbit"}
+    address: 192.168.1.1
+    meta: "Gateway · Wi-Fi 6 · 192.168.1.1"
+    hub: true
+    ports: {lan: 4, wan: 1}
+    fields: {Model: UniFi Dream Router, IP: 192.168.1.1, Wi-Fi: Wi-Fi 6}
+    monitor: {type: unifi}
+  - id: switch
+    type: switch
+    name: Switch
+    parent: router
+    link: {kind: cable, label: 1 Gbit, socket: 1}
+    address: 192.168.1.2
+    meta: "8 ports · PoE · SNMP"
+    hub: true
+    ports: {lan: 8}
+    snmp: true
+    fields: {Model: UniFi Switch Lite 8 PoE, IP: 192.168.1.2}
+    monitor: {type: unifi}
+  - id: nas
+    type: nas
+    name: NAS
+    parent: router
+    link: {kind: cable, label: 1 Gbit, socket: 2}
+    address: 192.168.1.10
+    tailscale: 100.70.10.10
+    meta: "192.168.1.10 · runs LuNetka"
+    fields: {Hostname: nas, LAN IP: 192.168.1.10, Tailscale: 100.70.10.10, System: TrueNAS SCALE}
+    monitor: {type: ping}
+  - id: ap
+    type: ap
+    name: Access point
+    parent: router
+    link: {kind: cable, label: 1 Gbit, socket: 4}
+    address: 192.168.1.3
+    meta: "Upstairs · Wi-Fi 6"
+    ports: {lan: 2}
+    fields: {Model: UniFi U6 Lite, IP: 192.168.1.3}
+    monitor: {type: unifi}
+  - id: study-pc
+    type: desktop
+    name: Study PC
+    parent: router
+    link: {kind: wifi, label: Wi-Fi 6}
+    address: 192.168.1.33
+    meta: "Wi-Fi · 192.168.1.33"
+    fields: {Hostname: study-pc, OS: Windows 11}
+    monitor: {type: ping}
+
+  # behind the switch: pinned sockets
+  - id: printer
+    type: other
+    name: Printer
+    parent: switch
+    link: {kind: cable, label: 100 Mbit, socket: 2}
+    address: 192.168.1.50
+    meta: "Laser · 192.168.1.50"
+  - id: office-pc
+    type: desktop
+    name: Office PC
+    parent: switch
+    link: {kind: cable, label: 1 Gbit, socket: 3}
+    address: 192.168.1.31
+    meta: "192.168.1.31"
+    fields: {Hostname: office-pc, OS: Ubuntu 24.04}
+    monitor: {type: ping}
+    iperf3: true
+  - id: homeassistant
+    type: pi
+    name: Home Assistant
+    parent: switch
+    link: {kind: cable, label: 1 Gbit, socket: 4}
+    address: 192.168.1.20
+    meta: "Raspberry Pi 5 · :8123"
+    fields: {Hostname: homeassistant, Hardware: Raspberry Pi 5}
+    monitor: {type: http, url: "http://192.168.1.20:8123"}
+  - id: gaming-pc
+    type: desktop
+    name: Gaming PC
+    parent: switch
+    link: {kind: cable, label: 1 Gbit, socket: 5}
+    address: 192.168.1.32
+    meta: "192.168.1.32"
+    fields: {Hostname: gaming-pc, OS: Windows 11}
+    monitor: {type: ping}
+  - id: tv
+    type: tv
+    name: Living room TV
+    parent: switch
+    link: {kind: cable, label: 1 Gbit, socket: 7}
+    address: 192.168.1.40
+    meta: "Smart TV · 192.168.1.40"
+    monitor: {type: ping}
+
+  # Wi-Fi
+  - id: laptop
+    type: laptop
+    name: Work laptop
+    parent: ap
+    link: {kind: wifi, label: 5 GHz}
+    address: 192.168.1.61
+    meta: "Wi-Fi 6 · 5 GHz"
+    monitor: {type: ping}
+  - id: phone-alex
+    type: phone
+    name: Phone (Alex)
+    parent: ap
+    link: {kind: wifi, label: 5 GHz}
+    address: 192.168.1.62
+    meta: "Wi-Fi · 5 GHz"
+    monitor: {type: ping}
+  - id: garden-cam
+    type: other
+    name: Garden camera
+    parent: ap
+    link: {kind: wifi, label: 2.4 GHz}
+    address: 192.168.1.70
+    meta: "Far end of the garden · weak signal"
+    fields: {Note: "Drops off Wi-Fi now and then; alerts are off for it"}
+    monitor: {type: ping}
+
+  # ---- Cabin (reached over a Tailscale subnet router) ----
+  - id: inet-cabin
+    type: internet
+    name: Internet
+    site: cabin
+    meta: "LTE · ~80 / 20 Mbit"
+    fields: {Provider: Example Mobile, Type: LTE, Speed: "~80 ↓ / ~20 ↑ Mbit"}
+  - id: lte-router
+    type: modem5g
+    name: LTE router
+    parent: inet-cabin
+    link: {kind: internet, label: "LTE ~80/20 Mbit"}
+    address: 192.168.50.1
+    meta: "192.168.50.1"
+    hub: true
+    fields: {IP: 192.168.50.1, SIM: Data only}
+    monitor: {type: ping}
+  - id: subnet-router
+    type: pi
+    name: Subnet router
+    parent: lte-router
+    link: {kind: cable, label: 1 Gbit}
+    address: 192.168.50.2
+    tailscale: 100.70.20.2
+    meta: "Tailscale · routes 192.168.50.0/24"
+    fields: {Hostname: cabin-gw, Hardware: Raspberry Pi 4, Routes: 192.168.50.0/24}
+    monitor: {type: tailscale}
+  - id: cabin-ap
+    type: ap
+    name: Cabin AP
+    parent: lte-router
+    link: {kind: cable, label: 1 Gbit}
+    address: 192.168.50.3
+    meta: "Wi-Fi 5"
+    monitor: {type: ping}
+  - id: porch-cam
+    type: other
+    name: Porch camera
+    parent: cabin-ap
+    link: {kind: wifi, label: 2.4 GHz}
+    address: 192.168.50.20
+    meta: "192.168.50.20"
+    monitor: {type: ping}
+  - id: thermostat
+    type: hub
+    name: Thermostat
+    parent: cabin-ap
+    link: {kind: wifi, label: 2.4 GHz}
+    meta: "Through Home Assistant"
+    monitor: {type: home_assistant, entity: climate.cabin}
+
+  # ---- Tailscale ----
+  - id: tailnet
+    type: tailscale
+    name: Tailscale
+    site: tail
+    meta: "tailnet · example.ts.net"
+  - id: travel-laptop
+    type: laptop
+    name: Travel laptop
+    parent: tailnet
+    link: {kind: tailscale, label: 100.70.30.4}
+    address: 100.70.30.4
+    meta: "On the road"
+    monitor: {type: tailscale}
+  - id: phone-sam
+    type: phone
+    name: Phone (Sam)
+    parent: tailnet
+    link: {kind: tailscale, label: 100.70.30.5}
+    address: 100.70.30.5
+    meta: "Mobile data"
+    monitor: {type: tailscale}
+  - id: vps
+    type: server
+    name: Cloud VPS
+    parent: tailnet
+    link: {kind: tailscale, label: 100.70.30.9}
+    address: 100.70.30.9
+    meta: "Off-site backups"
+    monitor: {type: tailscale}
+
+links:
+  - {a: tailnet, b: nas, kind: tailscale, label: 100.70.10.10}
+  - {a: tailnet, b: subnet-router, kind: tailscale, label: "subnet 192.168.50.0/24"}
+
+alerts:
+  failures: 3
+  exclude: [garden-cam]   # flaps on weak Wi-Fi: shown on the map, never alerted

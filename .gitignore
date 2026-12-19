@@ -1,6 +1,8 @@
 # Local, personal, or secret — never commit
 .env
 config.yaml
+# ...except the fictional demo network, which ships with the app
+!backend/demo/config.yaml
 data/
 
 # Python
