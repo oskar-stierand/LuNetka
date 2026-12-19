@@ -958,5 +958,63 @@
       "position": "Elhelyezés",
       "width": "Szélesség"
     }
+  },
+  "log": {
+    "title": "Változásnapló",
+    "unread": "{count} új",
+    "mark_read": "Összes olvasottnak jelölése",
+    "fullscreen": "Megnyitás teljes oldalon",
+    "back_map": "Vissza a térképhez",
+    "filter": "Napló szűrése",
+    "site": "Helyszín",
+    "all_sites": "Minden helyszín",
+    "today": "Ma",
+    "yesterday": "Tegnap",
+    "ago_now": "épp most",
+    "ago_min": "{n} perce",
+    "ago_h": "{n} órája",
+    "via": "forrás: {source}",
+    "flaps": "{name}: {count}× kiesés",
+    "flaps_total": "összesen {duration} kiesés",
+    "open_device": "{name} megnyitása",
+    "load_more": "Régebbiek",
+    "empty": "Még nincs változás. Itt jelennek meg az eszközök kiesései és visszatérései, a konfiguráció módosításai és a portkeresés által talált változások.",
+    "empty_filtered": "Egy változás sem felel meg a szűrőknek.",
+    "error": "A változásnaplót nem sikerült betölteni.",
+    "group": {
+      "state": "Be / ki",
+      "config": "Konfiguráció",
+      "ports": "Portok"
+    },
+    "source": {
+      "settings": "Beállítások",
+      "assistant": "MI-javaslat",
+      "wizard": "beállítási varázsló",
+      "rename": "átnevezés a részleteknél",
+      "import": "mentés importálása"
+    },
+    "kind": {
+      "down": "{name}: kiesés",
+      "up": "{name}: újra elérhető",
+      "up_after": "{name}: újra elérhető, a kiesés {duration} volt",
+      "reboot": "{name}: újraindulás",
+      "reboot_after": "{name}: újraindulás, előtte {duration} üzemidő",
+      "config_created": "Hálózati térkép létrehozva (eszközök: {nodes}, helyszínek: {sites})",
+      "site_added": "Helyszín hozzáadva: {name}",
+      "site_removed": "Helyszín eltávolítva: {name}",
+      "site_renamed": "Helyszín átnevezve: {from} → {to}",
+      "node_added": "{name}: hozzáadva (csatlakozik: {parent})",
+      "node_added_root": "{name}: hozzáadva",
+      "node_removed": "{name}: eltávolítva",
+      "node_renamed": "Átnevezve: {from} → {to}",
+      "node_moved": "{name}: áthelyezve {from} → {to}",
+      "node_type_changed": "{name}: típus {from} → {to}",
+      "link_changed": "{name}: kapcsolat {from} → {to}",
+      "socket_changed": "{name}: {to}. port itt: {parent}",
+      "socket_auto": "{name}: port itt: {parent} automatikus",
+      "monitor_changed": "{name}: ellenőrzés {from} → {to}",
+      "ports_opened": "{name}: újonnan nyitott portok {ports}",
+      "ports_closed": "{name}: lezárt portok {ports}"
+    }
   }
 }

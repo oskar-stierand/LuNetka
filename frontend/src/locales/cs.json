@@ -958,5 +958,63 @@
       "position": "Umístění",
       "width": "Šířka"
     }
+  },
+  "log": {
+    "title": "Log změn",
+    "unread": "nové: {count}",
+    "mark_read": "Označit vše jako přečtené",
+    "fullscreen": "Otevřít na celou stránku",
+    "back_map": "Zpět na mapu",
+    "filter": "Filtrovat log",
+    "site": "Lokalita",
+    "all_sites": "Všechny lokality",
+    "today": "Dnes",
+    "yesterday": "Včera",
+    "ago_now": "právě teď",
+    "ago_min": "před {n} min",
+    "ago_h": "před {n} h",
+    "via": "zdroj: {source}",
+    "flaps": "{name}: {count}× výpadek",
+    "flaps_total": "celkem {duration}",
+    "open_device": "Otevřít {name}",
+    "load_more": "Zobrazit starší",
+    "empty": "Zatím žádné změny. Objeví se tu výpadky a návraty zařízení, úpravy konfigurace a změny zjištěné prohledáním portů.",
+    "empty_filtered": "Filtrům neodpovídá žádná změna.",
+    "error": "Log změn se nepodařilo načíst.",
+    "group": {
+      "state": "Zapnutí / vypnutí",
+      "config": "Konfigurace",
+      "ports": "Porty"
+    },
+    "source": {
+      "settings": "Nastavení",
+      "assistant": "návrh AI",
+      "wizard": "průvodce",
+      "rename": "přejmenování v detailu",
+      "import": "import zálohy"
+    },
+    "kind": {
+      "down": "{name}: výpadek",
+      "up": "{name}: zase funguje",
+      "up_after": "{name}: zase funguje, výpadek trval {duration}",
+      "reboot": "{name}: restart",
+      "reboot_after": "{name}: restart, doba běhu předtím {duration}",
+      "config_created": "Mapa sítě vytvořena (zařízení: {nodes}, lokality: {sites})",
+      "site_added": "Lokalita {name}: přidána",
+      "site_removed": "Lokalita {name}: odebrána",
+      "site_renamed": "Lokalita {from}: přejmenována na {to}",
+      "node_added": "{name}: přidáno (připojeno k: {parent})",
+      "node_added_root": "{name}: přidáno",
+      "node_removed": "{name}: odebráno",
+      "node_renamed": "{from}: přejmenováno na {to}",
+      "node_moved": "{name}: přepojeno {from} → {to}",
+      "node_type_changed": "{name}: typ {from} → {to}",
+      "link_changed": "{name}: spojení {from} → {to}",
+      "socket_changed": "{name}: port {to} na {parent}",
+      "socket_auto": "{name}: port na {parent} automaticky",
+      "monitor_changed": "{name}: kontrola {from} → {to}",
+      "ports_opened": "{name}: nově otevřené porty {ports}",
+      "ports_closed": "{name}: zavřené porty {ports}"
+    }
   }
 }

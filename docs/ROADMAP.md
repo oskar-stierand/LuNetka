@@ -448,9 +448,36 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       nahoře, s odkazy na zařízení. Detail zařízení a log sdílejí pravou
       stranu: klik na zařízení v logu otevře jeho detail (s cestou zpět
       na log).
-      K promyšlení: vztah k existujícím upozorněním (fáze 4) a historii
-      (fáze 5), aby log nezdvojoval to, co už se ukládá; kde ukládat
-      (`DATA_DIR`, rotace), co je „přečteno“ (na prohlížeč, nebo na
-      uživatele), filtrování podle druhu a lokality, a jestli změny v
-      konfiguraci logovat s tím, kdo je provedl. Backend posílá kódy, ne
-      texty (překlady ve všech jazycích).
+
+      **Dohodnutý návrh (19. 12. 2026):**
+      - **Úložiště:** tabulka `changes` v `history.sqlite` (vedle historie
+        stavů), 90 dní a nejvýš 10 000 záznamů. Záznam = čas, druh (kód),
+        zařízení / lokalita, zdroj a parametry; backend posílá jen kódy.
+      - **Zapnutí a vypnutí:** stejná logika jako upozornění (výpadek až po
+        N neúspěšných měřeních, návrat, restart), takže se nic nepočítá
+        dvakrát. Zapisuje se u všech hlídaných zařízení, i vyloučených
+        z upozornění a bez nastavených kanálů. „Neznámo“ a nedosažitelná
+        lokalita se nezapisují. Opakované výpadky jednoho zařízení
+        (blikání) UI sloučí do jednoho řádku.
+      - **Porty:** v 1. verzi nové a zavřené porty z ručních skenů (první
+        sken zařízení je jen základ a nic nezapíše). Pravidelný sken s volbou
+        „Hlídat porty“ u zařízení je 2. krok.
+      - **Konfigurace:** porovnání před a po uložení: zařízení a lokalita
+        přidané, odebrané, přejmenované; změna rodiče, typu spojení,
+        zásuvky, typu zařízení a kontroly. U každého záznamu zdroj:
+        Nastavení, AI návrh, průvodce, import zálohy, přejmenování v detailu.
+        Šířka lokality na mapě a nalezená, ale nepřidaná zařízení se
+        nezapisují.
+      - **Kdo log vidí:** jen přihlášený správce. Ukázka (demo) má vlastní
+        vymyšlený log, viditelný všem.
+      - **Přečteno:** na prohlížeč (`localStorage`, „naposledy viděno“).
+        Nový prohlížeč začíná bez nepřečtených. Zavření panelu nebo
+        „Označit vše jako přečtené“ zvoneček vynuluje.
+      - **Kanály upozornění** zůstávají beze změny (log nic neposílá).
+      - **UI:** zvoneček s počtem nepřečtených; pravý panel sdílený
+        s detailem („← Log změn“ z detailu zpět); filtry druh a lokalita;
+        nadpisy dnů a relativní čas; živé aktualizace při každém načtení
+        stavu; na telefonu celá obrazovka; celý log i jako samostatná
+        stránka `#/log` (třeba pro monitoring na zdi).
+      - **Později:** pravidelný sken portů a upozornění na nově otevřený
+        port, vrácení změny konfigurace ze záznamu.
