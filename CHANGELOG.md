@@ -90,7 +90,32 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 16:17: Merge phase 6 (weekly summary, repeated outages) into main (this commit)
+## 2026-12-19 16:19: Roadmap: a trial AI assistant without the user's own key (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, under "Nice to have": an idea for a small daily AI
+  allowance (e.g. 25 questions) for users without their own Anthropic key,
+  served through a proxy run by the author. Users who need more paste their
+  own key as today.
+
+**Why**
+- The user asked whether the basic version could use the author's Claude API
+  with a limit.
+- The item records the reasoning given to the user:
+  - the key can never ship inside LuNetka: the image and code are public, and
+    a limit enforced on the user's side can be switched off;
+  - it needs per-install and per-IP limits plus a global daily cost cap;
+  - a rough cost: about 0.005 USD per question with Haiku 5.5;
+  - GDPR, because queries would pass through the author's server;
+  - an estimate of 2–3 sessions.
+- The user wants it after LuNetka is public.
+
+**Verified**
+- Documentation only; `pytest` passed.
+
+**Known limitations**
+- An idea only.
+## 2026-12-19 16:17: Merge phase 6 (weekly summary, repeated outages) into main (`ac890c3`)
 
 **What changed**
 - Merges `f7b9e5d` from `claude/serene-chaum-38e693`.

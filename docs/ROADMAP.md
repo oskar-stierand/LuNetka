@@ -491,3 +491,27 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
         stránka `#/log` (třeba pro monitoring na zdi).
       - **Později:** pravidelný sken portů a upozornění na nově otevřený
         port, vrácení změny konfigurace ze záznamu.
+- [ ] **AI asistent „na zkoušku“ bez vlastního klíče (až po zveřejnění).**
+      Největší překážka AI je dnes nutnost založit si účet v Claude Console
+      a dobít kredit. Základní verze by proto dostala malý denní limit (např.
+      25 dotazů) přes službu autora; komu nestačí, vloží vlastní klíč jako
+      dnes (pak jde LuNetka přímo na Claude API a služba se nepoužije).
+      - **Klíč nikdy v aplikaci:** image i kód jsou veřejné, přibalený klíč
+        by si kdokoli vytáhl a limit v kódu u uživatele by šel vypnout. Proto
+        prostředník (proxy), třeba `ai.lunetka.com` na Cloudflare Workers:
+        drží klíč, ověří instalaci, počítá limity a teprve pak volá Claude.
+      - **Ochrana proti zneužití:** limit na instalaci i na IP, nejlépe
+        registrace e-mailem a hlavně **celkový denní strop** nákladů, po
+        kterém se služba na ten den vypne.
+      - **Náklady:** s Haiku 5.5 odhadem ~0,005 USD za dotaz, tedy 25 dotazů
+        denně ≈ 3–4 USD měsíčně na velmi aktivního uživatele (většina se
+        ptá mnohem méně). Krýt by to mohly API kredity, které patří k plánu
+        Max (100 USD měsíčně; předplatné samo nejde, jen API kredity).
+      - **Soukromí:** dotazy (topologie, IP, jména zařízení) by šly přes
+        server autora, takže autor je zpracovatel podle GDPR: zásady ochrany
+        soukromí, nic neukládat, v UI jasně říct, že dotaz jde přes službu
+        LuNetka. Podmínky Anthropicu produkt nad API pro jiné lidi dovolují,
+        autor ale odpovídá za způsob použití.
+      - **Odhad práce:** 2–3 sessions (služba s limity a stropem, volba
+        „zkušební AI / vlastní klíč“ v Integracích, zásady soukromí). Dává
+        smysl, až bude vidět, kolik lidí LuNetku používá.
