@@ -220,7 +220,20 @@
     "socket_not_cable": "Laite ”{node}”: porttinumeron voi antaa vain kaapeliyhteydelle.",
     "socket_without_ports": "Laite ”{node}”: laitteelle {parent} ei ole annettu porttien määrää, joten porttinumeroa ei voi valita.",
     "socket_out_of_range": "Laite ”{node}”: laitteessa {parent} on {max} porttia, joten porttia {socket} ei ole.",
-    "socket_taken": "Laite ”{node}”: portti {socket} laitteessa {parent} on jo laitteen {other} käytössä."
+    "socket_taken": "Laite ”{node}”: portti {socket} laitteessa {parent} on jo laitteen {other} käytössä.",
+    "proposal_unknown_op": "Tuntematon muutos: {op}.",
+    "proposal_unknown_node": "Laitetta tunnisteella ”{node}” ei ole.",
+    "proposal_unknown_site": "Sijaintia tunnisteella ”{site}” ei ole.",
+    "proposal_duplicate_id": "Tunniste ”{id}” on jo käytössä.",
+    "proposal_field_not_allowed": "Kenttää ”{field}” ei voi muuttaa näin.",
+    "proposal_bad_value": "Virheellinen arvo kentässä ”{field}”: {message}",
+    "proposal_link_not_found": "Laitteiden ”{a}” ja ”{b}” välillä ei ole yhteyttä.",
+    "proposal_too_many": "Liian monta muutosta kerralla (enintään {max}).",
+    "proposal_empty": "Ehdotuksessa ei ole muutoksia.",
+    "proposal_no_change": "Ehdotus ei muuta mitään.",
+    "proposal_not_found": "Ehdotusta ei ole enää.",
+    "proposal_outdated": "Asetukset tallennettiin tämän ehdotuksen jälkeen.",
+    "proposal_no_config": "Muutettavaa kelvollista tallennettua asetusta ei ole."
   },
   "common": {
     "back": "Takaisin",
@@ -704,7 +717,7 @@
     "privacy": "Anthropicille lähetetään: topologia, IP-osoitteet ja laitteiden nimet.",
     "cost_hint": "Tämän vastauksen arvioitu hinta, maksetaan Claude Console -saldostasi",
     "settings_title": "Tekoälyavustaja",
-    "settings_hint": "Vastaa verkkoasi koskeviin kysymyksiin kartan sivupaneelissa. Se voi vain lukea: asetukset, reaaliaikaiset tilat, Tailscale-laitteet, ja pingata kartan laitetta. Se ei muuta mitään.",
+    "settings_hint": "Vastaa verkkoasi koskeviin kysymyksiin kartan sivupaneelissa. Se lukee asetukset, reaaliaikaiset tilat, Tailscale-laitteet ja laitehaun, ja voi pingata kartan laitetta. Se voi valmistella muutoksen, jonka tarkistat ja tallennat Asetuksissa: se ei itse tallenna koskaan mitään.",
     "enable": "Ota tekoälyavustaja käyttöön",
     "model": "Malli",
     "model_haiku": "edullisin, riittää arkikysymyksiin",
@@ -716,7 +729,9 @@
     "privacy_long": "Mitä jokaisen kysymyksen mukana lähetetään Anthropicille: asetukset (laitteet, niiden nimet, IP-osoitteet, miten ne on kytketty) ja reaaliaikaiset tilat, jotka avustaja lukee. Laitteiden nimet tulevat verkosta, ja niitä käsitellään tietona, ei koskaan ohjeina.",
     "clear_key": "Poista avain",
     "save": "Tallenna tekoälyasetukset",
-    "tool_get_review": "luetaan verkon katsausta…"
+    "tool_get_review": "luetaan verkon katsausta…",
+    "tool_get_search_results": "luetaan laitehaun tuloksia…",
+    "tool_propose_changes": "valmistellaan muutosehdotusta…"
   },
   "metrics": {
     "title": "Prometheus-mittarit",
@@ -812,5 +827,59 @@
     "remove": "Poista sijainti",
     "find_title": "Etsi laitteita: {site}",
     "no_match": "Mikään laite ei vastaa hakua ”{query}”."
+  },
+  "proposal": {
+    "title": "Ehdotettu muutos",
+    "not_saved": "Ei vielä tallennettu. Avaa se Asetuksissa, tarkista ja paina Tallenna.",
+    "open": "Avaa Asetuksissa",
+    "discard": "Hylkää",
+    "demo": "Demo ei tallenna muutoksia.",
+    "settings_title": "Tekoälyavustajan ehdottamat muutokset",
+    "settings_hint": "Mitään ei ole vielä tallennettu. Tarkista ✦-merkityt laitteet ja paina Tallenna, tai hylkää ehdotus.",
+    "changed_mark": "Tekoälyn ehdotuksen muuttama",
+    "add_node": "lisää {name}",
+    "under": "laitteen {parent} taakse",
+    "in_site": "sijaintiin {site}",
+    "socket": "portti {socket}",
+    "no_socket": "ei kiinteää porttia",
+    "remove_node": "poista {name}",
+    "add_site": "lisää sijainti {name}",
+    "remove_site": "poista sijainti {name}",
+    "add_link": "yhteys {a} ↔ {b} ({kind})",
+    "remove_link": "poista yhteys {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "tallennettu",
+      "outdated": "vanhentunut",
+      "discarded": "hylätty",
+      "superseded": "korvattu",
+      "expired": "vanhentunut"
+    },
+    "state_hint": {
+      "saved": "Muutos on tallennettu.",
+      "outdated": "Asetukset tallennettiin tämän ehdotuksen jälkeen. Pyydä uusi.",
+      "discarded": "Ehdotus hylättiin. Mitään ei muutettu.",
+      "superseded": "Tämän keskustelun uudempi ehdotus sisältää tämän muutoksen.",
+      "expired": "Tämä ehdotus ei ole enää saatavilla (se vanheni tai LuNetka käynnistettiin uudelleen). Kysy uudelleen."
+    },
+    "field": {
+      "name": "Nimi",
+      "type": "Tyyppi",
+      "address": "Osoite",
+      "parent": "Kytketty laitteeseen",
+      "site": "Sijainti",
+      "meta": "Alaotsikko",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Keskeinen elementti",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Tarkistus",
+      "ports_lan": "LAN-portit",
+      "ports_wan": "WAN-portit",
+      "link_label": "Yhteyden nimike",
+      "link_port": "Kytkimen portti",
+      "position": "Paikka",
+      "width": "Leveys"
+    }
   }
 }

@@ -65,6 +65,10 @@ async function assistantChat(body, onEvent, signal) {
 
 export const api = {
   assistantChat,
+  proposal: (id, conversation) =>
+    request('GET', `/api/admin/assistant/proposals/${encodeURIComponent(id)}?conversation=${encodeURIComponent(conversation || '')}`),
+  discardProposal: (id, conversation) =>
+    request('DELETE', `/api/admin/assistant/proposals/${encodeURIComponent(id)}?conversation=${encodeURIComponent(conversation || '')}`),
   config: () => request('GET', demoPath('/api/config', demo)),
   status: () => request('GET', demoPath('/api/status', demo)),
   history: (id, range) =>

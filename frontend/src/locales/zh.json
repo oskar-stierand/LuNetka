@@ -220,7 +220,20 @@
     "socket_not_cable": "设备“{node}”：只有有线连接才能指定端口号。",
     "socket_without_ports": "设备“{node}”：{parent} 没有设置端口数，因此无法选择端口号。",
     "socket_out_of_range": "设备“{node}”：{parent} 有 {max} 个端口，不存在端口 {socket}。",
-    "socket_taken": "设备“{node}”：{parent} 的端口 {socket} 已被 {other} 占用。"
+    "socket_taken": "设备“{node}”：{parent} 的端口 {socket} 已被 {other} 占用。",
+    "proposal_unknown_op": "未知的更改:{op}。",
+    "proposal_unknown_node": "没有 ID 为“{node}”的设备。",
+    "proposal_unknown_site": "没有 ID 为“{site}”的位置。",
+    "proposal_duplicate_id": "ID“{id}”已被使用。",
+    "proposal_field_not_allowed": "字段“{field}”不能这样更改。",
+    "proposal_bad_value": "“{field}”的值无效:{message}",
+    "proposal_link_not_found": "“{a}”和“{b}”之间没有连接。",
+    "proposal_too_many": "一次更改太多(最多 {max} 项)。",
+    "proposal_empty": "提议不包含任何更改。",
+    "proposal_no_change": "提议没有改变任何内容。",
+    "proposal_not_found": "该提议已不存在。",
+    "proposal_outdated": "在此提议之后配置已被保存。",
+    "proposal_no_config": "没有可更改的有效已保存配置。"
   },
   "common": {
     "back": "返回",
@@ -704,7 +717,7 @@
     "privacy": "发送给 Anthropic 的内容：拓扑、IP 地址和设备名称。",
     "cost_hint": "此回答的估计费用，从你的 Claude Console 额度中支付",
     "settings_title": "AI 助手",
-    "settings_hint": "在地图的侧边面板中回答有关你网络的问题。它只能读取：配置、实时状态、Tailscale 设备，并可 ping 地图上的设备。它不会更改任何内容。",
+    "settings_hint": "在地图侧边栏回答关于你的网络的问题。它读取配置、实时状态、Tailscale 设备和设备搜索结果,并可 ping 地图上的设备。它可以准备更改,由你在设置中检查并保存:它自己从不保存任何内容。",
     "enable": "启用 AI 助手",
     "model": "模型",
     "model_haiku": "最便宜，足以应付日常问题",
@@ -716,7 +729,9 @@
     "privacy_long": "每次提问发送给 Anthropic 的内容：配置（设备、名称、IP 地址、连接方式）以及助手读取的实时状态。设备名称来自网络，只作为数据处理，绝不作为指令。",
     "clear_key": "删除密钥",
     "save": "保存 AI 设置",
-    "tool_get_review": "正在读取网络诊断…"
+    "tool_get_review": "正在读取网络诊断…",
+    "tool_get_search_results": "正在读取设备搜索结果…",
+    "tool_propose_changes": "正在准备更改提议…"
   },
   "metrics": {
     "title": "Prometheus 指标",
@@ -812,5 +827,59 @@
     "remove": "删除位置",
     "find_title": "在 {site} 中查找设备",
     "no_match": "没有设备匹配“{query}”。"
+  },
+  "proposal": {
+    "title": "提议的更改",
+    "not_saved": "尚未保存。请在设置中打开、检查并点击保存。",
+    "open": "在设置中打开",
+    "discard": "放弃",
+    "demo": "演示版不保存更改。",
+    "settings_title": "AI 助手提议的更改",
+    "settings_hint": "尚未保存任何内容。请检查标有 ✦ 的设备并点击保存,或放弃该提议。",
+    "changed_mark": "由 AI 提议更改",
+    "add_node": "添加 {name}",
+    "under": "接在 {parent} 下",
+    "in_site": "在 {site}",
+    "socket": "端口 {socket}",
+    "no_socket": "无固定端口",
+    "remove_node": "移除 {name}",
+    "add_site": "添加位置 {name}",
+    "remove_site": "移除位置 {name}",
+    "add_link": "连接 {a} ↔ {b}({kind})",
+    "remove_link": "移除连接 {a} ↔ {b}({kind})",
+    "state": {
+      "saved": "已保存",
+      "outdated": "已过时",
+      "discarded": "已放弃",
+      "superseded": "已替换",
+      "expired": "已过期"
+    },
+    "state_hint": {
+      "saved": "更改已保存。",
+      "outdated": "在此提议之后配置已被保存。请重新请求一个提议。",
+      "discarded": "提议已放弃,没有任何更改。",
+      "superseded": "此对话中更新的提议已包含此更改。",
+      "expired": "此提议已不可用(已过期或 LuNetka 已重启)。请重新提问。"
+    },
+    "field": {
+      "name": "名称",
+      "type": "类型",
+      "address": "地址",
+      "parent": "连接到",
+      "site": "位置",
+      "meta": "副标题",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "核心元素",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "检查",
+      "ports_lan": "LAN 端口",
+      "ports_wan": "WAN 端口",
+      "link_label": "连接标签",
+      "link_port": "交换机端口",
+      "position": "位置",
+      "width": "宽度"
+    }
   }
 }

@@ -220,7 +220,20 @@
     "socket_not_cable": "Enhet «{node}»: et portnummer kan bare angis for en kabeltilkobling.",
     "socket_without_ports": "Enhet «{node}»: {parent} har ikke noe antall porter, så det er ingen port å velge.",
     "socket_out_of_range": "Enhet «{node}»: {parent} har {max} porter, så port {socket} finnes ikke.",
-    "socket_taken": "Enhet «{node}»: port {socket} på {parent} er allerede tatt av {other}."
+    "socket_taken": "Enhet «{node}»: port {socket} på {parent} er allerede tatt av {other}.",
+    "proposal_unknown_op": "Ukjent endring: {op}.",
+    "proposal_unknown_node": "Ingen enhet med id-en «{node}».",
+    "proposal_unknown_site": "Ingen plassering med id-en «{site}».",
+    "proposal_duplicate_id": "Id-en «{id}» er allerede i bruk.",
+    "proposal_field_not_allowed": "Feltet «{field}» kan ikke endres på denne måten.",
+    "proposal_bad_value": "Ugyldig verdi for «{field}»: {message}",
+    "proposal_link_not_found": "Det finnes ingen forbindelse mellom «{a}» og «{b}».",
+    "proposal_too_many": "For mange endringer på en gang (maks {max}).",
+    "proposal_empty": "Forslaget inneholder ingen endringer.",
+    "proposal_no_change": "Forslaget endrer ingenting.",
+    "proposal_not_found": "Forslaget finnes ikke lenger.",
+    "proposal_outdated": "Konfigurasjonen ble lagret etter at dette forslaget ble laget.",
+    "proposal_no_config": "Det finnes ingen gyldig lagret konfigurasjon å endre."
   },
   "common": {
     "back": "Tilbake",
@@ -704,7 +717,7 @@
     "privacy": "Sendes til Anthropic: topologien, IP-adresser og enhetsnavn.",
     "cost_hint": "Anslått pris for dette svaret, betalt fra Claude Console-kreditten din",
     "settings_title": "KI-assistent",
-    "settings_hint": "Svarer på spørsmål om nettverket ditt i sidepanelet på kartet. Den kan bare lese: konfigurasjonen, live-statuser, Tailscale-enhetene og pinge en enhet fra kartet. Den endrer ingenting.",
+    "settings_hint": "Svarer på spørsmål om nettverket ditt i sidepanelet på kartet. Den leser konfigurasjonen, live-statuser, Tailscale-enhetene og enhetssøket, og kan pinge en enhet fra kartet. Den kan forberede en endring som du ser over og lagrer i Innstillinger: den lagrer aldri noe selv.",
     "enable": "Slå på KI-assistenten",
     "model": "Modell",
     "model_haiku": "billigst, nok til vanlige spørsmål",
@@ -716,7 +729,9 @@
     "privacy_long": "Dette sendes til Anthropic med hvert spørsmål: konfigurasjonen (enheter, navnene deres, IP-adresser, hvordan de er koblet) og live-statusene assistenten leser. Enhetsnavn kommer fra nettverket og behandles som data, aldri som instruksjoner.",
     "clear_key": "Fjern nøkkel",
     "save": "Lagre KI-innstillinger",
-    "tool_get_review": "leser nettverksgjennomgangen…"
+    "tool_get_review": "leser nettverksgjennomgangen…",
+    "tool_get_search_results": "leser resultatene fra enhetssøket…",
+    "tool_propose_changes": "forbereder en foreslått endring…"
   },
   "metrics": {
     "title": "Prometheus-målinger",
@@ -812,5 +827,59 @@
     "remove": "Fjern stedet",
     "find_title": "Finn enheter i {site}",
     "no_match": "Ingen enhet passer til «{query}»."
+  },
+  "proposal": {
+    "title": "Foreslått endring",
+    "not_saved": "Ikke lagret ennå. Åpne den i Innstillinger, se over og trykk Lagre.",
+    "open": "Åpne i Innstillinger",
+    "discard": "Forkast",
+    "demo": "Demoen lagrer ikke endringer.",
+    "settings_title": "Endringer foreslått av KI-assistenten",
+    "settings_hint": "Ingenting er lagret ennå. Se over enhetene merket ✦ og trykk Lagre, eller forkast forslaget.",
+    "changed_mark": "Endret av KI-forslaget",
+    "add_node": "legg til {name}",
+    "under": "bak {parent}",
+    "in_site": "i {site}",
+    "socket": "port {socket}",
+    "no_socket": "ingen fast port",
+    "remove_node": "fjern {name}",
+    "add_site": "legg til plasseringen {name}",
+    "remove_site": "fjern plasseringen {name}",
+    "add_link": "forbindelse {a} ↔ {b} ({kind})",
+    "remove_link": "fjern forbindelsen {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "lagret",
+      "outdated": "utdatert",
+      "discarded": "forkastet",
+      "superseded": "erstattet",
+      "expired": "utløpt"
+    },
+    "state_hint": {
+      "saved": "Endringen er lagret.",
+      "outdated": "Konfigurasjonen ble lagret etter at dette forslaget ble laget. Be om et nytt.",
+      "discarded": "Forslaget ble forkastet. Ingenting ble endret.",
+      "superseded": "Et nyere forslag i denne chatten inneholder denne endringen.",
+      "expired": "Dette forslaget er ikke lenger tilgjengelig (det utløp, eller LuNetka ble startet på nytt). Spør igjen."
+    },
+    "field": {
+      "name": "Navn",
+      "type": "Type",
+      "address": "Adresse",
+      "parent": "Koblet til",
+      "site": "Plassering",
+      "meta": "Undertittel",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Sentralt element",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Sjekk",
+      "ports_lan": "LAN-porter",
+      "ports_wan": "WAN-porter",
+      "link_label": "Etikett for forbindelsen",
+      "link_port": "Svitsjport",
+      "position": "Posisjon",
+      "width": "Bredde"
+    }
   }
 }

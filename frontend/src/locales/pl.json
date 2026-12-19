@@ -220,7 +220,20 @@
     "socket_not_cable": "Urządzenie „{node}”: numer portu można podać tylko przy połączeniu kablowym.",
     "socket_without_ports": "Urządzenie „{node}”: {parent} nie ma podanej liczby portów, więc nie ma z czego wybrać.",
     "socket_out_of_range": "Urządzenie „{node}”: {parent} ma {max} portów, więc port {socket} nie istnieje.",
-    "socket_taken": "Urządzenie „{node}”: port {socket} w {parent} zajmuje już {other}."
+    "socket_taken": "Urządzenie „{node}”: port {socket} w {parent} zajmuje już {other}.",
+    "proposal_unknown_op": "Nieznana zmiana: {op}.",
+    "proposal_unknown_node": "Brak urządzenia o id „{node}”.",
+    "proposal_unknown_site": "Brak lokalizacji o id „{site}”.",
+    "proposal_duplicate_id": "Id „{id}” jest już zajęte.",
+    "proposal_field_not_allowed": "Pola „{field}” nie można tak zmienić.",
+    "proposal_bad_value": "Nieprawidłowa wartość „{field}”: {message}",
+    "proposal_link_not_found": "Między „{a}” a „{b}” nie ma połączenia.",
+    "proposal_too_many": "Za dużo zmian naraz (najwyżej {max}).",
+    "proposal_empty": "Propozycja nie zawiera zmian.",
+    "proposal_no_change": "Propozycja niczego nie zmienia.",
+    "proposal_not_found": "Propozycja już nie istnieje.",
+    "proposal_outdated": "Konfigurację zapisano po utworzeniu tej propozycji.",
+    "proposal_no_config": "Brak poprawnej zapisanej konfiguracji do zmiany."
   },
   "common": {
     "back": "Wstecz",
@@ -704,7 +717,7 @@
     "privacy": "Wysyłane do Anthropic: topologia, adresy IP i nazwy urządzeń.",
     "cost_hint": "Szacowana cena tej odpowiedzi, płacona z Twojego kredytu w Claude Console",
     "settings_title": "Asystent AI",
-    "settings_hint": "Odpowiada na pytania o Twoją sieć w panelu bocznym mapy. Może tylko czytać: konfigurację, stany na żywo, urządzenia Tailscale i pingować urządzenie z mapy. Niczego nie zmienia.",
+    "settings_hint": "Odpowiada na pytania o twoją sieć w panelu bocznym mapy. Czyta konfigurację, stany na żywo, urządzenia Tailscale i wyniki wyszukiwania urządzeń, może też pingować urządzenie z mapy. Może przygotować zmianę, którą sprawdzasz i zapisujesz w Ustawieniach: sam nigdy niczego nie zapisuje.",
     "enable": "Włącz asystenta AI",
     "model": "Model",
     "model_haiku": "najtańszy, wystarczy do codziennych pytań",
@@ -716,7 +729,9 @@
     "privacy_long": "Co jest wysyłane do Anthropic z każdym pytaniem: konfiguracja (urządzenia, ich nazwy, adresy IP, sposób podłączenia) i stany na żywo, które czyta asystent. Nazwy urządzeń pochodzą z sieci i są traktowane jako dane, nigdy jako polecenia.",
     "clear_key": "Usuń klucz",
     "save": "Zapisz ustawienia AI",
-    "tool_get_review": "czytam przegląd sieci…"
+    "tool_get_review": "czytam przegląd sieci…",
+    "tool_get_search_results": "odczyt wyników wyszukiwania urządzeń…",
+    "tool_propose_changes": "przygotowanie proponowanej zmiany…"
   },
   "metrics": {
     "title": "Metryki Prometheus",
@@ -812,5 +827,59 @@
     "remove": "Usuń lokalizację",
     "find_title": "Znajdź urządzenia: {site}",
     "no_match": "Żadne urządzenie nie pasuje do „{query}”."
+  },
+  "proposal": {
+    "title": "Proponowana zmiana",
+    "not_saved": "Jeszcze niezapisana. Otwórz ją w Ustawieniach, sprawdź i naciśnij Zapisz.",
+    "open": "Otwórz w Ustawieniach",
+    "discard": "Odrzuć",
+    "demo": "Demo nie zapisuje zmian.",
+    "settings_title": "Zmiany zaproponowane przez asystenta AI",
+    "settings_hint": "Nic nie jest jeszcze zapisane. Sprawdź urządzenia oznaczone ✦ i naciśnij Zapisz albo odrzuć propozycję.",
+    "changed_mark": "Zmienione przez propozycję AI",
+    "add_node": "dodaj {name}",
+    "under": "za {parent}",
+    "in_site": "w {site}",
+    "socket": "port {socket}",
+    "no_socket": "bez stałego portu",
+    "remove_node": "usuń {name}",
+    "add_site": "dodaj lokalizację {name}",
+    "remove_site": "usuń lokalizację {name}",
+    "add_link": "połączenie {a} ↔ {b} ({kind})",
+    "remove_link": "usuń połączenie {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "zapisano",
+      "outdated": "nieaktualna",
+      "discarded": "odrzucona",
+      "superseded": "zastąpiona",
+      "expired": "wygasła"
+    },
+    "state_hint": {
+      "saved": "Zmiana jest zapisana.",
+      "outdated": "Konfigurację zapisano po utworzeniu tej propozycji. Poproś o nową.",
+      "discarded": "Propozycję odrzucono. Nic się nie zmieniło.",
+      "superseded": "Nowsza propozycja w tym czacie zawiera tę zmianę.",
+      "expired": "Ta propozycja nie jest już dostępna (wygasła albo LuNetka została uruchomiona ponownie). Zapytaj jeszcze raz."
+    },
+    "field": {
+      "name": "Nazwa",
+      "type": "Typ",
+      "address": "Adres",
+      "parent": "Podłączone do",
+      "site": "Lokalizacja",
+      "meta": "Podtytuł",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Element centralny",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Sprawdzanie",
+      "ports_lan": "Porty LAN",
+      "ports_wan": "Porty WAN",
+      "link_label": "Etykieta połączenia",
+      "link_port": "Port switcha",
+      "position": "Położenie",
+      "width": "Szerokość"
+    }
   }
 }

@@ -220,7 +220,20 @@
     "socket_not_cable": "Dispositivo «{node}»: el número de puerto solo se puede indicar en una conexión por cable.",
     "socket_without_ports": "Dispositivo «{node}»: {parent} no tiene número de puertos, así que no hay puerto que elegir.",
     "socket_out_of_range": "Dispositivo «{node}»: {parent} tiene {max} puertos, así que no existe el puerto {socket}.",
-    "socket_taken": "Dispositivo «{node}»: el puerto {socket} de {parent} ya lo ocupa {other}."
+    "socket_taken": "Dispositivo «{node}»: el puerto {socket} de {parent} ya lo ocupa {other}.",
+    "proposal_unknown_op": "Cambio desconocido: {op}.",
+    "proposal_unknown_node": "No hay ningún dispositivo con el id «{node}».",
+    "proposal_unknown_site": "No hay ninguna ubicación con el id «{site}».",
+    "proposal_duplicate_id": "El id «{id}» ya está en uso.",
+    "proposal_field_not_allowed": "El campo «{field}» no se puede cambiar así.",
+    "proposal_bad_value": "Valor no válido de «{field}»: {message}",
+    "proposal_link_not_found": "No hay ninguna conexión entre «{a}» y «{b}».",
+    "proposal_too_many": "Demasiados cambios a la vez (como máximo {max}).",
+    "proposal_empty": "La propuesta no contiene cambios.",
+    "proposal_no_change": "La propuesta no cambia nada.",
+    "proposal_not_found": "La propuesta ya no existe.",
+    "proposal_outdated": "La configuración se guardó después de crear esta propuesta.",
+    "proposal_no_config": "No hay una configuración guardada válida que cambiar."
   },
   "common": {
     "back": "Atrás",
@@ -704,7 +717,7 @@
     "privacy": "Se envía a Anthropic: la topología, las direcciones IP y los nombres de los dispositivos.",
     "cost_hint": "Precio estimado de esta respuesta, pagado con tu crédito de Claude Console",
     "settings_title": "Asistente de IA",
-    "settings_hint": "Responde preguntas sobre tu red en el panel lateral del mapa. Solo puede leer: la configuración, los estados en vivo, los dispositivos de Tailscale y hacer ping a un dispositivo del mapa. No cambia nada.",
+    "settings_hint": "Responde preguntas sobre tu red en el panel lateral del mapa. Lee la configuración, los estados en vivo, los dispositivos de Tailscale y la búsqueda de dispositivos, y puede hacer ping a un dispositivo del mapa. Puede preparar un cambio que tú revisas y guardas en Ajustes: nunca guarda nada por sí mismo.",
     "enable": "Activar el asistente de IA",
     "model": "Modelo",
     "model_haiku": "el más barato, basta para preguntas cotidianas",
@@ -716,7 +729,9 @@
     "privacy_long": "Qué se envía a Anthropic con cada pregunta: la configuración (dispositivos, sus nombres, direcciones IP, cómo están conectados) y los estados en vivo que lee el asistente. Los nombres de los dispositivos vienen de la red y se tratan como datos, nunca como instrucciones.",
     "clear_key": "Quitar la clave",
     "save": "Guardar ajustes de IA",
-    "tool_get_review": "leyendo la revisión de la red…"
+    "tool_get_review": "leyendo la revisión de la red…",
+    "tool_get_search_results": "leyendo los resultados de la búsqueda de dispositivos…",
+    "tool_propose_changes": "preparando un cambio propuesto…"
   },
   "metrics": {
     "title": "Métricas de Prometheus",
@@ -812,5 +827,59 @@
     "remove": "Quitar ubicación",
     "find_title": "Buscar dispositivos en {site}",
     "no_match": "Ningún dispositivo coincide con «{query}»."
+  },
+  "proposal": {
+    "title": "Cambio propuesto",
+    "not_saved": "Aún sin guardar. Ábrelo en Ajustes, revísalo y pulsa Guardar.",
+    "open": "Abrir en Ajustes",
+    "discard": "Descartar",
+    "demo": "La demo no guarda cambios.",
+    "settings_title": "Cambios propuestos por el asistente de IA",
+    "settings_hint": "Todavía no se ha guardado nada. Revisa los dispositivos marcados con ✦ y pulsa Guardar, o descarta la propuesta.",
+    "changed_mark": "Cambiado por la propuesta de la IA",
+    "add_node": "añadir {name}",
+    "under": "detrás de {parent}",
+    "in_site": "en {site}",
+    "socket": "puerto {socket}",
+    "no_socket": "sin puerto fijo",
+    "remove_node": "quitar {name}",
+    "add_site": "añadir ubicación {name}",
+    "remove_site": "quitar ubicación {name}",
+    "add_link": "conexión {a} ↔ {b} ({kind})",
+    "remove_link": "quitar conexión {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "guardado",
+      "outdated": "obsoleto",
+      "discarded": "descartado",
+      "superseded": "sustituido",
+      "expired": "caducado"
+    },
+    "state_hint": {
+      "saved": "El cambio está guardado.",
+      "outdated": "La configuración se guardó después de crear esta propuesta. Pide una nueva.",
+      "discarded": "La propuesta se descartó. No se cambió nada.",
+      "superseded": "Una propuesta más reciente de este chat incluye este cambio.",
+      "expired": "Esta propuesta ya no está disponible (caducó o LuNetka se reinició). Vuelve a preguntar."
+    },
+    "field": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "address": "Dirección",
+      "parent": "Conectado a",
+      "site": "Ubicación",
+      "meta": "Subtítulo",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Elemento central",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Comprobación",
+      "ports_lan": "Puertos LAN",
+      "ports_wan": "Puertos WAN",
+      "link_label": "Etiqueta de la conexión",
+      "link_port": "Puerto del switch",
+      "position": "Posición",
+      "width": "Ancho"
+    }
   }
 }

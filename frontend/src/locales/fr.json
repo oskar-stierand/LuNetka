@@ -220,7 +220,20 @@
     "socket_not_cable": "Appareil « {node} » : un numéro de port ne peut être indiqué que pour une connexion par câble.",
     "socket_without_ports": "Appareil « {node} » : {parent} n’a pas de nombre de ports, il n’y a donc pas de port à choisir.",
     "socket_out_of_range": "Appareil « {node} » : {parent} a {max} ports, le port {socket} n’existe donc pas.",
-    "socket_taken": "Appareil « {node} » : le port {socket} de {parent} est déjà occupé par {other}."
+    "socket_taken": "Appareil « {node} » : le port {socket} de {parent} est déjà occupé par {other}.",
+    "proposal_unknown_op": "Modification inconnue : {op}.",
+    "proposal_unknown_node": "Aucun appareil avec l’identifiant « {node} ».",
+    "proposal_unknown_site": "Aucun lieu avec l’identifiant « {site} ».",
+    "proposal_duplicate_id": "L’identifiant « {id} » est déjà utilisé.",
+    "proposal_field_not_allowed": "Le champ « {field} » ne peut pas être modifié ainsi.",
+    "proposal_bad_value": "Valeur invalide pour « {field} » : {message}",
+    "proposal_link_not_found": "Il n’y a aucune liaison entre « {a} » et « {b} ».",
+    "proposal_too_many": "Trop de modifications à la fois (au plus {max}).",
+    "proposal_empty": "La proposition ne contient aucune modification.",
+    "proposal_no_change": "La proposition ne change rien.",
+    "proposal_not_found": "La proposition n’existe plus.",
+    "proposal_outdated": "La configuration a été enregistrée après cette proposition.",
+    "proposal_no_config": "Il n’y a pas de configuration enregistrée valide à modifier."
   },
   "common": {
     "back": "Retour",
@@ -704,7 +717,7 @@
     "privacy": "Envoyé à Anthropic : la topologie, les adresses IP et les noms des appareils.",
     "cost_hint": "Prix estimé de cette réponse, payé avec votre crédit Claude Console",
     "settings_title": "Assistant IA",
-    "settings_hint": "Répond aux questions sur votre réseau dans le panneau latéral de la carte. Il peut seulement lire : la configuration, les états en direct, les appareils Tailscale, et pinguer un appareil de la carte. Il ne modifie rien.",
+    "settings_hint": "Répond aux questions sur ton réseau dans le panneau latéral de la carte. Il lit la configuration, les états en direct, les appareils Tailscale et la recherche d’appareils, et peut pinguer un appareil de la carte. Il peut préparer une modification que tu vérifies et enregistres dans les Réglages : il n’enregistre jamais rien lui-même.",
     "enable": "Activer l’assistant IA",
     "model": "Modèle",
     "model_haiku": "le moins cher, suffisant pour les questions courantes",
@@ -716,7 +729,9 @@
     "privacy_long": "Ce qui est envoyé à Anthropic à chaque question : la configuration (appareils, leurs noms, adresses IP, leur raccordement) et les états en direct que l’assistant lit. Les noms des appareils viennent du réseau et sont traités comme des données, jamais comme des instructions.",
     "clear_key": "Supprimer la clé",
     "save": "Enregistrer les réglages IA",
-    "tool_get_review": "lecture de l'analyse du réseau…"
+    "tool_get_review": "lecture de l'analyse du réseau…",
+    "tool_get_search_results": "lecture des résultats de la recherche d’appareils…",
+    "tool_propose_changes": "préparation d’une modification proposée…"
   },
   "metrics": {
     "title": "Métriques Prometheus",
@@ -812,5 +827,59 @@
     "remove": "Retirer le site",
     "find_title": "Trouver des appareils dans {site}",
     "no_match": "Aucun appareil ne correspond à « {query} »."
+  },
+  "proposal": {
+    "title": "Modification proposée",
+    "not_saved": "Pas encore enregistrée. Ouvre-la dans les Réglages, vérifie-la et appuie sur Enregistrer.",
+    "open": "Ouvrir dans les Réglages",
+    "discard": "Ignorer",
+    "demo": "La démo n’enregistre pas les modifications.",
+    "settings_title": "Modifications proposées par l’assistant IA",
+    "settings_hint": "Rien n’est encore enregistré. Vérifie les appareils marqués ✦ et appuie sur Enregistrer, ou ignore la proposition.",
+    "changed_mark": "Modifié par la proposition de l’IA",
+    "add_node": "ajouter {name}",
+    "under": "derrière {parent}",
+    "in_site": "dans {site}",
+    "socket": "port {socket}",
+    "no_socket": "sans port fixe",
+    "remove_node": "retirer {name}",
+    "add_site": "ajouter le lieu {name}",
+    "remove_site": "retirer le lieu {name}",
+    "add_link": "liaison {a} ↔ {b} ({kind})",
+    "remove_link": "retirer la liaison {a} ↔ {b} ({kind})",
+    "state": {
+      "saved": "enregistrée",
+      "outdated": "obsolète",
+      "discarded": "ignorée",
+      "superseded": "remplacée",
+      "expired": "expirée"
+    },
+    "state_hint": {
+      "saved": "La modification est enregistrée.",
+      "outdated": "La configuration a été enregistrée après cette proposition. Demande-en une nouvelle.",
+      "discarded": "La proposition a été ignorée. Rien n’a été modifié.",
+      "superseded": "Une proposition plus récente de ce chat inclut cette modification.",
+      "expired": "Cette proposition n’est plus disponible (elle a expiré ou LuNetka a redémarré). Redemande."
+    },
+    "field": {
+      "name": "Nom",
+      "type": "Type",
+      "address": "Adresse",
+      "parent": "Connecté à",
+      "site": "Lieu",
+      "meta": "Sous-titre",
+      "mac": "MAC",
+      "tailscale": "Tailscale",
+      "hub": "Élément central",
+      "snmp": "SNMP",
+      "iperf3": "iperf3",
+      "monitor": "Vérification",
+      "ports_lan": "Ports LAN",
+      "ports_wan": "Ports WAN",
+      "link_label": "Libellé de la liaison",
+      "link_port": "Port du switch",
+      "position": "Position",
+      "width": "Largeur"
+    }
   }
 }

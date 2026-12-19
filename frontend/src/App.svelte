@@ -110,8 +110,9 @@
   // #/settings/<kind>/<id>: open Settings at a given place (from the map):
   // device/<id> edit a device · add/<site> new device · find/<site> find devices
   // site/<site> edit a location · newsite add a location
+  // proposal/<id> load an AI change proposal as unsaved changes (the AI panel's "Open in Settings")
   const intent = $derived.by(() => {
-    const m = route.match(/^#\/settings\/(device|add|find|site|newsite)(?:\/(.+))?$/);
+    const m = route.match(/^#\/settings\/(device|add|find|site|newsite|proposal)(?:\/(.+))?$/);
     return m ? { kind: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : null;
   });
   const settingsLink = (kind, id) => `#/settings/${kind}${id ? `/${encodeURIComponent(id)}` : ''}`;
@@ -326,7 +327,8 @@
       onclose={closeLeft} onclearnode={() => { aiNode = null; aiBack = null; }}
       onback={aiBack ? () => { selected = aiBack; closeLeft(); }
         : aiFromReview ? () => { aiFromReview = false; left = 'review'; } : null}
-      backLabel={aiBack ? nodes[aiBack]?.name || '' : aiFromReview ? t('review.title') : ''} />
+      backLabel={aiBack ? nodes[aiBack]?.name || '' : aiFromReview ? t('review.title') : ''}
+      onproposal={can.settings && can.admin ? (id) => { closeLeft(); go(settingsLink('proposal', id)); } : null} />
   {/if}
 {/if}
 
