@@ -344,11 +344,12 @@
     <div class="peekedge" aria-hidden="true"
       onpointerenter={() => peekLater('edge', PEEK_OPEN_MS)} onpointerleave={() => clearTimeout(peekTimer)}></div>
   {/if}
-  <div class="mapzone" onpointerdown={() => aiPeek && peekEvent('map')} role="presentation">
+  <!-- a click into the map closes a peeked chat; a pan-drag or zoom does not
+       (the user may be looking for what the chat talks about) -->
   <TopologyMap view={data.view} {nodes} {status} onselect={selectNode}
+    onmapclick={() => aiPeek && peekEvent('map')}
     canEdit={can.admin} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
-  </div>
   <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
     ports={selected ? portPlan(nodes[selected], nodes) : null}
     socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodes), selected) : null}
@@ -383,7 +384,6 @@
   /* lets the AI chat peek out: a thin strip at the left edge, under the panel (z 50) */
   .peekedge { position: fixed; left: 0; top: 0; bottom: 0; width: 8px; z-index: 40; }
   .peekedge:hover { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, transparent), transparent); }
-  .mapzone { display: contents; }
   .stpanel {
     position: relative; margin: 10px 28px 0; padding: 14px 16px; max-width: 420px; background: var(--panel2);
     border: 1px solid var(--line); border-radius: 10px;

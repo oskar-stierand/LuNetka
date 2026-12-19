@@ -7,6 +7,10 @@
   import { litPath } from '../lib/path.js';
   import { withLinkLabels } from '../lib/linkspeed.js';
   import { portPlans, socketEnds, socketRows } from '../lib/sockets.js';
+  import {
+    DRAG_PX, DRAG_PX_TOUCH, MAX_K, MIN_K, STEP, clampPan, fitView, fromSaved, isDrag, layoutChanged, layoutSig, parseSaved,
+    pinchView, startView, toSaved, wheelFactor, wheelIntent, wheelPan, zoomBy, zoomTo,
+  } from '../lib/zoom.js';
 
   /**
    * view:   {sites: [{id, name, position, levels: [[nodeId]]}], edges: [{a, b, kind, label}]}
@@ -14,7 +18,8 @@
    * status: {id: status} from /api/status
    */
   // onsite(kind, siteId): 'site' | 'add' | 'find' | 'newsite' (shown only when canEdit)
-  let { view, nodes, status, onselect, onsite = null, onwidth = null, canEdit = false } = $props();
+  // onmapclick(): a click into the map (not a pan-drag, not the zoom buttons)
+  let { view, nodes, status, onselect, onsite = null, onwidth = null, onmapclick = null, canEdit = false } = $props();
 
   // Width of a location's box: dragged by its right edge (logged-in only),
   // saved through `onwidth(siteId, px | null)`. With a width the rows wrap into
@@ -33,7 +38,8 @@
   function gripMove(ev) {
     if (!drag) return;
     // the boxes are centred, so the edge moves half as much as the width grows
-    const w = Math.round(Math.min(4000, Math.max(MIN_W, drag.w + 2 * (ev.clientX - drag.x))));
+    // pointer pixels are screen pixels: divide by the zoom to get map pixels
+    const w = Math.round(Math.min(4000, Math.max(MIN_W, drag.w + (2 * (ev.clientX - drag.x)) / cam.k)));
     if (Math.abs(ev.clientX - drag.x) > 2) drag.moved = true;
     if (drag.moved) widths = { ...widths, [drag.id]: w };
   }
@@ -165,16 +171,20 @@
 
   function measure() {
     if (!mapEl) return;
-    const mr = mapEl.getBoundingClientRect();
     const compact = window.matchMedia(COMPACT).matches;
     arrange(compact);
+    // The map layer is zoomed (transform), and getBoundingClientRect() gives
+    // screen pixels: subtract the layer's corner and divide by the zoom it is
+    // drawn at right now (read from the DOM, so a running transition is right too).
+    const { mr, k } = mapScale();
     // offset*, not scroll*: the svg itself would keep scrollHeight from shrinking
     size = { w: mapEl.offsetWidth, h: mapEl.offsetHeight };
     const box = (el) => {
       const r = el.getBoundingClientRect();
-      const x = r.left - mr.left;
-      const y = r.top - mr.top;
-      return { cx: x + r.width / 2, cy: y + r.height / 2, w: r.width, h: r.height, top: y, bottom: y + r.height };
+      const x = (r.left - mr.left) / k;
+      const y = (r.top - mr.top) / k;
+      const w = r.width / k, h = r.height / k;
+      return { cx: x + w / 2, cy: y + h / 2, w, h, top: y, bottom: y + h };
     };
     // a socket on a card (data-sock), or null for the card's centre
     const sockAt = (id, key) => {
@@ -217,6 +227,13 @@
         return { ...e, x1: sa.cx, y1: sa.cy, x2: sb.cx, y2: sb.cy, lx, ly, dotA: !sockA, dotB: !sockB };
       });
     tick().then(placeLabels);
+    placeView(compact);
+  }
+
+  // screen rect of the map layer and the zoom it is drawn at
+  function mapScale() {
+    const mr = mapEl.getBoundingClientRect();
+    return { mr, k: mapEl.offsetWidth ? mr.width / mapEl.offsetWidth : 1 };
   }
 
   // Labels must not cover each other, a card or a location heading: each one
@@ -228,10 +245,10 @@
     const els = mapEl.querySelectorAll('.elabel');
     const labelled = lines.filter((e) => e.label);
     if (els.length !== labelled.length) return;
-    const mr = mapEl.getBoundingClientRect();
+    const { mr, k } = mapScale();
     const rel = (el) => {
       const r = el.getBoundingClientRect();
-      return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top };
+      return { l: (r.left - mr.left) / k, t: (r.top - mr.top) / k, r: (r.right - mr.left) / k, b: (r.bottom - mr.top) / k };
     };
     const obstacles = [
       ...Object.values(cardEls).filter(Boolean).map(rel),
@@ -248,6 +265,269 @@
       obstacles.push({ l: at.lx - size.w / 2, r: at.lx + size.w / 2, t: at.ly - size.h / 2, b: at.ly + size.h / 2 });
     }
     lines = lines.map((e) => (placed.has(e) ? { ...e, ...placed.get(e) } : e));
+  }
+
+  // ---- zoom and pan (lib/zoom.js) -------------------------------------------
+  // The whole map (cards, lines, labels, sockets) is one layer moved with
+  // `translate(x, y) scale(k)`; the layout inside it stays the automatic one.
+  // `auto`: the view follows the start view (fit when the map is larger than
+  // the viewport, else 100 %) until the user zooms or pans; then that view is
+  // kept and remembered per browser. A remembered view is dropped (re-fit) when
+  // the layout changed a lot: a location added or removed, or the number of
+  // devices changed by more than a quarter (layoutChanged).
+  let wrapEl;
+  let cam = $state({ k: 1, x: 0, y: 0 });
+  let ready = $state(false); // hidden until the first view is placed: no jump from 100 % to fit
+  let moving = $state(false); // will-change only while moving (crisp text at rest)
+  let smooth = $state(false); // a short transition for buttons and keys
+  let auto = true;
+  let viewSig = null; // the layout the current manual view belongs to
+  let content = { w: 0, h: 0 };
+  let port = { w: 0, h: 0 };
+  let mode = null; // 'wide' | 'narrow': a view is remembered for each
+  const sigNow = () => layoutSig(view.sites.map((s) => s.id), Object.keys(nodes || {}).length);
+  const storeKey = () => `lunetka.mapView.${mode}`;
+
+  function readSaved() {
+    try { return parseSaved(localStorage.getItem(storeKey())); } catch { return null; }
+  }
+  let saveTimer;
+  function remember() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        localStorage.setItem(storeKey(), JSON.stringify(auto ? { auto: true } : toSaved(cam, port, viewSig)));
+      } catch { /* private mode / full storage: the view is just not remembered */ }
+    }, 300);
+  }
+
+  // the viewport changed size: keep the map point in its middle where it was
+  function syncPort() {
+    const p = { w: wrapEl.clientWidth, h: wrapEl.clientHeight };
+    if (p.w === port.w && p.h === port.h) return false;
+    if (!auto && port.w && port.h) cam = fromSaved(toSaved(cam, port, null), p);
+    port = p;
+    return true;
+  }
+
+  // after every measure: the first view, re-fit rules, bounds
+  function placeView(compact) {
+    if (!wrapEl) return;
+    const m = compact ? 'narrow' : 'wide';
+    syncPort();
+    content = { w: mapEl.offsetWidth, h: mapEl.offsetHeight };
+    if (m !== mode) {
+      // first view, or the window crossed the phone breakpoint: the other layout's view
+      mode = m;
+      const saved = readSaved();
+      if (saved && !saved.auto && !layoutChanged(saved.sig, sigNow())) {
+        auto = false;
+        viewSig = saved.sig;
+        cam = clampPan(fromSaved(saved, port), content, port);
+      } else auto = true;
+    } else if (!auto && layoutChanged(viewSig, sigNow())) {
+      auto = true;
+      remember();
+    }
+    if (auto) cam = startView(content, port, compact);
+    else cam = clampPan(cam, content, port);
+    ready = true;
+  }
+
+  // a view the user chose (zoom, pan, 100 %)
+  function setCam(v, { animate = false } = {}) {
+    if (auto) viewSig = sigNow();
+    auto = false;
+    smooth = animate;
+    cam = clampPan(v, content, port);
+    remember();
+  }
+  function fit() {
+    auto = true;
+    smooth = true;
+    cam = fitView(content, port);
+    remember();
+  }
+  const centre = () => [port.w / 2, port.h / 2];
+  const zoomIn = () => setCam(zoomBy(cam, STEP, ...centre()), { animate: true });
+  const zoomOut = () => setCam(zoomBy(cam, 1 / STEP, ...centre()), { animate: true });
+  const actual = () => setCam(zoomTo(cam, 1, ...centre()), { animate: true });
+
+  // will-change: transform while moving, dropped shortly after, so the
+  // browser draws the text again at the final zoom (sharp, not a scaled bitmap)
+  let stillTimer;
+  function nudge() {
+    moving = true;
+    smooth = false;
+    clearTimeout(stillTimer);
+    stillTimer = setTimeout(() => (moving = false), 160);
+  }
+
+  // viewport-local point (for zooming around it) plus the screen point (for
+  // pan deltas: they must not change when a finger scrolls the page, see below)
+  const local = (ev) => {
+    const r = wrapEl.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top, cx: ev.clientX, cy: ev.clientY };
+  };
+
+  // Wheel: a plain mouse wheel zooms at the cursor (the map fills the window
+  // below the legend, so there is little page left to scroll; outside the map the
+  // page scrolls as usual). A trackpad two-finger scroll pans, a pinch zooms.
+  function onwheel(ev) {
+    if (!ready) return;
+    ev.preventDefault();
+    nudge();
+    const p = local(ev);
+    if (wheelIntent(ev) === 'zoom') setCam(zoomBy(cam, wheelFactor(ev), p.x, p.y));
+    else {
+      const { dx, dy } = wheelPan(ev);
+      setCam({ ...cam, x: cam.x + dx, y: cam.y + dy });
+    }
+  }
+
+  // Safari's trackpad pinch comes as gesture events, not ctrl + wheel
+  let gesture = null;
+  function ongesturestart(ev) {
+    ev.preventDefault();
+    gesture = { k: cam.k, ...local(ev) };
+  }
+  function ongesturechange(ev) {
+    if (!gesture) return;
+    ev.preventDefault();
+    nudge();
+    setCam(zoomTo(cam, gesture.k * ev.scale, gesture.x, gesture.y));
+  }
+  const ongestureend = () => (gesture = null);
+
+  // Drag (mouse, pen, one finger) pans, two fingers pinch. Started on empty
+  // space or on a card; the site width grip and the buttons in site headers
+  // keep their own pointer handling. A drag never opens the device drawer: the
+  // click after it is swallowed. Pointer capture only once it is a drag, so a
+  // plain click still lands on the card.
+  const OWN = '.grip, .tact, .newsite, .zoomctl, input, textarea, select, a';
+  const pointers = new Map(); // pointerId → local(ev)
+  let pan = null; // {id, sx, sy, start: cam, dragging, touch, over}
+  let pinch = null; // {a, b, start: cam, ids}
+  let swallow = false;
+  let panning = $state(false); // grabbing cursor, no text selection
+
+  function onpointerdown(ev) {
+    swallow = false;
+    if (!ready || ev.target.closest?.(OWN)) return;
+    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+    // keys (+ − 0) work once the map was clicked
+    if (!ev.target.closest?.('button')) wrapEl.focus({ preventScroll: true });
+    pointers.set(ev.pointerId, local(ev));
+    if (pointers.size === 2) {
+      const [[ia, a], [ib, b]] = [...pointers];
+      pinch = { a, b, start: { ...cam }, ids: [ia, ib] };
+      pan = null;
+      panning = true;
+      for (const id of [ia, ib]) try { wrapEl.setPointerCapture(id); } catch { /* already gone */ }
+      swallow = true;
+    } else if (pointers.size === 1) {
+      const p = pointers.get(ev.pointerId);
+      pan = { id: ev.pointerId, sx: p.cx, sy: p.cy, start: { ...cam }, dragging: false, touch: ev.pointerType === 'touch', over: 0 };
+    }
+  }
+
+  function onpointermove(ev) {
+    if (!pointers.has(ev.pointerId)) return;
+    const p = local(ev);
+    pointers.set(ev.pointerId, p);
+    if (pinch) {
+      const a = pointers.get(pinch.ids[0]);
+      const b = pointers.get(pinch.ids[1]);
+      if (a && b) {
+        nudge();
+        setCam(pinchView(pinch.start, pinch.a, pinch.b, a, b));
+      }
+      return;
+    }
+    if (!pan || pan.id !== ev.pointerId) return;
+    const dx = p.cx - pan.sx;
+    const dy = p.cy - pan.sy;
+    if (!pan.dragging) {
+      if (!isDrag(dx, dy, pan.touch ? DRAG_PX_TOUCH : DRAG_PX)) return;
+      pan.dragging = true;
+      panning = true;
+      swallow = true;
+      hovered = null;
+      try { wrapEl.setPointerCapture(ev.pointerId); } catch { /* released */ }
+      window.getSelection?.()?.removeAllRanges();
+    }
+    nudge();
+    const want = { ...pan.start, x: pan.start.x + dx, y: pan.start.y + dy };
+    setCam(want);
+    // a finger dragging the map past its top or bottom scrolls the page on
+    // instead, so the content above and below the map stays reachable on a phone
+    if (pan.touch) {
+      const over = want.y - cam.y;
+      if (over !== pan.over) window.scrollBy(0, -(over - pan.over));
+      pan.over = over;
+    }
+  }
+
+  function onpointerup(ev) {
+    if (!pointers.delete(ev.pointerId)) return;
+    if (pinch) {
+      pinch = null;
+      // the finger left on the glass carries on panning from here
+      const [rest] = [...pointers];
+      if (!rest) panning = false;
+      pan = rest ? { id: rest[0], sx: rest[1].cx, sy: rest[1].cy, start: { ...cam }, dragging: true, touch: true, over: 0 } : null;
+      return;
+    }
+    if (pan?.id === ev.pointerId) pan = null;
+    if (!pointers.size) panning = false;
+  }
+
+  // the click that ends a drag or pinch is not a click on a card or the map
+  function onclickcapture(ev) {
+    if (!swallow) return;
+    swallow = false;
+    ev.stopPropagation();
+    ev.preventDefault();
+  }
+  function onclick(ev) {
+    if (!ev.target.closest?.('.zoomctl')) onmapclick?.();
+  }
+
+  function onkeydown(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.('.grip, input, textarea, select')) return;
+    // by the character, else by the physical key (a Czech keyboard types é on the 0 key)
+    const { key, code } = ev;
+    if (key === '+' || key === '=' || (!/^[-_0]$/.test(key) && /^(Equal|NumpadAdd)$/.test(code))) zoomIn();
+    else if (key === '-' || key === '_' || key === '−' || /^(Minus|NumpadSubtract)$/.test(code)) zoomOut();
+    else if (key === '0' || /^(Digit0|Numpad0)$/.test(code)) fit();
+    else return;
+    ev.preventDefault();
+  }
+
+  // Tab onto a card outside the viewport: bring it in (the browser cannot
+  // scroll a transformed layer for us)
+  function onfocusin(ev) {
+    const card = ev.target.closest?.('.node, .tact, .newsite, .grip');
+    if (!card || !ready) return;
+    const r = card.getBoundingClientRect();
+    const w = wrapEl.getBoundingClientRect();
+    const pad = 24;
+    let dx = 0, dy = 0;
+    if (r.left < w.left + pad) dx = w.left + pad - r.left;
+    else if (r.right > w.right - pad) dx = w.right - pad - r.right;
+    if (r.top < w.top + pad) dy = w.top + pad - r.top;
+    else if (r.bottom > w.bottom - pad) dy = w.bottom - pad - r.bottom;
+    if (dx || dy) setCam({ ...cam, x: cam.x + dx, y: cam.y + dy }, { animate: true });
+  }
+
+  // The viewport fills the window below the header and legend (at least 60 %
+  // of it, so on a short window some page stays visible to scroll by).
+  function sizeWrap() {
+    if (!wrapEl) return;
+    const top = wrapEl.getBoundingClientRect().top + window.scrollY;
+    const ih = window.innerHeight;
+    const h = Math.max(240, Math.round(ih * 0.6), Math.floor(ih - top));
+    if (Math.abs(wrapEl.offsetHeight - h) > 1) wrapEl.style.height = `${h}px`;
   }
 
   // Lines follow the cards: watch the map and every card, because a card can
@@ -270,7 +550,35 @@
     ro = new ResizeObserver(() => measure());
     ro.observe(mapEl);
     for (const el of Object.values(cardEls)) if (el) ro.observe(el);
-    return () => ro.disconnect();
+    // the viewport: its height follows what is above it (bars, panels) and the
+    // window; its size keeps the view's middle and the pan bounds right
+    sizeWrap();
+    const page = new ResizeObserver(() => sizeWrap());
+    page.observe(document.body);
+    const portRo = new ResizeObserver(() => {
+      if (!ready || !syncPort()) return;
+      cam = auto ? startView(content, port, mode === 'narrow') : clampPan(cam, content, port);
+    });
+    portRo.observe(wrapEl);
+    window.addEventListener('resize', sizeWrap);
+    // not passive: the wheel and Safari's pinch must not scroll or zoom the page
+    const opts = { passive: false };
+    wrapEl.addEventListener('wheel', onwheel, opts);
+    wrapEl.addEventListener('gesturestart', ongesturestart, opts);
+    wrapEl.addEventListener('gesturechange', ongesturechange, opts);
+    wrapEl.addEventListener('gestureend', ongestureend);
+    return () => {
+      ro.disconnect();
+      page.disconnect();
+      portRo.disconnect();
+      window.removeEventListener('resize', sizeWrap);
+      wrapEl.removeEventListener('wheel', onwheel, opts);
+      wrapEl.removeEventListener('gesturestart', ongesturestart, opts);
+      wrapEl.removeEventListener('gesturechange', ongesturechange, opts);
+      wrapEl.removeEventListener('gestureend', ongestureend);
+      clearTimeout(saveTimer);
+      clearTimeout(stillTimer);
+    };
   });
 
   // a line to an unreachable device is passive, like the device itself
@@ -413,8 +721,13 @@
   </section>
 {/snippet}
 
-<div class="wrap">
-  <div class="map" bind:this={mapEl}>
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+<div class="wrap" class:panning bind:this={wrapEl} tabindex="0" role="region"
+  aria-label={t('map.region')} aria-roledescription={t('map.region_role')}
+  onpointerdown={onpointerdown} onpointermove={onpointermove} onpointerup={onpointerup} onpointercancel={onpointerup}
+  onclickcapture={onclickcapture} onclick={onclick} onkeydown={onkeydown} onfocusin={onfocusin}>
+  <div class="map" class:ready class:moving class:smooth bind:this={mapEl}
+    style:transform="translate({Math.round(cam.x)}px, {Math.round(cam.y)}px) scale({cam.k})">
     <svg class="edges" width={size.w} height={size.h} viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
       {#each lines as e (e.a + '|' + e.b)}
         <path class="edge {e.kind} {edgeClass(e)}" class:off={isOff(e)} d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
@@ -450,11 +763,53 @@
       {/if}
     </div>
   </div>
+  <div class="zoomctl" role="group" aria-label={t('map.zoom')}>
+    <button type="button" onclick={zoomOut} disabled={cam.k <= MIN_K + 1e-6}
+      title="{t('map.zoom_out')} (−)" aria-label={t('map.zoom_out')}>−</button>
+    <button type="button" class="pct" onclick={actual} title={t('map.zoom_actual')}
+      aria-label={t('map.zoom_actual')}>{Math.round(cam.k * 100)} %</button>
+    <button type="button" onclick={zoomIn} disabled={cam.k >= MAX_K - 1e-6}
+      title="{t('map.zoom_in')} (+)" aria-label={t('map.zoom_in')}>+</button>
+    <button type="button" class="fit" onclick={fit} title="{t('map.zoom_fit')} (0)" aria-label={t('map.zoom_fit')}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+    </button>
+  </div>
 </div>
 
 <style>
-  .wrap { overflow: auto; }
-  .map { position: relative; width: max-content; min-width: 100%; padding: 26px 28px 40px; }
+  /* The viewport: a fixed height (sizeWrap), the map layer moved inside it.
+     `clip`, not `hidden`: focusing a card must not scroll it behind our back.
+     touch-action none: one finger pans, two pinch (our handlers, not the browser). */
+  .wrap {
+    position: relative; overflow: hidden; overflow: clip; height: 70vh; touch-action: none;
+    outline: none; cursor: grab; overscroll-behavior: contain;
+  }
+  .wrap.panning { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .wrap.panning .node { cursor: grabbing; }
+  .wrap:focus-visible { box-shadow: inset 0 0 0 2px rgba(74, 168, 255, 0.45); }
+  .map {
+    position: relative; width: max-content; min-width: 100%; padding: 26px 28px 40px;
+    transform-origin: 0 0; visibility: hidden;
+  }
+  .map.ready { visibility: visible; }
+  .map.moving { will-change: transform; }
+  .map.smooth { transition: transform 0.18s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .map.smooth { transition: none; } }
+
+  .zoomctl {
+    position: absolute; right: 14px; bottom: 14px; z-index: 5; display: flex; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); cursor: default;
+  }
+  .zoomctl button {
+    min-width: 30px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text);
+    font: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 0 6px;
+  }
+  .zoomctl button:hover:not(:disabled), .zoomctl button:focus-visible { background: var(--panel2); outline: none; }
+  .zoomctl button:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .zoomctl button:disabled { opacity: 0.35; cursor: default; }
+  .zoomctl .pct { font-size: 11.5px; min-width: 50px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zoomctl .fit svg { width: 15px; height: 15px; display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .scene { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 44px; }
   .top { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 34px; }
 
@@ -605,6 +960,8 @@
      viewport. Lines and labels are measured from the DOM, so they follow. */
   @media (max-width: 760px) {
     .map { width: auto; padding: 18px 10px 30px; }
+    .zoomctl { right: 10px; bottom: 10px; }
+    .zoomctl button { height: 36px; min-width: 38px; }
     .scene { align-items: stretch; gap: 32px; }
     .top { flex-direction: column; align-items: stretch; gap: 24px; }
     .tree { padding: 16px 12px 22px; gap: 38px; width: auto !important; }
