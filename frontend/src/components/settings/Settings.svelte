@@ -150,6 +150,10 @@
       siteSettings(site.id, true);
     } else if (kind === 'newsite') {
       addSite();
+    } else if (kind === 'integrations') {
+      tab = 'integrations';
+      await tick();
+      document.getElementById('ai-settings')?.scrollIntoView({ block: 'start' });
     }
   }
 
@@ -670,7 +674,7 @@
         {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}
         <button class="btn" type="button" onclick={saveSecrets}>{t('settings.save_integrations')}</button>
       </div>
-      <AssistantForm bind:stored {onsaved} />
+      <div id="ai-settings"><AssistantForm bind:stored {onsaved} /></div>
 
     {:else if tab === 'alerts'}
       <AlertsForm bind:draft bind:stored onchange={changed} />

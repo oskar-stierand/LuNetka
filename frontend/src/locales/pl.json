@@ -738,7 +738,15 @@
     "save": "Zapisz ustawienia AI",
     "tool_get_review": "czytam przegląd sieci…",
     "tool_get_search_results": "odczyt wyników wyszukiwania urządzeń…",
-    "tool_propose_changes": "przygotowanie proponowanej zmiany…"
+    "tool_propose_changes": "przygotowanie proponowanej zmiany…",
+    "setup_off": "Asystent AI nie jest jeszcze włączony.",
+    "setup_intro": "Odpowiada na pytania o twoją sieć i potrafi przygotować zmiany konfiguracji. Potrzebuje własnego klucza API Claude:",
+    "setup_step_key": "W Claude Console (platform.claude.com) utwórz klucz API i doładuj kredyt.",
+    "setup_step_enable": "W Ustawienia → Integracje → Asystent AI wklej klucz, włącz asystenta i zapisz.",
+    "setup_note": "Kredyt API płaci się osobno: subskrypcja Claude (Pro, Max) go nie obejmuje. Asystenta może skonfigurować tylko administrator.",
+    "setup_open": "Otwórz ustawienia AI",
+    "setup_login": "Asystent AI jest włączony, ale tylko dla administratora. Zaloguj się.",
+    "setup_login_btn": "Zaloguj się"
   },
   "metrics": {
     "title": "Metryki Prometheus",

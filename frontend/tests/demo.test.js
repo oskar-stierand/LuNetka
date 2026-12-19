@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEMO_KEY, demoFeatures, demoPath, leaveRoute, readDemo, writeDemo } from '../src/lib/demo.js';
+import { DEMO_KEY, aiPanel, demoFeatures, demoPath, leaveRoute, readDemo, writeDemo } from '../src/lib/demo.js';
 
 function memory() {
   const m = new Map();
@@ -64,4 +64,15 @@ test('demoFeatures: nothing that changes or measures in a demo', () => {
   assert.deepEqual(demoFeatures({ server: true, auth: { logged_in: false, assistant: true, demo: true } }),
     { on: true, admin: false, review: true, log: true, ai: true, speedtest: false, settings: false, leave: false });
   assert.equal(demoFeatures({ server: true, auth: { assistant: false } }).ai, false);
+});
+
+test('aiPanel: the AI button shows a setup notice when the assistant is off', () => {
+  const off = { assistant: false, logged_in: true };
+  assert.equal(aiPanel(demoFeatures({ auth: { assistant: true, logged_in: true } }), {}), 'chat');
+  assert.equal(aiPanel(demoFeatures({ auth: off }), off), 'setup');
+  assert.equal(aiPanel(demoFeatures({ auth: { assistant: false } }), { assistant: false }), 'setup');
+  assert.equal(aiPanel(demoFeatures({ auth: { assistant: true } }), { assistant: true }), 'login');
+  // a demo without the assistant has no Settings to point to: hidden
+  assert.equal(aiPanel(demoFeatures({ local: true, auth: off }), off), null);
+  assert.equal(aiPanel(demoFeatures({ server: true, auth: { assistant: true } }), {}), 'chat');
 });
