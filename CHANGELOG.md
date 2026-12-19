@@ -88,7 +88,36 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 15:37: Merge main (network change log) into the device search branch (this commit)
+## 2026-12-19 15:39: Version 0.9.7 (this commit, tag `v0.9.7`)
+
+**What changed**
+- Version 0.9.7 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.7`.
+
+**What 0.9.7 contains since 0.9.6**
+- Device search from client lists (SNMP switch / router tables, UniFi
+  Controller, Home Assistant), grouped under the suggested parent with
+  confirm / correct per device (`7af0764`, PR #1 merged as `5fb9448`).
+- Network change log with a notification bell (`743a133`).
+- The AI button and panel show even when the assistant is off, with a setup
+  guide (`ba6e87b`); AI config change proposals the user saves (`6e1d140`);
+  the AI chat peeks out from the left edge (`a44831f`).
+- Zoomable and pannable map (`c416abe`).
+- `iw` in the Docker image for the Wi-Fi rate of a host on Wi-Fi (`a372f22`).
+- Tidier repository and roadmap notes (`97f55fa`, `a235ee7`).
+
+**Why**
+- The user asked to merge PR #1 into main and bump the version. A patch
+  bump keeps the 0.9.x line, as for 0.9.3–0.9.6. The config stays
+  compatible: the new UniFi fields are optional secrets.
+
+**Verified**
+- On the release tree: pytest 494 passed, `npm test` 177 passed,
+  `check:i18n` (12 locales), build OK. PR #1 CI (backend, frontend,
+  docker) passed.
+
+## 2026-12-19 15:37: Merge main (network change log) into the device search branch (`a956b5e`)
 
 **What changed**
 - Merged `main` (the network change log with the bell, `743a133`) into the
