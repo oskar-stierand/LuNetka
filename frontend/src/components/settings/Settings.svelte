@@ -126,6 +126,7 @@
 
   // opened from the map (see App.svelte `intent`): go straight to the right place
   let findSite = $state(null);
+  let findStart = $state(null); // the search's first tab ('clients' from the change log)
 
   async function openRequested() {
     if (!intent) return;
@@ -152,6 +153,9 @@
       document.querySelector('.box.form input')?.focus();
     } else if (kind === 'find' && site) {
       findIn(site.id);
+    } else if (kind === 'clients') { // a new device in the change log: the client lists
+      findStart = 'clients';
+      findIn(null);
     } else if (kind === 'site' && site) {
       siteSettings(site.id, true);
     } else if (kind === 'newsite') {
@@ -529,7 +533,7 @@
         <button class="btn secondary small" type="button" onclick={() => findIn(null)} disabled={!!editing}>
           {finding && !findSite ? t('discover.hide') : `🔍 ${t('discover.find_short')}`}</button>
       </div>
-      {#if finding && !findSite}<div data-find=""><Discover bind:draft site={null} onchange={changed} /></div>{/if}
+      {#if finding && !findSite}<div data-find=""><Discover bind:draft site={null} start={findStart} onchange={changed} /></div>{/if}
 
       <div class="cards">
         {#each draft.sites as s, i (s.id)}

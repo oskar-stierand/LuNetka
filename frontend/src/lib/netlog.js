@@ -17,12 +17,14 @@ export const GROUPS = {
     'node_renamed', 'node_moved', 'node_type_changed', 'link_changed', 'socket_changed', 'monitor_changed'],
   ports: ['ports_opened', 'ports_closed'],
   summary: ['weekly_summary'],
+  clients: ['client_new', 'clients_new_many'],
 };
 const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, kinds]) => kinds.map((k) => [k, g])));
 export const groupOf = (kind) => GROUP_OF[kind] || 'config';
 
 const ICON = { down: '●', up: '●', reboot: '↻', ports_opened: '⊕', ports_closed: '⊖', node_added: '+',
-  node_removed: '−', site_added: '+', site_removed: '−', weekly_summary: '▤' };
+  node_removed: '−', site_added: '+', site_removed: '−', weekly_summary: '▤', client_new: '◎',
+  clients_new_many: '◎' };
 export const iconOf = (kind) => ICON[kind] || '✎';
 
 // ---------------------------------------------------------------- read / unread
@@ -197,6 +199,12 @@ export function entryText(e, { t = (k) => k, locale = 'en', nameOf = (id) => id 
         : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(p.availability);
       p.outages = p.outages ?? 0;
       if (p.period === 'manual') k = 'weekly_summary_manual';
+      break;
+    case 'client_new':
+      // no name of its own: the vendor, else the hardware address
+      p.name = e.params?.name || p.vendor || p.mac || p.ip;
+      p.parent = p.parent_name || (p.parent ? nameOf(p.parent) : '');
+      if (!p.parent) k = 'client_new_root';
       break;
     case 'ports_opened':
     case 'ports_closed':

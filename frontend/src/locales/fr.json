@@ -985,6 +985,7 @@
     "flaps": "{name} : {count}× hors service",
     "flaps_total": "{duration} hors service au total",
     "open_device": "Ouvrir {name}",
+    "open_clients": "Ouvrir la recherche d’appareils",
     "load_more": "Afficher plus ancien",
     "empty": "Aucun changement pour l’instant. Les pannes et retours d’appareils, les modifications de configuration et les changements issus des scans de ports apparaîtront ici.",
     "empty_filtered": "Aucun changement ne correspond aux filtres.",
@@ -993,7 +994,8 @@
       "state": "Marche / arrêt",
       "config": "Configuration",
       "ports": "Ports",
-      "summary": "Résumés"
+      "summary": "Résumés",
+      "clients": "Nouveaux appareils"
     },
     "source": {
       "settings": "Réglages",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name} : nouveaux ports ouverts {ports}",
       "ports_closed": "{name} : ports fermés {ports}",
       "weekly_summary": "Résumé de la semaine prêt : disponibilité {availability} %, pannes : {outages}",
-      "weekly_summary_manual": "Résumé des 7 derniers jours prêt : disponibilité {availability} %, pannes : {outages}"
+      "weekly_summary_manual": "Résumé des 7 derniers jours prêt : disponibilité {availability} %, pannes : {outages}",
+      "client_new": "Nouvel appareil sur le réseau : {name} ({ip}), derrière {parent}",
+      "client_new_root": "Nouvel appareil sur le réseau : {name} ({ip})",
+      "clients_new_many": "Nouveaux appareils sur le réseau : {count}"
     },
     "repeats": "se répète : {count}× en 7 jours",
     "repeats_hint": "Pannes répétées de cet appareil (trouvées par les règles). Ouvrez-le pour les détails."

@@ -274,7 +274,7 @@
   // proposal/<id> load an AI change proposal as unsaved changes (the AI panel's "Open in Settings")
   // integrations the Integrations tab at the AI assistant (the AI panel's setup notice)
   const intent = $derived.by(() => {
-    const m = route.match(/^#\/settings\/(device|add|find|site|newsite|proposal|integrations)(?:\/(.+))?$/);
+    const m = route.match(/^#\/settings\/(device|add|find|clients|site|newsite|proposal|integrations)(?:\/(.+))?$/);
     return m ? { kind: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : null;
   });
   const settingsLink = (kind, id) => `#/settings/${kind}${id ? `/${encodeURIComponent(id)}` : ''}`;
@@ -495,6 +495,7 @@
     seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
     onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog}
     repeats={logRepeats} onsummary={(id) => { markLogRead(); openSummary(id); }}
+    onclients={can.settings ? () => { markLogRead(); go(settingsLink('clients')); } : null}
     onclose={() => { markLogRead(); go('#/'); }} />
 {:else}
   {#if can.on}
@@ -544,6 +545,7 @@
       unread={logUnread} seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
       onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog} onclose={closeLog}
       repeats={logRepeats} onsummary={(id) => { closeLog(); openSummary(id); }}
+      onclients={can.settings ? () => { closeLog(); go(settingsLink('clients')); } : null}
       onpage={() => { markLogRead(); logOpen = false; logSeenBefore = logSeen; go('#/log'); }} />
   {/if}
   {#if can.review}

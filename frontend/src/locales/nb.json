@@ -985,6 +985,7 @@
     "flaps": "{name}: nede {count}×",
     "flaps_total": "nede {duration} totalt",
     "open_device": "Åpne {name}",
+    "open_clients": "Åpne enhetssøket",
     "load_more": "Vis eldre",
     "empty": "Ingen endringer ennå. Her vises enheter som går ned og kommer tilbake, endringer i konfigurasjonen og endringer fra portskanninger.",
     "empty_filtered": "Ingen endringer passer filtrene.",
@@ -993,7 +994,8 @@
       "state": "På / av",
       "config": "Konfigurasjon",
       "ports": "Porter",
-      "summary": "Sammendrag"
+      "summary": "Sammendrag",
+      "clients": "Nye enheter"
     },
     "source": {
       "settings": "Innstillinger",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: nye åpne porter {ports}",
       "ports_closed": "{name}: lukkede porter {ports}",
       "weekly_summary": "Ukesammendrag klart: tilgjengelighet {availability} %, utfall: {outages}",
-      "weekly_summary_manual": "Sammendrag av de siste 7 dagene klart: tilgjengelighet {availability} %, utfall: {outages}"
+      "weekly_summary_manual": "Sammendrag av de siste 7 dagene klart: tilgjengelighet {availability} %, utfall: {outages}",
+      "client_new": "Ny enhet i nettverket: {name} ({ip}), bak {parent}",
+      "client_new_root": "Ny enhet i nettverket: {name} ({ip})",
+      "clients_new_many": "Nye enheter i nettverket: {count}"
     },
     "repeats": "gjentar seg: {count}× på 7 dager",
     "repeats_hint": "Gjentatte utfall for denne enheten (funnet av reglene). Åpne den for detaljer."

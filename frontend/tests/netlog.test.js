@@ -150,3 +150,16 @@ test('entry text: keys and translated codes inside', () => {
   // no name in the entry: the device's current name
   assert.equal(entryText({ id: 1, kind: 'down', node: 'sw', params: {} }, { nameOf }).params.name, 'Switch');
 });
+
+test('a new device from the client lists: name, vendor or MAC, with or without a parent', () => {
+  const nameOf = (id) => ({ router: 'Archer' })[id] || id;
+  const txt = (params) => entryText({ id: 1, kind: 'client_new', params }, { nameOf });
+  assert.deepEqual(txt({ name: 'Pixel-7', ip: '192.168.1.77', parent: 'router' }),
+    { key: 'log.kind.client_new', params: { name: 'Pixel-7', ip: '192.168.1.77', parent: 'Archer' } });
+  assert.equal(txt({ ip: '192.168.1.77', vendor: 'Espressif', mac: 'aa:00:00:00:00:01' }).params.name, 'Espressif');
+  const bare = txt({ ip: '192.168.1.77', mac: 'aa:00:00:00:00:01' });
+  assert.equal(bare.key, 'log.kind.client_new_root');
+  assert.equal(bare.params.name, 'aa:00:00:00:00:01');
+  assert.equal(groupOf('client_new'), 'clients');
+  assert.equal(groupOf('clients_new_many'), 'clients');
+});

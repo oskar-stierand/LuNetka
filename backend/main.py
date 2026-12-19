@@ -138,6 +138,8 @@ class Runtime:
         self.macs = macs.MacCache()           # MACs seen in this machine's ARP cache (memory only)
         self.read_arp = discovery.read_arp_cache
         self.clients = clients.ClientLists()  # client lists for the device search (memory only)
+        self._known_clients: tuple[set[str], set[str]] | None = None  # (MACs, sources), see note_clients
+        self._clients_touched = 0.0
         self.tz = None                        # the server's local time zone (TZ)
         self._outages: tuple[float, dict] | None = None   # (when, the 7-day report), cached briefly
         self._wake: asyncio.Event | None = None
@@ -221,7 +223,41 @@ class Runtime:
         """Read every configured client list now → (sightings, source statuses)."""
         cfg, s = self.loaded.config, self.store.load_secrets()
         await self.clients.refresh(cfg, s)
+        self.note_clients()
         return self.clients.sightings(), self.clients.status(cfg, s)
+
+    def client_devices(self) -> list[dict]:
+        """Every device the client lists know, with a suggested parent and `in_config`."""
+        nodes = self.node_dicts()
+        devices = parents.suggest([], nodes, self.clients.sightings())
+        ips = {n.get("address") for n in nodes if n.get("address")}
+        macs_ = {n.get("mac") for n in nodes if n.get("mac")}
+        for d in devices:
+            d["in_config"] = d["ip"] in ips or bool(d.get("mac") and d["mac"] in macs_)
+        return devices
+
+    def note_clients(self) -> None:
+        """After a client list read: log devices never seen before (netlog.client_entries)."""
+        try:
+            if self._known_clients is None:
+                self._known_clients = self.history.known_clients()
+            known, baselined = self._known_clients
+            ok = {src for src, e in self.clients.cache.items()
+                  if e.get("reason") in ("clients_ok", "clients_partial")}
+            if not ok:
+                return
+            entries, seen = netlog.client_entries(self.loaded.config, self.client_devices(), known, baselined, ok)
+            self.history.log(entries)
+            # every MAC's "last seen" once a day (History forgets MACs away for months), new ones at once
+            now = time.time()
+            daily = now - self._clients_touched >= 86400
+            if daily:
+                self._clients_touched = now
+            self.history.remember_clients(seen if daily else seen - known, ok - baselined, now)
+            known |= seen
+            baselined |= ok
+        except Exception:
+            log.exception("noting new clients failed")
 
     async def run_clients(self) -> None:
         """Keep the client lists fresh in the background, so Settings can show
@@ -231,6 +267,7 @@ class Runtime:
                 cfg = self.loaded.config
                 if cfg is not None:
                     await self.clients.refresh(cfg, self.store.load_secrets())
+                    self.note_clients()
             except Exception:
                 log.exception("client list refresh failed")
             await asyncio.sleep(clients.REFRESH_SECONDS)
@@ -806,12 +843,9 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         cfg, s = runtime.loaded.config, store.load_secrets()
         if refresh:
             await runtime.clients.refresh(cfg, s)
-        nodes = runtime.node_dicts()
-        devices = parents.suggest([], nodes, runtime.clients.sightings())
-        ips = {n.get("address") for n in nodes if n.get("address")}
-        macs_ = {n.get("mac") for n in nodes if n.get("mac")}
+            runtime.note_clients()
+        devices = runtime.client_devices()
         for d in devices:
-            d["in_config"] = d["ip"] in ips or bool(d.get("mac") and d["mac"] in macs_)
             # no search ran here: "did not answer the search" would be wrong
             d["seen_only"], d["answers_ping"] = False, None
         return {"sources": runtime.clients.status(cfg, s), "devices": devices,

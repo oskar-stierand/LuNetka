@@ -985,6 +985,7 @@
     "flaps": "{name}：离线 {count} 次",
     "flaps_total": "共离线 {duration}",
     "open_device": "打开 {name}",
+    "open_clients": "打开设备搜索",
     "load_more": "显示更早",
     "empty": "暂无变更。设备离线与恢复、配置修改以及端口扫描发现的变化会显示在这里。",
     "empty_filtered": "没有符合筛选条件的变更。",
@@ -993,7 +994,8 @@
       "state": "上线 / 离线",
       "config": "配置",
       "ports": "端口",
-      "summary": "摘要"
+      "summary": "摘要",
+      "clients": "新设备"
     },
     "source": {
       "settings": "设置",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}：新开放的端口 {ports}",
       "ports_closed": "{name}：已关闭的端口 {ports}",
       "weekly_summary": "每周摘要已生成：可用率 {availability} %，中断 {outages} 次",
-      "weekly_summary_manual": "过去 7 天的摘要已生成：可用率 {availability} %，中断 {outages} 次"
+      "weekly_summary_manual": "过去 7 天的摘要已生成：可用率 {availability} %，中断 {outages} 次",
+      "client_new": "网络中出现新设备：{name}（{ip}），位于 {parent} 之后",
+      "client_new_root": "网络中出现新设备：{name}（{ip}）",
+      "clients_new_many": "网络中的新设备：{count} 台"
     },
     "repeats": "反复：7 天内 {count} 次",
     "repeats_hint": "此设备反复中断（由规则发现）。打开查看详情。"

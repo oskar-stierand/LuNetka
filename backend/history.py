@@ -48,6 +48,7 @@ RAW_DAYS = 7
 HOURLY_DAYS = 90
 PRUNE_EVERY = 3600
 CHANGES_MAX = 10_000
+CLIENTS_FORGET_DAYS = 180  # a MAC the client lists have not shown for this long is forgotten
 STATES = {"online": 1, "down": 0, "unknown": 2}  # what is recorded; "static" is skipped
 STATE_NAMES = {v: k for k, v in STATES.items()}
 
@@ -75,6 +76,9 @@ CREATE TABLE IF NOT EXISTS changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL NOT NULL, kind TEXT NOT NULL,
     node TEXT, site TEXT, source TEXT, params TEXT NOT NULL DEFAULT '{}');
 CREATE INDEX IF NOT EXISTS changes_ts ON changes (ts);
+CREATE TABLE IF NOT EXISTS known_clients (
+    mac TEXT PRIMARY KEY, first REAL NOT NULL, last REAL NOT NULL) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS client_sources (source TEXT PRIMARY KEY, since REAL NOT NULL) WITHOUT ROWID;
 """
 EVENT_KINDS = ("reboot",)
 
@@ -163,6 +167,45 @@ class History:
                                  "VALUES (?, ?, ?, ?, ?, ?)", rows)
         except Exception:
             log.exception("writing the change log to %s failed", self.path)
+
+    # ------------------------------------------------------------ client lists
+    def known_clients(self) -> tuple[set[str], set[str]]:
+        """(MACs the client lists have shown before, sources that had their first
+        successful read) for the change log's `client_new` (backend/netlog.py)."""
+        try:
+            conn = self._connect()
+            try:
+                conn.executescript(SCHEMA)
+                macs = {r[0] for r in conn.execute("SELECT mac FROM known_clients")}
+                sources = {r[0] for r in conn.execute("SELECT source FROM client_sources")}
+            finally:
+                conn.close()
+            return macs, sources
+        except Exception:
+            log.exception("reading the known clients from %s failed", self.path)
+            return set(), set()
+
+    def remember_clients(self, macs: set[str], sources: set[str], ts: float | None = None) -> None:
+        """Queue MACs seen now and sources read successfully; returns at once."""
+        if not macs and not sources:
+            return
+        ts = time.time() if ts is None else ts
+        with self._lock:
+            if self._executor is None:
+                self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="history")
+            self._pending = self._executor.submit(self._clients_safe, sorted(macs), sorted(sources), ts)
+
+    def _clients_safe(self, macs: list[str], sources: list[str], ts: float) -> None:
+        try:
+            conn = self._writer()
+            with conn:
+                conn.executemany("INSERT INTO known_clients (mac, first, last) VALUES (?, ?, ?) "
+                                 "ON CONFLICT (mac) DO UPDATE SET last = excluded.last",
+                                 [(m, ts, ts) for m in macs])
+                conn.executemany("INSERT OR IGNORE INTO client_sources (source, since) VALUES (?, ?)",
+                                 [(x, ts) for x in sources])
+        except Exception:
+            log.exception("writing the known clients to %s failed", self.path)
 
     def changes(self, after: int | None = None, before: int | None = None, limit: int = 200) -> dict:
         """Change-log entries, newest first: {"entries": [...], "more": older ones exist}.
@@ -311,6 +354,8 @@ class History:
             conn.execute("DELETE FROM events WHERE ts < ?", (int(now - self.hourly_days * 86400),))
             conn.execute("DELETE FROM changes WHERE ts < ?", (now - self.hourly_days * 86400,))
             conn.execute("DELETE FROM changes WHERE id <= (SELECT max(id) FROM changes) - ?", (CHANGES_MAX,))
+            # a device away for longer is news again when it comes back
+            conn.execute("DELETE FROM known_clients WHERE last < ?", (now - CLIENTS_FORGET_DAYS * 86400,))
             conn.execute("DELETE FROM nodes WHERE id NOT IN (SELECT node FROM hourly) "
                          "AND id NOT IN (SELECT node FROM samples) AND id NOT IN (SELECT node FROM events)")
         self._node_ids.clear()

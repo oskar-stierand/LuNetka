@@ -985,6 +985,7 @@
     "flaps": "{name}: {count}× caído",
     "flaps_total": "{duration} caído en total",
     "open_device": "Abrir {name}",
+    "open_clients": "Abrir la búsqueda de dispositivos",
     "load_more": "Mostrar anteriores",
     "empty": "Aún no hay cambios. Aquí aparecerán caídas y recuperaciones de dispositivos, cambios de configuración y cambios de los escaneos de puertos.",
     "empty_filtered": "Ningún cambio coincide con los filtros.",
@@ -993,7 +994,8 @@
       "state": "Encendido / apagado",
       "config": "Configuración",
       "ports": "Puertos",
-      "summary": "Resúmenes"
+      "summary": "Resúmenes",
+      "clients": "Dispositivos nuevos"
     },
     "source": {
       "settings": "Ajustes",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: puertos abiertos nuevos {ports}",
       "ports_closed": "{name}: puertos cerrados {ports}",
       "weekly_summary": "Resumen semanal listo: disponibilidad {availability} %, caídas: {outages}",
-      "weekly_summary_manual": "Resumen de los últimos 7 días listo: disponibilidad {availability} %, caídas: {outages}"
+      "weekly_summary_manual": "Resumen de los últimos 7 días listo: disponibilidad {availability} %, caídas: {outages}",
+      "client_new": "Nuevo dispositivo en la red: {name} ({ip}), detrás de {parent}",
+      "client_new_root": "Nuevo dispositivo en la red: {name} ({ip})",
+      "clients_new_many": "Dispositivos nuevos en la red: {count}"
     },
     "repeats": "se repite: {count}× en 7 días",
     "repeats_hint": "Caídas repetidas de este dispositivo (halladas por las reglas). Ábralo para ver detalles."

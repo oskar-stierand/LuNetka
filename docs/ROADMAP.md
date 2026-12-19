@@ -396,9 +396,12 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       kompatibilní (AGPLv3 § 13 výslovně dovoluje spojení s GPLv3), takže
       blok padá; zbývá ověřit na skutečném routeru. Mezitím: integrace
       TP-Link Router v Home Assistantu dá klienty přes Home Assistant.
-- [ ] Později: ohlásit nová zařízení ze seznamů klientů na zvonečku (viz
-      „Log změn v síti“ níže; data jsou v `GET /api/admin/discover/clients`,
-      pole `new`).
+- [x] Nová zařízení ze seznamů klientů na zvonečku (19. 12. 2026): MAC
+      adresa, kterou LuNetka ještě neviděla a není na mapě, je záznam
+      „Nové zařízení v síti“ (s navrženým rodičem); první načtení zdroje je
+      základ bez záznamů, víc než 10 najednou je jeden souhrnný záznam, MAC
+      neviděná půl roku se zapomene. Klik otevře hledání zařízení na záložce
+      „Ze seznamů klientů“. Zatím jen ve zvonečku, ne v kanálech upozornění.
 - [ ] Později: SNMP v3 a GETBULK pro velké tabulky switchů.
 
 ## Fáze 9: Zveřejnění

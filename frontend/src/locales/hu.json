@@ -985,6 +985,7 @@
     "flaps": "{name}: {count}× kiesés",
     "flaps_total": "összesen {duration} kiesés",
     "open_device": "{name} megnyitása",
+    "open_clients": "Eszközkeresés megnyitása",
     "load_more": "Régebbiek",
     "empty": "Még nincs változás. Itt jelennek meg az eszközök kiesései és visszatérései, a konfiguráció módosításai és a portkeresés által talált változások.",
     "empty_filtered": "Egy változás sem felel meg a szűrőknek.",
@@ -993,7 +994,8 @@
       "state": "Be / ki",
       "config": "Konfiguráció",
       "ports": "Portok",
-      "summary": "Összefoglalók"
+      "summary": "Összefoglalók",
+      "clients": "Új eszközök"
     },
     "source": {
       "settings": "Beállítások",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: újonnan nyitott portok {ports}",
       "ports_closed": "{name}: lezárt portok {ports}",
       "weekly_summary": "Elkészült a heti összefoglaló: rendelkezésre állás {availability} %, kiesések: {outages}",
-      "weekly_summary_manual": "Elkészült az elmúlt 7 nap összefoglalója: rendelkezésre állás {availability} %, kiesések: {outages}"
+      "weekly_summary_manual": "Elkészült az elmúlt 7 nap összefoglalója: rendelkezésre állás {availability} %, kiesések: {outages}",
+      "client_new": "Új eszköz a hálózaton: {name} ({ip}), {parent} mögött",
+      "client_new_root": "Új eszköz a hálózaton: {name} ({ip})",
+      "clients_new_many": "Új eszközök a hálózaton: {count}"
     },
     "repeats": "ismétlődik: {count}× 7 nap alatt",
     "repeats_hint": "Ennek az eszköznek ismétlődő kiesései vannak (a szabályok találták). Nyissa meg a részletekért."

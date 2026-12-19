@@ -146,6 +146,8 @@ DEMO_EDITS = [
                      **{"from": "cable", "to": "wifi"})),
     (1, (21, 3), _E("ports_opened", "nas", "home", name="NAS", ports=[8443, 32400])),
     (1, (21, 3), _E("ports_closed", "nas", "home", name="NAS", ports=[21])),
+    (1, (22, 40), _E("client_new", None, "home", name="Galaxy-Tab-S9", ip="192.168.1.143", mac="6a:3f:0c:21:9e:44",
+                     private=True, parent="ap", parent_name="Access point", sources=["unifi"])),
     (0, (8, 5), _E("node_renamed", "tv", "home", "rename", name="Living room TV",
                    **{"from": "TV", "to": "Living room TV"})),
     (0, (8, 30), _E("socket_changed", "gaming-pc", "home", "settings", name="Gaming PC", parent_name="Switch",

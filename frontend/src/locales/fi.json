@@ -985,6 +985,7 @@
     "flaps": "{name}: katko {count}×",
     "flaps_total": "katkoja yhteensä {duration}",
     "open_device": "Avaa {name}",
+    "open_clients": "Avaa laitehaku",
     "load_more": "Näytä vanhemmat",
     "empty": "Ei vielä muutoksia. Tähän tulevat laitteiden katkot ja palautumiset, asetusten muutokset ja porttiskannausten havaitsemat muutokset.",
     "empty_filtered": "Mikään muutos ei vastaa suodattimia.",
@@ -993,7 +994,8 @@
       "state": "Päällä / pois",
       "config": "Asetukset",
       "ports": "Portit",
-      "summary": "Koosteet"
+      "summary": "Koosteet",
+      "clients": "Uudet laitteet"
     },
     "source": {
       "settings": "Asetukset",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: uudet avoimet portit {ports}",
       "ports_closed": "{name}: suljetut portit {ports}",
       "weekly_summary": "Viikkokooste valmis: saatavuus {availability} %, katkot: {outages}",
-      "weekly_summary_manual": "Viimeisten 7 päivän kooste valmis: saatavuus {availability} %, katkot: {outages}"
+      "weekly_summary_manual": "Viimeisten 7 päivän kooste valmis: saatavuus {availability} %, katkot: {outages}",
+      "client_new": "Uusi laite verkossa: {name} ({ip}), laitteen {parent} takana",
+      "client_new_root": "Uusi laite verkossa: {name} ({ip})",
+      "clients_new_many": "Uusia laitteita verkossa: {count}"
     },
     "repeats": "toistuu: {count}× 7 päivässä",
     "repeats_hint": "Tämän laitteen toistuvat katkot (säännöt löysivät). Avaa se nähdäksesi tiedot."

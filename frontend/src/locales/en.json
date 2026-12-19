@@ -985,6 +985,7 @@
     "flaps": "{name} went down {count}×",
     "flaps_total": "down {duration} in total",
     "open_device": "Open {name}",
+    "open_clients": "Open the device search",
     "load_more": "Show older",
     "empty": "No changes yet. Devices going down and coming back, configuration edits and port scan changes will appear here.",
     "empty_filtered": "No changes match the filters.",
@@ -993,7 +994,8 @@
       "state": "On / off",
       "config": "Configuration",
       "ports": "Ports",
-      "summary": "Summaries"
+      "summary": "Summaries",
+      "clients": "New devices"
     },
     "source": {
       "settings": "Settings",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: newly open ports {ports}",
       "ports_closed": "{name}: ports closed {ports}",
       "weekly_summary": "Weekly summary ready: availability {availability} %, outages: {outages}",
-      "weekly_summary_manual": "Summary of the last 7 days ready: availability {availability} %, outages: {outages}"
+      "weekly_summary_manual": "Summary of the last 7 days ready: availability {availability} %, outages: {outages}",
+      "client_new": "New device on the network: {name} ({ip}), behind {parent}",
+      "client_new_root": "New device on the network: {name} ({ip})",
+      "clients_new_many": "New devices on the network: {count}"
     },
     "repeats": "repeats {count}× in 7 days",
     "repeats_hint": "Repeated outages of this device (found by the rules). Open it for details."

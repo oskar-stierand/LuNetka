@@ -309,3 +309,40 @@ def test_discover_clients_endpoint(tmp_path):
         assert by_ip["192.168.1.60"]["in_config"] is False
         assert by_ip["192.168.1.60"]["suggestion"]["reason"] == "router_client"
         assert out["new"] == sum(not d["in_config"] for d in out["devices"]) >= 1
+
+
+def test_new_clients_reach_the_change_log(tmp_path):
+    """The first read of a source is its baseline; a MAC seen later for the first time
+    is logged once (`client_new`), with the suggested parent; a device on the map is not."""
+    from .test_admin_api import H, make, setup_admin
+    config = cfg().model_dump(mode="json", exclude_none=True)
+    arp = load_walk("router_arp.walk")
+    with make(tmp_path, config) as cl:
+        setup_admin(cl)
+        rt = cl.app.state.runtime
+        tables = {"192.168.1.2": load_walk("switch.walk"), "192.168.1.1": dict(arp)}
+        rt.clients.walker = walker_for(tables)
+        cl.get("/api/admin/discover/clients?refresh=true")
+        rt.history.flush()
+        assert rt.history.changes()["entries"] == []  # the baseline
+
+        tables["192.168.1.1"]["1.3.6.1.2.1.4.22.1.2.2.192.168.1.77"] = bytes.fromhex("0c8bfd0000aa")
+        cl.get("/api/admin/discover/clients?refresh=true")
+        cl.get("/api/admin/discover/clients?refresh=true")  # seen again: nothing new
+        rt.history.flush()
+        out = rt.history.changes()["entries"]
+        assert [e["kind"] for e in out] == ["client_new"]
+        p = out[0]["params"]
+        assert p["ip"] == "192.168.1.77" and p["mac"] == "0c:8b:fd:00:00:aa"
+        assert p["parent"] == "router" and p["parent_name"] == "Archer" and out[0]["site"] == "home"
+        assert p["sources"] == ["snmp"] and out[0]["node"] is None
+
+    # after a restart the known MACs come from history.sqlite: still nothing new
+    import asyncio
+    with make(tmp_path, config) as cl:
+        rt = cl.app.state.runtime
+        rt.clients.walker = walker_for(tables)
+        rt.note_clients()  # nothing read yet: no source succeeded, nothing happens
+        asyncio.run(rt.read_clients())
+        rt.history.flush()
+        assert [e["kind"] for e in rt.history.changes()["entries"]] == ["client_new"]

@@ -985,6 +985,7 @@
     "flaps": "{name}: {count}× výpadek",
     "flaps_total": "celkem {duration}",
     "open_device": "Otevřít {name}",
+    "open_clients": "Otevřít hledání zařízení",
     "load_more": "Zobrazit starší",
     "empty": "Zatím žádné změny. Objeví se tu výpadky a návraty zařízení, úpravy konfigurace a změny zjištěné prohledáním portů.",
     "empty_filtered": "Filtrům neodpovídá žádná změna.",
@@ -993,7 +994,8 @@
       "state": "Zapnutí / vypnutí",
       "config": "Konfigurace",
       "ports": "Porty",
-      "summary": "Shrnutí"
+      "summary": "Shrnutí",
+      "clients": "Nová zařízení"
     },
     "source": {
       "settings": "Nastavení",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: nově otevřené porty {ports}",
       "ports_closed": "{name}: zavřené porty {ports}",
       "weekly_summary": "Týdenní shrnutí je hotové: dostupnost {availability} %, výpadky: {outages}",
-      "weekly_summary_manual": "Shrnutí posledních 7 dní je hotové: dostupnost {availability} %, výpadky: {outages}"
+      "weekly_summary_manual": "Shrnutí posledních 7 dní je hotové: dostupnost {availability} %, výpadky: {outages}",
+      "client_new": "Nové zařízení v síti: {name} ({ip}), za {parent}",
+      "client_new_root": "Nové zařízení v síti: {name} ({ip})",
+      "clients_new_many": "Nová zařízení v síti: {count}"
     },
     "repeats": "opakuje se: {count}× za 7 dní",
     "repeats_hint": "Opakované výpadky tohoto zařízení (našla je pravidla). Otevřete ho pro podrobnosti."

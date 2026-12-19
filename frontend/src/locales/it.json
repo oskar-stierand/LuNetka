@@ -985,6 +985,7 @@
     "flaps": "{name}: {count}× fuori servizio",
     "flaps_total": "{duration} fuori servizio in totale",
     "open_device": "Apri {name}",
+    "open_clients": "Apri la ricerca dei dispositivi",
     "load_more": "Mostra precedenti",
     "empty": "Ancora nessuna modifica. Qui compariranno guasti e ripristini dei dispositivi, modifiche alla configurazione e cambiamenti rilevati dalle scansioni delle porte.",
     "empty_filtered": "Nessuna modifica corrisponde ai filtri.",
@@ -993,7 +994,8 @@
       "state": "Acceso / spento",
       "config": "Configurazione",
       "ports": "Porte",
-      "summary": "Riepiloghi"
+      "summary": "Riepiloghi",
+      "clients": "Nuovi dispositivi"
     },
     "source": {
       "settings": "Impostazioni",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: nuove porte aperte {ports}",
       "ports_closed": "{name}: porte chiuse {ports}",
       "weekly_summary": "Riepilogo settimanale pronto: disponibilità {availability} %, interruzioni: {outages}",
-      "weekly_summary_manual": "Riepilogo degli ultimi 7 giorni pronto: disponibilità {availability} %, interruzioni: {outages}"
+      "weekly_summary_manual": "Riepilogo degli ultimi 7 giorni pronto: disponibilità {availability} %, interruzioni: {outages}",
+      "client_new": "Nuovo dispositivo in rete: {name} ({ip}), dietro {parent}",
+      "client_new_root": "Nuovo dispositivo in rete: {name} ({ip})",
+      "clients_new_many": "Nuovi dispositivi in rete: {count}"
     },
     "repeats": "si ripete: {count}× in 7 giorni",
     "repeats_hint": "Interruzioni ripetute di questo dispositivo (trovate dalle regole). Aprilo per i dettagli."

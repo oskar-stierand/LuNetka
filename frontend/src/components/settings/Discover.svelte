@@ -13,13 +13,14 @@
 
   // site: location to search for (from the map) — picks its router as parent,
   // or the Tailscale list for a Tailscale location
-  let { draft = $bindable(), site = null, onchange } = $props();
+  // start: the first tab ('clients': opened from a new device in the change log)
+  let { draft = $bindable(), site = null, start = null, onchange } = $props();
 
   const tsSite = site && draft.nodes.some((n) => n.type === 'tailscale' && siteOf(draft.nodes, n.id) === site);
   // a location with nothing in it yet: the scan proposes its whole tree
   // (internet → router → devices) instead of adding devices under a parent
   const emptySite = site && !draft.nodes.some((n) => siteOf(draft.nodes, n.id) === site);
-  let source = $state(tsSite ? 'tailscale' : 'lan');
+  let source = $state(tsSite ? 'tailscale' : start === 'clients' ? 'clients' : 'lan');
   // things devices usually hang off; the current choice is always listed
   const HUB_TYPES = ['router', 'modem5g', 'switch', 'ap', 'hub'];
   const hubs = $derived(draft.nodes.filter((n) => HUB_TYPES.includes(n.type) || n.hub || n.id === parent));

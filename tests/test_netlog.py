@@ -319,3 +319,57 @@ def test_every_kind_and_source_is_translated():
         msgs = json.loads(path.read_text())["log"]
         assert not set(netlog.KINDS) - msgs["kind"].keys(), path.name
         assert not set(netlog.SOURCES) - msgs["source"].keys(), path.name
+
+
+# ------------------------------------------------------------------ clients
+def _dev(mac, ip="192.168.1.50", seen=("unifi",), in_config=False, parent="router", **extra):
+    return {"mac": mac, "ip": ip, "name": ip, "name_from": "ip", "vendor": None, "private_mac": False,
+            "seen_by": list(seen), "in_config": in_config,
+            "suggestion": {"parent": {"node": parent}} if parent else None, **extra}
+
+
+def test_client_entries_baseline_known_and_map():
+    cfg = parse_config(minimal())
+    devs = [_dev("aa:00:00:00:00:01"), _dev("aa:00:00:00:00:02", in_config=True),
+            _dev("aa:00:00:00:00:03", seen=("snmp",)), _dev(None)]
+    # the first read of unifi: its baseline, nothing logged, every MAC remembered
+    out, seen = netlog.client_entries(cfg, devs, set(), set(), {"unifi"})
+    assert out == [] and seen == {"aa:00:00:00:00:01", "aa:00:00:00:00:02"}
+    # later: a known MAC, a device on the map and one only a failed source lists
+    out, _ = netlog.client_entries(cfg, devs, {"aa:00:00:00:00:01"}, {"unifi"}, {"unifi"})
+    assert out == []
+    out, _ = netlog.client_entries(cfg, devs, set(), {"unifi", "snmp"}, {"unifi", "snmp"})
+    assert [e["params"]["mac"] for e in out] == ["aa:00:00:00:00:01", "aa:00:00:00:00:03"]
+
+
+def test_client_entry_params():
+    cfg = parse_config(minimal())
+    parent = cfg.nodes[1]
+    d = _dev("02:00:00:00:00:09", parent=parent.id, name="Pixel-7", name_from="hostname", vendor=None,
+             private_mac=True)
+    [e], _ = netlog.client_entries(cfg, [d], set(), {"unifi"}, {"unifi"})
+    assert e["kind"] == "client_new" and e["node"] is None and e["site"] == cfg.site_of(parent.id)
+    assert e["params"] == {"name": "Pixel-7", "ip": "192.168.1.50", "mac": "02:00:00:00:00:09", "private": True,
+                           "parent": parent.id, "parent_name": parent.name, "sources": ["unifi"]}
+    # no name of its own (only the IP) and a parent that is not on the map
+    [e], _ = netlog.client_entries(cfg, [_dev("aa:00:00:00:00:01", parent="gone")], set(), {"unifi"}, {"unifi"})
+    assert "name" not in e["params"] and "parent" not in e["params"] and e["site"] is None
+
+
+def test_many_new_clients_are_one_entry():
+    devs = [_dev(f"aa:00:00:00:00:{i:02x}") for i in range(netlog.CLIENTS_MAX + 1)]
+    out, seen = netlog.client_entries(None, devs, set(), {"unifi"}, {"unifi"})
+    assert [e["kind"] for e in out] == ["clients_new_many"] and out[0]["params"] == {"count": 11}
+    assert len(seen) == 11
+
+
+def test_history_remembers_and_forgets_clients(tmp_path):
+    h = History(tmp_path)
+    assert h.known_clients() == (set(), set())
+    h.remember_clients({"aa:00:00:00:00:01"}, {"unifi"}, ts=1_000_000)
+    h.remember_clients({"aa:00:00:00:00:02"}, set(), ts=1_000_000 + 200 * 86400)
+    h.flush()
+    assert h.known_clients() == ({"aa:00:00:00:00:01", "aa:00:00:00:00:02"}, {"unifi"})
+    h._executor.submit(h.prune, 1_000_000 + 200 * 86400).result()  # on the writer thread
+    assert h.known_clients() == ({"aa:00:00:00:00:02"}, {"unifi"})
+    h.close()

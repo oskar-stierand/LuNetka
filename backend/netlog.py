@@ -22,6 +22,13 @@ Where they come from (each has exactly one source, so nothing is logged twice):
   scan is the baseline and logs nothing).
 * **Summaries** (`weekly_summary`): a weekly summary was made (backend/weekly.py),
   with its id, availability and number of outages.
+* **Clients** (`client_new`, `clients_new_many`): a client list (backend/clients.py:
+  SNMP, UniFi, Home Assistant) shows a MAC address LuNetka has never seen and that is
+  not on the map. `client_entries` decides; the MACs already seen are kept in
+  history.sqlite (`History.known_clients`). The first successful read of a source is
+  its baseline and logs nothing, so turning on an integration is not news. More than
+  `CLIENTS_MAX` new devices at once (a new network, a reset) make one
+  `clients_new_many` entry instead.
 
 Names are copied into `params` when the entry is made, so an entry about a device
 that was renamed or removed later still reads right.
@@ -40,7 +47,10 @@ CONFIG_KINDS = ("config_created", "site_added", "site_removed", "site_renamed",
 PORT_KINDS = ("ports_opened", "ports_closed")
 # a new weekly summary (backend/weekly.py): source = "weekly" | "manual"
 SUMMARY_KINDS = ("weekly_summary",)
-KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS
+# a device the client lists know but LuNetka has never seen (not on the map)
+CLIENT_KINDS = ("client_new", "clients_new_many")
+KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS + CLIENT_KINDS
+CLIENTS_MAX = 10  # new devices in one read that still get an entry each
 
 
 def entry(kind: str, node: str | None = None, site: str | None = None, source: str | None = None,
@@ -146,3 +156,40 @@ def port_entries(cfg: Config, node_id: str, opened: list[int], closed: list[int]
     if closed:
         out.append(entry("ports_closed", node_id, site, name=n.name, ports=sorted(closed)))
     return out
+
+
+# ------------------------------------------------------------------ clients
+def client_entries(cfg: Config | None, devices: list[dict], known: set[str], baselined: set[str],
+                   ok_sources: set[str]) -> tuple[list[dict], set[str]]:
+    """Devices from the client lists (`parents.suggest` output with `in_config`) →
+    (log entries, MACs to remember).
+
+    known: MACs seen before; baselined: sources that had a successful read before;
+    ok_sources: sources whose read just succeeded. A device is new when it has a MAC
+    nobody saw before, is not on the map, and a source that already had its baseline
+    lists it. Every MAC of a successful source is remembered, also those on the map."""
+    nodes = cfg.node_map() if cfg else {}
+    remember: set[str] = set()
+    new: list[dict] = []
+    for d in devices:
+        mac = d.get("mac")
+        sources = set(d.get("seen_by") or ())
+        if not mac or not sources & ok_sources:
+            continue
+        remember.add(mac)
+        if mac in known or d.get("in_config") or not sources & baselined:
+            continue
+        new.append(d)
+    if len(new) > CLIENTS_MAX:
+        return [entry("clients_new_many", count=len(new))], remember
+    out = []
+    for d in new:
+        parent = ((d.get("suggestion") or {}).get("parent") or {}).get("node")
+        p = nodes.get(parent) if parent else None
+        named = d.get("name_from") not in (None, "ip")
+        out.append(entry("client_new", site=cfg.site_of(parent) if p and cfg else None,
+                         name=d.get("name") if named else None, ip=d.get("ip"), mac=d["mac"],
+                         vendor=d.get("vendor"), private=True if d.get("private_mac") else None,
+                         parent=parent if p else None, parent_name=p.name if p else None,
+                         sources=sorted(set(d.get("seen_by") or ()))))
+    return out, remember

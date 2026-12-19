@@ -985,6 +985,7 @@
     "flaps": "{name}: {count}× ausgefallen",
     "flaps_total": "insgesamt {duration} ausgefallen",
     "open_device": "{name} öffnen",
+    "open_clients": "Gerätesuche öffnen",
     "load_more": "Ältere anzeigen",
     "empty": "Noch keine Änderungen. Hier erscheinen Ausfälle und Wiederkehr von Geräten, Konfigurationsänderungen und Änderungen aus Portscans.",
     "empty_filtered": "Keine Änderung passt zu den Filtern.",
@@ -993,7 +994,8 @@
       "state": "Ein / aus",
       "config": "Konfiguration",
       "ports": "Ports",
-      "summary": "Berichte"
+      "summary": "Berichte",
+      "clients": "Neue Geräte"
     },
     "source": {
       "settings": "Einstellungen",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: neu offene Ports {ports}",
       "ports_closed": "{name}: geschlossene Ports {ports}",
       "weekly_summary": "Wochenbericht fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}",
-      "weekly_summary_manual": "Bericht der letzten 7 Tage fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}"
+      "weekly_summary_manual": "Bericht der letzten 7 Tage fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}",
+      "client_new": "Neues Gerät im Netzwerk: {name} ({ip}), hinter {parent}",
+      "client_new_root": "Neues Gerät im Netzwerk: {name} ({ip})",
+      "clients_new_many": "Neue Geräte im Netzwerk: {count}"
     },
     "repeats": "wiederholt sich: {count}× in 7 Tagen",
     "repeats_hint": "Wiederholte Ausfälle dieses Geräts (von den Regeln gefunden). Öffnen für Details."

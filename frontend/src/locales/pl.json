@@ -985,6 +985,7 @@
     "flaps": "{name}: awaria {count}×",
     "flaps_total": "łącznie {duration} awarii",
     "open_device": "Otwórz {name}",
+    "open_clients": "Otwórz wyszukiwanie urządzeń",
     "load_more": "Pokaż starsze",
     "empty": "Brak zmian. Tu pojawią się awarie i powroty urządzeń, zmiany konfiguracji oraz zmiany wykryte skanowaniem portów.",
     "empty_filtered": "Żadna zmiana nie pasuje do filtrów.",
@@ -993,7 +994,8 @@
       "state": "Wł. / wył.",
       "config": "Konfiguracja",
       "ports": "Porty",
-      "summary": "Podsumowania"
+      "summary": "Podsumowania",
+      "clients": "Nowe urządzenia"
     },
     "source": {
       "settings": "Ustawienia",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: nowe otwarte porty {ports}",
       "ports_closed": "{name}: zamknięte porty {ports}",
       "weekly_summary": "Podsumowanie tygodnia gotowe: dostępność {availability} %, awarie: {outages}",
-      "weekly_summary_manual": "Podsumowanie ostatnich 7 dni gotowe: dostępność {availability} %, awarie: {outages}"
+      "weekly_summary_manual": "Podsumowanie ostatnich 7 dni gotowe: dostępność {availability} %, awarie: {outages}",
+      "client_new": "Nowe urządzenie w sieci: {name} ({ip}), za {parent}",
+      "client_new_root": "Nowe urządzenie w sieci: {name} ({ip})",
+      "clients_new_many": "Nowe urządzenia w sieci: {count}"
     },
     "repeats": "powtarza się: {count}× w 7 dni",
     "repeats_hint": "Powtarzające się awarie tego urządzenia (znalezione przez reguły). Otwórz je, aby zobaczyć szczegóły."

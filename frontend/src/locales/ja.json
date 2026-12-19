@@ -985,6 +985,7 @@
     "flaps": "{name}: {count} 回停止",
     "flaps_total": "停止合計 {duration}",
     "open_device": "{name} を開く",
+    "open_clients": "デバイス検索を開く",
     "load_more": "さらに古いものを表示",
     "empty": "まだ変更はありません。デバイスの停止と復旧、設定の変更、ポートスキャンで見つかった変化がここに表示されます。",
     "empty_filtered": "フィルターに一致する変更はありません。",
@@ -993,7 +994,8 @@
       "state": "オン / オフ",
       "config": "設定",
       "ports": "ポート",
-      "summary": "サマリー"
+      "summary": "サマリー",
+      "clients": "新しいデバイス"
     },
     "source": {
       "settings": "設定",
@@ -1025,7 +1027,10 @@
       "ports_opened": "{name}: 新たに開いたポート {ports}",
       "ports_closed": "{name}: 閉じたポート {ports}",
       "weekly_summary": "週間サマリーができました: 稼働率 {availability} %、停止 {outages} 回",
-      "weekly_summary_manual": "過去 7 日間のサマリーができました: 稼働率 {availability} %、停止 {outages} 回"
+      "weekly_summary_manual": "過去 7 日間のサマリーができました: 稼働率 {availability} %、停止 {outages} 回",
+      "client_new": "ネットワークに新しいデバイス: {name} ({ip})、{parent} の配下",
+      "client_new_root": "ネットワークに新しいデバイス: {name} ({ip})",
+      "clients_new_many": "ネットワーク上の新しいデバイス: {count} 台"
     },
     "repeats": "繰り返し: 7 日間に {count} 回",
     "repeats_hint": "この機器は停止を繰り返しています（ルールが検出）。開いて詳細を確認してください。"

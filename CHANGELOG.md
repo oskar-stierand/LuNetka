@@ -92,7 +92,60 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 23:35: Version 0.9.8 (this commit, tag `v0.9.8`)
+## 2026-12-19 23:53: New devices from the client lists on the bell (this commit)
+
+**What changed**
+- `backend/netlog.py`: new kinds `client_new` and `clients_new_many` and
+  `client_entries`. A device the client lists (SNMP, UniFi, Home Assistant)
+  show with a MAC address LuNetka has never seen, and that is not on the
+  map, becomes an entry with its name (when it has one), IP, MAC, vendor,
+  "private address" flag, the suggested parent and the sources that saw it.
+  More than `CLIENTS_MAX` (10) at once is one `clients_new_many` entry.
+- `backend/history.py`: tables `known_clients` (MAC, first, last seen) and
+  `client_sources` (sources that had their first successful read) in
+  history.sqlite; `known_clients()`, `remember_clients()`. Pruning forgets a
+  MAC not seen for 180 days (`CLIENTS_FORGET_DAYS`).
+- `backend/main.py`: `Runtime.note_clients()` after every client list read
+  (the 15-minute background refresh, a device search, the clients tab's
+  refresh); `Runtime.client_devices()` now shared with
+  `/api/admin/discover/clients`.
+- Frontend: a "New devices" filter group, the entry text, a click opens
+  Settings → device search on the "From client lists" tab
+  (`#/settings/clients`, Discover's new `start` prop). All 12 locales.
+- The demo's log has one made-up new device.
+
+**Why**
+- The roadmap item from phase 14 ("ohlásit nová zařízení ze seznamů klientů
+  na zvonečku"); the user picked it as the next small task.
+- Keyed by MAC, not IP: DHCP moves IPs around, and a MAC is what the lists
+  share. Remembered in history.sqlite, not in memory, so a restart is not
+  news. The first successful read of each source is a silent baseline, so
+  turning on an integration (or upgrading to this version) does not flood
+  the bell; the cap of 10 covers a moved NAS or a router reset.
+- "Last seen" is written once a day for every MAC (new ones at once), so a
+  2000-client network does not write every 15 minutes.
+- Not sent to alert channels: the log never sends anything (agreed for the
+  change log); a "notify me about new devices" alert can come later.
+- Random ("private") Wi-Fi addresses are logged too, marked as such: a phone
+  keeps one per network, so they rarely repeat.
+
+**Verified**
+- Tests: the pure rules (baseline, known, on the map, failed source, the
+  cap, params), History storing and forgetting, and end to end through
+  `/api/admin/discover/clients?refresh=true` with recorded SNMP walks: the
+  first read logs nothing, a new ARP row logs one entry with the parent,
+  a second read and a restart log nothing more.
+- pytest 537 passed, `npm test` 185 passed, `check:i18n` (12 locales), build.
+- In the browser on scratch servers: the demo log shows the entry and the
+  filter; on a scratch install with an injected entry, a click opens the
+  device search on the client lists tab.
+
+**Known limitations**
+- Without a client list integration (SNMP, UniFi, Home Assistant) there is
+  nothing to compare, so nothing is logged; the LAN scan does not feed it.
+
+
+## 2026-12-19 23:35: Version 0.9.8 (`e0cb101`, tag `v0.9.8`)
 
 **What changed**
 - Version 0.9.8 in `frontend/package.json` and the lock. The examples in
