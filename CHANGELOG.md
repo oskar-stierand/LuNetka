@@ -90,7 +90,36 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 16:22: Test data without the author's real network (this commit)
+## 2026-12-19 16:23: Git history rewritten without the author's personal data (this commit)
+
+**What changed**
+- The whole history (116 commits, `main` and the tags `v0.3.0`–`v0.9.7`)
+  was rewritten with `git filter-repo`, using the same replacement list as
+  `1b2f2c3`, in file contents and in commit messages.
+- Five old README screenshots that showed the real network were replaced in
+  every commit by today's demo screenshot.
+- The author e-mail in all commits and tags is the GitHub noreply address.
+- Every commit hash changed. The hashes quoted in this changelog are updated
+  to the new history.
+
+**Why**
+- The repository is public. Cleaning only the current tree would leave the
+  real addresses, names and places readable in old commits and tags.
+- Tags were moved to the rewritten commits, so every release still has its
+  tag. The released container images on GHCR are unchanged.
+
+**Verified**
+- No inventoried name, address or MAC in `git log -p --all`.
+- The tip tree is identical to `1b2f2c3` before the rewrite (tests passed
+  there).
+
+**Known limitations**
+- Old commits can stay reachable on GitHub by their old SHA (and through the
+  closed pull request #1) until GitHub Support removes them.
+- Every clone and worktree made before the rewrite must be reset or
+  re-created on the new history.
+
+## 2026-12-19 16:22: Test data without the author's real network (`1b2f2c3`)
 
 **What changed**
 - Test fixtures, tests, README, roadmap and older changelog entries no longer
@@ -131,7 +160,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commit hashes quoted in this changelog point to the old history until the
   rewrite; after it they need the new hashes.
 
-## 2026-12-19 16:19: Roadmap: a trial AI assistant without the user's own key (`0124639`)
+## 2026-12-19 16:19: Roadmap: a trial AI assistant without the user's own key (`0727808`)
 
 **What changed**
 - `docs/ROADMAP.md`, under "Nice to have": an idea for a small daily AI
@@ -156,10 +185,10 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **Known limitations**
 - An idea only.
-## 2026-12-19 16:17: Merge phase 6 (weekly summary, repeated outages) into main (`ac890c3`)
+## 2026-12-19 16:17: Merge phase 6 (weekly summary, repeated outages) into main (`edac492`)
 
 **What changed**
-- Merges `f7b9e5d` from `claude/serene-chaum-38e693`.
+- Merges `bf3079b` from `claude/serene-chaum-38e693`.
 
 **Conflicts resolved**
 - `CHANGELOG.md`: both sides' entries kept.
@@ -174,7 +203,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 
 **Verified**
 - `pytest`, `npm test`, `check:i18n` and the build pass on the merge.
-## 2026-12-19 16:07: License: MIT → AGPL-3.0-or-later (`a5c0b2a`)
+## 2026-12-19 16:07: License: MIT → AGPL-3.0-or-later (`7fb8792`)
 
 **What changed**
 - `LICENSE` now holds the verbatim GNU AGPL v3 text. It was fetched from
@@ -222,7 +251,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   UI has no "Source" link yet. It would make compliance easy for people who
   modify LuNetka.
 - Not legal advice.
-## 2026-12-19 15:50: The demo's bell starts with a few unread entries (`6b6d97b`)
+## 2026-12-19 15:50: The demo's bell starts with a few unread entries (`ec8eb95`)
 
 **What changed**
 - `startSeen(seen, entries, fresh)` in `frontend/src/lib/netlog.js` takes the
@@ -257,7 +286,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - If the user saw an empty panel rather than a bell without a number, that
   was not reproduced here and is not covered by this change.
 ## 2026-12-19 15:39: Version 0.9.7 (this commit, tag `v0.9.7`)
-## 2026-12-19 16:13: Weekly summary and repeated outages; phase 6 complete (`f7b9e5d`)
+## 2026-12-19 16:13: Weekly summary and repeated outages; phase 6 complete (`bf3079b`)
 
 The last item of phase 6: "tracking over time: a weekly summary and an
 explanation of repeated outages. Rules find the problems; AI only explains them."
@@ -372,7 +401,7 @@ version with no API call.
 - The common-parent rule needs the map's parents to be right.
 
 
-## 2026-12-19 15:39: Version 0.9.7 (`9364c97`, tag `v0.9.7`)
+## 2026-12-19 15:39: Version 0.9.7 (`6e32739`, tag `v0.9.7`)
 
 **What changed**
 - Version 0.9.7 in `frontend/package.json` and the lock. The examples in
@@ -382,14 +411,14 @@ version with no API call.
 **What 0.9.7 contains since 0.9.6**
 - Device search from client lists (SNMP switch / router tables, UniFi
   Controller, Home Assistant), grouped under the suggested parent with
-  confirm / correct per device (`7af0764`, PR #1 merged as `5fb9448`).
-- Network change log with a notification bell (`743a133`).
+  confirm / correct per device (`6204374`, PR #1 merged as `bf7fd32`).
+- Network change log with a notification bell (`a9aea0c`).
 - The AI button and panel show even when the assistant is off, with a setup
-  guide (`ba6e87b`); AI config change proposals the user saves (`6e1d140`);
-  the AI chat peeks out from the left edge (`a44831f`).
-- Zoomable and pannable map (`c416abe`).
-- `iw` in the Docker image for the Wi-Fi rate of a host on Wi-Fi (`a372f22`).
-- Tidier repository and roadmap notes (`97f55fa`, `a235ee7`).
+  guide (`aafd7ea`); AI config change proposals the user saves (`aa760e1`);
+  the AI chat peeks out from the left edge (`c0e8ea0`).
+- Zoomable and pannable map (`288c4ec`).
+- `iw` in the Docker image for the Wi-Fi rate of a host on Wi-Fi (`d20f7a2`).
+- Tidier repository and roadmap notes (`61b3aea`, `8d04ed7`).
 
 **Why**
 - The user asked to merge PR #1 into main and bump the version. A patch
@@ -401,10 +430,10 @@ version with no API call.
   `check:i18n` (12 locales), build OK. PR #1 CI (backend, frontend,
   docker) passed.
 
-## 2026-12-19 15:37: Merge main (network change log) into the device search branch (`a956b5e`)
+## 2026-12-19 15:37: Merge main (network change log) into the device search branch (`9ec2941`)
 
 **What changed**
-- Merged `main` (the network change log with the bell, `743a133`) into the
+- Merged `main` (the network change log with the bell, `a9aea0c`) into the
   device search branch so PR #1 can merge.
 - Conflicts resolved by keeping both sides: `backend/main.py` imports both
   `clients` / `parents` and `netlog`; in this changelog both entries stay, and
@@ -414,7 +443,7 @@ version with no API call.
 - `.venv/bin/pytest`; in `frontend/`: `npm test`, `npm run check:i18n`,
   `npm run build`.
 
-## 2026-12-19 15:32: Device search from client lists, grouped under the suggested parent (`7af0764`)
+## 2026-12-19 15:32: Device search from client lists, grouped under the suggested parent (`6204374`)
 
 **What changed**
 - New `backend/clients.py`: client lists from network gear, read only.
@@ -521,7 +550,7 @@ version with no API call.
 - The bell for new devices from client lists is left to the network change
   log work.
 
-## 2026-12-19 15:06: Network change log with a notification bell (`743a133`)
+## 2026-12-19 15:06: Network change log with a notification bell (`a9aea0c`)
 
 **What changed**
 - **Backend.**
@@ -618,7 +647,7 @@ version with no API call.
 - The read mark is per browser, so a phone and a desktop count separately.
 - No periodic port scan yet.
 
-## 2026-12-19 15:06: The AI button and panel show even when the assistant is off, with how to turn it on (`ba6e87b`)
+## 2026-12-19 15:06: The AI button and panel show even when the assistant is off, with how to turn it on (`aafd7ea`)
 
 **What changed**
 - The header's **✦ AI** button and the left panel, including the
@@ -659,7 +688,7 @@ version with no API call.
 **Verified**
 - `frontend/tests/demo.test.js`: `aiPanel` covers ready, off, off and logged
   out, on but logged out, and both demo kinds.
-- On top of the zoom merge (`b970fcd`): `npm test`, `check:i18n`, build and
+- On top of the zoom merge (`b545180`): `npm test`, `check:i18n`, build and
   `pytest` all pass.
 - In the browser (before the zoom merge), on a scratch server with the demo
   network config, no AI key, port 8599:
@@ -673,7 +702,7 @@ version with no API call.
 **Known limitations**
 - The guide does not tell "turned off" apart from "no key". `/api/auth`
   reports only whether the assistant is ready.
-## 2026-12-19 14:43: Zoomable and pannable map (`c416abe`)
+## 2026-12-19 14:43: Zoomable and pannable map (`288c4ec`)
 
 **What changed**
 - **One zoomed layer.** `TopologyMap.svelte` now draws the whole map (site
@@ -791,7 +820,7 @@ version with no API call.
 - Text in the browser's "find in page" is not panned into view.
 - The view is per browser, not per user or per config.
 
-## 2026-12-19 14:38: Roadmap: a "Nice to have" section with a Raspberry Pi image idea (`a235ee7`)
+## 2026-12-19 14:38: Roadmap: a "Nice to have" section with a Raspberry Pi image idea (`8d04ed7`)
 
 **What changed**
 - `docs/ROADMAP.md` has a new last section, "Nice to have (nápady bez
@@ -818,7 +847,7 @@ version with no API call.
 **Known limitations**
 - An idea only; nothing is built.
 
-## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (`a44831f`)
+## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (`c0e8ea0`)
 
 **What changed**
 - **Peek from the left edge.** When the AI assistant is available:
@@ -869,7 +898,7 @@ version with no API call.
 **Known limitations**
 - The delays are constants (250 / 500 ms), not settings.
 - The peek starts a chat with no device in context, like the header button.
-## 2026-12-19 13:58: AI config change proposals (`6e1d140`)
+## 2026-12-19 13:58: AI config change proposals (`aa760e1`)
 
 Phase 6 roadmap item "Návrhy změn konfigurace": the user asks the assistant for a
 change ("add a printer at 192.168.0.50 behind the switch on port 7, ping check",
@@ -966,7 +995,7 @@ saved with further edits made in Settings shows "uloženo" only in the tab that
 saved it (elsewhere it reads "zastaralé"); the device search the assistant sees is
 the newest one since LuNetka started (jobs live in memory).
 
-## 2026-12-19 13:22: `iw` in the Docker image (`a372f22`)
+## 2026-12-19 13:22: `iw` in the Docker image (`d20f7a2`)
 
 **What changed**
 - The `Dockerfile` installs `iw` next to `iputils-ping`, `curl` and `iperf3`.
@@ -996,7 +1025,7 @@ the newest one since LuNetka started (jobs live in memory).
   - Docker Desktop on macOS and Windows cannot see the real LAN;
   - arm64 images are built but not yet tried on real arm64 hardware.
 
-## 2026-12-19 13:16: Tidier repository: fewer loose files at the top level (`97f55fa`)
+## 2026-12-19 13:16: Tidier repository: fewer loose files at the top level (`61b3aea`)
 
 **What changed**
 - `scripts/update_oui.py` → `backend/update_oui.py`, next to `oui.py` and the
@@ -1045,7 +1074,7 @@ the newest one since LuNetka started (jobs live in memory).
 - An old bookmark of the raw `config.example.yaml` URL now gives 404 (the
   user accepted this).
 
-## 2026-12-19 13:12: Version 0.9.6 (`0ff747b`, tag `v0.9.6`)
+## 2026-12-19 13:12: Version 0.9.6 (`9669c90`, tag `v0.9.6`)
 
 **What changed**
 - Version 0.9.6 in `frontend/package.json` and the lock. The examples in
@@ -1055,7 +1084,7 @@ the newest one since LuNetka started (jobs live in memory).
 **What 0.9.6 contains since 0.9.5**
 - Map lines without a socket end on the facing card edge with a small ring,
   instead of running under the card; cards in a row keep their own height
-  (`21d21e9`).
+  (`29fe7f2`).
 
 **Why**
 - The user asked to push and release the map fix. A patch bump, as for
@@ -1065,7 +1094,7 @@ the newest one since LuNetka started (jobs live in memory).
 - On the release tree: pytest 420 passed, `npm test` 130 passed,
   `check:i18n` (12 locales), build OK.
 
-## 2026-12-19 13:10: Map lines end on the card edge; cards keep their own height (`21d21e9`)
+## 2026-12-19 13:10: Map lines end on the card edge; cards keep their own height (`29fe7f2`)
 
 **What changed** (`TopologyMap.svelte`, `lib/flow.js edgeAnchors`)
 - A line that does not end in a socket or antenna used to run to the middle
@@ -1104,7 +1133,7 @@ the newest one since LuNetka started (jobs live in memory).
   switch's sockets to its children can pass behind a lowered sibling card
   (the arc), as before.
 
-## 2026-12-19 12:55: Version 0.9.5 (`ab788cb`, tag `v0.9.5`)
+## 2026-12-19 12:55: Version 0.9.5 (`b457da2`, tag `v0.9.5`)
 
 **What changed**
 - Version 0.9.5 in `frontend/package.json` and the lock. The examples in
@@ -1113,13 +1142,13 @@ the newest one since LuNetka started (jobs live in memory).
 
 **What 0.9.5 contains since 0.9.4**
 - Demo mode: a fictional example network in the app ("Prohlédnout ukázku")
-  and as `LUNETKA_DEMO=1`; the README screenshot comes from it (`9cd8ee7`,
-  `d8ffb9e`, merged in `182996b`; the missing demo file in `c2c1cac`).
+  and as `LUNETKA_DEMO=1`; the README screenshot comes from it (`82477c8`,
+  `2fcd8be`, merged in `2db201a`; the missing demo file in `9a114d5`).
 - Settings → Devices as location cards with summaries, "Find devices here"
   and search; the Locations tab moved into the cards. MAC address with the
   vendor in the device detail (new optional `mac` in the config). Rename a
   device right in the detail. The network review is a left side panel
-  (`cd6e3bc`).
+  (`c51b49d`).
 
 **Why**
 - The user asked to push and release after the location cards were merged.
@@ -1130,7 +1159,7 @@ the newest one since LuNetka started (jobs live in memory).
 - On the release tree: pytest 420 passed, `npm test` 129 passed, `check:i18n`
   (12 locales), build OK.
 
-## 2026-12-19 12:45: Location cards, MAC in the drawer, rename in place, review on the left (`cd6e3bc`)
+## 2026-12-19 12:45: Location cards, MAC in the drawer, rename in place, review on the left (`c51b49d`)
 
 Four UI changes the user asked for (in Czech) after looking at the flat
 device list of a network with 3 locations and ~20 devices.
@@ -1261,13 +1290,13 @@ brand stays "LuNetka".
   networks); adding found devices uses the unchanged `lanNodes` path.
 - Devices added by the first-run wizard get no `mac` yet (roadmap).
 
-## 2026-12-19 12:16: The demo network file was missing from git (`c2c1cac`)
+## 2026-12-19 12:16: The demo network file was missing from git (`9a114d5`)
 
 **What changed**
 - `backend/demo/config.yaml` (the fictional demo network) is now committed.
   `.gitignore` ignores every `config.yaml` so a personal config is never
   committed, and that rule swallowed the demo file too.
-  - The demo branch (`9cd8ee7`, `d8ffb9e`) passed its tests only because the
+  - The demo branch (`82477c8`, `2fcd8be`) passed its tests only because the
     file was present, untracked, in the session's worktree. Right after the
     merge, `pytest` in the main checkout failed with 14 errors
     (`FileNotFoundError`).
@@ -1284,7 +1313,7 @@ brand stays "LuNetka".
   grep for the known names and the 192.168.0/254 and real Tailscale
   addresses.
 
-## 2026-12-19 11:54: README screenshot from the demo network (`d8ffb9e`)
+## 2026-12-19 11:54: README screenshot from the demo network (`2fcd8be`)
 
 **What changed**
 - `docs/map-ports.webp` is now a screenshot of the demo network
@@ -1318,7 +1347,7 @@ brand stays "LuNetka".
 - pytest, `npm test`, `check:i18n` and the build, see the commit.
 - The old file's personal data stays in git history (still open in Phase 9).
 
-## 2026-12-19 11:05: Demo mode: a fictional example network, in the app and as `LUNETKA_DEMO=1` (`9cd8ee7`)
+## 2026-12-19 11:05: Demo mode: a fictional example network, in the app and as `LUNETKA_DEMO=1` (`82477c8`)
 
 **Why**
 - There was no way to see LuNetka without setting it up, and
@@ -1473,7 +1502,7 @@ brand stays "LuNetka".
 - On a `LUNETKA_DEMO` server with `LUNETKA_DEMO_AI_KEY`, every visitor
   spends the key (documented in the README).
 
-## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (`a4ec3d1`)
+## 2026-12-18 23:20: Roadmap phases marked done; housekeeping after 0.9.4 (`78191ca`)
 
 **What changed** (`ROADMAP.md`)
 - Phases 3, 4, 5, 8, 10, 11 and 12 get the ✅ in their heading. Every item
@@ -1506,14 +1535,14 @@ brand stays "LuNetka".
 
 **What 0.9.4 contains since 0.9.3**
 - Network review on demand: rules find problems in the map and the history,
-  and the AI explains them (`2f19c17`).
+  and the AI explains them (`1013dc3`).
 - The device search asks Ubiquiti gear who it is, over UniFi discovery on
-  UDP 10001 (`98900e5`, merged in `3d5176e`).
+  UDP 10001 (`5730417`, merged in `08b4e78`).
 - The device search asks Tapo / Kasa devices who they are, over TP-Link
-  discovery on UDP 20002 (`beb77ad`, merged in `1fa5281`).
+  discovery on UDP 20002 (`695d75b`, merged in `7be8880`).
 - New check `unifi` that needs no password. It shows model, firmware, uptime
   and the last reboot, and sends a "restarted" alert that can be turned off
-  (`db41a77`, merged in `479ce3d`).
+  (`7e85f7f`, merged in `bb52918`).
 
 **Why**
 - The user asked for a new release after the UniFi check was merged. A patch
@@ -1523,7 +1552,7 @@ brand stays "LuNetka".
 - On the release tree: pytest 393 passed, `npm test` 106 passed, `check:i18n`
   (12 locales), build OK.
 
-## 2026-12-18 23:13: UniFi check without a password: firmware, uptime, reboots (`db41a77`, merged in `479ce3d`)
+## 2026-12-18 23:13: UniFi check without a password: firmware, uptime, reboots (`7e85f7f`, merged in `bb52918`)
 
 **What changed**
 - New check type `unifi` (`backend/schema.py` `UnifiMonitor`: optional `target`,
@@ -1636,11 +1665,11 @@ brand stays "LuNetka".
 - The latency is the UDP round trip of the discovery reply. On a slow,
   Tailscale-routed link it reads higher than ping.
 
-## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (`beb77ad`, merged in `1fa5281`)
+## 2026-12-18 23:09: Device search asks Tapo / Kasa devices who they are (UDP 20002) (`695d75b`, merged in `7be8880`)
 
 **What changed**
 - `backend/discovery.py`: a seventh source for the LAN scan, built like the
-  UniFi probe (`98900e5`). Every live host gets TP-Link's discovery query on
+  UniFi probe (`5730417`). Every live host gets TP-Link's discovery query on
   UDP 20002, unicast: a bare 16-byte TDP header
   (`02 00 00 01 00 00 00 00 00 00 00 00 46 3c b5 d3`, the query python-kasa
   sent before it added an RSA key). The reply is a 16-byte header (version 2,
@@ -1692,7 +1721,7 @@ brand stays "LuNetka".
 - No nickname, firmware or power data: those need the device login.
 
 
-## 2026-12-18 22:48: Device search asks Ubiquiti gear who it is (UDP 10001) (`98900e5`)
+## 2026-12-18 22:48: Device search asks Ubiquiti gear who it is (UDP 10001) (`5730417`)
 
 **What changed**
 - `backend/discovery.py`: a sixth source for the LAN scan. Every live host
@@ -1753,7 +1782,7 @@ brand stays "LuNetka".
 - A device that answers neither ping nor ARP / UPnP is never asked (by design).
 
 
-## 2026-12-18 22:09: Network review on demand (`2f19c17`)
+## 2026-12-18 22:09: Network review on demand (`1013dc3`)
 
 **What changed**
 - `backend/review.py` (new): deterministic rules, each a pure function over the
@@ -1844,11 +1873,11 @@ brand stays "LuNetka".
 **What 0.9.3 contains since 0.9.2**
 - A cable device can be pinned to a port number on its router, switch or AP
   (`link.socket`, "Port on …" in Settings, port shown in the drawer)
-  (`d9998ce`, merged in `91f5088`).
+  (`3b07eed`, merged in `29bdf55`).
 - README: Updating section and remote sites over a Tailscale subnet router
-  (`999d453`).
-- Example config: Tapo H200 link is 100 Mbit (`3305634`); README screenshot
-  with port sockets (`8e4543c`).
+  (`32fa980`).
+- Example config: Tapo H200 link is 100 Mbit (`56d8c04`); README screenshot
+  with port sockets (`eb79530`).
 
 **Why**
 - The user asked for a version bump together with merging the port pinning.
@@ -2028,10 +2057,10 @@ brand stays "LuNetka".
 **What 0.9.2 contains since 0.9.1**
 - Port counts on routers, switches and APs (`ports: {lan, wan}`). They are
   drawn as sockets on the card, and lines end in their socket or at the
-  Wi-Fi antenna (`9d251fb`).
-- Sockets drawn as RJ45 jacks, one size on every device, 8 per row (`fe29773`).
+  Wi-Fi antenna (`bb3bd9a`).
+- Sockets drawn as RJ45 jacks, one size on every device, 8 per row (`87145c5`).
 - Children grouped by link kind (cable, then Wi-Fi). On a switch or AP the
-  uplink is LAN port 1 in the bottom row (`879232d`).
+  uplink is LAN port 1 in the bottom row (`5d2bd7e`).
 
 **Why**
 - The user asked for 0.9.2 so that the NAS can move back from `:edge` to
@@ -2263,7 +2292,7 @@ brand stays "LuNetka".
 **Verified**
 - pytest 307. Docs only otherwise.
 
-## 2026-12-16 22:34: README screenshot: the user's own, under a new file name (`174074e`)
+## 2026-12-16 22:34: README screenshot: the user's own, under a new file name (`2831b67`)
 
 **What changed**
 - `docs/map-preview.webp` deleted. The README now shows
@@ -2272,12 +2301,12 @@ brand stays "LuNetka".
   link rate, history and open ports. The image's alt text describes it.
 
 **Why**
-- The user still saw the old picture after `066820c` replaced the file under
+- The user still saw the old picture after `c0e2b74` replaced the file under
   the same name. GitHub and browsers cache images by URL, so a new file name
   shows the new image at once.
 - The user prefers their own screenshot to the one I took headless.
 
-## 2026-12-16 22:31: README screenshot shows LuNetka; GitHub avatar PNG (`066820c`)
+## 2026-12-16 22:31: README screenshot shows LuNetka; GitHub avatar PNG (`c0e2b74`)
 
 **What changed**
 - `docs/map-preview.webp` re-taken from the live map on the user's TrueNAS
@@ -2302,7 +2331,7 @@ brand stays "LuNetka".
 **Why**
 - The user noticed the README picture still showed the old name.
 
-## 2026-12-16 22:00: Version 0.9.1 (`71d4917`, tag `v0.9.1`)
+## 2026-12-16 22:00: Version 0.9.1 (`45ab104`, tag `v0.9.1`)
 
 **What changed**
 - Version 0.9.1 in `frontend/package.json` and the lock. The examples in
@@ -2311,7 +2340,7 @@ brand stays "LuNetka".
 
 **What 0.9.1 contains since 0.9.0**
 - The name LuNetka is never declined in any language, and a test keeps it
-  so (`df667ae`).
+  so (`88cddb9`).
 
 **Why**
 - The NAS is being moved to the renamed app and runs `:latest`, which only
@@ -2320,7 +2349,7 @@ brand stays "LuNetka".
 **Verified**
 - pytest 307, npm test 81, check:i18n (12 locales), build OK.
 
-## 2026-12-16 21:46: The name LuNetka is never declined (`df667ae`)
+## 2026-12-16 21:46: The name LuNetka is never declined (`88cddb9`)
 
 **What changed**
 - Every UI text, alert text and ROADMAP line that declined the name now
@@ -2350,7 +2379,7 @@ brand stays "LuNetka".
   LuNetce and LuNetką, and did not match LuNetka, LuNetka-Server,
   "LuNetka." or "LuNetka テスト".
 
-## 2026-12-16 21:41: Renamed to LuNetka, original logo back, version 0.9.0 (`ebaf6b3`, tag `v0.9.0`)
+## 2026-12-16 21:41: Renamed to LuNetka, original logo back, version 0.9.0 (`483596b`, tag `v0.9.0`)
 
 **What changed**
 - The name is now **LuNetka** everywhere the previous step said "Hlaska":
@@ -2368,7 +2397,7 @@ brand stays "LuNetka".
   - Prometheus metrics `lunetka_*`.
   The data directory format is still unchanged.
 - **Logo and design back to the original:** the crescent moon with three
-  linked nodes (`Logo.svelte`, `public/favicon.svg` restored from `acd2afe`).
+  linked nodes (`Logo.svelte`, `public/favicon.svg` restored from `ce5f284`).
   The header wordmark is again split, with "Lu" plain and "Netka" in the
   blue → violet gradient. The watchtower logo is gone.
 - `docs/brand/social-preview.png` and `logo-512.png` re-rendered with the
@@ -2397,7 +2426,7 @@ brand stays "LuNetka".
 - The local checkout folder and the Claude memory folder still have the
   original name until they are moved.
 
-## 2026-12-16 21:38: Version 0.8.1 (`49f39a0`, tag `v0.8.1`)
+## 2026-12-16 21:38: Version 0.8.1 (`a4f5b35`, tag `v0.8.1`)
 
 **What changed**
 - Version 0.8.1 in `frontend/package.json` and the lock. The examples in
@@ -2405,9 +2434,9 @@ brand stays "LuNetka".
   `:0.8.1`.
 
 **What 0.8.1 contains**
-- Everything from 0.8.0: the rename to Hlaska and the new logo (`99e5ede`).
-- The README logo and the brand PNGs (`56aa6ea`).
-- The image builds again (`3e91e08`).
+- Everything from 0.8.0: the rename to Hlaska and the new logo (`d5ff36e`).
+- The README logo and the brand PNGs (`9e8fa46`).
+- The image builds again (`17104bd`).
 
 **Why**
 - The release workflow for tag `v0.8.0` ran with the old workflow file and
@@ -2416,11 +2445,11 @@ brand stays "LuNetka".
   published tag. **There is no 0.8.0 image; 0.8.1 is the first Hlaska image.**
 
 **Verified**
-- CI on `3e91e08` passed, including the Docker build. The `v0.8.1` release
+- CI on `17104bd` passed, including the Docker build. The `v0.8.1` release
   built `ghcr.io/oskar-stierand/hlaska:0.8.1`, and an anonymous pull of its
   manifest worked (HTTP 200).
 
-## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (`3e91e08`)
+## 2026-12-16 21:36: CI and release take BuildKit and base images from mirror.gcr.io (`17104bd`)
 
 **What changed**
 - `ci.yml` and `release.yml`:
@@ -2443,7 +2472,7 @@ brand stays "LuNetka".
 - Both workflow files parse as YAML. With the fix, CI including the Docker
   build passed on main (run 49898894977).
 
-## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (`56aa6ea`)
+## 2026-12-16 21:34: Logo on GitHub: README header, social preview, PNG icon (`9e8fa46`)
 
 **What changed**
 - The README starts with the logo (`frontend/public/favicon.svg`) and a
@@ -2465,7 +2494,7 @@ brand stays "LuNetka".
 - Both PNGs were rendered from the same SVG with headless Chrome, and I
   checked them by eye.
 
-## 2026-12-16 21:31: Renamed to Hlaska, new logo, version 0.8.0 (`99e5ede`, tag `v0.8.0`)
+## 2026-12-16 21:31: Renamed to Hlaska, new logo, version 0.8.0 (`d5ff36e`, tag `v0.8.0`)
 
 **What changed**
 - The project is now **Hlaska** everywhere: UI texts in all 12 locales (with
@@ -2516,7 +2545,7 @@ brand stays "LuNetka".
 - The local checkout folder and the Claude memory folder still have the old
   name until they are moved.
 
-## 2026-12-16 19:43: Version 0.7.0 (`acd2afe`, tag `v0.7.0`)
+## 2026-12-16 19:43: Version 0.7.0 (`ce5f284`, tag `v0.7.0`)
 
 **What changed**
 - Version 0.7.0 in `frontend/package.json` and the lock; the fixed-tag
@@ -2528,10 +2557,10 @@ brand stays "LuNetka".
   add-on at the cottage plus `--accept-routes` on TrueNAS).
 
 **What 0.7.0 contains since 0.6.1**
-- Prometheus `/metrics`, off by default, optional bearer token (`413a068`).
+- Prometheus `/metrics`, off by default, optional bearer token (`679b207`).
 - Phase 10 done: Tailscale pairing of scanned devices in the first-run
   wizard, and a `subnet_unreachable` warning when scanning a network the
-  LuNetka host cannot reach (`aca9abe`).
+  LuNetka host cannot reach (`132eacc`).
 
 **Why**
 - Minor version: two new features and a new setting, no change to the
@@ -2543,7 +2572,7 @@ brand stays "LuNetka".
 - pytest 306, npm test 81, check:i18n (12 locales), build OK.
 - Not verified yet: the image on the NAS, `/metrics` with a real Prometheus.
 
-## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network LuNetka cannot see (`aca9abe`)
+## 2026-12-16 19:37: Phase 10 done: Tailscale pairing in the wizard, warning for a network LuNetka cannot see (`132eacc`)
 
 **What changed**
 
@@ -2638,7 +2667,7 @@ brand stays "LuNetka".
 - Reach on macOS only uses the source-address test (no route table); a static
   route through the same interface as the default route is not seen there.
 
-## 2026-12-16 19:34: Prometheus `/metrics` (phase 5 done) (`413a068`)
+## 2026-12-16 19:34: Prometheus `/metrics` (phase 5 done) (`679b207`)
 
 **What changed**
 - New `backend/metrics.py`: `GET /metrics` in the Prometheus text exposition
@@ -2729,7 +2758,7 @@ brand stays "LuNetka".
 - Counters reset when LuNetka restarts (normal for Prometheus counters).
 
 
-## 2026-12-15 09:54: Version 0.6.1 (`a3040bc`, tag `v0.6.1`)
+## 2026-12-15 09:54: Version 0.6.1 (`124e88c`, tag `v0.6.1`)
 
 **What changed**
 - Version 0.6.1 in `frontend/package.json` and the lock; the fixed-tag
@@ -2739,9 +2768,9 @@ brand stays "LuNetka".
 **What 0.6.1 contains since 0.6.0**
 - Port scan: Tailscale's whois page is recognised as Tailscale instead of
   TrueNAS (it echoes the scanning device's name); names for go2rtc (18555)
-  and LLMNR (5355) (`58caef4`).
+  and LLMNR (5355) (`66ada46`).
 - Device form: "States that mean down" for Home Assistant checks, so a siren
-  that is simply off is not an outage (`2cf83f1`).
+  that is simply off is not an outage (`51b5b7e`).
 
 **Why**
 - The user's NAS runs `:latest`, which only moves with a version tag; both
@@ -2752,7 +2781,7 @@ brand stays "LuNetka".
 - pytest 285, npm test 74, check:i18n (12 locales), build OK.
 - Not verified yet: the image on the NAS (restart the app to pull it).
 
-## 2026-12-15 09:37: Device form: "States that mean down" for Home Assistant checks (`2cf83f1`)
+## 2026-12-15 09:37: Device form: "States that mean down" for Home Assistant checks (`51b5b7e`)
 
 **What changed**
 
@@ -2792,7 +2821,7 @@ brand stays "LuNetka".
 
 - Clearing the field means the default list (with `off`) again, as before.
 
-## 2026-12-14 23:27: Port scan: Tailscale's whois page is not TrueNAS; names for go2rtc and LLMNR (`58caef4`)
+## 2026-12-14 23:27: Port scan: Tailscale's whois page is not TrueNAS; names for go2rtc and LLMNR (`66ada46`)
 
 **What changed**
 
@@ -2827,7 +2856,7 @@ brand stays "LuNetka".
 - Port 36171 (an aiohttp server on a random port inside Home Assistant) is
   still unnamed: which integration opens it is not visible from outside.
 
-## 2026-12-14 23:10: Version 0.6.0 (`326049a`, tag `v0.6.0`)
+## 2026-12-14 23:10: Version 0.6.0 (`cfc3baf`, tag `v0.6.0`)
 
 **What changed**
 - Version 0.6.0 (`frontend/package.json` and lock; the image gets it from the
@@ -2835,13 +2864,13 @@ brand stays "LuNetka".
   `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README now
   say `:0.6.0`.
 - Before it, `main` (open-port scan, 0.5.0, 0.5.1) was merged into the
-  assistant branch (`f5365db`). Conflicts were only "both added something":
+  assistant branch (`5d467e1`). Conflicts were only "both added something":
   routes and imports in `main.py`, the drawer (port scan and the "Zeptej se
   AI" button both stay), `App.svelte`, README, CHANGELOG and the locales
   (taken from main, then the assistant strings added again).
 
 **What 0.6.0 contains since 0.5.1**
-- The read-only AI assistant (`80c7a22`): left chat panel, "Zeptej se AI" in
+- The read-only AI assistant (`057607b`): left chat panel, "Zeptej se AI" in
   the device detail, model picker with Claude Haiku 5.5 as the default, own
   Claude API key in Integrations.
 
@@ -2856,7 +2885,7 @@ brand stays "LuNetka".
   build OK.
 - Not verified: a real Anthropic API call, and the image on the NAS.
 
-## 2026-12-14 23:00: AI assistant, read-only (phase 6, step 1) (`80c7a22`)
+## 2026-12-14 23:00: AI assistant, read-only (phase 6, step 1) (`057607b`)
 
 **What changed**
 - `backend/assistant.py`: a chat about the user's own network. LuNetka runs
@@ -2940,7 +2969,7 @@ brand stays "LuNetka".
 - Conversations are lost on restart (the browser keeps the text, the model
   starts over). One question at a time per conversation.
 - The price is an estimate (cache reads 5 %, writes 125 % of input).
-## 2026-12-14 23:00: README mentions the port scan and the 12 languages (`fd2b2d6`)
+## 2026-12-14 23:00: README mentions the port scan and the 12 languages (`86cc3be`)
 
 **What changed**
 - The README intro now says the device detail shows open ports.
@@ -2963,7 +2992,7 @@ brand stays "LuNetka".
 **Verified**
 - README text only; no code changed.
 
-## 2026-12-14 22:55: Port scan fixes after the first real scans; version 0.5.1 (`cb598b1`, tag `v0.5.1`)
+## 2026-12-14 22:55: Port scan fixes after the first real scans; version 0.5.1 (`60e1ec5`, tag `v0.5.1`)
 
 **What changed**
 - The scanner now recognises TP-Link. The certificate `tplinkwifi.net` and
@@ -2993,7 +3022,7 @@ brand stays "LuNetka".
   - router: 80 http, 443 https and 1900 upnp are all recognised as TP-Link;
   - NAS: 80 and 443 are both recognised as TrueNAS.
 
-## 2026-12-14 22:46: Version 0.5.0 (`11dcccf`, tag `v0.5.0`)
+## 2026-12-14 22:46: Version 0.5.0 (`ccd8fd7`, tag `v0.5.0`)
 
 **What changed**
 - Version 0.5.0 (`frontend/package.json` and lock; the image gets it from the
@@ -3003,8 +3032,8 @@ brand stays "LuNetka".
 
 **What 0.5.0 contains since 0.4.0**
 - Open-port scan in the device drawer, with service details, the last scan
-  remembered and a prefilled check (`a30b7c6`).
-- The TrueNAS YAML pulls the image on every app start (`b1514e8`).
+  remembered and a prefilled check (`66a172f`).
+- The TrueNAS YAML pulls the image on every app start (`9f2470a`).
 
 **Why**
 - The user wants to try the port scan on their TrueNAS. Minor version: a new
@@ -3013,7 +3042,7 @@ brand stays "LuNetka".
 **Verified**
 - pytest 264 passed, npm test 69 passed, check:i18n clean, build OK.
 
-## 2026-12-14 22:44: Open-port scan in the device drawer (`a30b7c6`)
+## 2026-12-14 22:44: Open-port scan in the device drawer (`66a172f`)
 
 **What changed**
 - New `backend/portscan.py`: an open-port scan of one device.
@@ -3109,7 +3138,7 @@ brand stays "LuNetka".
   up to about 2 minutes.
 - The scan is visible to the target; the UI says so.
 
-## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (`b1514e8`)
+## 2026-12-14 22:27: TrueNAS YAML pulls a new image on every start (`9f2470a`)
 
 **What changed**
 - `deploy/truenas-custom-app.yaml`: `pull_policy: always` under `image:`.
@@ -3132,7 +3161,7 @@ brand stays "LuNetka".
 - pytest passes.
 - Not yet verified on the NAS.
 
-## 2026-12-14 21:57: Version 0.4.0 (`527e0d3`, tag `v0.4.0`)
+## 2026-12-14 21:57: Version 0.4.0 (`8b2a1c6`, tag `v0.4.0`)
 
 **What changed**
 - Version 0.4.0 (`frontend/package.json` and lock; the image gets it from the
@@ -3144,12 +3173,12 @@ brand stays "LuNetka".
 **What 0.4.0 contains since 0.3.1**
 - Smart first start: wizard with three ways (scan the network / import a
   backup / add by hand), a proposed map from the scan, offline MAC vendors
-  (`48a0223`).
+  (`e0d65c7`).
 - Fixes after the first real scan: a network already on the map, only
   always-on devices preselected, fitting checks, readable names, Apple types
-  (`fa63be7`).
-- Delete a location with its devices after typing its name (`ed2b270`).
-- The host link retries until the host node is known (`3e50cde`).
+  (`ab9eef1`).
+- Delete a location with its devices after typing its name (`09bc9ba`).
+- The host link retries until the host node is known (`5b94962`).
 
 **Why**
 - The user tested `:edge` on their TrueNAS (deleting a location with devices
@@ -3163,7 +3192,7 @@ brand stays "LuNetka".
 - Phase 10 still lacks pairing tailnet devices with found devices inside the
   wizard. Phase 9 (TrueNAS catalog, app icon) is still open.
 
-## 2026-12-14 21:44: Delete a location with its devices (typed confirmation) (`ed2b270`)
+## 2026-12-14 21:44: Delete a location with its devices (typed confirmation) (`09bc9ba`)
 
 **What changed**
 - Settings → Locations: a location with devices now has "Delete with devices
@@ -3198,7 +3227,7 @@ brand stays "LuNetka".
 - The build warns that the JS bundle is just over 500 kB (12 locales are
   bundled). It is only a warning; loading languages on demand would fix it.
 
-## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (`1edd4c0`)
+## 2026-12-14 21:39: ROADMAP: app icon in TrueNAS (`7803fd8`)
 
 **What changed**
 - ROADMAP phase 9: new item for a proper LuNetka icon in TrueNAS Apps (the
@@ -3213,7 +3242,7 @@ brand stays "LuNetka".
   standard label anyway). So the icon comes with the catalog app. Not
   researched further.
 
-## 2026-12-14 21:36: Scan proposal fixes after the first real scan (`fa63be7`)
+## 2026-12-14 21:36: Scan proposal fixes after the first real scan (`ab9eef1`)
 
 **What changed**
 - **A network already on the map** (its gateway is a router on the map): the
@@ -3258,7 +3287,7 @@ brand stays "LuNetka".
 **Known limitations**
 - Not yet re-run on the real network (needs the new `:edge`).
 
-## 2026-12-14 21:22: Smart first start: scan → proposed map, backup import, MAC vendors (`48a0223`)
+## 2026-12-14 21:22: Smart first start: scan → proposed map, backup import, MAC vendors (`e0d65c7`)
 
 **What changed**
 - ROADMAP: new **phase 10 "Smart first start"**, required before the
@@ -3328,7 +3357,7 @@ brand stays "LuNetka".
 - The wizard does not yet pair tailnet devices with found ones (Settings
   offers it afterwards).
 
-## 2026-12-14 21:04: New README screenshot from the TrueNAS install (`10b999b`)
+## 2026-12-14 21:04: New README screenshot from the TrueNAS install (`9a78e5c`)
 
 **What changed**
 - `docs/map-preview.webp` replaced by the user's screenshot of LuNetka running
@@ -3344,7 +3373,7 @@ brand stays "LuNetka".
 - The screenshot shows real device names and Tailscale (100.x) addresses of
   the user's network; the user chose to publish it.
 
-## 2026-12-14 21:00: LuNetka verified on the user's TrueNAS; phase 3 done (`3e50cde`)
+## 2026-12-14 21:00: LuNetka verified on the user's TrueNAS; phase 3 done (`5b94962`)
 
 **What changed**
 - ROADMAP phase 3: every item ticked (GHCR image, verified Custom App YAML,
@@ -3382,29 +3411,29 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   published (custom apps report `upgrade_available: false`).
 - The app shows no version in TrueNAS ("1.0.0_custom"); use `/api/healthz`.
 
-## 2026-12-14 09:40: Version 0.3.1, the first published image (`aea2f54`)
+## 2026-12-14 09:40: Version 0.3.1, the first published image (`7947535`)
 
 **What changed**
 - App version 0.3.1; examples in the TrueNAS YAML, compose file and README
   pin `:0.3.1`. Tagged `v0.3.1` → image `0.3.1`, `0.3`, `latest`.
 
 **Why**
-- Tag `v0.3.0` (on `9b37d60`) never produced an image: its tests failed in CI
-  (fixed in `fad551b`). The user chose a new tag over moving a published one,
+- Tag `v0.3.0` (on `04dfcdf`) never produced an image: its tests failed in CI
+  (fixed in `18f91f3`). The user chose a new tag over moving a published one,
   so `v0.3.0` stays as a tag without an image.
 
 **Verified**
-- The release workflow on main (`fad551b`) passed the tests and pushed
+- The release workflow on main (`18f91f3`) passed the tests and pushed
   `ghcr.io/oskar-stierand/lunetka:edge` for amd64 and arm64.
 
-## 2026-12-14 09:31: Loopback counts as a local network on Linux (`fad551b`)
+## 2026-12-14 09:31: Loopback counts as a local network on Linux (`18f91f3`)
 
 **What changed**
 - `presence.local_networks()` on Linux adds `127.0.0.0/8` to the networks
   read from `/proc/net/route`.
 
 **Why**
-- CI (ubuntu) failed since `286914b`: `test_status_after_poll` and
+- CI (ubuntu) failed since `489302b`: `test_status_after_poll` and
   `test_api_history_after_poll` poll a device at 127.0.0.1 and expect
   "down", but got "unknown" (`away_from_site`). The loopback route lives in
   the kernel's `local` table, not in `/proc/net/route`, so on Linux LuNetka
@@ -3417,7 +3446,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   without loopback): 2 failed before the fix, passed after. New test
   `test_linux_networks_include_loopback`. pytest 226 passed.
 
-## 2026-12-14 09:24: TrueNAS app: GHCR image, Custom App YAML, Tailscale over the socket (`9b37d60`)
+## 2026-12-14 09:24: TrueNAS app: GHCR image, Custom App YAML, Tailscale over the socket (`04dfcdf`)
 
 **What changed**
 - `.github/workflows/release.yml`: builds and pushes
@@ -3483,7 +3512,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - TrueNAS needs an existing host path for the socket, so the guide has the
   user create a small dataset for it.
 
-## 2026-12-14 09:02: Correct states when LuNetka runs away from home (`286914b`)
+## 2026-12-14 09:02: Correct states when LuNetka runs away from home (`489302b`)
 
 **What changed**
 - New `backend/presence.py`, applied in `poll_once` after the Tailscale overlay:
@@ -3531,10 +3560,10 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   route table holds networks, not own addresses); a server does not move, so
   this rarely matters.
 
-## 2026-12-14 08:50: Merge phase 8 optional part (SNMP, TrueNAS, iperf3, traffic flow) into main (`bd6dfba`)
+## 2026-12-14 08:50: Merge phase 8 optional part (SNMP, TrueNAS, iperf3, traffic flow) into main (`b66a731`)
 
 **What changed**
-- Merged `c37412c` from branch `claude/phase-8-link-speed-63d799`. Only
+- Merged `ee1e40f` from branch `claude/phase-8-link-speed-63d799`. Only
   conflict: the top of this changelog (both sides kept).
 
 **Verified**
@@ -3546,7 +3575,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   SNMP, LuNetka has no TrueNAS API key and iperf3 is not installed on the
   MacBook. SNMP was tested against a fake agent only.
 
-## 2026-12-13 22:12: Link speed, optional part: SNMP, TrueNAS, iperf3, traffic flow (`c37412c`)
+## 2026-12-13 22:12: Link speed, optional part: SNMP, TrueNAS, iperf3, traffic flow (`ee1e40f`)
 
 **What changed**
 - **Switch ports over SNMP** (new `backend/snmp.py`): a minimal SNMP v2c
@@ -3633,10 +3662,10 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - iperf3 runs from wherever LuNetka runs, so it measures that path, not the
   device's own uplink alone.
 
-## 2026-12-13 22:04: Merge phase 8 (link speed) into main (`40ed81e`)
+## 2026-12-13 22:04: Merge phase 8 (link speed) into main (`0287204`)
 
 **What changed**
-- Merged branch `claude/phase-8-link-speed-63d799` (`12bd28d`), built in a
+- Merged branch `claude/phase-8-link-speed-63d799` (`a10dab0`), built in a
   parallel session. Only conflict: the top of this changelog (both sides
   kept). `README.md` and `ROADMAP.md` merged on their own; the roadmap now
   has phase 8 "Rychlost spojů" and publishing as phase 9.
@@ -3650,7 +3679,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   WAN speed (8.4/4.2 Mbit) is a default and not used; "⏱ Změřit spojení" is
   in the header.
 
-## 2026-12-13 21:59: Link speed (roadmap phase 8) (`12bd28d`)
+## 2026-12-13 21:59: Link speed (roadmap phase 8) (`a10dab0`)
 
 **What changed**
 - New `backend/linkspeed.py`. A *link* is a node's uplink (the tree edge
@@ -3766,11 +3795,11 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   via the TrueNAS API is a later roadmap item, as are SNMP, iperf3 and flow
   animation driven by real traffic.
 
-## 2026-12-13 21:58: Changelog for the port/subpath merge (`67efc6b`)
+## 2026-12-13 21:58: Changelog for the port/subpath merge (`ade5623`)
 
 **What changed**
-- Records merge commit `0253635`, which brought branch
-  `claude/port-and-subpath-80bf82` (`5454be0`, built in a parallel session)
+- Records merge commit `87fe5e8`, which brought branch
+  `claude/port-and-subpath-80bf82` (`d998984`, built in a parallel session)
   into main without conflicts: `LUNETKA_PORT` / `LUNETKA_HOST`, default port
   8467 instead of 8080 for Docker, relative asset URLs so LuNetka works under a
   subpath behind a reverse proxy. The merge commit itself was pushed without
@@ -3783,7 +3812,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - `test_built_index_has_no_absolute_urls` reads `frontend/dist`, so it fails
   until the frontend is rebuilt after pulling this change.
 
-## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (`5454be0`)
+## 2026-12-13 21:53: Configurable port (default 8467) and subpath behind a reverse proxy (`d998984`)
 
 **What changed**
 - `Dockerfile`: the listen port and bind address come from `LUNETKA_PORT`
@@ -3855,10 +3884,10 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - Two LuNetka instances under different subpaths of one host share the cookie
   name (path `/`).
 
-## 2026-12-13 21:36: Merge phase 4 (alerts) into main (`e62850d`)
+## 2026-12-13 21:36: Merge phase 4 (alerts) into main (`2d9e303`)
 
 **What changed**
-- Merged branch `claude/phase-4-alerts-659993` (`e622286`), built in a
+- Merged branch `claude/phase-4-alerts-659993` (`9a2bdac`), built in a
   parallel session. Phase 4 was committed from this session because the
   phase 4 session's permission check would not take the user's approval
   relayed through another session.
@@ -3871,10 +3900,10 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - After the merge: pytest 159 passed; npm test 43 passed; check:i18n clean
   in all locales; build OK.
 
-## 2026-12-13 21:35: Merge phase 5 (history) into main (`aef694e`)
+## 2026-12-13 21:35: Merge phase 5 (history) into main (`aba4535`)
 
 **What changed**
-- Merged branch `claude/phase-5-history-e27aa1` (`e41fbe2`), built in a
+- Merged branch `claude/phase-5-history-e27aa1` (`25096f4`), built in a
   parallel session. The only conflict was the top of this changelog; both
   entries are kept.
 
@@ -3882,7 +3911,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - After the merge: pytest 136 passed; npm test 38 passed; check:i18n clean in
   all locales; build OK.
 
-## 2026-12-13 21:33: Alerts (roadmap phase 4) (`e622286`)
+## 2026-12-13 21:33: Alerts (roadmap phase 4) (`9a2bdac`)
 
 **What changed**
 - New `backend/alerts.py`: a `Tracker` state machine, message rendering and four
@@ -3953,7 +3982,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
   in the UI.
 - The Telegram/ntfy/HA/webhook payloads were checked against mocks and their
   documented APIs, not against the real services.
-## 2026-12-13 21:30: Status history, sparklines and availability (phase 5) (`e41fbe2`)
+## 2026-12-13 21:30: Status history, sparklines and availability (phase 5) (`25096f4`)
 
 **What changed**
 - New `backend/history.py`: every poll cycle stores each node's state and
@@ -4020,7 +4049,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - Retention (7 / 90 days) is fixed in code, not configurable in Settings.
 - `/metrics` for Prometheus and the SNMP poller were not done (still
   unticked).
-## 2026-12-13 21:30: Hover lights the whole path to the top (`a481496`)
+## 2026-12-13 21:30: Hover lights the whole path to the top (`4dc0144`)
 
 **What changed**
 - Hovering a device now lights its direct links plus every device and line on
@@ -4039,7 +4068,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - On the user's live map (read-only hover): MacBook Pro lights Internet,
   Archer AX10, itself and Tailscale; everything else is dimmed.
 
-## 2026-12-13 21:11: Roadmap phase for a macOS app (`10e1acf`)
+## 2026-12-13 21:11: Roadmap phase for a macOS app (`aa5930e`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 7, macOS app. Publishing moves to phase 8.
@@ -4059,7 +4088,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 **Verified**
 - Documentation only; no code changed.
 
-## 2026-12-13 20:44: Roadmap phase for an AI assistant (`f0f5b1d`)
+## 2026-12-13 20:44: Roadmap phase for an AI assistant (`ef7e435`)
 
 **What changed**
 - `ROADMAP.md` has a new phase 6, AI assistant. Publishing moves to phase 7.
@@ -4080,7 +4109,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 **Verified**
 - Documentation only; no code changed.
 
-## 2026-12-13 12:39: Ten more languages (`146d4a0`)
+## 2026-12-13 12:39: Ten more languages (`b531635`)
 
 **What changed**
 - New UI languages: German, Spanish, French, Italian, Hungarian, Norwegian
@@ -4113,7 +4142,7 @@ Install via YAML from `deploy/truenas-custom-app.yaml`)**
 - The translations were not reviewed by native speakers; some wording may feel
   machine-like.
 
-## 2026-12-13 12:25: Children arranged in an arc around their parent (`8743d6e`)
+## 2026-12-13 12:25: Children arranged in an arc around their parent (`12b30bb`)
 
 **What:**
 - `flow.arcOffsets(parent, children)` (pure, tested): for three or more
@@ -4155,7 +4184,7 @@ last device into a second row, so it keeps the grid until widened or reset to
 automatic. The arc is per parent and row; very crowded locations get smaller
 lifts where cards would collide.
 
-## 2026-12-13 12:20: Logo and header, resizable locations, labels without overlaps (`79135b3`)
+## 2026-12-13 12:20: Logo and header, resizable locations, labels without overlaps (`e5a5822`)
 
 **What:**
 - **Logo** (`components/Logo.svelte`, `public/favicon.svg`, linked in
@@ -4204,7 +4233,7 @@ another label, a card or a heading. Phone header checked at 375 px.
 and the height are automatic. Label placement is greedy: in a very crowded spot
 with no free place a label keeps its preferred point.
 
-## 2026-12-13 12:03: Device type for streaming boxes (Apple TV…) (`0800f85`)
+## 2026-12-13 12:03: Device type for streaming boxes (Apple TV…) (`14fcdb4`)
 
 **What:** new node type `streamer` ("Streaming box (Apple TV…)" /
 "Multimediální box (Apple TV…)") after `tv`, in the device form and the wizard.
@@ -4225,7 +4254,7 @@ reads as Apple TV without it.
 **Known limitations:** existing devices keep their type; the user's Apple TV
 has to be switched by hand.
 
-## 2026-12-13 11:57: Flow inside the line, passive unreachable devices, HA entity picker, TV type (`9b872ee`)
+## 2026-12-13 11:57: Flow inside the line, passive unreachable devices, HA entity picker, TV type (`a48d61d`)
 
 **What:**
 - **Data flow inside the line** (`TopologyMap.svelte`): the two flow lanes
@@ -4281,7 +4310,7 @@ the message, the entity field says HA is not configured.
 set. Existing devices keep their type; the Samsung TV and Apple TV have to be
 switched to TV by hand.
 
-## 2026-12-13 11:33: Map: link labels in the gaps, animated data flow (`3966ba1`)
+## 2026-12-13 11:33: Map: link labels in the gaps, animated data flow (`35016b7`)
 
 **What:**
 - `frontend/src/lib/flow.js` (new, pure, tested in `tests/flow.test.js`):
@@ -4318,7 +4347,7 @@ tailnet PCs) have none, labels sit in the row gaps.
 **Known limitations:** the flow is decorative, not measured traffic (LuNetka has
 no throughput data). Dots on blue cable lines are subtle.
 
-## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (`7bafe40`)
+## 2026-12-12 22:31: Tailscale layer; manage locations and devices from the map (`65f94fc`)
 
 Feedback from the first real use (native run on the MacBook, the user's own
 config with sites Doma, Chalupa and Tailscale).
@@ -4398,7 +4427,7 @@ its Tailscale line one status refresh later (the first poll waits for the
 timeout). "Not the same" is per browser. A running server must be restarted to
 know the new field (otherwise saving answers "Extra inputs are not permitted").
 
-## 2026-12-12 21:24: Map fits narrow screens; README screenshot (`9efdb45`)
+## 2026-12-12 21:24: Map fits narrow screens; README screenshot (`5705e68`)
 
 **What:**
 - `frontend/src/components/TopologyMap.svelte`: below 760 px width
@@ -4428,7 +4457,7 @@ pytest (102), `npm test` (14), `npm run check:i18n` and the build pass.
 Tailscale IPs. That is fine while the repository is private; review it before
 making the repository public.
 
-## 2026-12-12 21:17: Changelog introduced (`2fea717`)
+## 2026-12-12 21:17: Changelog introduced (`1ea097d`)
 
 **What:** Added this `CHANGELOG.md` with the full history so far, and a
 `CLAUDE.md` with the rule to update it with every commit.
@@ -4440,7 +4469,7 @@ development, not only the code. The git log is too brief for that.
 
 ---
 
-## 2026-12-12 21:13: Phase 2: finding devices, YAML import/export (`c76384e`)
+## 2026-12-12 21:13: Phase 2: finding devices, YAML import/export (`7773a49`)
 
 **What:**
 - **LAN search** (`backend/discovery.py`), adapted from the user's earlier project
@@ -4502,14 +4531,14 @@ in the browser. Tests: 102 pytest, 14 node.
 - Most devices have no reverse DNS name on a typical home router. mDNS names and an
   offline MAC-vendor table are listed as "later".
 
-## 2026-12-12 20:53: Frontend test script fixed for Node 22 (`4086347`)
+## 2026-12-12 20:53: Frontend test script fixed for Node 22 (`ad6a4c2`)
 
 **What:** `npm test` is now `node --test tests/*.test.js` (was `node --test tests/`).
 
-**Why:** CI for `acc4eb7` failed. Node 22 in CI treats `tests/` as a file
+**Why:** CI for `81e6dc8` failed. Node 22 in CI treats `tests/` as a file
 (`MODULE_NOT_FOUND`); it worked locally on Node 26. The shell glob works on both.
 
-## 2026-12-12 20:53: Tailscale CLI discovery and direct/relay detection (`8d4420f`)
+## 2026-12-12 20:53: Tailscale CLI discovery and direct/relay detection (`574de83`)
 
 **What:**
 - `tailscale_candidates()` lists every way to run the CLI: `TAILSCALE_BIN`,
@@ -4530,7 +4559,7 @@ A follow-up request from another session asked to always try both PATH and full
 paths and fall back when one fails. Earlier code also wrongly reported every peer as
 "relay". Idle peers have no `CurAddr`, hence the cautious wording.
 
-## 2026-12-12 20:47: Phase 1: setup wizard, admin login, settings editor (`acc4eb7`)
+## 2026-12-12 20:47: Phase 1: setup wizard, admin login, settings editor (`81e6dc8`)
 
 **What:**
 - **Wizard** (`components/setup/Wizard.svelte`) runs when no config exists. Steps:
@@ -4575,7 +4604,7 @@ step; login field not focused; panel not centred on mobile; two parents both cal
 "Internet" could not be told apart (now "name — site"); the browser cached an old
 index.html.
 
-## 2026-12-12 20:26: Phase 0: config v2, data dir, i18n-ready Svelte UI (`02f268f`)
+## 2026-12-12 20:26: Phase 0: config v2, data dir, i18n-ready Svelte UI (`e5aeaf0`)
 
 **What:**
 - **Config v2**: nodes declare `parent` + `link` (cable / wifi / internet /
@@ -4603,7 +4632,7 @@ language. The v1 format (hand-placed groups and levels) could not be edited
 safely from a UI, so a tree model with a derived layout was the prerequisite for
 Phase 1. Translatable codes mean that adding a language does not touch the backend.
 
-## 2026-12-12 20:11: Goal and roadmap (`62eff1a`)
+## 2026-12-12 20:11: Goal and roadmap (`b4933bb`)
 
 **What:** `ROADMAP.md`: goal (a first-run setup UI to build the topology and
 monitors in the browser, running 24/7 as a TrueNAS app), key decisions and
@@ -4615,7 +4644,7 @@ plan before further development. Also answered: LuNetka can become a TrueNAS
 catalog app (community train, via a PR to `truenas/apps` once the repo is
 public; a Custom App until then). This is part of the roadmap.
 
-## 2026-12-12 17:06: MVP (`1aa9422`, by the user)
+## 2026-12-12 17:06: MVP (`2a0894c`, by the user)
 
 **What:** The original prototype. A Python/FastAPI backend with pollers (ping,
 http, tailscale, home_assistant, truenas), a single-page frontend
