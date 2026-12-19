@@ -85,7 +85,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (this commit)
+## 2026-12-19 14:38: Roadmap: a "Nice to have" section with a Raspberry Pi image idea (this commit)
+
+**What changed**
+- `docs/ROADMAP.md` has a new last section, "Nice to have (nápady bez
+  termínu)", for ideas with no phase or date.
+- Its first item is a ready-made Raspberry Pi SD-card image with LuNetka
+  preinstalled.
+
+**Why**
+- The user asked whether LuNetka can run on its own, like an operating system
+  on a Raspberry Pi. It cannot: the image's Debian layer is only the
+  container's userspace and needs a host OS with Docker.
+- For people without a NAS or server, a flashable image would still be a
+  friendly path. The user wanted it kept as an idea.
+- The item records:
+  - that the arm64 image has never run on real Pi hardware;
+  - the open questions: OS updates and security, first-time Wi-Fi and
+    password setup, SD-card wear from history writes;
+  - that until then a README note (Raspberry Pi OS + Docker) is enough.
+
+**Verified**
+- Documentation only.
+- `pytest` passed.
+
+**Known limitations**
+- An idea only; nothing is built.
+## 2026-12-19 14:23: The AI chat peeks out from the left edge; the map hint moves into the legend (`a44831f`)
 
 **What changed**
 - **Peek from the left edge.** When the AI assistant is available:
