@@ -16,12 +16,13 @@ export const GROUPS = {
   config: ['config_created', 'site_added', 'site_removed', 'site_renamed', 'node_added', 'node_removed',
     'node_renamed', 'node_moved', 'node_type_changed', 'link_changed', 'socket_changed', 'monitor_changed'],
   ports: ['ports_opened', 'ports_closed'],
+  summary: ['weekly_summary'],
 };
 const GROUP_OF = Object.fromEntries(Object.entries(GROUPS).flatMap(([g, kinds]) => kinds.map((k) => [k, g])));
 export const groupOf = (kind) => GROUP_OF[kind] || 'config';
 
 const ICON = { down: '●', up: '●', reboot: '↻', ports_opened: '⊕', ports_closed: '⊖', node_added: '+',
-  node_removed: '−', site_added: '+', site_removed: '−' };
+  node_removed: '−', site_added: '+', site_removed: '−', weekly_summary: '▤' };
 export const iconOf = (kind) => ICON[kind] || '✎';
 
 // ---------------------------------------------------------------- read / unread
@@ -183,6 +184,12 @@ export function entryText(e, { t = (k) => k, locale = 'en', nameOf = (id) => id 
     case 'socket_changed':
       p.parent = p.parent_name || '';
       if (p.to == null) k = 'socket_auto';
+      break;
+    case 'weekly_summary':
+      p.availability = p.availability == null ? '–'
+        : new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(p.availability);
+      p.outages = p.outages ?? 0;
+      if (p.period === 'manual') k = 'weekly_summary_manual';
       break;
     case 'ports_opened':
     case 'ports_closed':

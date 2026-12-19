@@ -2,6 +2,7 @@
   import { t } from '../lib/i18n.svelte.js';
   import { statusText } from '../lib/status.js';
   import NodeHistory from './NodeHistory.svelte';
+  import OutagesInfo from './OutagesInfo.svelte';
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
   import UnifiInfo from './UnifiInfo.svelte';
@@ -14,7 +15,8 @@
   // socket: the LAN port of the parent this device's cable is in (null = none / unknown)
   // onback/backLabel: opened from the change log, which shares the right side: "← back" to it
   let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
-    onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null } = $props();
+    onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null,
+    outages = false, onexplainoutages = null } = $props();
 
   function onkeydown(e) {
     if (e.key === 'Escape' && node && !renaming) onclose?.();
@@ -167,6 +169,7 @@
       <LinkInfo {node} {parent} link={status?.link} {mine} {canEdit} {nameOf} {ondone} />
     {/if}
     {#if node.monitor}<NodeHistory nodeId={node.id} />{/if}
+    {#if node.monitor && outages}<OutagesInfo nodeId={node.id} {nameOf} onexplain={onexplainoutages} />{/if}
     {#if canEdit && (node.address || node.tailscale)}<PortScan {node} {onmonitor} />{/if}
     {#if onask}
       <button class="btn secondary small edit" type="button" onclick={() => onask(node.id)}>✦ {t('assistant.ask')}</button>

@@ -183,7 +183,8 @@
     "clients_pending": "未読み込み",
     "clients_failed": "失敗: {error}",
     "clients_snmp_failed": "SNMP 応答なし: {devices}",
-    "clients_bad_reply": "想定外の応答"
+    "clients_bad_reply": "想定外の応答",
+    "summary_no_config": "ネットワーク設定がまだありません。"
   },
   "setup": {
     "title": "LuNetka へようこそ",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
     },
-    "reboot": "機器の再起動も通知する（UniFi チェック）"
+    "reboot": "機器の再起動も通知する（UniFi チェック）",
+    "weekly_summary": "週間サマリーも送信する（毎週月曜 7:00）",
+    "weekly_summary_hint": "アシスタントがオンなら AI の文章、オフなら事実の短い 1 行です。Webhook には事実も JSON で届きます。"
   },
   "speedtest": {
     "title": "接続を測定",
@@ -853,7 +856,11 @@
       "slow_link_label": "{name} のケーブルは {speed} でしかリンクしていませんが、ラベルは {expected} です。ケーブルとポート、またはデバイスが 100 Mbit のみ対応か確認してください。",
       "slow_link_parent": "{name} は {parent} との間で {speed} しか出ていませんが、相手側の回線は {expected} です。その先の全てが遅くなります。",
       "port_overflow": "{name} の LAN ポートは {ports} 個ですが、ケーブル接続のデバイスが {cables} 台あります（{over} 台が収まりません）。設定でポート数かトポロジーを修正してください。",
-      "site_away": "{site} は不明です。LuNetka はそのネットワーク内になく到達できません。その拠点に Tailscale サブネットルーターを置くと解決します（README: Remote sites over Tailscale）。"
+      "site_away": "{site} は不明です。LuNetka はそのネットワーク内になく到達できません。その拠点に Tailscale サブネットルーターを置くと解決します（README: Remote sites over Tailscale）。",
+      "outages_common_parent": "{devices_list} が {days} 日間に {times} 回同時に停止しました。いずれも稼働を続けた {name} の配下です。共通部分（スイッチやアクセスポイント、PoE ポート、電源タップ、ケーブル）を確認してください。",
+      "outage_time_pattern": "{name} は {time} 頃に停止します: 過去 {days} 日のうち {on_days} 日（停止 {outages} 回）。プロバイダーの夜間再接続、タイマー、バックアップ、省電力など、予定された何かが原因と考えられます。",
+      "repeated_outages": "{name} は {days} 日間に {outages} 回停止しました（合計 {down}、最長 {longest}）。ケーブル、電源、Wi-Fi の電波、または機器自体を確認してください。",
+      "repeated_reboots": "{name} は {days} 日間に {reboots} 回自ら再起動しました。電源、ファームウェア、温度を確認してください。"
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "オン / オフ",
       "config": "設定",
-      "ports": "ポート"
+      "ports": "ポート",
+      "summary": "サマリー"
     },
     "source": {
       "settings": "設定",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: {parent} のポートを自動に",
       "monitor_changed": "{name} のチェック: {from} → {to}",
       "ports_opened": "{name}: 新たに開いたポート {ports}",
-      "ports_closed": "{name}: 閉じたポート {ports}"
-    }
+      "ports_closed": "{name}: 閉じたポート {ports}",
+      "weekly_summary": "週間サマリーができました: 稼働率 {availability} %、停止 {outages} 回",
+      "weekly_summary_manual": "過去 7 日間のサマリーができました: 稼働率 {availability} %、停止 {outages} 回"
+    },
+    "repeats": "繰り返し: 7 日間に {count} 回",
+    "repeats_hint": "この機器は停止を繰り返しています（ルールが検出）。開いて詳細を確認してください。"
+  },
+  "summary": {
+    "open": "サマリー",
+    "title": "週間サマリー",
+    "pick": "サマリーを選択",
+    "make": "今すぐ作成",
+    "making": "作成中…",
+    "demo": "デモネットワークの過去 7 日間のサマリー例です。文章はあらかじめ書かれたもので、AI は呼び出していません。",
+    "schedule": "毎週月曜 7:00 に前週分を自動作成します（サーバーのタイムゾーン: {tz}）。「今すぐ作成」は過去 7 日間をまとめます。",
+    "error": "サマリーを読み込めませんでした。",
+    "empty_title": "まだサマリーはありません",
+    "empty": "最初のサマリーは月曜の朝に作成されます。過去 7 日間のサマリーは今すぐ作成できます。",
+    "ai_demo": "例文（AI 呼び出しなし）",
+    "ai_written": "下の事実をもとに AI（{model}）が作成",
+    "ai_cost": "費用 約 {cost}",
+    "ai_off": "事実のみ: AI アシスタントはオフです。オンにすると Claude Haiku 5.5 が説明付きの短い文章を追加します（週 1 回の呼び出し、1 セント未満）。",
+    "ai_failed": "AI の文章を作成できませんでした: {reason} 下の事実はすべて揃っています。",
+    "write": "AI で作成",
+    "rewrite": "作成し直す",
+    "writing": "AI が作成中…",
+    "ai_setup": "AI アシスタントをオンにする",
+    "no_data": "この期間の履歴はまだありません。",
+    "tile": {
+      "availability": "稼働率",
+      "outages": "停止",
+      "downtime": "停止時間の合計",
+      "changes": "設定の変更"
+    },
+    "prev": "前週: {value}",
+    "longest": "最長の停止: {name}、{duration}。",
+    "repeated": "繰り返す停止",
+    "most": "停止が多い機器",
+    "outages_n": "停止: {count} 回",
+    "sites": "拠点",
+    "reboots": "自ら再起動した機器",
+    "devices": "追加・削除された機器",
+    "ports": "ポート",
+    "ports_opened": "新たに開いた {ports}",
+    "ports_closed": "閉じた {ports}",
+    "latency": "応答時間",
+    "latency_change": "{from} → {to} ms",
+    "config": "この期間の設定変更: {count} 件（詳細は変更履歴）。",
+    "privacy": "AI に送るのは、機器名と拠点名を含むこの計算済みの事実だけです。アドレス・設定・パスワードは送りません。費用はご自身の API キーで支払われます。",
+    "kind_weekly": "週次",
+    "kind_manual": "手動"
+  },
+  "outages": {
+    "title": "繰り返す停止（7 日間）",
+    "latest": "最近の停止（{count}）",
+    "ongoing": "停止中",
+    "explain": "AI で説明",
+    "ai_prompt": "{name} が何度も停止するのはなぜ？ 繰り返す停止の理由と、最初に確認すべきことを説明して。",
+    "ai_prompt_all": "過去 7 日間の繰り返す停止と、最初に確認すべきことを説明して。"
   }
 }

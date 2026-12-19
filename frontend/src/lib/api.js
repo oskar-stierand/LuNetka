@@ -109,6 +109,17 @@ export const api = {
     if (before != null) q.set('before', String(before));
     return request('GET', demoPath(`/api/admin/changes?${q}`, demo));
   },
+  // repeated outages of the last 7 days (backend/outages.py), of all devices or one
+  outages: (id = null) =>
+    request('GET', demoPath(`/api/admin/outages${id ? `/${encodeURIComponent(id)}` : ''}`, demo)),
+  // weekly summaries (backend/weekly.py); `language` only picks the demo's pre-written text
+  summaries: (language = 'en') =>
+    request('GET', demoPath(`/api/admin/summaries`, demo) + (demo ? `?language=${encodeURIComponent(language)}` : '')),
+  summary: (id, language = 'en') =>
+    request('GET', demoPath(`/api/admin/summaries/${encodeURIComponent(id)}`, demo)
+      + (demo ? `?language=${encodeURIComponent(language)}` : '')),
+  makeSummary: () => request('POST', '/api/admin/summaries'),
+  summaryText: (id, language) => request('POST', `/api/admin/summaries/${encodeURIComponent(id)}/text`, { language }),
   iperf3: (id) => request('POST', `/api/admin/iperf3/${encodeURIComponent(id)}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',

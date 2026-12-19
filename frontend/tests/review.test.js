@@ -27,6 +27,11 @@ test('finding params: names by id, speeds, types, sites', () => {
     { mbit: 100, expected_mbit: 1000, source: 'snmp', name: 'Switch', speed: '100 Mbit', expected: '1 Gbit', parent: 'Router' });
   assert.equal(findingParams(f('wifi_stationary', 'info', ['nas'], { type: 'nas', count: 0 }), ctx).type, 'T(node_type.nas)');
   assert.equal(findingParams(f('site_away', 'warning', ['x'], { site: 'cot', count: 1 }), ctx).site, 'Cottage');
+  const pattern = findingParams(f('outage_time_pattern', 'warning', ['r'], { hour: 3, minute: 2, on_days: 5, days: 7, outages: 5 }), ctx);
+  assert.equal(pattern.time, '03:02');
+  assert.equal(pattern.name, 'Router');
+  assert.equal(findingParams(f('repeated_outages', 'warning', ['nas'], { outages: 4, down_s: 600, longest_s: 300 }), ctx).down, '10 minutes');
+  assert.equal(findingParams(f('outages_common_parent', 'warning', ['sw', 'nas', 'r'], { times: 2, days: 7 }), ctx).devices_list, 'NAS, Router');
   assert.equal(findingParams(f('frequent_outages', 'problem', ['nas'], { availability: 85.2, flaps: 6, days: 7 }), ctx).availability, '85.2');
   assert.equal(findingParams(f('flapping', 'warning', ['nas'], { availability: 99.4, flaps: 6, days: 7 }),
     { ...ctx, num: (n) => n.toLocaleString('cs') }).availability, '99,4');

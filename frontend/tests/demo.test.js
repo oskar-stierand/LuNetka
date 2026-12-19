@@ -15,6 +15,8 @@ test('demoPath sends map requests to the demo endpoints only when on', () => {
   assert.equal(demoPath('/api/admin/review', true), '/api/demo/review');
   assert.equal(demoPath('/api/admin/changes?limit=5&after=3', true), '/api/demo/changes?limit=5&after=3');
   assert.equal(demoPath('/api/admin/changes?limit=5', false), '/api/admin/changes?limit=5');
+  assert.equal(demoPath('/api/admin/outages/nas', true), '/api/demo/outages/nas');
+  assert.equal(demoPath('/api/admin/summaries?language=cs', true), '/api/demo/summaries?language=cs');
   // everything else is left alone (and the server refuses it in a demo anyway)
   assert.equal(demoPath('/api/auth', true), '/api/auth');
   assert.equal(demoPath('/api/admin/config', true), '/api/admin/config');

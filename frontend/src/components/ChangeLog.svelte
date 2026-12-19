@@ -10,13 +10,16 @@
   import { untrack } from 'svelte';
   import { locale, t } from '../lib/i18n.svelte.js';
   import { badge, dayGroups, duration, entryText, filterEntries, foldFlaps, GROUPS, iconOf, relTime } from '../lib/netlog.js';
+  import { repeatOf } from '../lib/summary.js';
 
   /** entries: newest first; seenBefore: the read mark when the log was opened (newer
    *  entries are highlighted); unread: the bell's count; exists(id): the device is still
-   *  in the config (its row is a link); onselect(id): open its drawer */
+   *  in the config (its row is a link); onselect(id): open its drawer; repeats: {id: outages}
+   *  of devices with repeated outages (backend/outages.py), marked on their down entries;
+   *  onsummary(id): open a weekly summary */
   let { mode = 'panel', open = true, entries = [], more = false, loading = false, error = false, unread = 0,
     seenBefore = null, sites = [], nameOf = (id) => id, exists = () => false, onselect, onmarkread, onloadmore,
-    onclose, onpage = null, onretry = null } = $props();
+    onclose, onpage = null, onretry = null, repeats = {}, onsummary = null } = $props();
 
   const page = $derived(mode === 'page');
   const shown = $derived(page || open);
@@ -64,6 +67,7 @@
   const isNew = (id) => seenBefore != null && id > seenBefore;
   const tone = (kind) => (kind === 'down' || kind === 'ports_opened' ? 'bad' : kind === 'up' ? 'good'
     : kind === 'reboot' ? 'warn' : 'info');
+  const repeat = (e) => repeatOf(e, repeats, now);
 
   // Escape closes the panel (the drawer, when open, hides it and handles Escape itself)
   let root = $state();
@@ -84,11 +88,21 @@
   </span>
 {/snippet}
 
+{#snippet rep(e)}
+  {#if repeat(e)}<span class="repeat" title={t('log.repeats_hint')}>{t('log.repeats', { count: repeat(e) })}</span>{/if}
+{/snippet}
+
 {#snippet row(e)}
-  {#if e.node && exists(e.node)}
-    <button class="item {tone(e.kind)}" class:new={isNew(e.id)} type="button" onclick={() => onselect?.(e.node)}>
+  {#if e.kind === 'weekly_summary' && onsummary && e.params?.id}
+    <button class="item info" class:new={isNew(e.id)} type="button" onclick={() => onsummary(e.params.id)}>
       <span class="ic" aria-hidden="true">{iconOf(e.kind)}</span>
       <span class="tx"><span class="msg">{text(e)}</span>{@render meta(e)}</span>
+      <span class="go" aria-hidden="true">›</span>
+    </button>
+  {:else if e.node && exists(e.node)}
+    <button class="item {tone(e.kind)}" class:new={isNew(e.id)} type="button" onclick={() => onselect?.(e.node)}>
+      <span class="ic" aria-hidden="true">{iconOf(e.kind)}</span>
+      <span class="tx"><span class="msg">{text(e)}{@render rep(e)}</span>{@render meta(e)}</span>
       <span class="go" aria-hidden="true">›</span>
     </button>
   {:else}
@@ -149,7 +163,7 @@
                   <summary>
                     <span class="ic bad" aria-hidden="true">≋</span>
                     <span class="tx">
-                      <span class="msg">{t('log.flaps', { name: r.name, count: r.count })}{#if r.downtime_s}{' '}<small>· {t('log.flaps_total', { duration: duration(r.downtime_s, locale()) })}</small>{/if}</span>
+                      <span class="msg">{t('log.flaps', { name: r.name, count: r.count })}{#if r.downtime_s}{' '}<small>· {t('log.flaps_total', { duration: duration(r.downtime_s, locale()) })}</small>{/if}{@render rep(r.entries.find((x) => x.kind === 'down'))}</span>
                       <span class="meta"><time title={full(r.ts)}>{when(r.ts)}</time>
                         {#if multiSite && r.site}<span>· {siteName(r.site)}</span>{/if}</span>
                     </span>
@@ -250,4 +264,6 @@
     .close { font-size: 28px; }
     .logpage { padding: 4px 14px 32px; }
   }
+  .repeat { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 8px; white-space: nowrap;
+    background: rgba(210, 153, 34, 0.15); color: var(--amber); }
 </style>

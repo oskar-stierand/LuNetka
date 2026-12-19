@@ -133,6 +133,12 @@ test('entry text: keys and translated codes inside', () => {
   assert.equal(moved.from, 'Switch');
   assert.equal(moved.to, 'Router');
   assert.deepEqual(txt('ports_opened', { name: 'NAS', ports: [22, 443] }).params, { name: 'NAS', ports: '22, 443', count: 2 });
+  const weekly = txt('weekly_summary', { availability: 99.25, period: 'weekly' }, { node: null });
+  assert.equal(weekly.key, 'log.kind.weekly_summary');
+  assert.equal(weekly.params.availability, '99.3');
+  assert.equal(weekly.params.outages, 0);
+  assert.equal(txt('weekly_summary', { availability: null, period: 'manual' }).key, 'log.kind.weekly_summary_manual');
+  assert.equal(groupOf('weekly_summary'), 'summary');
   // no name in the entry: the device's current name
   assert.equal(entryText({ id: 1, kind: 'down', node: 'sw', params: {} }, { nameOf }).params.name, 'Switch');
 });

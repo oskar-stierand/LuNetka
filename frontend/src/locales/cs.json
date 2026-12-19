@@ -183,7 +183,8 @@
     "clients_pending": "zatím nenačteno",
     "clients_failed": "chyba: {error}",
     "clients_snmp_failed": "na SNMP neodpovídá: {devices}",
-    "clients_bad_reply": "nečekaná odpověď"
+    "clients_bad_reply": "nečekaná odpověď",
+    "summary_no_config": "Zatím neexistuje žádná konfigurace sítě."
   },
   "setup": {
     "title": "Vítejte v aplikaci LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Notifikace Home Assistantu",
       "webhook": "Webhook"
     },
-    "reboot": "Hlásit i restart zařízení (kontrola UniFi)"
+    "reboot": "Hlásit i restart zařízení (kontrola UniFi)",
+    "weekly_summary": "Posílat i týdenní shrnutí (v pondělí v 7:00)",
+    "weekly_summary_hint": "Text od AI, když je asistent zapnutý, jinak krátký řádek s fakty. Webhook dostane fakta i jako JSON."
   },
   "speedtest": {
     "title": "Změřit spojení",
@@ -853,7 +856,11 @@
       "slow_link_label": "Kabel k zařízení {name} se domluvil jen na {speed}, ale popisek říká {expected}. Stojí za to zkontrolovat kabel a port, případně zda zařízení neumí jen 100 Mbit.",
       "slow_link_parent": "Zařízení {name} se se zařízením {parent} domluvilo jen na {speed}, ačkoli přípojka nad ním má {expected}. Brzdí vše, co je za ním.",
       "port_overflow": "{name} má {ports} LAN portů, ale kabelem je k němu připojeno {cables} zařízení ({over} se nevejde). Počet portů nebo topologii lze opravit v Nastavení.",
-      "site_away": "Lokalita {site} je neznámá: LuNetka není v její síti a nedosáhne na ni. Pomůže Tailscale subnet router v té lokalitě (README: Remote sites over Tailscale)."
+      "site_away": "Lokalita {site} je neznámá: LuNetka není v její síti a nedosáhne na ni. Pomůže Tailscale subnet router v té lokalitě (README: Remote sites over Tailscale).",
+      "outages_common_parent": "Zařízení {devices_list} vypadla společně {times}× za {days} dní. Všechna visí za zařízením {name}, které fungovalo: zkontrolujte, co mají společné (switch nebo přístupový bod, port PoE, prodlužovačku, kabel).",
+      "outage_time_pattern": "Zařízení {name} vypadává kolem {time}: v {on_days} různých dnech z posledních {days} ({outages} výpadků). Něco naplánovaného, třeba noční přepojení u operátora, časovač, záloha nebo úspora energie.",
+      "repeated_outages": "Zařízení {name} vypadlo {outages}× za {days} dní (mimo provoz celkem {down}, nejdéle {longest}). Zkontrolujte kabel, napájení, signál Wi-Fi nebo samotné zařízení.",
+      "repeated_reboots": "Zařízení {name} se samo restartovalo {reboots}× za {days} dní: zkontrolujte napájení, firmware nebo teplotu."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Zapnutí / vypnutí",
       "config": "Konfigurace",
-      "ports": "Porty"
+      "ports": "Porty",
+      "summary": "Shrnutí"
     },
     "source": {
       "settings": "Nastavení",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: port na {parent} automaticky",
       "monitor_changed": "{name}: kontrola {from} → {to}",
       "ports_opened": "{name}: nově otevřené porty {ports}",
-      "ports_closed": "{name}: zavřené porty {ports}"
-    }
+      "ports_closed": "{name}: zavřené porty {ports}",
+      "weekly_summary": "Týdenní shrnutí je hotové: dostupnost {availability} %, výpadky: {outages}",
+      "weekly_summary_manual": "Shrnutí posledních 7 dní je hotové: dostupnost {availability} %, výpadky: {outages}"
+    },
+    "repeats": "opakuje se: {count}× za 7 dní",
+    "repeats_hint": "Opakované výpadky tohoto zařízení (našla je pravidla). Otevřete ho pro podrobnosti."
+  },
+  "summary": {
+    "open": "Shrnutí",
+    "title": "Týdenní shrnutí",
+    "pick": "Vyberte shrnutí",
+    "make": "Vytvořit teď",
+    "making": "Vytváří se…",
+    "demo": "Ukázkové shrnutí demo sítě za posledních 7 dní. Text je předem napsaný, AI se nevolala.",
+    "schedule": "Vytváří se samo každé pondělí v 7:00 za předchozí týden (časové pásmo serveru: {tz}). „Vytvořit teď“ shrne posledních 7 dní.",
+    "error": "Shrnutí se nepodařilo načíst.",
+    "empty_title": "Zatím žádné shrnutí",
+    "empty": "První vznikne v pondělí ráno. Shrnutí posledních 7 dní jde vytvořit hned teď.",
+    "ai_demo": "Ukázkový text (bez volání AI)",
+    "ai_written": "Napsala AI ({model}) z faktů níže",
+    "ai_cost": "cena asi {cost}",
+    "ai_off": "Jen fakta: AI asistent je vypnutý. Když ho zapnete, Claude Haiku 5.5 k nim připíše krátký text s vysvětlením (jedno volání týdně, zlomek centu).",
+    "ai_failed": "Text od AI se nepodařilo napsat: {reason} Fakta níže jsou úplná.",
+    "write": "Napsat pomocí AI",
+    "rewrite": "Napsat znovu",
+    "writing": "AI píše…",
+    "ai_setup": "Zapnout AI asistenta",
+    "no_data": "Z tohoto období zatím není žádná historie.",
+    "tile": {
+      "availability": "Dostupnost",
+      "outages": "Výpadky",
+      "downtime": "Mimo provoz celkem",
+      "changes": "Změny konfigurace"
+    },
+    "prev": "týden předtím: {value}",
+    "longest": "Nejdelší výpadek: {name}, {duration}.",
+    "repeated": "Opakované výpadky",
+    "most": "Nejvíc výpadků",
+    "outages_n": "výpadky: {count}",
+    "sites": "Lokality",
+    "reboots": "Samy se restartovaly",
+    "devices": "Přidaná a odebraná zařízení",
+    "ports": "Porty",
+    "ports_opened": "nově otevřené {ports}",
+    "ports_closed": "zavřené {ports}",
+    "latency": "Doba odezvy",
+    "latency_change": "{from} → {to} ms",
+    "config": "Změny konfigurace v tomto období: {count} (podrobnosti v přehledu změn).",
+    "privacy": "Do AI se posílají jen tato spočítaná fakta se jmény zařízení a lokalit. Žádné adresy, konfigurace ani hesla. Platí se z vašeho vlastního klíče k API.",
+    "kind_weekly": "týdenní",
+    "kind_manual": "na vyžádání"
+  },
+  "outages": {
+    "title": "Opakované výpadky (7 dní)",
+    "latest": "Poslední výpadky ({count})",
+    "ongoing": "stále nefunguje",
+    "explain": "Vysvětlit pomocí AI",
+    "ai_prompt": "Proč zařízení {name} pořád vypadává? Vysvětli opakované výpadky a co zkontrolovat nejdřív.",
+    "ai_prompt_all": "Vysvětli opakované výpadky za posledních 7 dní a co zkontrolovat nejdřív."
   }
 }

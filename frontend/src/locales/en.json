@@ -183,7 +183,8 @@
     "clients_pending": "not read yet",
     "clients_failed": "failed: {error}",
     "clients_snmp_failed": "no SNMP answer from {devices}",
-    "clients_bad_reply": "unexpected reply"
+    "clients_bad_reply": "unexpected reply",
+    "summary_no_config": "There is no network configuration yet."
   },
   "setup": {
     "title": "Welcome to LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant notification",
       "webhook": "Webhook"
     },
-    "reboot": "Also report when a device restarts (UniFi check)"
+    "reboot": "Also report when a device restarts (UniFi check)",
+    "weekly_summary": "Also send the weekly summary (Mondays at 7:00)",
+    "weekly_summary_hint": "The AI text when the assistant is on, otherwise a short line of facts. A webhook also gets the facts as JSON."
   },
   "speedtest": {
     "title": "Measure the connection",
@@ -853,7 +856,11 @@
       "slow_link_label": "The cable of {name} negotiated only {speed}, but its label says {expected}. Check the cable and the port, or whether the device only does 100 Mbit.",
       "slow_link_parent": "{name} negotiated only {speed} to {parent}, whose own uplink has {expected}. It slows down everything behind it.",
       "port_overflow": "{name} has {ports} LAN ports, but {cables} devices are connected to it by cable ({over} do not fit). Fix the port count or the topology in Settings.",
-      "site_away": "{site} is unknown: LuNetka is not in its network and cannot reach it. A Tailscale subnet router at that site fixes this (README: Remote sites over Tailscale)."
+      "site_away": "{site} is unknown: LuNetka is not in its network and cannot reach it. A Tailscale subnet router at that site fixes this (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} went down together {times}× in {days} days. They all hang behind {name}, which stayed up: check what they share (the switch or access point, a PoE port, a power strip, a cable).",
+      "outage_time_pattern": "{name} goes down around {time}: on {on_days} different days of the last {days} ({outages} outages). Something scheduled, such as a provider's nightly reconnect, a timer, a backup or power saving.",
+      "repeated_outages": "{name} went down {outages}× in {days} days (down {down} in total, the longest {longest}). Check the cable, the power supply, the Wi-Fi signal or the device itself.",
+      "repeated_reboots": "{name} restarted by itself {reboots}× in {days} days: check the power supply, the firmware or the temperature."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "On / off",
       "config": "Configuration",
-      "ports": "Ports"
+      "ports": "Ports",
+      "summary": "Summaries"
     },
     "source": {
       "settings": "Settings",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: port on {parent} set to automatic",
       "monitor_changed": "{name}: check changed from {from} to {to}",
       "ports_opened": "{name}: newly open ports {ports}",
-      "ports_closed": "{name}: ports closed {ports}"
-    }
+      "ports_closed": "{name}: ports closed {ports}",
+      "weekly_summary": "Weekly summary ready: availability {availability} %, outages: {outages}",
+      "weekly_summary_manual": "Summary of the last 7 days ready: availability {availability} %, outages: {outages}"
+    },
+    "repeats": "repeats {count}× in 7 days",
+    "repeats_hint": "Repeated outages of this device (found by the rules). Open it for details."
+  },
+  "summary": {
+    "open": "Summary",
+    "title": "Weekly summary",
+    "pick": "Choose a summary",
+    "make": "Make one now",
+    "making": "Making…",
+    "demo": "Example summary of the demo network over the last 7 days. The text is pre-written; no AI was called.",
+    "schedule": "Made automatically every Monday at 7:00 for the previous week (server time zone: {tz}). “Make one now” covers the last 7 days.",
+    "error": "The summary could not be loaded.",
+    "empty_title": "No summary yet",
+    "empty": "The first one is made on Monday morning. You can make one for the last 7 days right now.",
+    "ai_demo": "Example text (no AI call)",
+    "ai_written": "Written by AI ({model}) from the facts below",
+    "ai_cost": "cost about {cost}",
+    "ai_off": "Only the facts: the AI assistant is off. With it on, Claude Haiku 5.5 adds a short text with explanations (one call a week, a fraction of a cent).",
+    "ai_failed": "The AI text could not be written: {reason} The facts below are complete.",
+    "write": "Write with AI",
+    "rewrite": "Write again",
+    "writing": "The AI is writing…",
+    "ai_setup": "Turn on the AI assistant",
+    "no_data": "There is no history from this period yet.",
+    "tile": {
+      "availability": "Availability",
+      "outages": "Outages",
+      "downtime": "Down in total",
+      "changes": "Config changes"
+    },
+    "prev": "week before: {value}",
+    "longest": "Longest outage: {name}, {duration}.",
+    "repeated": "Repeated outages",
+    "most": "Most outages",
+    "outages_n": "outages: {count}",
+    "sites": "Locations",
+    "reboots": "Restarted by themselves",
+    "devices": "Added and removed devices",
+    "ports": "Ports",
+    "ports_opened": "newly open {ports}",
+    "ports_closed": "closed {ports}",
+    "latency": "Response time",
+    "latency_change": "{from} → {to} ms",
+    "config": "Configuration changes in this period: {count} (details in the change log).",
+    "privacy": "Sent to the AI: only these computed facts with device and location names. No addresses, configuration or passwords. Your own API key pays for it.",
+    "kind_weekly": "weekly",
+    "kind_manual": "on demand"
+  },
+  "outages": {
+    "title": "Repeated outages (7 days)",
+    "latest": "Latest outages ({count})",
+    "ongoing": "still down",
+    "explain": "Explain with AI",
+    "ai_prompt": "Why does {name} keep going down? Explain its repeated outages and what to check first.",
+    "ai_prompt_all": "Explain the repeated outages found in the last 7 days and what to check first."
   }
 }

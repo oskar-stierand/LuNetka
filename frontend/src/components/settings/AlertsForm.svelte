@@ -76,6 +76,8 @@
   </div>
   <label class="check"><input type="checkbox" checked={a.recovery} onchange={(e) => set('recovery', e.currentTarget.checked)} />{t('alerts.recovery')}</label>
   <label class="check"><input type="checkbox" checked={a.reboot !== false} onchange={(e) => set('reboot', e.currentTarget.checked)} />{t('alerts.reboot')}</label>
+  <label class="check"><input type="checkbox" checked={!!a.weekly_summary} onchange={(e) => set('weekly_summary', e.currentTarget.checked)} />{t('alerts.weekly_summary')}</label>
+  <p class="hint">{t('alerts.weekly_summary_hint')}</p>
 </div>
 
 <h3>{t('alerts.channels')}</h3>

@@ -18,6 +18,7 @@
   import AssistantPanel from './components/AssistantPanel.svelte';
   import { PEEK_CLOSE_MS, PEEK_OPEN_MS, canHover, peekNext } from './lib/peek.js';
   import ReviewPanel from './components/ReviewPanel.svelte';
+  import SummaryPanel from './components/SummaryPanel.svelte';
   import { renamed } from './lib/rename.js';
   import ChangeLog from './components/ChangeLog.svelte';
   import { badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
@@ -38,9 +39,12 @@
   // The left slot holds one panel at a time: the AI assistant or the network review
   // (they replace each other, like tabs of one side panel). On a desktop it can be
   // open together with the device drawer on the right; on a phone only one panel shows.
-  let left = $state(null); // null | 'assistant' | 'review'
+  // or the weekly summary (#/summary, #/summary/<id>)
+  let left = $state(null); // null | 'assistant' | 'review' | 'summary'
   const aiOpen = $derived(left === 'assistant');
   const reviewOpen = $derived(left === 'review');
+  const summaryOpen = $derived(left === 'summary');
+  let summaryPick = $state(null); // the summary id to show (else the newest)
   // aiNode = device in context; aiBack = phone only, the device detail it was opened
   // from (the drawer was closed); aiFromReview = "Explain with AI" opened it: ← back to the review
   let aiNode = $state(null);
@@ -58,6 +62,7 @@
   const phone = () => window.matchMedia('(max-width: 760px)').matches;
 
   function openAssistant(nodeId = null) {
+    if (route.startsWith('#/summary')) go('#/'); // the left slot: the summary gives way
     aiPeek = null; // a peek sets itself again right after (peekEvent)
     aiNode = nodeId;
     aiBack = null;
@@ -76,8 +81,30 @@
     aiFromReview = true;
   }
 
+  // repeated outages: the drawer's and the summary's "Explain with AI"
+  function explainOutages(id = null) {
+    aiPrompt = { text: id ? t('outages.ai_prompt', { name: nameOf(id) }) : t('outages.ai_prompt_all'), n: Date.now() };
+    openAssistant(id);
+  }
+
+  function openSummary(id = null) {
+    if (phone()) {
+      selected = null;
+      closeLog();
+    }
+    summaryPick = id;
+    left = 'summary';
+    go(id ? `#/summary/${encodeURIComponent(id)}` : '#/summary');
+  }
+
+  function toggleSummary() {
+    if (left === 'summary') return closeLeft();
+    openSummary(null);
+  }
+
   function toggleReview() {
     if (left === 'review') return (left = null);
+    if (route.startsWith('#/summary')) go('#/');
     if (phone()) {
       selected = null;
       closeLog();
@@ -86,6 +113,7 @@
   }
 
   function closeLeft() {
+    if (left === 'summary' && route.startsWith('#/summary')) go('#/');
     left = null;
     aiBack = null;
     aiFromReview = false;
@@ -138,6 +166,7 @@
   let logError = $state(false);
   let logSeen = $state(null); // highest id read in this browser
   let logSeenBefore = $state(null); // the mark when the log was opened: newer entries are highlighted
+  let logRepeats = $state({}); // {device: outages in 7 days} with repeated outages (backend/outages.py)
   const logUnread = $derived(unreadCount(logEntries, logSeen));
 
   async function loadLog() {
@@ -147,6 +176,7 @@
       const res = await api.changes();
       logEntries = mergeEntries([], res.entries);
       logMore = res.more;
+      logRepeats = res.repeats || {};
       logSeen = startSeen(readSeen(storage, can.on), logEntries);
       writeSeen(storage, logSeen, can.on);
       logSeenBefore ??= logSeen;
@@ -162,6 +192,7 @@
     try {
       const res = await api.changes({ after: latestId(logEntries) || null });
       if (res.entries.length) logEntries = mergeEntries(logEntries, res.entries);
+      logRepeats = res.repeats || logRepeats;
       logError = false;
     } catch {
       /* the next refresh tries again; the status line already says the API is away */
@@ -258,6 +289,7 @@
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
     if (route === '#/settings' || intent) return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
     if (route === '#/login') return auth.logged_in ? data.state : 'login';
+    if (route.startsWith('#/summary') && !auth.logged_in && data.state === 'ready') return auth.password_set ? 'login' : data.state;
     return data.state; // ready | error
   });
 
@@ -347,6 +379,18 @@
 
   const nameOf = (id) => nodes[id]?.name || id;
 
+  // #/summary[/<id>] opens the weekly summary on the map; leaving the route closes it
+  $effect(() => {
+    const m = route.match(/^#\/summary(?:\/(.+))?$/);
+    const ok = screen === 'ready' && can.review;
+    untrack(() => {
+      if (m && ok) {
+        summaryPick = m[1] ? decodeURIComponent(m[1]) : null;
+        left = 'summary';
+      } else if (!m && left === 'summary') left = null;
+    });
+  });
+
   $effect(() => {
     if (screen === 'ready' && can.speedtest) whoami().then((w) => (me = w)).catch(() => (me = null));
     else me = null;
@@ -405,6 +449,10 @@
     <button class="hbtn" type="button" aria-expanded={reviewOpen}
       onclick={toggleReview}>◎ {t('review.open')}</button>
   {/if}
+  {#if phase === 'ready' && screen === 'ready' && can.review}
+    <button class="hbtn" type="button" aria-expanded={summaryOpen}
+      onclick={toggleSummary}>▤ {t('summary.open')}</button>
+  {/if}
   {#if phase === 'ready' && screen === 'ready' && can.speedtest}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
   {/if}
@@ -446,6 +494,7 @@
   <ChangeLog mode="page" entries={logEntries} more={logMore} loading={logLoading} error={logError} unread={logUnread}
     seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
     onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog}
+    repeats={logRepeats} onsummary={(id) => { markLogRead(); openSummary(id); }}
     onclose={() => { markLogRead(); go('#/'); }} />
 {:else}
   {#if can.on}
@@ -488,16 +537,25 @@
     {nameOf} ondone={loadStatus}
     canEdit={can.admin} onedit={can.settings ? (id) => { selected = null; go(settingsLink('device', id)); } : null}
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
-    onask={canAsk ? openAssistant : null} onrename={can.admin ? renameNode : null} />
+    onask={canAsk ? openAssistant : null} onrename={can.admin ? renameNode : null}
+    outages={can.review} onexplainoutages={canAsk ? explainOutages : null} />
   {#if can.log}
     <ChangeLog open={logOpen && !selected} entries={logEntries} more={logMore} loading={logLoading} error={logError}
       unread={logUnread} seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
       onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog} onclose={closeLog}
+      repeats={logRepeats} onsummary={(id) => { closeLog(); openSummary(id); }}
       onpage={() => { markLogRead(); logOpen = false; logSeenBefore = logSeen; go('#/log'); }} />
   {/if}
   {#if can.review}
     <ReviewPanel open={reviewOpen} {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
       drawerOpen={!!selected} onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={closeLeft} />
+  {/if}
+  {#if can.review}
+    <SummaryPanel open={summaryOpen} pick={summaryPick} demo={can.on} {nameOf}
+      siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
+      drawerOpen={!!selected} onselect={selectNode} onexplain={canAsk ? () => explainOutages(null) : null}
+      onsetup={can.settings && can.admin ? () => { closeLeft(); go(settingsLink('integrations')); } : null}
+      onclose={closeLeft} />
   {/if}
   {#if aiMode}
     <AssistantPanel open={aiOpen} node={aiNode ? nodes[aiNode] : null} {nameOf} drawerOpen={!!selected} prompt={aiPrompt}

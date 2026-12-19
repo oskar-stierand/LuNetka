@@ -197,6 +197,52 @@ class History:
                                    "source": source, "params": p})
         return out
 
+    def changes_between(self, start: float, end: float, kinds: tuple[str, ...] | None = None,
+                        limit: int = 50_000) -> list[dict]:
+        """Change-log entries with start <= ts < end, oldest first, optionally only `kinds`
+        (backend/outages.py, backend/weekly.py)."""
+        if not self.path.exists():
+            return []
+        sql = "SELECT id, ts, kind, node, site, source, params FROM changes WHERE ts >= ? AND ts < ?"
+        args: list = [start, end]
+        if kinds:
+            sql += " AND kind IN (%s)" % ",".join("?" * len(kinds))
+            args.extend(kinds)
+        conn = self._connect()
+        try:
+            rows = conn.execute(sql + " ORDER BY ts, id LIMIT ?", (*args, limit)).fetchall()
+        except sqlite3.OperationalError:
+            return []
+        finally:
+            conn.close()
+        out = []
+        for id_, ts, kind, node, site, source, params in rows:
+            try:
+                p = json.loads(params) if params else {}
+            except ValueError:
+                p = {}
+            out.append({"id": id_, "ts": ts, "kind": kind, "node": node, "site": site, "source": source,
+                        "params": p})
+        return out
+
+    def hourly_totals(self, start: float, end: float) -> dict[str, dict]:
+        """Per node the online / down samples and latency over the whole hours that start in
+        [start, end): {id: {"up", "down", "lat_sum", "lat_n"}} (the weekly summary)."""
+        if not self.path.exists():
+            return {}
+        conn = self._connect()
+        try:
+            rows = conn.execute("""
+                SELECT n.key, sum(h.up), sum(h.down), sum(h.lat_sum), sum(h.lat_n)
+                FROM hourly h JOIN nodes n ON n.id = h.node
+                WHERE h.hour >= ? AND h.hour < ? GROUP BY n.key""", (int(start), int(end))).fetchall()
+        except sqlite3.OperationalError:
+            return {}
+        finally:
+            conn.close()
+        return {k: {"up": up or 0, "down": down or 0, "lat_sum": ls or 0.0, "lat_n": ln or 0}
+                for k, up, down, ls, ln in rows}
+
     def flush(self) -> None:
         """Wait for queued writes (tests, shutdown)."""
         with self._lock:

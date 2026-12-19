@@ -183,7 +183,8 @@
     "clients_pending": "ikke lest ennå",
     "clients_failed": "feil: {error}",
     "clients_snmp_failed": "ikke SNMP-svar fra {devices}",
-    "clients_bad_reply": "uventet svar"
+    "clients_bad_reply": "uventet svar",
+    "summary_no_config": "Det finnes ingen nettverkskonfigurasjon ennå."
   },
   "setup": {
     "title": "Velkommen til LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant-varsel",
       "webhook": "Webhook"
     },
-    "reboot": "Varsle også når en enhet starter på nytt (UniFi-sjekk)"
+    "reboot": "Varsle også når en enhet starter på nytt (UniFi-sjekk)",
+    "weekly_summary": "Send også ukesammendraget (mandager kl. 7:00)",
+    "weekly_summary_hint": "KI-teksten når assistenten er på, ellers en kort linje med fakta. En webhook får også fakta som JSON."
   },
   "speedtest": {
     "title": "Mål forbindelsen",
@@ -853,7 +856,11 @@
       "slow_link_label": "Kabelen til {name} forhandlet bare {speed}, men etiketten sier {expected}. Sjekk kabel og port, eller om enheten bare klarer 100 Mbit.",
       "slow_link_parent": "{name} forhandlet bare {speed} mot {parent}, som selv har {expected}. Den bremser alt bak seg.",
       "port_overflow": "{name} har {ports} LAN-porter, men {cables} enheter er koblet til med kabel ({over} får ikke plass). Rett portantallet eller topologien i Innstillinger.",
-      "site_away": "{site} er ukjent: LuNetka er ikke på nettverket der og når det ikke. En Tailscale subnet router på stedet løser det (README: Remote sites over Tailscale)."
+      "site_away": "{site} er ukjent: LuNetka er ikke på nettverket der og når det ikke. En Tailscale subnet router på stedet løser det (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} falt ut samtidig {times}× på {days} dager. Alle henger bak {name}, som holdt seg oppe: sjekk det de deler (switch eller tilgangspunkt, PoE-port, grenuttak, kabel).",
+      "outage_time_pattern": "{name} faller ut rundt {time}: på {on_days} ulike dager av de siste {days} ({outages} utfall). Noe planlagt, som leverandørens nattlige ny tilkobling, en tidsbryter, en sikkerhetskopi eller strømsparing.",
+      "repeated_outages": "{name} falt ut {outages}× på {days} dager (totalt {down}, lengst {longest}). Sjekk kabelen, strømforsyningen, Wi-Fi-signalet eller selve enheten.",
+      "repeated_reboots": "{name} startet på nytt av seg selv {reboots}× på {days} dager: sjekk strømforsyning, fastvare eller temperatur."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "På / av",
       "config": "Konfigurasjon",
-      "ports": "Porter"
+      "ports": "Porter",
+      "summary": "Sammendrag"
     },
     "source": {
       "settings": "Innstillinger",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: port på {parent} automatisk",
       "monitor_changed": "{name}: sjekk {from} → {to}",
       "ports_opened": "{name}: nye åpne porter {ports}",
-      "ports_closed": "{name}: lukkede porter {ports}"
-    }
+      "ports_closed": "{name}: lukkede porter {ports}",
+      "weekly_summary": "Ukesammendrag klart: tilgjengelighet {availability} %, utfall: {outages}",
+      "weekly_summary_manual": "Sammendrag av de siste 7 dagene klart: tilgjengelighet {availability} %, utfall: {outages}"
+    },
+    "repeats": "gjentar seg: {count}× på 7 dager",
+    "repeats_hint": "Gjentatte utfall for denne enheten (funnet av reglene). Åpne den for detaljer."
+  },
+  "summary": {
+    "open": "Sammendrag",
+    "title": "Ukesammendrag",
+    "pick": "Velg sammendrag",
+    "make": "Lag nå",
+    "making": "Lager…",
+    "demo": "Eksempelsammendrag av demonettverket for de siste 7 dagene. Teksten er skrevet på forhånd; ingen KI ble kalt.",
+    "schedule": "Lages hver mandag kl. 7:00 for forrige uke (serverens tidssone: {tz}). «Lag nå» oppsummerer de siste 7 dagene.",
+    "error": "Sammendraget kunne ikke lastes.",
+    "empty_title": "Ingen sammendrag ennå",
+    "empty": "Det første lages mandag morgen. Du kan lage et for de siste 7 dagene med en gang.",
+    "ai_demo": "Eksempeltekst (uten KI-kall)",
+    "ai_written": "Skrevet av KI ({model}) ut fra fakta nedenfor",
+    "ai_cost": "kostnad ca. {cost}",
+    "ai_off": "Bare fakta: KI-assistenten er av. Slått på skriver Claude Haiku 5.5 en kort tekst med forklaringer (ett kall i uken, en brøkdel av en cent).",
+    "ai_failed": "KI-teksten kunne ikke skrives: {reason} Fakta nedenfor er komplette.",
+    "write": "Skriv med KI",
+    "rewrite": "Skriv på nytt",
+    "writing": "KI skriver…",
+    "ai_setup": "Slå på KI-assistenten",
+    "no_data": "Det finnes ingen historikk fra denne perioden ennå.",
+    "tile": {
+      "availability": "Tilgjengelighet",
+      "outages": "Utfall",
+      "downtime": "Nede totalt",
+      "changes": "Konfig.-endringer"
+    },
+    "prev": "uken før: {value}",
+    "longest": "Lengste utfall: {name}, {duration}.",
+    "repeated": "Gjentatte utfall",
+    "most": "Flest utfall",
+    "outages_n": "utfall: {count}",
+    "sites": "Steder",
+    "reboots": "Startet på nytt av seg selv",
+    "devices": "Lagt til og fjernet",
+    "ports": "Porter",
+    "ports_opened": "nylig åpne {ports}",
+    "ports_closed": "lukket {ports}",
+    "latency": "Svartid",
+    "latency_change": "{from} → {to} ms",
+    "config": "Konfigurasjonsendringer i perioden: {count} (detaljer i endringsloggen).",
+    "privacy": "Til KI sendes bare disse beregnede faktaene med navn på enheter og steder. Ingen adresser, konfigurasjon eller passord. Din egen API-nøkkel betaler.",
+    "kind_weekly": "ukentlig",
+    "kind_manual": "på forespørsel"
+  },
+  "outages": {
+    "title": "Gjentatte utfall (7 dager)",
+    "latest": "Siste utfall ({count})",
+    "ongoing": "fortsatt nede",
+    "explain": "Forklar med KI",
+    "ai_prompt": "Hvorfor faller {name} ut gang på gang? Forklar de gjentatte utfallene og hva jeg bør sjekke først.",
+    "ai_prompt_all": "Forklar de gjentatte utfallene de siste 7 dagene og hva jeg bør sjekke først."
   }
 }

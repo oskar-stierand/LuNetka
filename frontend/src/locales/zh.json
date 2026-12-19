@@ -183,7 +183,8 @@
     "clients_pending": "尚未读取",
     "clients_failed": "失败：{error}",
     "clients_snmp_failed": "无 SNMP 响应：{devices}",
-    "clients_bad_reply": "意外的响应"
+    "clients_bad_reply": "意外的响应",
+    "summary_no_config": "还没有网络配置。"
   },
   "setup": {
     "title": "欢迎使用 LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Home Assistant 通知",
       "webhook": "Webhook"
     },
-    "reboot": "设备重启时也通知（UniFi 检查）"
+    "reboot": "设备重启时也通知（UniFi 检查）",
+    "weekly_summary": "同时发送每周摘要（每周一 7:00）",
+    "weekly_summary_hint": "助手开启时发送 AI 文字，否则发送一行简短的事实。Webhook 还会以 JSON 收到这些事实。"
   },
   "speedtest": {
     "title": "测量连接",
@@ -853,7 +856,11 @@
       "slow_link_label": "{name} 的网线只协商到 {speed}，但标签写的是 {expected}。请检查网线和端口，或设备是否只支持 100 Mbit。",
       "slow_link_parent": "{name} 到 {parent} 只协商到 {speed}，而对方自身的上行是 {expected}。它拖慢了后面的所有设备。",
       "port_overflow": "{name} 有 {ports} 个 LAN 口，但有 {cables} 台设备用网线连接（{over} 台放不下）。请在设置中修正端口数或拓扑。",
-      "site_away": "{site} 状态未知：LuNetka 不在该网络中，也无法访问。在该地点设置 Tailscale 子网路由即可解决（README: Remote sites over Tailscale）。"
+      "site_away": "{site} 状态未知：LuNetka 不在该网络中，也无法访问。在该地点设置 Tailscale 子网路由即可解决（README: Remote sites over Tailscale）。",
+      "outages_common_parent": "{devices_list} 在 {days} 天内同时中断了 {times} 次。它们都连在 {name} 后面，而它一直在线：请检查它们共用的部分（交换机或接入点、PoE 端口、插线板、网线）。",
+      "outage_time_pattern": "{name} 常在 {time} 左右中断：过去 {days} 天中有 {on_days} 天（共 {outages} 次）。可能是某个定时任务，例如运营商夜间重连、定时器、备份或节能。",
+      "repeated_outages": "{name} 在 {days} 天内中断了 {outages} 次（共 {down}，最长 {longest}）。请检查网线、电源、Wi-Fi 信号或设备本身。",
+      "repeated_reboots": "{name} 在 {days} 天内自行重启了 {reboots} 次：请检查电源、固件或温度。"
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "上线 / 离线",
       "config": "配置",
-      "ports": "端口"
+      "ports": "端口",
+      "summary": "摘要"
     },
     "source": {
       "settings": "设置",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}：{parent} 上的端口改为自动",
       "monitor_changed": "{name} 检查方式：{from} → {to}",
       "ports_opened": "{name}：新开放的端口 {ports}",
-      "ports_closed": "{name}：已关闭的端口 {ports}"
-    }
+      "ports_closed": "{name}：已关闭的端口 {ports}",
+      "weekly_summary": "每周摘要已生成：可用率 {availability} %，中断 {outages} 次",
+      "weekly_summary_manual": "过去 7 天的摘要已生成：可用率 {availability} %，中断 {outages} 次"
+    },
+    "repeats": "反复：7 天内 {count} 次",
+    "repeats_hint": "此设备反复中断（由规则发现）。打开查看详情。"
+  },
+  "summary": {
+    "open": "摘要",
+    "title": "每周摘要",
+    "pick": "选择摘要",
+    "make": "立即生成",
+    "making": "正在生成…",
+    "demo": "演示网络过去 7 天的示例摘要。文字是预先写好的，没有调用 AI。",
+    "schedule": "每周一 7:00 自动生成上一周的摘要（服务器时区：{tz}）。“立即生成”汇总过去 7 天。",
+    "error": "无法加载摘要。",
+    "empty_title": "还没有摘要",
+    "empty": "第一份摘要将在周一早上生成。现在就可以生成过去 7 天的摘要。",
+    "ai_demo": "示例文字（未调用 AI）",
+    "ai_written": "由 AI（{model}）根据下方事实撰写",
+    "ai_cost": "费用约 {cost}",
+    "ai_off": "只有事实：AI 助手已关闭。开启后，Claude Haiku 5.5 会附上一段简短的解释（每周一次调用，不到一美分）。",
+    "ai_failed": "未能生成 AI 文字：{reason} 下方的事实是完整的。",
+    "write": "用 AI 撰写",
+    "rewrite": "重新撰写",
+    "writing": "AI 正在撰写…",
+    "ai_setup": "开启 AI 助手",
+    "no_data": "此期间还没有历史数据。",
+    "tile": {
+      "availability": "可用率",
+      "outages": "中断",
+      "downtime": "中断总时长",
+      "changes": "配置更改"
+    },
+    "prev": "上周：{value}",
+    "longest": "最长中断：{name}，{duration}。",
+    "repeated": "反复中断",
+    "most": "中断最多",
+    "outages_n": "中断：{count} 次",
+    "sites": "位置",
+    "reboots": "自行重启",
+    "devices": "新增和移除的设备",
+    "ports": "端口",
+    "ports_opened": "新开放 {ports}",
+    "ports_closed": "已关闭 {ports}",
+    "latency": "响应时间",
+    "latency_change": "{from} → {to} ms",
+    "config": "此期间的配置更改：{count} 次（详见变更记录）。",
+    "privacy": "发送给 AI 的只有这些计算出的事实以及设备和位置名称。不含地址、配置或密码。费用由您自己的 API 密钥支付。",
+    "kind_weekly": "每周",
+    "kind_manual": "手动"
+  },
+  "outages": {
+    "title": "反复中断（7 天）",
+    "latest": "最近的中断（{count}）",
+    "ongoing": "仍在中断",
+    "explain": "用 AI 解释",
+    "ai_prompt": "{name} 为什么一再中断？请解释它的反复中断以及应先检查什么。",
+    "ai_prompt_all": "请解释过去 7 天的反复中断以及应先检查什么。"
   }
 }

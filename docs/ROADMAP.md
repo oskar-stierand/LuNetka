@@ -136,7 +136,7 @@ Repo je zatím soukromé.
       → Obecné, volitelný bearer token); SNMP poller pro porty switche je
       hotový ve fázi 8
 
-## Fáze 6: AI asistent
+## Fáze 6: AI asistent ✅
 
 Volitelný asistent nad daty, která LuNetka už má (konfigurace, živé stavy,
 Tailscale, výsledky hledání, entity HA). Vypnutý, dokud ho uživatel sám
@@ -163,8 +163,17 @@ nezapne a nezadá klíč k API.
       nedosažitelná lokalita), tlačítko „Rozbor“ na mapě pro správce, odkazy
       na zařízení, „Vysvětlit pomocí AI“ (nástroj `get_review`). AI problémy
       nehledá, jen vysvětluje.
-- [ ] Sledování v čase (až po fázích 4 a 5): týdenní shrnutí a vysvětlení
+- [x] Sledování v čase (až po fázích 4 a 5): týdenní shrnutí a vysvětlení
       opakovaných výpadků. Problémy hledají pravidla, AI je jen vysvětluje.
+      Hotovo: pravidla v `backend/outages.py` (≥3 vlastní výpadky za 7 dní,
+      výpadky ve stejnou denní dobu, zařízení za společným rodičem, který
+      běžel, opakované restarty). Výsledky jsou v detailu zařízení, v Rozboru,
+      v logu změn („opakuje se N×“) a v nástroji `get_outages`. Týdenní
+      shrnutí (`backend/weekly.py`, stránka `#/summary`) se dělá v pondělí
+      v 7:00 a na vyžádání, uchovává se posledních 12. Fakta počítá LuNetka;
+      text napíše Claude Haiku 5.5 (jedno volání týdně), bez klíče zůstanou
+      jen fakta. Volitelně se posílá kanály upozornění (výchozí vypnuto).
+      Rychlosti spojů ve shrnutí nejsou, jejich historie se neukládá.
 
 Rozhodnutí:
 

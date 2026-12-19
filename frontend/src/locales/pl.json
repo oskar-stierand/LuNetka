@@ -183,7 +183,8 @@
     "clients_pending": "jeszcze nie odczytano",
     "clients_failed": "błąd: {error}",
     "clients_snmp_failed": "brak odpowiedzi SNMP od {devices}",
-    "clients_bad_reply": "nieoczekiwana odpowiedź"
+    "clients_bad_reply": "nieoczekiwana odpowiedź",
+    "summary_no_config": "Nie ma jeszcze konfiguracji sieci."
   },
   "setup": {
     "title": "Witaj w LuNetka",
@@ -716,7 +717,9 @@
       "home_assistant": "Powiadomienie Home Assistant",
       "webhook": "Webhook"
     },
-    "reboot": "Zgłaszaj też restart urządzenia (sprawdzanie UniFi)"
+    "reboot": "Zgłaszaj też restart urządzenia (sprawdzanie UniFi)",
+    "weekly_summary": "Wysyłaj też podsumowanie tygodnia (w poniedziałki o 7:00)",
+    "weekly_summary_hint": "Tekst AI, gdy asystent jest włączony, w przeciwnym razie krótka linia faktów. Webhook dostaje też fakty jako JSON."
   },
   "speedtest": {
     "title": "Zmierz połączenie",
@@ -853,7 +856,11 @@
       "slow_link_label": "Kabel urządzenia {name} wynegocjował tylko {speed}, a etykieta mówi {expected}. Sprawdź kabel i port albo czy urządzenie obsługuje tylko 100 Mbit.",
       "slow_link_parent": "Urządzenie {name} wynegocjowało tylko {speed} do {parent}, którego własne łącze ma {expected}. Spowalnia wszystko za sobą.",
       "port_overflow": "{name} ma portów LAN: {ports}, ale kablem podłączono urządzeń: {cables} (nie mieści się: {over}). Popraw liczbę portów lub topologię w Ustawieniach.",
-      "site_away": "{site} ma stan nieznany: LuNetka nie jest w tej sieci i nie może jej osiągnąć. Pomoże subnet router Tailscale w tej lokalizacji (README: Remote sites over Tailscale)."
+      "site_away": "{site} ma stan nieznany: LuNetka nie jest w tej sieci i nie może jej osiągnąć. Pomoże subnet router Tailscale w tej lokalizacji (README: Remote sites over Tailscale).",
+      "outages_common_parent": "{devices_list} przestały działać razem {times}× w {days} dni. Wszystkie są za urządzeniem {name}, które działało: sprawdź, co mają wspólnego (switch lub punkt dostępowy, port PoE, listwa zasilająca, kabel).",
+      "outage_time_pattern": "{name} przestaje działać około {time}: w {on_days} różnych dniach z ostatnich {days} ({outages} awarii). Coś zaplanowanego, np. nocne ponowne łączenie u operatora, wyłącznik czasowy, kopia zapasowa lub oszczędzanie energii.",
+      "repeated_outages": "{name}: {outages} awarii w {days} dni (łącznie {down}, najdłuższa {longest}). Sprawdź kabel, zasilanie, sygnał Wi-Fi lub samo urządzenie.",
+      "repeated_reboots": "{name}: {reboots} samoczynnych restartów w {days} dni. Sprawdź zasilanie, firmware lub temperaturę."
     }
   },
   "demo": {
@@ -984,7 +991,8 @@
     "group": {
       "state": "Wł. / wył.",
       "config": "Konfiguracja",
-      "ports": "Porty"
+      "ports": "Porty",
+      "summary": "Podsumowania"
     },
     "source": {
       "settings": "Ustawienia",
@@ -1014,7 +1022,64 @@
       "socket_auto": "{name}: port w {parent} automatycznie",
       "monitor_changed": "{name}: sprawdzanie {from} → {to}",
       "ports_opened": "{name}: nowe otwarte porty {ports}",
-      "ports_closed": "{name}: zamknięte porty {ports}"
-    }
+      "ports_closed": "{name}: zamknięte porty {ports}",
+      "weekly_summary": "Podsumowanie tygodnia gotowe: dostępność {availability} %, awarie: {outages}",
+      "weekly_summary_manual": "Podsumowanie ostatnich 7 dni gotowe: dostępność {availability} %, awarie: {outages}"
+    },
+    "repeats": "powtarza się: {count}× w 7 dni",
+    "repeats_hint": "Powtarzające się awarie tego urządzenia (znalezione przez reguły). Otwórz je, aby zobaczyć szczegóły."
+  },
+  "summary": {
+    "open": "Podsumowanie",
+    "title": "Podsumowanie tygodnia",
+    "pick": "Wybierz podsumowanie",
+    "make": "Utwórz teraz",
+    "making": "Tworzenie…",
+    "demo": "Przykładowe podsumowanie sieci demonstracyjnej z ostatnich 7 dni. Tekst jest napisany z góry; AI nie była wywoływana.",
+    "schedule": "Tworzone co poniedziałek o 7:00 za poprzedni tydzień (strefa czasowa serwera: {tz}). „Utwórz teraz” podsumowuje ostatnie 7 dni.",
+    "error": "Nie udało się wczytać podsumowania.",
+    "empty_title": "Jeszcze brak podsumowań",
+    "empty": "Pierwsze powstanie w poniedziałek rano. Podsumowanie ostatnich 7 dni można utworzyć od razu.",
+    "ai_demo": "Tekst przykładowy (bez wywołania AI)",
+    "ai_written": "Napisane przez AI ({model}) na podstawie faktów poniżej",
+    "ai_cost": "koszt ok. {cost}",
+    "ai_off": "Tylko fakty: asystent AI jest wyłączony. Po włączeniu Claude Haiku 5.5 dopisze krótki tekst z wyjaśnieniami (jedno wywołanie tygodniowo, ułamek centa).",
+    "ai_failed": "Nie udało się napisać tekstu AI: {reason} Fakty poniżej są kompletne.",
+    "write": "Napisz z AI",
+    "rewrite": "Napisz ponownie",
+    "writing": "AI pisze…",
+    "ai_setup": "Włącz asystenta AI",
+    "no_data": "Z tego okresu nie ma jeszcze historii.",
+    "tile": {
+      "availability": "Dostępność",
+      "outages": "Awarie",
+      "downtime": "Łączny czas awarii",
+      "changes": "Zmiany konfiguracji"
+    },
+    "prev": "tydzień wcześniej: {value}",
+    "longest": "Najdłuższa awaria: {name}, {duration}.",
+    "repeated": "Powtarzające się awarie",
+    "most": "Najwięcej awarii",
+    "outages_n": "awarie: {count}",
+    "sites": "Lokalizacje",
+    "reboots": "Same się zrestartowały",
+    "devices": "Dodane i usunięte urządzenia",
+    "ports": "Porty",
+    "ports_opened": "nowo otwarte {ports}",
+    "ports_closed": "zamknięte {ports}",
+    "latency": "Czas odpowiedzi",
+    "latency_change": "{from} → {to} ms",
+    "config": "Zmiany konfiguracji w tym okresie: {count} (szczegóły w dzienniku zmian).",
+    "privacy": "Do AI trafiają tylko te obliczone fakty z nazwami urządzeń i lokalizacji. Żadnych adresów, konfiguracji ani haseł. Płaci Twój własny klucz API.",
+    "kind_weekly": "tygodniowe",
+    "kind_manual": "na żądanie"
+  },
+  "outages": {
+    "title": "Powtarzające się awarie (7 dni)",
+    "latest": "Ostatnie awarie ({count})",
+    "ongoing": "nadal nie działa",
+    "explain": "Wyjaśnij z AI",
+    "ai_prompt": "Dlaczego {name} ciągle przestaje działać? Wyjaśnij powtarzające się awarie i co sprawdzić najpierw.",
+    "ai_prompt_all": "Wyjaśnij powtarzające się awarie z ostatnich 7 dni i co sprawdzić najpierw."
   }
 }
