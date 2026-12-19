@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "Tekoälyavustaja"
+    "assistant": "Tekoälyavustaja",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "odotetaan ensimmäistä tarkistusta…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "Vastaus oli liian pitkä ja katkaistiin.",
     "assistant_limit": "Avustaja olisi tarvinnut yli {rounds} vaihetta ja pysähtyi. Kokeile rajatumpaa kysymystä.",
     "unifi_up": "tavoitettavissa · UniFi",
-    "unifi_no_reply": "ei vastaa UniFi-hakuun (UDP 10001)"
+    "unifi_no_reply": "ei vastaa UniFi-hakuun (UDP 10001)",
+    "clients_ok": "{count} merkintää",
+    "clients_partial": "{count} merkintää; ei vastausta: {devices}",
+    "clients_pending": "ei vielä luettu",
+    "clients_failed": "virhe: {error}",
+    "clients_snmp_failed": "ei SNMP-vastausta: {devices}",
+    "clients_bad_reply": "odottamaton vastaus"
   },
   "setup": {
     "title": "Tervetuloa LuNetka-sovellukseen",
@@ -288,7 +296,13 @@
     "verify_tls": "Tarkista HTTPS-varmenne (poista käytöstä itse allekirjoitetulla varmenteella)",
     "keep": "tallennettu — jätä tyhjäksi säilyttääksesi",
     "snmp_hint": "Vain luku -SNMP v2c -yhteisö hallittaville kytkimille (porttien nopeus ja liikenne). Tyhjä = ”public”.",
-    "snmp_community": "Yhteisö"
+    "snmp_community": "Yhteisö",
+    "unifi_hint": "Asiakaslistat laitehakuun: mihin tukiasemaan tai kytkimeen (ja porttiin) kukin laite on kytketty. Vain luku; LuNetka ei muuta ohjaimessa mitään.",
+    "unifi_site": "Site",
+    "unifi_key": "API-avain",
+    "unifi_user": "Paikallinen tili (vain luku)",
+    "unifi_password": "Salasana",
+    "unifi_account_hint": "Kunkin laitteen tukiasemaan tai kytkimeen riittää API-avain. Kytkimen portti vaatii paikallisen vain luku -tilin. Jos molemmat on täytetty, käytetään tiliä."
   },
   "wizard": {
     "progress": "Vaihe {step}/{total}",
@@ -519,7 +533,9 @@
     "mac": "MAC-osoite (valinnainen)",
     "mac_hint": "Näytetään valmistajan kanssa laitteen tiedoissa. Laitehaku täyttää sen.",
     "mac_invalid": "Tämä ei ole kelvollinen MAC-osoite (esim. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "Asetukset on tallennettu muualla sen jälkeen, kun avasit Asetukset (esimerkiksi laite nimettiin uudelleen kartalla). Tallentaminen nyt korvaa nämä muutokset. Tallennetaanko silti?"
+    "changed_elsewhere": "Asetukset on tallennettu muualla sen jälkeen, kun avasit Asetukset (esimerkiksi laite nimettiin uudelleen kartalla). Tallentaminen nyt korvaa nämä muutokset. Tallennetaanko silti?",
+    "clear_unifi_key": "Poista UniFi-API-avain",
+    "clear_unifi_password": "Poista UniFi-salasana"
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -558,10 +574,56 @@
     "private_mac": "satunnainen Wi-Fi-osoite (puhelin tai kannettava)",
     "site_scan_hint": "”{site}” on tyhjä: LuNetka ehdottaa haun perusteella koko kartan, ylimpänä reititin ja kaikki muu siihen kytkettynä.",
     "add_as_site": "Luo kartta ({count})",
-    "preselect_hint": " Valittuina ovat aina päällä olevat laitteet; puhelimia, kannettavia ja pingiin vastaamattomia laitteita ei ole valittu, koska ne tulevat ja menevät ja näkyisivät enimmäkseen tavoittamattomina.",
     "network_mapped": "Tämä verkko on jo kartalla: reititin ”{router}” sijainnissa ”{site}”. Valitut laitteet lisätään sinne, ei verkon toisena kopiona.",
     "firmware": "laiteohjelmisto {version}",
-    "uptime": "käynnissä {duration}"
+    "uptime": "käynnissä {duration}",
+    "review_hint": "Löydetyt laitteet on ryhmitelty sen mukaan, mihin LuNetka arvelee niiden olevan kytketty. Tarkista nimi, tyyppi ja yläpuolinen laite ja vahvista jokainen laite. Mitään ei tallenneta ennen kuin painat Tallenna asetuksissa.",
+    "confirm": "Vahvista",
+    "confirmed": "Vahvistettu",
+    "confirm_group": "Vahvista kaikki ({count})",
+    "confirm_all": "Vahvista kaikki uudet",
+    "add_confirmed": "Lisää vahvistetut ({count})",
+    "parent": "Kytketty laitteeseen",
+    "group_found": "uusi, tästä hausta",
+    "group_none": "Ylimpänä (ei yläpuolista)",
+    "no_evidence": "Ei tietoa, mihin se on kytketty: sijoitettu kohteen ”{parent}” alle.",
+    "socket": "liitäntä {socket}",
+    "seen_by": "näkee: {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "tunnetaan vain asiakaslistalta (ei vastannut hakuun)",
+    "phase_clients": "Luetaan asiakaslistoja kytkimiltä, ohjaimelta ja Home Assistantilta…",
+    "sources_title": "Asiakaslistat:",
+    "sources_none": "Vinkki: hallittavan kytkimen SNMP, UniFi Controller tai Home Assistant kertovat laitteen kytkentäpaikan paljon arvausta paremmin (Asetukset → Integraatiot).",
+    "clients": "Asiakaslistoilta",
+    "clients_new": "{count} uutta",
+    "clients_hint": "Laitteet, jotka kytkimesi (SNMP), UniFi Controller ja Home Assistant tuntevat, luettuna taustalla 15 minuutin välein. Hakua ei tarvita.",
+    "clients_refresh": "Lue nyt",
+    "clients_loading": "Luetaan…",
+    "clients_none": "Asiakaslistat eivät tunne yhtään laitetta.",
+    "clients_updated": "luettu klo {time}",
+    "connect_to_hint": "Tänne tulevat laitteet, joiden kytkentäpaikasta ei ole tietoa; voit muuttaa jokaista alla.",
+    "confidence": {
+      "strong": "varma",
+      "medium": "todennäköinen",
+      "weak": "heikko arvaus",
+      "guess": "pelkkä vihje",
+      "none": "ei tietoa"
+    },
+    "why": {
+      "switch_port": "MAC on kytkimessä ”{switch}”, portti {port}",
+      "unifi_switch_port": "UniFi Controller: kytkin ”{switch}”, portti {port}",
+      "lldp_neighbor": "kytkimen ”{switch}” LLDP-naapuri portissa {port}",
+      "unifi_wifi": "UniFi Controller: Wi-Fissä laitteen ”{ap}” kautta",
+      "unifi_wired": "UniFi Controller: kaapelilla laitteeseen ”{device}”",
+      "behind_device": "kytkimen ”{switch}” portissa {port}, laitteen ”{device}” takana",
+      "switch_port_shared": "kytkimen ”{switch}” portissa {port} yhdessä {count} laitteen kanssa: hallitsemattoman kytkimen tai tukiaseman takana",
+      "router_client": "reitittimen ”{router}” ARP-taulussa",
+      "same_subnet": "samassa verkossa kuin reititin ”{router}”",
+      "gateway": "laitteen ”{router}”, haetun verkon yhdyskäytävän, takana",
+      "wifi_guess": "Wi-Fi-laite, ja ”{ap}” on sen verkon ainoa tukiasema"
+    }
   },
   "backup": {
     "title": "Varmuuskopio ja tuonti",

@@ -85,13 +85,14 @@ def _decode_oid(v: bytes) -> str:
     return ".".join(map(str, parts))
 
 
-def _value(tag: int, v: bytes):
+def _value(tag: int, v: bytes, raw: bool = False):
+    """`raw`: OCTET STRINGs stay bytes (MAC addresses in the bridge and ARP tables)."""
     if tag == 0x02:
         return int.from_bytes(v, "big", signed=True)
     if tag in (0x41, 0x42, 0x43, 0x46):  # Counter32, Gauge32, TimeTicks, Counter64
         return int.from_bytes(v, "big")
     if tag == 0x04:
-        return v.decode(errors="replace")
+        return bytes(v) if raw else v.decode(errors="replace")
     if tag == 0x06:
         return _decode_oid(v)
     if tag == 0x40 and len(v) == 4:
@@ -99,7 +100,7 @@ def _value(tag: int, v: bytes):
     return None  # NULL and the v2 exceptions
 
 
-def decode_message(data: bytes) -> tuple[str, int, int, int, list[tuple[str, object, int]]]:
+def decode_message(data: bytes, raw: bool = False) -> tuple[str, int, int, int, list[tuple[str, object, int]]]:
     """(community, pdu tag, request id, error status, [(oid, value, tag)])"""
     tag, msg, _ = _read(data, 0)
     if tag != 0x30:
@@ -117,14 +118,14 @@ def decode_message(data: bytes) -> tuple[str, int, int, int, list[tuple[str, obj
         _, vb, q = _read(binds, q)
         _, oid, r = _read(vb, 0)
         vtag, val, _ = _read(vb, r)
-        out.append((_decode_oid(oid), _value(vtag, val), vtag))
+        out.append((_decode_oid(oid), _value(vtag, val, raw), vtag))
     return (community.decode(errors="replace"), tag, int.from_bytes(rid, "big", signed=True),
             int.from_bytes(err, "big"), out)
 
 
-def decode_response(data: bytes) -> tuple[int, int, list[tuple[str, object, int]]]:
+def decode_response(data: bytes, raw: bool = False) -> tuple[int, int, list[tuple[str, object, int]]]:
     """(request id, error status, [(oid, value, tag)]) of a Response PDU."""
-    _, tag, rid, err, binds = decode_message(data)
+    _, tag, rid, err, binds = decode_message(data, raw)
     if tag != RESPONSE:
         raise SnmpError("snmp_bad_response")
     return rid, err, binds
@@ -138,7 +139,7 @@ def encode_value(tag: int, value) -> bytes:
         raw = value.to_bytes(max(1, (value.bit_length() + 8) // 8), "big")
         return _tlv(tag, raw)
     if tag == 0x04:
-        return _tlv(0x04, str(value).encode())
+        return _tlv(0x04, value if isinstance(value, bytes) else str(value).encode())
     if tag == 0x06:
         return _oid(value)
     return bytes([tag, 0])
@@ -160,7 +161,7 @@ class _Proto(asyncio.DatagramProtocol):
 
 
 async def request(host: str, community: str, pdu: int, oids: list[str], port: int = 161,
-                  timeout: float = 2.0, retries: int = 1) -> list[tuple[str, object, int]]:
+                  timeout: float = 2.0, retries: int = 1, raw: bool = False) -> list[tuple[str, object, int]]:
     loop = asyncio.get_running_loop()
     try:
         transport, proto = await loop.create_datagram_endpoint(
@@ -175,7 +176,7 @@ async def request(host: str, community: str, pdu: int, oids: list[str], port: in
             try:
                 while True:
                     data = await asyncio.wait_for(proto.queue.get(), timeout)
-                    got, err, binds = decode_response(data)
+                    got, err, binds = decode_response(data, raw)
                     if got != rid:
                         continue  # a late answer to an earlier try
                     if err:

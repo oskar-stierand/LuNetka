@@ -1,0 +1,7 @@
+{"meta": {"rc": "ok"}, "data": [
+  {"mac": "de:ad:be:ef:00:06", "ip": "192.168.1.50", "hostname": "kitchen-tablet", "is_wired": false,
+   "ap_mac": "74:83:c2:00:00:05", "essid": "Home", "oui": "Apple"},
+  {"mac": "00:11:32:aa:bb:cc", "ip": "192.168.1.3", "name": "DiskStation", "is_wired": true,
+   "sw_mac": "00:11:22:00:00:02", "sw_port": 3},
+  {"mac": "02:aa:bb:cc:dd:ee", "ip": "192.168.1.70", "hostname": "guest-phone", "is_wired": false}
+]}

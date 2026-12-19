@@ -100,7 +100,9 @@
   "integration": {
     "home_assistant": "Home Assistant",
     "truenas": "TrueNAS",
-    "assistant": "Assistant IA"
+    "assistant": "Assistant IA",
+    "unifi": "UniFi Controller",
+    "snmp": "SNMP"
   },
   "reason": {
     "pending": "en attente de la première vérification…",
@@ -175,7 +177,13 @@
     "assistant_truncated": "La réponse était trop longue et a été coupée.",
     "assistant_limit": "L’assistant a eu besoin de plus de {rounds} étapes et s’est arrêté. Posez une question plus précise.",
     "unifi_up": "joignable · UniFi",
-    "unifi_no_reply": "pas de réponse à la découverte UniFi (UDP 10001)"
+    "unifi_no_reply": "pas de réponse à la découverte UniFi (UDP 10001)",
+    "clients_ok": "{count} entrées",
+    "clients_partial": "{count} entrées ; pas de réponse de {devices}",
+    "clients_pending": "pas encore lu",
+    "clients_failed": "échec : {error}",
+    "clients_snmp_failed": "pas de réponse SNMP de {devices}",
+    "clients_bad_reply": "réponse inattendue"
   },
   "setup": {
     "title": "Bienvenue dans LuNetka",
@@ -288,7 +296,13 @@
     "verify_tls": "Vérifier le certificat HTTPS (désactivez pour un certificat auto-signé)",
     "keep": "enregistré — laissez vide pour le conserver",
     "snmp_hint": "Communauté SNMP v2c en lecture seule pour les switchs administrables (débit et trafic des ports). Vide = « public ».",
-    "snmp_community": "Communauté"
+    "snmp_community": "Communauté",
+    "unifi_hint": "Listes de clients pour la recherche : à quel point d’accès ou switch (et port) chaque appareil est connecté. Lecture seule ; LuNetka ne modifie rien sur le contrôleur.",
+    "unifi_site": "Site",
+    "unifi_key": "Clé API",
+    "unifi_user": "Compte local (lecture seule)",
+    "unifi_password": "Mot de passe",
+    "unifi_account_hint": "Une clé API suffit pour le point d’accès ou le switch de chaque appareil. Le port du switch demande un compte local en lecture seule. Si les deux sont remplis, le compte est utilisé."
   },
   "wizard": {
     "progress": "Étape {step} sur {total}",
@@ -519,7 +533,9 @@
     "mac": "Adresse MAC (facultatif)",
     "mac_hint": "Affichée avec son fabricant dans le détail de l’appareil. La recherche d’appareils la remplit.",
     "mac_invalid": "Ce n’est pas une adresse MAC valide (p. ex. AA:BB:CC:DD:EE:FF).",
-    "changed_elsewhere": "La configuration a été enregistrée ailleurs depuis l’ouverture des Réglages (par exemple un appareil renommé sur la carte). Enregistrer maintenant remplace ces changements. Enregistrer quand même ?"
+    "changed_elsewhere": "La configuration a été enregistrée ailleurs depuis l’ouverture des Réglages (par exemple un appareil renommé sur la carte). Enregistrer maintenant remplace ces changements. Enregistrer quand même ?",
+    "clear_unifi_key": "Supprimer la clé API UniFi",
+    "clear_unifi_password": "Supprimer le mot de passe UniFi"
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -558,10 +574,56 @@
     "private_mac": "adresse Wi-Fi aléatoire (téléphone ou portable)",
     "site_scan_hint": "« {site} » est vide : LuNetka propose toute sa carte à partir de la recherche, avec le routeur en haut et tout le reste relié à lui.",
     "add_as_site": "Créer la carte ({count})",
-    "preselect_hint": " Sont cochés les appareils toujours allumés ; les téléphones, portables et appareils qui ne répondent pas au ping ne le sont pas, car ils vont et viennent et apparaîtraient surtout comme injoignables.",
     "network_mapped": "Ce réseau est déjà sur la carte : routeur « {router} » dans « {site} ». Les appareils cochés y sont ajoutés, pas comme une seconde copie du réseau.",
     "firmware": "firmware {version}",
-    "uptime": "en marche depuis {duration}"
+    "uptime": "en marche depuis {duration}",
+    "review_hint": "Les appareils trouvés sont regroupés selon l’endroit où LuNetka pense qu’ils sont branchés. Vérifiez le nom, le type et le parent, puis confirmez chaque appareil. Rien n’est enregistré avant Enregistrer dans les Réglages.",
+    "confirm": "Confirmer",
+    "confirmed": "Confirmé",
+    "confirm_group": "Tout confirmer ({count})",
+    "confirm_all": "Confirmer tous les nouveaux",
+    "add_confirmed": "Ajouter les confirmés ({count})",
+    "parent": "Connecté à",
+    "group_found": "nouveau, de cette recherche",
+    "group_none": "En haut (sans parent)",
+    "no_evidence": "Aucun indice de l’endroit où il est branché : placé sous « {parent} ».",
+    "socket": "prise {socket}",
+    "seen_by": "vu par : {sources}",
+    "src_snmp": "SNMP",
+    "src_unifi": "UniFi Controller",
+    "src_home_assistant": "Home Assistant",
+    "seen_only": "connu seulement par une liste de clients (n’a pas répondu à la recherche)",
+    "phase_clients": "Lecture des listes de clients des switchs, du contrôleur et de Home Assistant…",
+    "sources_title": "Listes de clients :",
+    "sources_none": "Astuce : le SNMP d’un switch administrable, un UniFi Controller ou Home Assistant indiquent où chaque appareil est branché bien mieux qu’une supposition (Réglages → Intégrations).",
+    "clients": "Listes de clients",
+    "clients_new": "{count} nouveaux",
+    "clients_hint": "Appareils connus de vos switchs (SNMP), d’UniFi Controller et de Home Assistant, lus en arrière-plan toutes les 15 minutes. Aucune recherche nécessaire.",
+    "clients_refresh": "Lire maintenant",
+    "clients_loading": "Lecture…",
+    "clients_none": "Les listes de clients ne connaissent aucun appareil.",
+    "clients_updated": "lu à {time}",
+    "connect_to_hint": "Les appareils sans indice de branchement vont ici ; vous pouvez changer chacun ci-dessous.",
+    "confidence": {
+      "strong": "certain",
+      "medium": "probable",
+      "weak": "supposition faible",
+      "guess": "simple indice",
+      "none": "aucun indice"
+    },
+    "why": {
+      "switch_port": "la MAC est sur le switch « {switch} », port {port}",
+      "unifi_switch_port": "UniFi Controller : switch « {switch} », port {port}",
+      "lldp_neighbor": "voisin LLDP du switch « {switch} » sur le port {port}",
+      "unifi_wifi": "UniFi Controller : en Wi-Fi via « {ap} »",
+      "unifi_wired": "UniFi Controller : câblé à « {device} »",
+      "behind_device": "sur le port {port} du switch « {switch} », derrière « {device} »",
+      "switch_port_shared": "sur le port {port} du switch « {switch} » avec {count} appareils : derrière un switch ou point d’accès non administrable",
+      "router_client": "dans la table ARP du routeur « {router} »",
+      "same_subnet": "sur le même réseau que le routeur « {router} »",
+      "gateway": "derrière « {router} », la passerelle du réseau recherché",
+      "wifi_guess": "un appareil Wi-Fi, et « {ap} » est le seul point d’accès de son réseau"
+    }
   },
   "backup": {
     "title": "Sauvegarde et import",

@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import oui, pollers
+from . import oui, parents, pollers
 
 MIN_PREFIX = 22            # largest subnet we scan: /22 = 1022 hosts
 PING_CONCURRENCY = 64
@@ -42,6 +42,7 @@ UNIFI_PORT = 10001
 UNIFI_CONCURRENCY = 64
 UNIFI_TIMEOUT = 1.2        # whole probe; the packet is sent twice within it
 UNIFI_PROBE = b"\x01\x00\x00\x00"  # discovery v1 request
+CLIENTS_TIMEOUT = 40       # reading every client list during a search
 TPLINK_PORT = 20002
 TPLINK_PROBE = bytes.fromhex("020000010000000000000000463cb5d3")  # TDP v2 header, empty body
 
@@ -610,6 +611,18 @@ def _guess_from_services(text: str, p: set[int]) -> str:
     return "other"
 
 
+def name_source(ssdp: dict, hostname: str | None, vendor: str | None = None) -> str:
+    """Where `suggest_name` took the name from: upnp | dns | model | vendor | ip. A
+    name from a client list (DHCP, controller) replaces the last three."""
+    if ssdp.get("friendlyName"):
+        return "upnp"
+    if short_hostname(hostname):
+        return "dns"
+    if ssdp.get("manufacturer") or ssdp.get("modelName"):
+        return "model"
+    return "vendor" if vendor else "ip"
+
+
 def suggest_name(ip: str, ssdp: dict, hostname: str | None, vendor: str | None = None) -> str:
     if ssdp.get("friendlyName"):
         return ssdp["friendlyName"][:60]
@@ -630,27 +643,31 @@ class ScanJob:
     gateway: str | None = None
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     state: str = "running"          # running | done | error
-    phase: str = "ping"             # ping | ssdp | details | done
+    phase: str = "ping"             # ping | ssdp | details | clients | done
     done: int = 0
     total: int = 0
     results: list[dict] = field(default_factory=list)
     error: str | None = None        # issue code: subnet_* | scan_failed
     warning: dict | None = None     # Issue subnet_unreachable: LuNetka has no way into the network
     detail: str | None = None
+    nodes: list[dict] = field(default_factory=list)    # the map's nodes, for the parent suggestions
+    sources: list[dict] = field(default_factory=list)  # client lists read: [{source, reason, params, at}]
     started: float = field(default_factory=time.time)
     finished: float | None = None
 
     def view(self) -> dict:
         return {"id": self.id, "subnet": self.subnet, "state": self.state, "phase": self.phase,
                 "done": self.done, "total": self.total, "results": self.results, "error": self.error, "detail": self.detail,
-                "warning": self.warning,
+                "warning": self.warning, "sources": self.sources,
                 "seconds": round((self.finished or time.time()) - self.started, 1)}
 
 
 async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None, unifi=None,
-                       tplink=None) -> None:
+                       tplink=None, clients=None) -> None:
     """Fill `job` in place. The steps can be swapped out (tests); with `details`
-    swapped out and no `unifi` / `tplink`, nothing is sent to the hosts."""
+    swapped out and no `unifi` / `tplink`, nothing is sent to the hosts.
+    `clients`: async () → (sightings, source statuses) from the client lists
+    (backend/clients.py); the results then carry a suggested parent (parents.py)."""
     ping = ping or (lambda ip: pollers._icmp_ping(ip, PING_TIMEOUT))
     arp = arp or read_arp_cache
     unifi_sem = asyncio.Semaphore(UNIFI_CONCURRENCY)
@@ -728,6 +745,7 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                 "private_mac": oui.is_private(mac),
                 "hostname": hostname,
                 "name": suggest_name(ip, info, hostname, vendor),
+                "name_from": name_source(info, hostname, vendor),
                 "type": kind,
                 "manufacturer": info.get("manufacturer") or vendor,
                 "model": " ".join(x for x in (info.get("modelName"), info.get("modelNumber")) if x) or None,
@@ -738,7 +756,15 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                 "unifi": unifi_summary(ubnt) if ubnt else None,
             }
 
-        results = await asyncio.gather(*(describe(ip) for ip in alive))
+        results = list(await asyncio.gather(*(describe(ip) for ip in alive)))
+        sightings: list[dict] = []
+        if clients:
+            job.phase = "clients"
+            try:
+                sightings, job.sources = await asyncio.wait_for(clients(), CLIENTS_TIMEOUT)
+            except Exception:  # the scan itself is still worth showing
+                sightings = []
+        results = parents.suggest(results, job.nodes, sightings, job.gateway, net)
         job.results = sorted(results, key=lambda r: ipaddress.IPv4Address(r["ip"]))
         job.state, job.phase = "done", "done"
     except SubnetError as e:

@@ -204,3 +204,137 @@ test('wizard: scan rows keep their check through buildConfig', () => {
   assert.deepEqual(by['192.168.0.228'].monitor, { type: 'ping', port: 80 });
   assert.equal(by['192.168.0.148'].monitor, undefined);
 });
+
+// ---------------------------------------------------------------- review by suggested parent
+import {
+  activeSuggestion, confirmedNodes, groupByParent, parentChoices, parentKey, reviewRows, wizardVia,
+} from '../src/lib/discover.js';
+
+const mapNodes = [
+  { id: 'net', type: 'internet', name: 'Internet', site: 'home' },
+  { id: 'router', type: 'router', name: 'Archer', address: '192.168.1.1', parent: 'net', mac: 'aa:00:00:00:00:01' },
+  { id: 'sw', type: 'switch', name: 'Core switch', address: '192.168.1.2', parent: 'router', ports: { lan: 16 } },
+  { id: 'printer', type: 'other', name: 'Printer', parent: 'sw', link: { kind: 'cable', socket: 4 } },
+];
+const sug = (parent, confidence, reason, extra = {}) => ({ parent, confidence, reason, params: {}, link: null, port: null, socket: null, ...extra });
+const results = () => [
+  { ip: '192.168.1.3', mac: '00:11:32:aa:bb:cc', type: 'nas', name: 'diskstation',
+    suggestion: sug({ node: 'sw' }, 'strong', 'switch_port', { link: 'cable', port: 'Gi1/0/3', socket: 3 }),
+    alternatives: [sug({ node: 'router' }, 'medium', 'router_client')] },
+  { ip: '192.168.1.11', mac: '74:83:c2:00:00:05', type: 'ap', name: 'uap-nanohd',
+    suggestion: sug({ node: 'sw' }, 'strong', 'switch_port', { link: 'cable', port: 'Gi1/0/5', socket: 5 }), alternatives: [] },
+  { ip: '192.168.1.50', mac: 'de:ad:be:ef:00:06', type: 'phone', name: 'tablet', private_mac: true,
+    suggestion: sug({ ip: '192.168.1.11' }, 'strong', 'unifi_wifi', { link: 'wifi' }), alternatives: [] },
+  { ip: '192.168.1.30', type: 'other', name: '192.168.1.30', suggestion: null, alternatives: [] },
+  { ip: '192.168.1.1', mac: 'aa:00:00:00:00:01', type: 'router', name: 'Archer', suggestion: null, alternatives: [] },
+];
+
+test('parentKey', () => {
+  assert.equal(parentKey({ node: 'sw' }), 'node:sw');
+  assert.equal(parentKey({ ip: '10.0.0.1' }), 'ip:10.0.0.1');
+  assert.equal(parentKey(null), '');
+});
+
+test('reviewRows: suggested parent, fallback, known, nothing confirmed', () => {
+  const rows = reviewRows(results(), { known: knownAddresses(mapNodes), fallback: 'node:router' });
+  const by = Object.fromEntries(rows.map((r) => [r.ip, r]));
+  assert.equal(by['192.168.1.3'].parentKey, 'node:sw');
+  assert.equal(by['192.168.1.50'].parentKey, 'ip:192.168.1.11');
+  assert.equal(by['192.168.1.30'].parentKey, 'node:router');   // no evidence: the "Connect to" choice
+  assert.equal(by['192.168.1.1'].known, true);                  // by address (and by MAC)
+  assert.ok(rows.every((r) => r.confirmed === false));
+});
+
+test('groupByParent: map parents first, then found ones; strongest first inside', () => {
+  const rows = reviewRows(results(), { known: knownAddresses(mapNodes), fallback: 'node:router' });
+  const groups = groupByParent(rows, mapNodes);
+  assert.deepEqual(groups.map((g) => [g.key, g.name, g.found]), [
+    ['node:router', 'Archer', false], ['node:sw', 'Core switch', false], ['ip:192.168.1.11', 'uap-nanohd', true]]);
+  assert.deepEqual(groups[0].rows.map((r) => r.ip), ['192.168.1.30', '192.168.1.1']); // known last
+  assert.deepEqual(groups[1].rows.map((r) => r.ip), ['192.168.1.3', '192.168.1.11']);
+  // moving a row moves it to the other group
+  rows.find((r) => r.ip === '192.168.1.3').parentKey = 'node:router';
+  // (its router_client alternative is medium evidence: before the row with none)
+  assert.deepEqual(groupByParent(rows, mapNodes)[0].rows.map((r) => r.ip), ['192.168.1.3', '192.168.1.30', '192.168.1.1']);
+});
+
+test('parentChoices: hubs on the map and found hubs, never the row itself', () => {
+  const rows = reviewRows(results(), { known: knownAddresses(mapNodes), fallback: 'node:router' });
+  const ap = rows.find((r) => r.ip === '192.168.1.11');
+  assert.deepEqual(parentChoices(ap, rows, mapNodes).map((c) => c.key), ['node:router', 'node:sw']);
+  const tablet = rows.find((r) => r.ip === '192.168.1.50');
+  assert.deepEqual(parentChoices(tablet, rows, mapNodes).map((c) => c.key), ['node:router', 'node:sw', 'ip:192.168.1.11']);
+});
+
+test('activeSuggestion follows the parent the user picked', () => {
+  const [nas] = reviewRows(results(), {});
+  assert.equal(activeSuggestion(nas).reason, 'switch_port');
+  nas.parentKey = 'node:router';
+  assert.equal(activeSuggestion(nas).reason, 'router_client');
+  nas.parentKey = 'node:net';
+  assert.equal(activeSuggestion(nas), null);
+});
+
+test('confirmedNodes: only confirmed rows, port and socket kept, found parents resolved', () => {
+  const rows = reviewRows(results(), { known: knownAddresses(mapNodes), fallback: 'node:router' });
+  assert.deepEqual(confirmedNodes(rows, mapNodes.map((n) => n.id), 'router', mapNodes), []);
+  for (const r of rows) r.confirmed = true;
+  const out = confirmedNodes(rows, mapNodes.map((n) => n.id), 'router', mapNodes);
+  const by = Object.fromEntries(out.map((n) => [n.address, n]));
+  assert.equal(by['192.168.1.1'], undefined);                     // already on the map
+  assert.deepEqual(by['192.168.1.3'].link, { kind: 'cable', port: 'Gi1/0/3', socket: 3 });
+  assert.equal(by['192.168.1.3'].parent, 'sw');
+  assert.equal(by['192.168.1.11'].parent, 'sw');
+  assert.equal(by['192.168.1.50'].parent, by['192.168.1.11'].id); // under the new AP node
+  assert.deepEqual(by['192.168.1.50'].link, { kind: 'wifi' });
+  assert.equal(by['192.168.1.30'].parent, 'router');
+  assert.equal(new Set(out.map((n) => n.id)).size, out.length);
+});
+
+test('confirmedNodes: an unconfirmed found parent passes its children up; a moved row loses the socket', () => {
+  const rows = reviewRows(results(), { fallback: 'node:router' });
+  for (const r of rows) r.confirmed = r.ip === '192.168.1.50' || r.ip === '192.168.1.3';
+  rows.find((r) => r.ip === '192.168.1.3').parentKey = 'node:router';
+  const out = confirmedNodes(rows, [], 'router', mapNodes);
+  const by = Object.fromEntries(out.map((n) => [n.address, n]));
+  assert.equal(by['192.168.1.50'].parent, 'sw');                  // the AP would have gone under the switch
+  assert.deepEqual(by['192.168.1.3'].link, { kind: 'cable' });     // router_client: no port, no socket
+});
+
+test('confirmedNodes: a socket already taken on the map is not pinned twice', () => {
+  const rows = reviewRows([{ ip: '192.168.1.9', type: 'nas', name: 'nas2',
+    suggestion: sug({ node: 'sw' }, 'strong', 'switch_port', { link: 'cable', port: 'Gi1/0/4', socket: 4 }) }], {});
+  rows[0].confirmed = true;
+  const [n] = confirmedNodes(rows, [], 'router', mapNodes);
+  assert.deepEqual(n.link, { kind: 'cable', port: 'Gi1/0/4' });
+});
+
+test('scanSiteNodes keeps reviewed parents under the new router', () => {
+  const rows = reviewRows([
+    { ip: '10.0.0.1', type: 'router', name: 'gw' },
+    { ip: '10.0.0.2', type: 'ap', name: 'ap', suggestion: sug({ ip: '10.0.0.1' }, 'weak', 'gateway') },
+    { ip: '10.0.0.9', type: 'phone', name: 'ph', suggestion: sug({ ip: '10.0.0.2' }, 'strong', 'unifi_wifi', { link: 'wifi' }) },
+  ], {});
+  const out = scanSiteNodes(rows, 'cottage', [], { internet: 'Internet', router: 'Router' }, '10.0.0.1');
+  const by = Object.fromEntries(out.map((n) => [n.address || n.type, n]));
+  assert.equal(by['10.0.0.2'].parent, by['10.0.0.1'].id);
+  assert.equal(by['10.0.0.9'].parent, by['10.0.0.2'].id);
+  assert.equal(by['10.0.0.9'].link.kind, 'wifi');
+});
+
+test('wizardVia and applyScanToSite: devices behind the found AP go to the AP slot', () => {
+  const site = newSite('Chata');
+  const rows = reviewRows([
+    { ip: '10.0.0.1', type: 'router', name: 'gw', ports: [] },
+    { ip: '10.0.0.2', type: 'ap', name: 'ap', ports: [] },
+    { ip: '10.0.0.9', type: 'phone', name: 'ph', ports: [], suggestion: sug({ ip: '10.0.0.2' }, 'strong', 'unifi_wifi', { link: 'wifi' }) },
+    { ip: '10.0.0.7', type: 'nas', name: 'nas', ports: [] },
+  ], { fallback: 'ip:10.0.0.1' });
+  applyScanToSite(site, rows, '10.0.0.1', newDevice);
+  assert.equal(site.ap.address, '10.0.0.2');
+  const by = Object.fromEntries(site.devices.map((d) => [d.address, d]));
+  assert.equal(by['10.0.0.9'].via, 'ap');
+  assert.equal(by['10.0.0.9'].link, 'wifi');
+  assert.equal(by['10.0.0.7'].via, 'router');
+  assert.equal(wizardVia({ parentKey: 'node:x' }, site), 'router');
+});

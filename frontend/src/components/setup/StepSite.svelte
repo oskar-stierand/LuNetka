@@ -48,7 +48,7 @@
   <h3>{t('wizard.scan.title')}</h3>
   <p class="hint">{t(autostart ? 'wizard.scan.lead' : 'wizard.scan.lead_other')}</p>
   <div class="box"><LanScan seeds={[site.router.address]} gateway={site.router.address.trim()} {known} onadd={addFound}
-    {autostart} preselect addLabel="wizard.scan.use" /></div>
+    {autostart} addLabel="wizard.scan.use" /></div>
 {/if}
 
 <h3>{t('wizard.site.internet')}</h3>

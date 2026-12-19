@@ -1,0 +1,10 @@
+[
+  {"entity_id": "device_tracker.kitchen_tablet", "state": "home",
+   "attributes": {"source_type": "router", "ip": "192.168.1.50", "mac": "DE:AD:BE:EF:00:06", "host_name": "kitchen-tablet"}},
+  {"entity_id": "device_tracker.printer", "state": "home",
+   "attributes": {"source_type": "router", "ip": "192.168.1.80", "mac": "00:1B:A9:00:00:80", "host_name": "printer", "is_wired": true}},
+  {"entity_id": "device_tracker.old_phone", "state": "not_home",
+   "attributes": {"source_type": "router", "ip": "192.168.1.90", "mac": "3E:00:00:00:00:90"}},
+  {"entity_id": "device_tracker.semik_iphone", "state": "home", "attributes": {"source_type": "gps"}},
+  {"entity_id": "sensor.cpu", "state": "12", "attributes": {}}
+]
