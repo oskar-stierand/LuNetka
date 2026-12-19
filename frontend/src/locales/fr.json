@@ -958,5 +958,63 @@
       "position": "Position",
       "width": "Largeur"
     }
+  },
+  "log": {
+    "title": "Journal des changements",
+    "unread": "{count} nouveaux",
+    "mark_read": "Tout marquer comme lu",
+    "fullscreen": "Ouvrir en pleine page",
+    "back_map": "Retour à la carte",
+    "filter": "Filtrer le journal",
+    "site": "Site",
+    "all_sites": "Tous les sites",
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "ago_now": "à l’instant",
+    "ago_min": "il y a {n} min",
+    "ago_h": "il y a {n} h",
+    "via": "via {source}",
+    "flaps": "{name} : {count}× hors service",
+    "flaps_total": "{duration} hors service au total",
+    "open_device": "Ouvrir {name}",
+    "load_more": "Afficher plus ancien",
+    "empty": "Aucun changement pour l’instant. Les pannes et retours d’appareils, les modifications de configuration et les changements issus des scans de ports apparaîtront ici.",
+    "empty_filtered": "Aucun changement ne correspond aux filtres.",
+    "error": "Impossible de charger le journal des changements.",
+    "group": {
+      "state": "Marche / arrêt",
+      "config": "Configuration",
+      "ports": "Ports"
+    },
+    "source": {
+      "settings": "Réglages",
+      "assistant": "proposition de l’IA",
+      "wizard": "assistant de configuration",
+      "rename": "renommage dans le détail",
+      "import": "import de sauvegarde"
+    },
+    "kind": {
+      "down": "{name} est hors service",
+      "up": "{name} est de nouveau en ligne",
+      "up_after": "{name} est de nouveau en ligne après {duration}",
+      "reboot": "{name} a redémarré",
+      "reboot_after": "{name} a redémarré après {duration} de fonctionnement",
+      "config_created": "Carte du réseau créée (appareils : {nodes}, sites : {sites})",
+      "site_added": "Site {name} ajouté",
+      "site_removed": "Site {name} supprimé",
+      "site_renamed": "Site {from} renommé en {to}",
+      "node_added": "{name} ajouté, connecté à {parent}",
+      "node_added_root": "{name} ajouté",
+      "node_removed": "{name} supprimé",
+      "node_renamed": "{from} renommé en {to}",
+      "node_moved": "{name} rebranché : {from} → {to}",
+      "node_type_changed": "{name} : type {from} → {to}",
+      "link_changed": "{name} : connexion {from} → {to}",
+      "socket_changed": "{name} branché sur le port {to} de {parent}",
+      "socket_auto": "{name} : port sur {parent} automatique",
+      "monitor_changed": "{name} : vérification {from} → {to}",
+      "ports_opened": "{name} : nouveaux ports ouverts {ports}",
+      "ports_closed": "{name} : ports fermés {ports}"
+    }
   }
 }

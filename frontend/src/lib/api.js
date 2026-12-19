@@ -78,7 +78,9 @@ export const api = {
   login: (password) => request('POST', '/api/login', { password }),
   logout: () => request('POST', '/api/logout'),
   adminConfig: () => request('GET', '/api/admin/config'),
-  saveConfig: (config) => request('PUT', '/api/admin/config', config),
+  // source: where the save came from, for the change log (settings | assistant | wizard | rename)
+  saveConfig: (config, source = 'settings') =>
+    request('PUT', `/api/admin/config?source=${encodeURIComponent(source)}`, config),
   check: (node) => request('POST', '/api/admin/check', { node }),
   secrets: () => request('GET', '/api/admin/secrets'),
   saveSecrets: (data) => request('PUT', '/api/admin/secrets', data),
@@ -100,6 +102,13 @@ export const api = {
   scanPorts: (id, mode) => request('POST', `/api/admin/ports/${encodeURIComponent(id)}`, { mode }),
   stopPorts: (id) => request('DELETE', `/api/admin/ports/${encodeURIComponent(id)}`),
   review: () => request('GET', demoPath('/api/admin/review', demo)),
+  // the network change log, newest first: {after} = newer than that id, {before} = older
+  changes: ({ after = null, before = null, limit = 200 } = {}) => {
+    const q = new URLSearchParams({ limit: String(limit) });
+    if (after != null) q.set('after', String(after));
+    if (before != null) q.set('before', String(before));
+    return request('GET', demoPath(`/api/admin/changes?${q}`, demo));
+  },
   iperf3: (id) => request('POST', `/api/admin/iperf3/${encodeURIComponent(id)}`),
   importConfig: (yaml, apply = false) => request('POST', '/api/admin/config/import', { yaml, apply }),
   exportUrl: 'api/admin/config/export',

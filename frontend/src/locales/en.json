@@ -958,5 +958,63 @@
       "position": "Position",
       "width": "Width"
     }
+  },
+  "log": {
+    "title": "Change log",
+    "unread": "{count} new",
+    "mark_read": "Mark all as read",
+    "fullscreen": "Open as a full page",
+    "back_map": "Back to the map",
+    "filter": "Filter the log",
+    "site": "Location",
+    "all_sites": "All locations",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "ago_now": "just now",
+    "ago_min": "{n} min ago",
+    "ago_h": "{n} h ago",
+    "via": "via {source}",
+    "flaps": "{name} went down {count}×",
+    "flaps_total": "down {duration} in total",
+    "open_device": "Open {name}",
+    "load_more": "Show older",
+    "empty": "No changes yet. Devices going down and coming back, configuration edits and port scan changes will appear here.",
+    "empty_filtered": "No changes match the filters.",
+    "error": "The change log could not be loaded.",
+    "group": {
+      "state": "On / off",
+      "config": "Configuration",
+      "ports": "Ports"
+    },
+    "source": {
+      "settings": "Settings",
+      "assistant": "an AI proposal",
+      "wizard": "the setup wizard",
+      "rename": "a rename in the device detail",
+      "import": "a backup import"
+    },
+    "kind": {
+      "down": "{name} went down",
+      "up": "{name} is back online",
+      "up_after": "{name} is back online after {duration}",
+      "reboot": "{name} restarted",
+      "reboot_after": "{name} restarted after running for {duration}",
+      "config_created": "Network map created (devices: {nodes}, locations: {sites})",
+      "site_added": "Location {name} added",
+      "site_removed": "Location {name} removed",
+      "site_renamed": "Location {from} renamed to {to}",
+      "node_added": "{name} added, connected to {parent}",
+      "node_added_root": "{name} added",
+      "node_removed": "{name} removed",
+      "node_renamed": "{from} renamed to {to}",
+      "node_moved": "{name} moved from {from} to {to}",
+      "node_type_changed": "{name}: type changed from {from} to {to}",
+      "link_changed": "{name}: connection changed from {from} to {to}",
+      "socket_changed": "{name} plugged into port {to} on {parent}",
+      "socket_auto": "{name}: port on {parent} set to automatic",
+      "monitor_changed": "{name}: check changed from {from} to {to}",
+      "ports_opened": "{name}: newly open ports {ports}",
+      "ports_closed": "{name}: ports closed {ports}"
+    }
   }
 }

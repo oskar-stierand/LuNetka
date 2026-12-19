@@ -958,5 +958,63 @@
       "position": "Położenie",
       "width": "Szerokość"
     }
+  },
+  "log": {
+    "title": "Dziennik zmian",
+    "unread": "nowe: {count}",
+    "mark_read": "Oznacz wszystko jako przeczytane",
+    "fullscreen": "Otwórz na całej stronie",
+    "back_map": "Wróć do mapy",
+    "filter": "Filtruj dziennik",
+    "site": "Lokalizacja",
+    "all_sites": "Wszystkie lokalizacje",
+    "today": "Dziś",
+    "yesterday": "Wczoraj",
+    "ago_now": "przed chwilą",
+    "ago_min": "{n} min temu",
+    "ago_h": "{n} godz. temu",
+    "via": "źródło: {source}",
+    "flaps": "{name}: awaria {count}×",
+    "flaps_total": "łącznie {duration} awarii",
+    "open_device": "Otwórz {name}",
+    "load_more": "Pokaż starsze",
+    "empty": "Brak zmian. Tu pojawią się awarie i powroty urządzeń, zmiany konfiguracji oraz zmiany wykryte skanowaniem portów.",
+    "empty_filtered": "Żadna zmiana nie pasuje do filtrów.",
+    "error": "Nie udało się wczytać dziennika zmian.",
+    "group": {
+      "state": "Wł. / wył.",
+      "config": "Konfiguracja",
+      "ports": "Porty"
+    },
+    "source": {
+      "settings": "Ustawienia",
+      "assistant": "propozycja AI",
+      "wizard": "kreator konfiguracji",
+      "rename": "zmiana nazwy w szczegółach",
+      "import": "import kopii zapasowej"
+    },
+    "kind": {
+      "down": "{name}: awaria",
+      "up": "{name}: znów działa",
+      "up_after": "{name}: znów działa, awaria trwała {duration}",
+      "reboot": "{name}: restart",
+      "reboot_after": "{name}: restart, wcześniej działało {duration}",
+      "config_created": "Utworzono mapę sieci (urządzenia: {nodes}, lokalizacje: {sites})",
+      "site_added": "Lokalizacja {name}: dodana",
+      "site_removed": "Lokalizacja {name}: usunięta",
+      "site_renamed": "Lokalizacja {from}: nowa nazwa {to}",
+      "node_added": "{name}: dodano (podłączone do: {parent})",
+      "node_added_root": "{name}: dodano",
+      "node_removed": "{name}: usunięto",
+      "node_renamed": "{from}: nowa nazwa {to}",
+      "node_moved": "{name}: przełączono {from} → {to}",
+      "node_type_changed": "{name}: typ {from} → {to}",
+      "link_changed": "{name}: połączenie {from} → {to}",
+      "socket_changed": "{name}: port {to} w {parent}",
+      "socket_auto": "{name}: port w {parent} automatycznie",
+      "monitor_changed": "{name}: sprawdzanie {from} → {to}",
+      "ports_opened": "{name}: nowe otwarte porty {ports}",
+      "ports_closed": "{name}: zamknięte porty {ports}"
+    }
   }
 }

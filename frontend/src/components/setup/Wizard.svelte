@@ -125,7 +125,7 @@
     busy = true;
     problems = [];
     try {
-      await api.saveConfig(config);
+      await api.saveConfig(config, 'wizard');
       const s = $state.snapshot(secrets);
       if (s.home_assistant.url || s.home_assistant.token || s.truenas.url || s.truenas.api_key) {
         await api.saveSecrets({

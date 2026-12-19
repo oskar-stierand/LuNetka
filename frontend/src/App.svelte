@@ -1,5 +1,5 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { api, ApiError, setDemo } from './lib/api.js';
   import { demoFeatures, leaveRoute, readDemo, writeDemo, aiPanel } from './lib/demo.js';
   import { initLanguage, locale, t } from './lib/i18n.svelte.js';
@@ -19,6 +19,8 @@
   import { PEEK_CLOSE_MS, PEEK_OPEN_MS, canHover, peekNext } from './lib/peek.js';
   import ReviewPanel from './components/ReviewPanel.svelte';
   import { renamed } from './lib/rename.js';
+  import ChangeLog from './components/ChangeLog.svelte';
+  import { badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -64,6 +66,7 @@
       aiBack = selected;
       selected = null;
     }
+    if (phone()) closeLog(); // one panel at a time on a phone
     left = 'assistant';
   }
 
@@ -75,7 +78,10 @@
 
   function toggleReview() {
     if (left === 'review') return (left = null);
-    if (phone()) selected = null;
+    if (phone()) {
+      selected = null;
+      closeLog();
+    }
     left = 'review';
   }
 
@@ -119,6 +125,97 @@
     selected = id;
   }
 
+  // ---- the network change log (the bell; lib/netlog.js, components/ChangeLog.svelte)
+  // App keeps the entries so the bell counts live while the panel is closed: the first
+  // page when the map opens, then what is newer after every status refresh. "Read" is
+  // per browser (localStorage). The panel shares the right side with the device drawer:
+  // a device opened from the log hides the log, and the drawer's "← back" shows it again.
+  const storage = typeof localStorage === 'undefined' ? null : localStorage;
+  let logOpen = $state(false);
+  let logEntries = $state([]);
+  let logMore = $state(false);
+  let logLoading = $state(false);
+  let logError = $state(false);
+  let logSeen = $state(null); // highest id read in this browser
+  let logSeenBefore = $state(null); // the mark when the log was opened: newer entries are highlighted
+  const logUnread = $derived(unreadCount(logEntries, logSeen));
+
+  async function loadLog() {
+    logLoading = true;
+    logError = false;
+    try {
+      const res = await api.changes();
+      logEntries = mergeEntries([], res.entries);
+      logMore = res.more;
+      logSeen = startSeen(readSeen(storage, can.on), logEntries);
+      writeSeen(storage, logSeen, can.on);
+      logSeenBefore ??= logSeen;
+    } catch {
+      logError = true;
+    } finally {
+      logLoading = false;
+    }
+  }
+
+  async function loadNewerLog() {
+    if (logSeen == null) return loadLog(); // the first page never arrived
+    try {
+      const res = await api.changes({ after: latestId(logEntries) || null });
+      if (res.entries.length) logEntries = mergeEntries(logEntries, res.entries);
+      logError = false;
+    } catch {
+      /* the next refresh tries again; the status line already says the API is away */
+    }
+  }
+
+  async function loadOlderLog() {
+    const oldest = logEntries[logEntries.length - 1]?.id;
+    logLoading = true;
+    try {
+      const res = await api.changes({ before: oldest ?? null });
+      logEntries = mergeEntries(logEntries, res.entries, Infinity);
+      logMore = res.more;
+    } catch {
+      logError = true;
+    } finally {
+      logLoading = false;
+    }
+  }
+
+  function markLogRead() {
+    logSeen = Math.max(logSeen ?? 0, latestId(logEntries));
+    writeSeen(storage, logSeen, can.on);
+  }
+
+  function openLog() {
+    if (route === '#/log') { // the page: back to the map with the panel
+      go('#/');
+      logOpen = false;
+    }
+    if (logOpen && !selected) return closeLog();
+    if (phone()) left = null;
+    selected = null;
+    if (!logOpen) logSeenBefore = logSeen;
+    logOpen = true;
+  }
+
+  function closeLog() {
+    if (!logOpen) return;
+    logOpen = false;
+    markLogRead(); // what was on screen has been seen
+  }
+
+  // a device from the log: its drawer, with "← Change log" back
+  function selectFromLog(id) {
+    if (route === '#/log') {
+      markLogRead();
+      go('#/');
+      logSeenBefore = logSeen;
+      logOpen = true;
+    }
+    selectNode(id);
+  }
+
   // rename from the drawer: the saved config (not a Settings draft: Settings is
   // another screen) with one name changed, saved whole like Settings does
   async function renameNode(id, name) {
@@ -131,7 +228,7 @@
     }
     if (!cfg) throw { key: 'rename.gone' };
     try {
-      await api.saveConfig(cfg);
+      await api.saveConfig(cfg, 'rename');
     } catch (e) {
       throw { key: e instanceof ApiError && e.status === 401 ? 'rename.login' : 'rename.failed' };
     }
@@ -155,7 +252,9 @@
   // What to show. The setup wizard takes over while there is no config.
   const screen = $derived.by(() => {
     if (phase !== 'ready') return phase;
+    if (route === '#/log' && data.state === 'ready' && can.log) return 'log'; // the change log as a page
     if (can.on) return data.state === 'ready' ? 'ready' : data.state; // the demo is always the map
+    if (route === '#/log') return auth.password_set ? 'login' : data.state;
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
     if (route === '#/settings' || intent) return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
     if (route === '#/login') return auth.logged_in ? data.state : 'login';
@@ -188,6 +287,7 @@
     writeDemo(session, from);
     demoFrom = from;
     selected = null;
+    logOpen = false;
     status = {};
     go('#/');
     load();
@@ -199,6 +299,7 @@
     demoFrom = null;
     selected = null;
     left = null;
+    logOpen = false;
     status = {};
     go(leaveRoute(from));
     load();
@@ -258,14 +359,29 @@
     return () => window.removeEventListener('popstate', onpop);
   });
 
+  // the change log follows the map (or its own page): a fresh first page whenever
+  // it becomes available (login, entering or leaving the demo)
+  const logKey = $derived(phase === 'ready' && (screen === 'ready' || screen === 'log') && can.log
+    ? (can.on ? 'demo' : 'own') : null);
   $effect(() => {
-    if (screen !== 'ready') return;
+    if (!logKey) {
+      logEntries = [];
+      logSeen = null;
+      logOpen = false;
+      return;
+    }
+    untrack(loadLog);
+  });
+
+  $effect(() => {
+    if (screen !== 'ready' && screen !== 'log') return;
     let stopped = false;
     let timer;
     const expected = Object.keys(nodes).length;
     const cycle = async () => {
       await loadStatus();
       if (stopped) return;
+      if (untrack(() => logKey && !logLoading)) loadNewerLog();
       // until the backend has finished its first check of every node, ask again soon
       const complete = live && Object.keys(status).length >= expected;
       timer = setTimeout(cycle, complete ? refresh * 1000 : 2000);
@@ -280,7 +396,7 @@
 
 <svelte:window onpointermove={onpeekmove} />
 
-<Header title={data?.config?.title || ''} polling={screen === 'ready'} {live} {time}>
+<Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log'} {live} {time}>
   {#if phase === 'ready' && screen === 'ready' && aiMode}
     <button class="hbtn" type="button" aria-expanded={aiOpen}
       onclick={() => (aiOpen ? closeLeft() : openAssistant(null))}>✦ {t('assistant.open')}</button>
@@ -291,6 +407,11 @@
   {/if}
   {#if phase === 'ready' && screen === 'ready' && can.speedtest}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
+  {/if}
+  {#if phase === 'ready' && (screen === 'ready' || screen === 'log') && can.log}
+    <button class="hbtn bell" type="button" aria-expanded={logOpen && !selected} onclick={openLog}
+      aria-label={logUnread ? `${t('log.title')}: ${t('log.unread', { count: badge(logUnread) })}` : t('log.title')}
+      title={t('log.title')}>🔔{#if logUnread}<span class="badge" aria-hidden="true">{badge(logUnread)}</span>{/if}</button>
   {/if}
   {#if phase === 'ready' && (screen === 'ready' || screen === 'error') && can.settings}
     {#if auth.logged_in}
@@ -321,6 +442,11 @@
   {/key}
 {:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
+{:else if screen === 'log'}
+  <ChangeLog mode="page" entries={logEntries} more={logMore} loading={logLoading} error={logError} unread={logUnread}
+    seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
+    onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog}
+    onclose={() => { markLogRead(); go('#/'); }} />
 {:else}
   {#if can.on}
     <div class="demobar" role="status">
@@ -353,7 +479,9 @@
     onmapclick={() => aiPeek && peekEvent('map')}
     canEdit={can.admin} onsite={(kind, id) => go(settingsLink(kind, id))}
     onwidth={(id, w) => api.siteWidth(id, w).then(load).catch(() => {})} />
-  <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null} onclose={() => (selected = null)}
+  <Drawer node={selected ? nodes[selected] : null} status={selected ? status[selected] : null}
+    onclose={() => { selected = null; closeLog(); }}
+    onback={logOpen ? () => (selected = null) : null} backLabel={t('log.title')}
     ports={selected ? portPlan(nodes[selected], nodes) : null}
     socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodes), selected) : null}
     parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && !can.on && me?.node === selected && !me?.local}
@@ -361,6 +489,12 @@
     canEdit={can.admin} onedit={can.settings ? (id) => { selected = null; go(settingsLink('device', id)); } : null}
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
     onask={canAsk ? openAssistant : null} onrename={can.admin ? renameNode : null} />
+  {#if can.log}
+    <ChangeLog open={logOpen && !selected} entries={logEntries} more={logMore} loading={logLoading} error={logError}
+      unread={logUnread} seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
+      onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog} onclose={closeLog}
+      onpage={() => { markLogRead(); logOpen = false; logSeenBefore = logSeen; go('#/log'); }} />
+  {/if}
   {#if can.review}
     <ReviewPanel open={reviewOpen} {nameOf} siteName={(id) => data.config.sites?.find((s) => s.id === id)?.name || id}
       drawerOpen={!!selected} onselect={selectNode} onexplain={canAsk ? explainReview : null} onclose={closeLeft} />
@@ -387,6 +521,12 @@
     padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap;
   }
   .hbtn:hover { border-color: var(--accent); }
+  /* the change log's bell: the unread count as a small badge */
+  .bell { position: relative; }
+  .bell .badge {
+    position: absolute; top: -7px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+    background: var(--red); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
+  }
   /* lets the AI chat peek out: a thin strip at the left edge, under the panel (z 50) */
   .peekedge { position: fixed; left: 0; top: 0; bottom: 0; width: 8px; z-index: 40; }
   .peekedge:hover { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, transparent), transparent); }
