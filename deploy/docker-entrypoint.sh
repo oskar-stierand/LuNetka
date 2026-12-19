@@ -8,6 +8,9 @@
 #   TrueNAS Custom App YAML keep working unchanged): give DATA_DIR to
 #   PUID:PGID (default 568:568, TrueNAS's "apps") once, then drop to that user,
 #   keeping only NET_RAW (for ping) as an ambient capability.
+#   The TrueNAS catalog app starts as root with only NET_RAW, SETUID and
+#   SETGID, so ping works on a host that does not allow unprivileged ICMP
+#   (net.ipv4.ping_group_range), and drops to LUNETKA_UID:LUNETKA_GID.
 # - LUNETKA_RUN_AS_ROOT=1 skips the drop (an escape hatch, not recommended).
 set -eu
 
@@ -17,8 +20,12 @@ if [ "$(id -u)" != "0" ] || [ "${LUNETKA_RUN_AS_ROOT:-0}" = "1" ]; then
     exec "$@"
 fi
 
-uid="${PUID:-568}"
-gid="${PGID:-568}"
+# LUNETKA_UID/GID first (the TrueNAS catalog app sets them; its PUID/PGID
+# describe the container's own user, root), then PUID/PGID; never 0.
+uid="${LUNETKA_UID:-${PUID:-568}}"
+gid="${LUNETKA_GID:-${PGID:-568}}"
+[ "$uid" = "0" ] && uid=568
+[ "$gid" = "0" ] && gid=568
 
 # Is capability number $2 set in the hex mask of line $1 of /proc/self/status?
 has_cap() {
@@ -32,9 +39,11 @@ if ! has_cap CapEff 6 || ! has_cap CapEff 7; then
     exec "$@"
 fi
 
-mkdir -p "$data"
+mkdir -p "$data" 2>/dev/null || true
 # Installs created before 0.9.8 have root-owned data: hand it over once.
-if [ -n "$(find "$data" \( ! -user "$uid" -o ! -group "$gid" \) -print -quit 2>/dev/null)" ]; then
+# Without CHOWN (the catalog app) the permissions are the platform's job.
+if has_cap CapEff 0 \
+   && [ -n "$(find "$data" \( ! -user "$uid" -o ! -group "$gid" \) -print -quit 2>/dev/null)" ]; then
     echo "LuNetka: changing the owner of $data to $uid:$gid" >&2
     chown -R "$uid:$gid" "$data" || echo "LuNetka: could not change the owner of $data" >&2
 fi

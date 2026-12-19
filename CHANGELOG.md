@@ -92,7 +92,54 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-19 22:59: Image without root, TrueNAS catalog app (this commit)
+## 2026-12-19 23:27: Catalog app starts as root and drops to 568 (this commit)
+
+**What changed**
+- `deploy/truenas-catalog/lunetka`: the container starts as root with only
+  `NET_RAW`, `SETUID` and `SETGID` (`cap_drop: ALL` and `no-new-privileges`
+  stay) and passes the form's *User ID* / *Group ID* as `LUNETKA_UID` /
+  `LUNETKA_GID`; the image's entrypoint switches to them at once and keeps
+  `NET_RAW` as an ambient capability. Regenerated metadata (`run_as_context`
+  is now root, capabilities list the three) and `truenas-test-app.yaml`.
+- `deploy/docker-entrypoint.sh`: `LUNETKA_UID/GID` win over `PUID/PGID`
+  (the catalog library sets `PUID/PGID` to the container's own user, root),
+  a uid/gid of 0 falls back to 568, and the one-time `chown` of the data
+  directory only runs when the container has `CHOWN` (the catalog app has
+  not: its permissions container or the dataset ACL owns that job).
+- README, catalog README, the test guide and the roadmap say so.
+
+**Why**
+- On the user's NAS `net.ipv4.ping_group_range` is `1 0` (TrueNAS 25.10.9),
+  so a process started directly as 568 under `no-new-privileges` cannot ping
+  on the host network: `NET_RAW` in `cap_add` does not reach a non-root user.
+  The user's Custom App was unaffected, since it starts as root and keeps
+  `NET_RAW` through the entrypoint. Starting the catalog app the same way
+  is the only option that works on TrueNAS as shipped; alternatives
+  rejected: asking every user to add a sysctl tunable (a step the catalog
+  cannot do or check), TCP probes instead of ICMP (wrong for devices without
+  open ports), running the whole server as root (uptime-kuma does, but it is
+  not needed).
+- The user's existing install went through the root → 568 switch after the
+  last push (log: "changing the owner of /data to 568:568"; the data
+  directory and the new `history.sqlite-wal` belong to `apps`).
+
+**Verified**
+- Scratch container on Colima with `ping_group_range` set to `1 0`, run like
+  the catalog app (root, only the three capabilities, `no-new-privileges`,
+  host network, `PUID=0`, `LUNETKA_UID=568`): the server runs as 568, ping
+  works, `/data` is writable.
+- `ci.py` of `truenas/apps`: `basic-values.yaml` and
+  `host-network-values.yaml` healthy (the known one-off render error under
+  emulation once), `check_metadata.py` up to date.
+- `pytest`, `npm test`, `npm run check:i18n`, `npm run build`.
+
+**Known limitations**
+- `run_as_context` in the catalog now says root; the PR description has to
+  explain the switch to 568 (the catalog README lists it).
+- Not yet tried as the catalog app on the NAS (`TEST-NA-TRUENASU.md`).
+
+
+## 2026-12-19 22:59: Image without root, TrueNAS catalog app (`894a1fd`)
 
 **What changed**
 - The image runs the server as uid/gid **568** (TrueNAS's `apps`) instead of

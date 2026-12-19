@@ -287,8 +287,11 @@ From 0.9.8 the server runs as an unprivileged user, uid/gid **568** (the
   `LuNetka: changing the owner of /data to 568:568`. Then it switches to
   568 and keeps only the `NET_RAW` capability, which `ping` needs.
 - Another uid/gid: set `PUID` and `PGID` in `environment:`.
-- If you start the container as a user yourself (`user: "568:568"`, as the
-  TrueNAS catalog app does), make sure that user owns the data directory.
+- The TrueNAS catalog app starts as root with only `NET_RAW`, `SETUID` and
+  `SETGID` and drops to its *User ID* / *Group ID* (`LUNETKA_UID` /
+  `LUNETKA_GID`) the same way; it changes no owners.
+- If you start the container as a user yourself (`user: "568:568"`), make
+  sure that user owns the data directory.
   Ping then works through unprivileged ICMP sockets: Docker allows them in
   its bridge network; with the host network the host decides
   (`sysctl net.ipv4.ping_group_range`, open on most current distributions).
@@ -568,7 +571,7 @@ perfect for the internet uplink, dumb switches, APs, etc.
 - **The server does not run as root.** The image starts as root only to give
   the data directory to uid/gid 568 (TrueNAS's `apps`; change with `PUID` /
   `PGID`), then drops to that user and keeps a single capability, `NET_RAW`,
-  for ping. The TrueNAS catalog app starts as that user directly. See
+  for ping. The TrueNAS catalog app does the same. See
   [Running without root](#running-without-root).
 - `/metrics` (Prometheus) is off until enabled; with a bearer token set it
   answers 401 to any request without it. The token lives in `secrets.yaml`.

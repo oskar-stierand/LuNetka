@@ -18,14 +18,18 @@ to be copied into a fork for the pull request.
   `ghcr.io/lunetka/lunetka` after the move to the `LuNetka` organization. The
   catalog wants the tag pinned by digest (`"0.9.8@sha256:…"`); Renovate then
   bumps it with every release.
-- **Runs as** `run_as` (default 568:568, TrueNAS's `apps`), all capabilities
-  dropped except `NET_RAW`, `no-new-privileges`. The catalog's permissions
-  container makes an ixVolume writable for that user.
-- **Ping** works through unprivileged ICMP sockets: Docker allows them in its
-  bridge network, on the host network the host's `net.ipv4.ping_group_range`
-  decides. `NET_RAW` does not help a non-root user under `no-new-privileges`.
-  When ICMP is not allowed, ping checks show `icmp_not_permitted` (unknown)
-  instead of "down".
+- **Runs as** `run_as` (default 568:568, TrueNAS's `apps`): the container
+  starts as root with only `NET_RAW`, `SETUID` and `SETGID` (all others
+  dropped, `no-new-privileges`), and the image's entrypoint switches at once
+  to `LUNETKA_UID:LUNETKA_GID`, keeping `NET_RAW` as an ambient capability.
+  The catalog's permissions container makes an ixVolume writable for that
+  user; the entrypoint changes no owners here (it has no `CHOWN`).
+- **Why not `user: 568:568` directly**: under `no-new-privileges` a non-root
+  user gets no capabilities, so ping would depend on the host allowing
+  unprivileged ICMP (`net.ipv4.ping_group_range`). TrueNAS 25.10 does not
+  (`1 0`), and on the host network that is what counts. When ICMP is not
+  allowed anyway, ping checks show `icmp_not_permitted` (unknown) instead of
+  "down".
 - **Network**: *Host Network* on by default, because device discovery, UPnP
   and the NIC speed need it; the README of the app shows the
   *Host Networking* risk. Port **30684** (from `port_validation.py`, unique
@@ -79,7 +83,9 @@ passed there, the app was healthy.
 5. PR description: the template `.github/PULL_REQUEST_TEMPLATE/app_addition.md`,
    tick that an LLM wrote part of it, link the icon and screenshots as raw
    GitHub URLs of `assets/` (the reviewer uploads them to the TrueNAS CDN,
-   the URLs in `app.yaml` follow their pattern), and note: runs as 568,
-   `NET_RAW` only, host network on by default and why, the ping behavior.
+   the URLs in `app.yaml` follow their pattern), and note: why it starts as
+   root (ping on TrueNAS's host network, `ping_group_range` is `1 0`) and
+   that the server itself runs as `run_as` with `NET_RAW` only; host network
+   on by default and why.
 6. Updates afterwards are automatic (Renovate); no PRs just to bump the
    version.

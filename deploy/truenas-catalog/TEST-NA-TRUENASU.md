@@ -4,9 +4,9 @@ TrueNAS (24.10 a novější) neumí přidat vlastní katalog, takže aplikaci
 z katalogu před schválením nejde nainstalovat „z katalogu“. Dá se ale
 spustit přesně tak, jak by ji spustil katalog: soubor
 [`truenas-test-app.yaml`](truenas-test-app.yaml) je výstup katalogového
-rendereru (uživatel 568, jen `NET_RAW`, `no-new-privileges`, síť hostitele,
-port 30684) a vloží se jako Custom App vedle stávající instalace. Ta zůstane
-netknutá.
+rendereru (start jako root jen s `NET_RAW`, `SETUID` a `SETGID`, hned
+přepnutí na uživatele 568, `no-new-privileges`, síť hostitele, port 30684)
+a vloží se jako Custom App vedle stávající instalace. Ta zůstane netknutá.
 
 Test má smysl až po sloučení změny „image bez roota“ do `main`, protože
 zkušební YAML používá `:edge` (jinak by u zařízení, kam nejde ping, místo
@@ -27,14 +27,9 @@ do `environment:` přidat `LUNETKA_RUN_AS_ROOT: "1"` a dát vědět.
 1. *Datasets* → `apps` → *Add Dataset*: název `lunetka-test`, preset
    **Apps**, *Save*. Musí být prázdný a nový, nikdy ne dataset běžící
    aplikace.
-2. Zjistit, jestli hostitel povoluje ping bez roota: *System* → *Shell*:
-
-   ```bash
-   sysctl net.ipv4.ping_group_range
-   ```
-
-   `0 2147483647` znamená, že ping z katalogové aplikace půjde. `1 0`
-   znamená, že nepůjde (pak to prosím poznamenat, je to důležité pro PR).
+2. (Zjištěno 19. 12.: TrueNAS 25.10.9 má `net.ipv4.ping_group_range`
+   `1 0`, ping bez roota nepovoluje. Proto katalogová aplikace startuje jako
+   root s `NET_RAW` a přepne se na 568; test ověřuje právě tohle.)
 
 ## 2. Instalace
 

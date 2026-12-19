@@ -454,11 +454,14 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [x] Katalogová aplikace připravená v `deploy/truenas-catalog/lunetka/`
       (struktura `ix-dev/community/` z `truenas/apps`, knihovna 2.3.24):
       síť hostitele zapnutá, port 30684, ixVolume, volitelný socket
-      Tailscale. Lokálně prošla CI katalogu (`ci.py`, obě testovací
+      Tailscale. Startuje jako root jen s `NET_RAW`, `SETUID` a `SETGID`
+      a hned se přepne na 568, protože TrueNAS nepovoluje ping bez roota
+      (`ping_group_range` = `1 0`). Lokálně prošla CI katalogu (`ci.py`, obě testovací
       konfigurace, `check_metadata.py`, `port_validation.py`)
 - [ ] Test na vlastním TrueNASu podle
-      `deploy/truenas-catalog/TEST-NA-TRUENASU.md` (po sloučení do `main`,
-      včetně `ping_group_range` na NASu)
+      `deploy/truenas-catalog/TEST-NA-TRUENASU.md`. Stávající Custom App po
+      přechodu na image bez roota ověřena (19. 12.: data předána 568, mapa
+      běží)
 - [ ] Vydání 0.9.8 (image bez roota) a jeho digest do `ix_values.yaml`
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App

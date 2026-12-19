@@ -4,13 +4,15 @@
 {% set perm_container = tpl.deps.perms(values.consts.perms_container_name) %}
 {% set perms_config = {"uid": values.run_as.user, "gid": values.run_as.group, "mode": "check"} %}
 
-{% do c1.set_user(values.run_as.user, values.run_as.group) %}
-{% do c1.add_caps(["NET_RAW"]) %}
+{% do c1.set_user(0, 0) %}
+{% do c1.add_caps(["NET_RAW", "SETUID", "SETGID"]) %}
 {% do c1.healthcheck.set_test("curl", {"port": values.network.web_port.port_number, "path": "/api/healthz"}) %}
 
 {% do c1.environment.add_env("LUNETKA_PORT", values.network.web_port.port_number) %}
 {% do c1.environment.add_env("LUNETKA_HOST", "0.0.0.0") %}
 {% do c1.environment.add_env("DATA_DIR", "/data") %}
+{% do c1.environment.add_env("LUNETKA_UID", values.run_as.user) %}
+{% do c1.environment.add_env("LUNETKA_GID", values.run_as.group) %}
 {% do c1.environment.add_user_envs(values.lunetka.additional_envs) %}
 
 {% do c1.add_port(values.network.web_port) %}
