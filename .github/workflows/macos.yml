@@ -1,0 +1,120 @@
+# Builds LuNetka for macOS and publishes it together with its update
+# (docs/macos-app.md, "Updates").
+#
+#   push to main → the rolling pre-release "macos-dev" (development channel)
+#   tag v*.*.*   → the GitHub release of the tag (stable channel)
+#   Actions → macOS app → Run workflow → a development build of the chosen branch
+#
+# Publishing needs the repository secret LUNETKA_UPDATE_KEY (the Ed25519 private
+# key from `swift macos/updatesign.swift keygen`) and macos/update-public-key in
+# the repo. Without them the workflow builds and keeps the files as a workflow
+# artifact, but publishes nothing. Tests run first; nothing is built if they fail.
+name: macOS app
+
+on:
+  push:
+    tags: ["v*.*.*"]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # one at a time per ref, never cancelled half-way through an upload
+  group: macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  app:
+    needs: test
+    runs-on: macos-15   # Apple silicon
+    permissions:
+      contents: write   # releases and the macos-dev tag
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # build numbers are commit counts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/cache@v4
+        with:
+          path: build/cache
+          key: macos-deps-${{ hashFiles('macos/deps.lock') }}
+
+      - name: Channel
+        id: ch
+        env:
+          KEY: ${{ secrets.LUNETKA_UPDATE_KEY }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "channel=stable" >> "$GITHUB_OUTPUT"
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=dev" >> "$GITHUB_OUTPUT"
+            echo "tag=macos-dev" >> "$GITHUB_OUTPUT"
+          fi
+          if [[ -n "$KEY" && -s macos/update-public-key ]]; then
+            echo "publish=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No LUNETKA_UPDATE_KEY secret or macos/update-public-key: building without publishing"
+          fi
+
+      - name: Build
+        run: CHANNEL=${{ steps.ch.outputs.channel }} macos/build.sh
+
+      - name: Check the stable version
+        if: steps.ch.outputs.channel == 'stable'
+        run: |
+          v=$(python3 -c 'import json; print(json.load(open("build/build-info.json"))["version"])')
+          [[ "v$v" == "$GITHUB_REF_NAME" ]] || { echo "::error::tag $GITHUB_REF_NAME but frontend/package.json says $v"; exit 1; }
+
+      - name: Package and sign
+        env:
+          LUNETKA_UPDATE_KEY: ${{ secrets.LUNETKA_UPDATE_KEY }}
+        run: macos/package.sh "https://github.com/${{ github.repository }}/releases/download/${{ steps.ch.outputs.tag }}/"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lunetka-macos-${{ steps.ch.outputs.channel }}
+          path: build/update/
+          retention-days: 14
+
+      - name: Publish the stable release
+        if: steps.ch.outputs.publish == '1' && steps.ch.outputs.channel == 'stable'
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" build/update/* --clobber
+          else
+            gh release create "$tag" build/update/* --verify-tag --title "LuNetka ${tag#v}" \
+              --notes "LuNetka ${tag#v}. What changed: CHANGELOG.md. macOS: open the .dmg and drag LuNetka to Applications; installed apps update themselves."
+          fi
+
+      - name: Publish the development build
+        if: steps.ch.outputs.publish == '1' && steps.ch.outputs.channel == 'dev'
+        run: |
+          git tag -f macos-dev
+          git push -f origin refs/tags/macos-dev
+          if ! gh release view macos-dev >/dev/null 2>&1; then
+            gh release create macos-dev --prerelease --title "LuNetka for macOS (development)" \
+              --notes "A build of every push to main. Apps on the Development update channel update themselves from here. Not a release."
+          fi
+          old=$(gh release view macos-dev --json assets -q '.assets[].name')
+          cd build/update
+          # the package and the app first, the manifest and its signature last
+          gh release upload macos-dev lunetka-dev-*.tar.gz LuNetka-dev-*.dmg --clobber
+          gh release upload macos-dev update.json update.json.sig --clobber
+          for a in $old; do
+            [[ -e "$a" ]] || gh release delete-asset macos-dev "$a" -y
+          done

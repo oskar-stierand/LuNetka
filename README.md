@@ -513,6 +513,11 @@ built on another Mac is blocked by Gatekeeper: right-click it → **Open**, or
 System Settings → Privacy & Security → **Open Anyway**. Details:
 [docs/macos-app.md](docs/macos-app.md).
 
+The app updates itself (menu bar → **Check for Updates…**). Everyday updates
+replace only LuNetka's own code, about 1 MB, signed and checked. A version
+that does not start is rolled back. Two channels: **Stable** (release tags)
+and **Development** (every push to `main`).
+
 ## Configuration
 
 `data/config.yaml` (format version 2). See [`backend/demo/config.yaml`](backend/demo/config.yaml) for a full,

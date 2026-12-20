@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template for LuNetka.app/Contents/Info.plist; build.sh fills in @VERSION@ and @BUILD@. -->
+<!-- Template for LuNetka.app/Contents/Info.plist; build.sh fills in @VERSION@ and @BUILD@ and adds the LN* keys (version, channel, update key and URLs, runtime fingerprint, data folder). -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>

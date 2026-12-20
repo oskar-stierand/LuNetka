@@ -63,3 +63,34 @@
 "Map" = "Map";
 "Help" = "Help";
 "LuNetka Website" = "LuNetka Website";
+
+/* updates */
+"Check for Updates…" = "Check for Updates…";
+"Checking for updates…" = "Checking for updates…";
+"Downloading version %@…" = "Downloading version %@…";
+"Starting version %@…" = "Starting version %@…";
+"Updated to version %@" = "Updated to version %@";
+"Version %@ did not start: back on %@" = "Version %@ did not start: back on %@";
+"Install Version %@" = "Install Version %@";
+"Version %@ needs a new app: Download…" = "Version %@ needs a new app: Download…";
+"Downloading the new app…" = "Downloading the new app…";
+"The update check failed: see the log" = "The update check failed: see the log";
+"Updates" = "Updates";
+"Version %@ · %@" = "Version %@ · %@";
+"Stable" = "Stable";
+"Development" = "Development";
+"Install Updates Automatically" = "Install Updates Automatically";
+"Show Update Log" = "Show Update Log";
+"Updates are off in this build" = "Updates are off in this build";
+"LuNetka is up to date" = "LuNetka is up to date";
+"The update failed" = "The update failed";
+"A new version needs a new app" = "A new version needs a new app";
+"Version %@ uses a different Python or different libraries, so it comes as a whole new app. Download it now?" = "Version %@ uses a different Python or different libraries, so it comes as a whole new app. Download it now?";
+"Download" = "Download";
+"The new app is in Downloads" = "The new app is in Downloads";
+"Quit LuNetka, drag the LuNetka app from the opened disk image to Applications (replace the old one) and start it again. The data stays." = "Quit LuNetka, drag the LuNetka app from the opened disk image to Applications (replace the old one) and start it again. The data stays.";
+"Cannot reach the update server: %@" = "Cannot reach the update server: %@";
+"The update has no valid signature" = "The update has no valid signature";
+"The update information is damaged" = "The update information is damaged";
+"The download is damaged (checksum)" = "The download is damaged (checksum)";
+"The update package is not valid: %@" = "The update package is not valid: %@";

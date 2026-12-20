@@ -320,7 +320,11 @@ build/                          (git-ignored) cache/, LuNetka.app, LuNetka-<ver>
 11. Make the `.dmg`: `hdiutil create -format UDZO` from a folder with the app
     and an `/Applications` symlink.
 
-## Updates: plan (draft, 2026-12-20, waiting for approval)
+## Updates
+
+Approved by the user on 2026-12-20 and built the same day. Sections marked
+*(built)* describe the code; where the build differs from the draft, the
+difference is noted.
 
 Goal: LuNetka for macOS updates itself. Development runs several iterations a
 day, and the app should follow them without anyone downloading a `.dmg`.
@@ -332,16 +336,18 @@ Replacing the whole app therefore:
 - may lose the Launch at Login item;
 - rules out Sparkle, which expects a stable code signature.
 
-So the plan splits updates in two layers.
+So updates come in two layers.
 
-### Layer A: LuNetka itself (backend + web), the everyday update *(proposed)*
-Almost every change touches only `backend/` and `frontend/`, about 3 MB.
+### Layer A: LuNetka itself (backend + web), the everyday update *(built)*
+Almost every change touches only `backend/` and `frontend/`: the package is
+about 0.9 MB.
 The Swift shell, Python and the dependencies stay the same.
 
-- **Package:** `lunetka-<version>.tar.gz` holds `backend/` and
+- **Package:** `lunetka-<version>.tar.gz` (development:
+  `lunetka-dev-<build>.tar.gz`) holds `package.json`, `backend/` and
   `frontend/dist/`, nothing native.
 - **Where it goes:** the app installs it to
-  `~/Library/Application Support/com.lunetka.LuNetka/updates/<version>/`.
+  `~/Library/Application Support/com.lunetka.LuNetka/updates/<build>/`.
   This is deliberately not the data folder, so "Import Data…" never moves
   the code with the data.
 - **Starting:** the backend starts from the newest installed package that
@@ -349,9 +355,19 @@ The Swift shell, Python and the dependencies stay the same.
   copy inside the app, which always stays as the fallback.
 - **Switching:** install the new version, restart only the backend (a few
   seconds without the map) and wait for `/api/healthz`.
-- **Rollback:** the previous version stays installed. If the new one does
-  not answer within 60 s, or crashes 3 times in its first 2 minutes, the app
-  marks it bad, goes back to the previous one and says so in the menu.
+- **Rollback:** the previous version stays installed. A new version is on
+  trial. The app marks it bad, starts the previous one at once and says so
+  in the menu when the new one:
+  - does not answer `/api/healthz` within 60 s, or
+  - exits by itself within its first 2 minutes.
+
+  (The draft said "crashes 3 times"; one failure is enough, because a fresh
+  version that falls over at once is not worth a second try.)
+  - After 2 minutes of running the version is marked `ok`.
+  - A bad version keeps only a tombstone (`package.json` and `bad`), so the
+    same build is never downloaded again.
+  - The app keeps the new version and the previous one and removes older
+    packages, and those its own code has outgrown.
 - **What it avoids:** LuNetka.app does not change, so Gatekeeper and the
   Local Network permission are not involved and Launch at Login stays.
 
@@ -359,17 +375,22 @@ The Swift shell, Python and the dependencies stay the same.
 A package may need a newer app, for example a new Python dependency.
 `build.sh` computes a fingerprint of the runtime: SHA-256 over
 - the bundled Python version;
-- `pip freeze` of the bundled `site-packages`;
+- `macos/requirements.lock`, the exact versions of every dependency;
 - the `launcher.py` contract.
+
+`requirements.txt` gives only lower bounds. Without the lock, every build
+could pick up a newer dependency, and every installed app would then need a
+whole new app. `build.sh --relock` resolves the lock again. The build fails
+when `requirements.txt` names a package the lock lacks.
 
 It writes the fingerprint into the app's Info.plist (`LNRuntime`) and into
 every package. A package with a different fingerprint is never started. The
-menu then says "A new version needs a newer app" and offers layer B.
+menu then says "Version X needs a new app: Download…" (layer B).
 
-### Layer B: the whole app, rarely *(proposed: manual now, automatic later)*
-- **Now:** the menu shows "New version of the app" and downloads the `.dmg`
-  into Downloads and opens it. The user drags the app to Applications, as at
-  the first install.
+### Layer B: the whole app, rarely *(built: manual; automatic later)*
+- **Now:** the menu item downloads the `.dmg` into Downloads, checks its
+  SHA-256 from the signed manifest and opens it. The user drags the app to
+  Applications, as at the first install.
 - **Later, option 1:** a stable self-signed code-signing certificate (no
   Apple account) keeps the designated requirement the same between builds.
   The app could then replace itself, and the Local Network permission should
@@ -377,17 +398,22 @@ menu then says "A new version needs a newer app" and offers layer B.
 - **Later, option 2:** with a Developer ID, Sparkle with notarized updates
   (see "Later: signing and notarization").
 
-### Channels *(proposed)*
+### Channels *(built)*
 | Channel | Built from | Who | Hosted as |
 |---|---|---|---|
 | **Stable** | tags `v*.*.*` (like the Docker release) | everyone, the default | the GitHub release of the tag: `.dmg`, package, `update.json` |
 | **Development** | every push to `main` (like the Docker `edge` image) | the author, testers | one rolling pre-release `macos-dev`, assets replaced on every build |
 
 - **Versions:** stable is `0.9.9`; development is
-  `0.9.9-dev.<commits>+<short sha>`. Ordering uses the version, then the
-  commit count, so nothing goes backwards.
-- **Choosing a channel:** in the menu ("Update channel: Stable /
-  Development").
+  `0.9.9-dev.<commits>+<short sha>`. Ordering uses the build number (the
+  commit count of `main`, also in `CFBundleVersion`), so nothing goes
+  backwards.
+- **Choosing a channel:** in the menu (Updates ▸ Stable / Development). A
+  build from `build.sh` starts on the channel it was built for (`CHANNEL`,
+  default `dev`).
+- **Stable before the first tag:** until the first release built by this
+  workflow exists, the stable URL answers 404. Automatic checks stay quiet;
+  only a manual check says so.
 - **Manifest URLs:**
   - stable: `https://github.com/<owner>/LuNetka/releases/latest/download/update.json`
     (`latest` skips pre-releases);
@@ -398,14 +424,15 @@ menu then says "A new version needs a newer app" and offers layer B.
   also redirects renamed repos.
 
 ### The manifest and its signature
-`update.json`:
+`update.json`, as `macos/package.sh` writes it:
 ```json
-{"channel": "dev", "version": "0.9.9-dev.512+a1b2c3d", "commit": "a1b2c3d…",
- "published": "2026-12-20T10:00:00Z", "runtime": "<fingerprint>",
- "package": {"url": "…/lunetka-0.9.9-dev.512.tar.gz", "sha256": "…", "size": 2900000},
- "app": {"version": "0.9.9-dev.512+a1b2c3d", "url": "…/LuNetka-….dmg", "sha256": "…"},
- "notes": "short text from the changelog entry"}
+{"format": 1, "channel": "dev", "version": "0.9.9-dev.512+a1b2c3d", "build": 512,
+ "commit": "a1b2c3d…", "runtime": "<fingerprint>", "published": "2026-12-20T10:00:00Z",
+ "package": {"url": "…/lunetka-dev-512.tar.gz", "sha256": "…", "size": 843456},
+ "app": {"url": "…/LuNetka-dev-512.dmg", "sha256": "…", "size": 33716145},
+ "notes": "the title of the newest CHANGELOG entry"}
 ```
+The app refuses a manifest of another channel or format.
 
 **How it is signed and checked**
 - `update.json.sig` is an **Ed25519** signature over the exact bytes of
@@ -416,50 +443,75 @@ menu then says "A new version needs a newer app" and offers layer B.
 - Anything unsigned or not matching is discarded and logged.
 
 **Keys**
-- `macos/updatesign.swift` makes the key pair (`keygen`) and signs (`sign`).
-  The same tool runs locally and in CI.
+- `macos/updatesign.swift` makes the key pair (`keygen`), signs (`sign`)
+  and checks (`verify`). The same tool runs locally and in CI.
+  - `keygen` writes the public key to `macos/update-public-key`; it refuses
+    to replace an existing one.
+  - `package.sh` checks the new signature against the public key inside
+    the built app before anything is uploaded.
 - The private key exists only:
   - in the GitHub secret `LUNETKA_UPDATE_KEY`;
   - in the author's password manager (the user puts it there; it is never
     in the repo or in a chat).
 
 **Unpacking**
-- With `/usr/bin/tar` into a temporary folder. Entries with absolute paths,
-  `..` or symlinks are refused.
-- Then `.pyc` are precompiled with the bundled Python and the folder is
-  renamed into place atomically.
+- The app lists the package first. Only plain files and folders under
+  `package.json`, `backend/` and `frontend/` are accepted; absolute paths,
+  `..` and links are refused.
+- It unpacks with `/usr/bin/tar` into `updates/.staging-<build>` and checks
+  again for links. `package.json` must match the manifest.
+- It precompiles the `.pyc` with the bundled Python; a syntax error fails
+  the install here, before anything starts. Then it renames the folder into
+  place.
 
 **Downgrade:** a manifest older than the running version is ignored, which
 blocks replaying an old signed manifest. A switch of channel from
 development to stable waits for the next stable version higher than the
 installed one.
 
-### When it checks and installs *(proposed)*
+### When it checks and installs *(built)*
 - **When it checks:**
   - at start and after the Mac wakes;
   - then every 30 minutes on development and every 6 hours on stable;
-  - on demand from the menu ("Check for Updates…").
+  - on demand from the menu ("Check for Updates…"). This one installs even
+    with automatic install off and answers in a dialog.
+- **Failed automatic checks** (offline, a release being uploaded) are only
+  logged. The menu shows a failure from the third one in a row on.
+- **Log:** every step goes to `~/Library/Logs/LuNetka/updates.log` (Updates ▸
+  Show Update Log).
 - **Installs automatically** (default on) right after the download. The
   backend restarts in a few seconds and the map window reloads itself.
   - With automatic install off, the menu shows "Install version X" instead.
 - **Version in the web app:** `LUNETKA_VERSION` is set to the package's
   version, so `/api/healthz` and the web app show what really runs.
 
-### Menu additions
+### Menu *(built)*
 ```
-  LuNetka 0.9.9-dev.512 · Development          (info line)
   Check for Updates…
-  Update Channel ▸  Stable / ✓ Development
-  Install Updates Automatically  ✓
+      Updated to version 0.9.9-dev.512          (a line only when there is news)
+  Updates ▸  Version 0.9.9-dev.512 · Development
+             ─────
+             Stable
+           ✓ Development
+             ─────
+           ✓ Install Updates Automatically
+             Show Update Log
+  ─────
+  About LuNetka 0.9.9-dev.512
 ```
-Plus, when needed, one of:
-- "Updated to 0.9.9-dev.512";
-- "Version X did not start, back on Y";
-- "New version of the app: Download".
+The news line is one of:
+- Downloading version X…
+- Starting version X…
+- Updated to version X
+- Version X did not start: back on Y
+- Install Version X (automatic install off)
+- Version X needs a new app: Download…
+- The update check failed: see the log
 
+A build without an update key shows "Updates are off in this build" instead.
 Native strings in en and cs.
 
-### CI: `.github/workflows/macos.yml` *(proposed)*
+### CI: `.github/workflows/macos.yml` *(built, not run yet)*
 - **Triggers:** push to `main` (development) and tags `v*.*.*` (stable),
   plus `workflow_dispatch`.
 - **Runner:** `macos-15`, Apple silicon. It is free for public repos. Runs
@@ -469,35 +521,79 @@ Native strings in en and cs.
   1. the tests (reuses `ci.yml` through `workflow_call`, as the Docker
      release does);
   2. `macos/build.sh`;
-  3. `macos/package.sh` (package + `update.json`);
-  4. `updatesign sign`;
-  5. upload: `gh release create` for a tag; `gh release upload --clobber`
-     into `macos-dev` for `main`.
+  3. `macos/package.sh`: package, `update.json`, signature;
+  4. the files are kept as a workflow artifact for 14 days;
+  5. upload:
+     - a tag: `gh release create` (or upload into a release that exists);
+       the tag must match `frontend/package.json`;
+     - `main`: moves the tag `macos-dev`, uploads the package and the
+       `.dmg` first and the manifest with its signature last, then deletes
+       older files of the pre-release.
+- **Without the secret** `LUNETKA_UPDATE_KEY` or `macos/update-public-key`,
+  it builds and keeps the artifact but publishes nothing.
 - **Never published:** a build whose check or tests fail.
 - The Docker workflows are not touched.
 
 ### What the user does once
-1. Run `swift macos/updatesign.swift keygen` locally (the assistant prepares
-   it; the private key is printed only to the user's terminal).
-2. Store the private key in the password manager and as the GitHub secret
-   `LUNETKA_UPDATE_KEY`.
-3. Install the first build with updates from its `.dmg`; from then on it
+1. In the repository, run in your own terminal:
+   `swift macos/updatesign.swift keygen --github`.
+   - It writes `macos/update-public-key` (to commit).
+   - It stores the private key as the GitHub secret `LUNETKA_UPDATE_KEY`
+     through `gh secret set`, never on a command line.
+   - It prints the private key once, for the password manager. The
+     assistant never sees it.
+2. Commit the public key and push to `main`. The workflow publishes the
+   first development build.
+3. Install that build once from its `.dmg` (the `macos-dev` pre-release, or
+   a local `macos/build.sh`, which also trusts the key). From then on it
    updates itself.
 
-### Implementation steps
-1. `updatesign.swift` (keygen, sign, verify) and tests of the format.
-2. App: `Updater.swift` (check, verify, download, install, rollback), the
-   choice of code folder in `Backend.swift`, the menu items and strings.
-3. `build.sh`: the runtime fingerprint, `LNUpdateKey` / URLs in Info.plist,
-   versions for development builds. New `package.sh`.
-4. `macos.yml` workflow; the first dev pre-release.
-5. Verify on this Mac:
-   - a dev build updates itself to the next push;
-   - a broken package rolls back;
-   - a package with another fingerprint asks for the app;
-   - a tampered manifest is refused;
-   - the Local Network permission and the login item are unchanged after
-     an update.
+### Where the code is
+- `macos/updatesign.swift`: keys, signing, checking.
+- `macos/package.sh`: the package and the manifest.
+- `macos/build.sh`:
+  - versions and the channel;
+  - the update key and URLs in Info.plist;
+  - `requirements.lock` and the runtime fingerprint;
+  - `BUNDLE_ID` and `DATA_FOLDER` for a separate test copy.
+- `macos/Sources/LuNetka/Updater.swift`:
+  - `UpdateStore`: the installed packages, best choice, bad/ok, pruning,
+    safe install;
+  - `Updater`: schedule, checking, download, menu state, the `.dmg` for
+    layer B.
+- `Backend.swift`: starts from `UpdateStore.best()` and runs the trial.
+- `StatusItem.swift`: the menu.
+- `.github/workflows/macos.yml`.
+
+### Verification (2026-12-20, this Mac)
+Tried on a separate test copy, so the user's installed app and data were
+not touched:
+- test bundle id and data folder;
+- a test key from the scratchpad;
+- a local web server instead of GitHub.
+
+Results:
+- [x] **Update:** build 134 found 135 ten seconds after start. It downloaded,
+      checked, unpacked and precompiled it within a second, and the backend
+      restarted on it. `/api/healthz` then reported `0.9.8-dev.135+test1`.
+      After 2 minutes the version was marked `ok`.
+- [x] **Tampered manifest:** the build number was changed without signing
+      again. The app refused it ("no valid signature") and kept running 135.
+- [x] **Package with a syntax error:** refused at install (compileall); the
+      backend was never stopped.
+- [x] **Package that fails at start (137):** marked bad within a second,
+      and 135 started again. The menu reports it. After a restart, 137 was
+      skipped and not downloaded again.
+- [x] **Another runtime (138):** not installed; the menu offers the new app.
+- [x] **Same lock, same fingerprint:** two builds gave the same fingerprint
+      (`4653293a389abddb`).
+- [ ] Seen on screen: the menu lines and the dialogs.
+- [ ] Downloading the `.dmg` from the menu (layer B).
+- [ ] The workflow on GitHub (needs the key) and a real update from
+      `macos-dev`.
+- [ ] Local Network permission and the login item unchanged after an
+      update (expected, because the app bundle does not change; to be seen
+      on the user's Mac).
 
 ### Risks and limits
 - **Config written by a newer backend after a rollback:** a rollback to the

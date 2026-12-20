@@ -10,6 +10,7 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     let backend = Backend()
     let poller = StatusPoller()
+    lazy var updater = Updater(backend: backend)
     private var statusItem: StatusItemController!
     private var map: MapWindowController?
     private var atLogin = false
@@ -25,7 +26,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         statusItem = StatusItemController(app: self)
         backend.onChange = { [weak self] in self?.backendChanged() }
         poller.onChange = { [weak self] in self?.statusItem.update() }
+        updater.onChange = { [weak self] in self?.statusItem.update() }
+        backend.onTrialPassed = { [weak self] src in self?.updater.trialPassed(src) }
+        backend.onTrialFailed = { [weak self] bad, now in self?.updater.trialFailed(bad, now: now) }
         backend.start()
+        updater.start()
         if !atLogin { showMap(nil) }
         handleSIGTERM()
     }
@@ -147,6 +152,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc func openWebsite(_ sender: Any?) {
         NSWorkspace.shared.open(URL(string: "https://lunetka.com/")!)
+    }
+
+    // MARK: updates
+
+    @objc func checkForUpdates(_ sender: Any?) { updater.check(manual: true) }
+    @objc func installUpdate(_ sender: Any?) { updater.installAvailable() }
+    @objc func downloadApp(_ sender: Any?) { updater.downloadApp() }
+
+    @objc func setUpdateChannel(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let c = Updater.Channel(rawValue: raw) else { return }
+        updater.setChannel(c)
+        statusItem.update()
+    }
+
+    @objc func toggleAutoUpdate(_ sender: Any?) {
+        Updater.autoInstall.toggle()
+        statusItem.update()
+    }
+
+    @objc func showUpdateLog(_ sender: Any?) {
+        if FileManager.default.fileExists(atPath: Paths.updateLog.path) {
+            NSWorkspace.shared.open(Paths.updateLog)
+        } else {
+            NSWorkspace.shared.open(Paths.logDir)
+        }
     }
 
     @objc func showAbout(_ sender: Any?) {

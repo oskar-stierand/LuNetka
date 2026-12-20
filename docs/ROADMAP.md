@@ -236,19 +236,26 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
 - [ ] Ověřit na starším macOS (13–26)
 - [ ] Nápověda v menu, když je přístup k místní síti zakázaný
 - [ ] Texty aplikace v dalších 10 jazycích webu
-- [ ] **Automatické aktualizace** (plán ke schválení v macos-app.md,
-      „Updates: plan“):
-      - [ ] Rychlá aktualizace LuNetky samotné (backend + web, asi 3 MB):
+- [ ] **Automatické aktualizace** (schválené a postavené 20. 12. 2026,
+      macos-app.md, „Updates“):
+      - [x] Rychlá aktualizace LuNetky samotné (backend + web, asi 0,9 MB):
             podepsaný balíček (Ed25519) z GitHub Releases, instalace vedle dat,
             restart jen backendu, při chybě návrat na předchozí verzi. Aplikace
             se nemění, takže zůstane povolení místní sítě i spouštění po
-            přihlášení.
-      - [ ] Otisk běhového prostředí (Python + knihovny): balíček, který
-            potřebuje novější aplikaci, se nespustí a menu nabídne nové `.dmg`
-      - [ ] Kanály: stabilní (tagy `v*`) a vývojový (každý push do `main`),
+            přihlášení. Ověřeno na testovací kopii s lokálním serverem.
+      - [x] Otisk běhového prostředí (Python + zamčené knihovny
+            `macos/requirements.lock`): balíček, který potřebuje novější
+            aplikaci, se nespustí a menu nabídne nové `.dmg`
+      - [x] Kanály: stabilní (tagy `v*`) a vývojový (každý push do `main`),
             volba v menu, kontrola po startu, po probuzení a pravidelně
-      - [ ] GitHub Actions na macOS: build, balíček, podpis, vydání; soukromý
-            klíč jen v tajemstvích GitHubu a ve správci hesel
+      - [x] GitHub Actions na macOS (`macos.yml`): build, balíček, podpis,
+            vydání; soukromý klíč jen v tajemstvích GitHubu a ve správci hesel
+      - [ ] Klíč: uživatel spustí `swift macos/updatesign.swift keygen --github`,
+            commit veřejného klíče, první běh workflow a první skutečná
+            aktualizace z `macos-dev`
+      - [ ] Ověřit s uživatelem: řádky menu a dialogy, stažení nové aplikace
+            (`.dmg`), povolení místní sítě a spouštění po přihlášení po
+            aktualizaci
       - [ ] Později: výměna celé aplikace sama sebou (stálý vlastní podpisový
             certifikát), nebo Sparkle s Developer ID
 - [ ] Distribuce: podepsané a notarizované `.dmg` (vyžaduje Apple Developer

@@ -135,8 +135,65 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         _ = add(L("Show Data in Finder"), #selector(AppDelegate.showData(_:)))
         _ = add(L("Show Log"), #selector(AppDelegate.showLog(_:)))
         menu.addItem(.separator())
-        _ = add(L("About LuNetka %@", Paths.version), #selector(AppDelegate.showAbout(_:)))
+
+        addUpdateItems()
+        menu.addItem(.separator())
+        _ = add(L("About LuNetka %@", shortVersion(app.backend.source.version)), #selector(AppDelegate.showAbout(_:)))
         _ = add(L("Quit LuNetka"), #selector(NSApplication.terminate(_:)), key: "q", target: NSApp)
+    }
+
+    private func addUpdateItems() {
+        let u = app.updater
+        guard Updater.enabled else {
+            _ = add(L("Updates are off in this build"), nil)
+            return
+        }
+        let check = add(u.checking ? L("Checking for updates…") : L("Check for Updates…"),
+                        u.checking ? nil : #selector(AppDelegate.checkForUpdates(_:)))
+        check.isEnabled = !u.checking
+
+        // what happened last, when it is worth a line
+        let line: NSMenuItem?
+        switch u.status {
+        case .idle: line = nil
+        case .downloading(let v): line = add(L("Downloading version %@…", shortVersion(v)), nil)
+        case .installing(let v): line = add(L("Starting version %@…", shortVersion(v)), nil)
+        case .updated(let v): line = add(L("Updated to version %@", shortVersion(v)), nil)
+        case .rolledBack(let bad, let now):
+            line = add(L("Version %@ did not start: back on %@", shortVersion(bad), shortVersion(now)),
+                       #selector(AppDelegate.showUpdateLog(_:)))
+        case .available(let v): line = add(L("Install Version %@", shortVersion(v)), #selector(AppDelegate.installUpdate(_:)))
+        case .needsApp(let v): line = add(L("Version %@ needs a new app: Download…", shortVersion(v)), #selector(AppDelegate.downloadApp(_:)))
+        case .downloadingApp: line = add(L("Downloading the new app…"), nil)
+        case .failed: line = add(L("The update check failed: see the log"), #selector(AppDelegate.showUpdateLog(_:)))
+        }
+        line?.indentationLevel = 1
+
+        let sub = NSMenu()
+        sub.autoenablesItems = false
+        let version = NSMenuItem(title: L("Version %@ · %@", shortVersion(app.backend.source.version), Updater.channel.title),
+                                 action: nil, keyEquivalent: "")
+        version.isEnabled = false
+        sub.addItem(version)
+        sub.addItem(.separator())
+        for c in Updater.Channel.allCases {
+            let i = NSMenuItem(title: c.title, action: #selector(AppDelegate.setUpdateChannel(_:)), keyEquivalent: "")
+            i.target = app
+            i.representedObject = c.rawValue
+            i.state = Updater.channel == c ? .on : .off
+            sub.addItem(i)
+        }
+        sub.addItem(.separator())
+        let auto = NSMenuItem(title: L("Install Updates Automatically"), action: #selector(AppDelegate.toggleAutoUpdate(_:)), keyEquivalent: "")
+        auto.target = app
+        auto.state = Updater.autoInstall ? .on : .off
+        sub.addItem(auto)
+        let log = NSMenuItem(title: L("Show Update Log"), action: #selector(AppDelegate.showUpdateLog(_:)), keyEquivalent: "")
+        log.target = app
+        sub.addItem(log)
+        let updates = add(L("Updates"), nil)
+        updates.isEnabled = true
+        updates.submenu = sub
     }
 
     private static func dot(_ color: NSColor) -> NSImage {

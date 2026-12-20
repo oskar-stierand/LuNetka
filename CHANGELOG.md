@@ -94,7 +94,101 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:26: macOS app: plan for automatic updates (this commit)
+## 2026-12-20 09:45: macOS app: automatic updates (this commit)
+
+**What changed**
+- **Layer A, LuNetka's own code (`macos/Sources/LuNetka/Updater.swift`,
+  `Backend.swift`):**
+  - The app reads `update.json` and `update.json.sig` from the channel's URL
+    and checks the Ed25519 signature (CryptoKit) against `LNUpdateKey` in
+    Info.plist. It downloads the package and checks its SHA-256 and size.
+  - It lists the package before unpacking: only plain files under
+    `package.json`, `backend/` and `frontend/`. It unpacks into
+    `Application Support/<bundle id>/updates/.staging-<build>`, precompiles
+    the `.pyc`, moves the folder into place and restarts only the backend.
+  - The backend starts from the newest package that fits the app
+    (`UpdateStore.best()`); the code inside the app stays as the fallback.
+  - A new version is on trial. If it does not answer in 60 s or exits within
+    2 minutes, it is marked bad (only a tombstone stays) and the previous
+    version starts at once. After 2 minutes it is marked ok.
+  - `LUNETKA_VERSION` is the running package's version.
+- **Layer B, the whole app:** a version for another runtime is not
+  installed. The menu offers the `.dmg`, which is downloaded to Downloads,
+  checked and opened.
+- **Menu (en + cs):**
+  - "Check for Updates…" (a dialog with the result);
+  - a news line (downloading, starting, updated, rolled back, install
+    version X, new app needed, check failed);
+  - Updates ▸ version and channel, Stable / Development, Install Updates
+    Automatically, Show Update Log.
+
+  "About LuNetka" shows the running version. Steps are logged in
+  `~/Library/Logs/LuNetka/updates.log`.
+- **When it checks:** 10 s after start, 20 s after wake, then every
+  30 minutes (Development) or 6 hours (Stable). Automatic checks that fail
+  show in the menu only from the third in a row.
+- **`macos/build.sh`:**
+  - `CHANNEL` (dev: `<version>-dev.<commits>+<sha>`);
+  - the update key from `macos/update-public-key` (none = updates off);
+  - `LN*` keys in Info.plist;
+  - `BUNDLE_ID` and `DATA_FOLDER` for a separate test copy
+    (`Paths.dataFolder`, `Paths.updatesDir`);
+  - URL overrides for local tests; a retry around `hdiutil`;
+  - `build/build-info.json`.
+- **`macos/requirements.lock` (new):** the exact dependency versions;
+  `build.sh --relock` writes it. The runtime fingerprint (`LNRuntime`) is
+  the Python version, the lock and the launcher.
+- **New tools:**
+  - `macos/package.sh`: the package, the manifest, the signature, checked
+    against the key inside the built app;
+  - `macos/updatesign.swift`: keygen (`--github` stores the secret through
+    `gh secret set`), sign, verify, public.
+- **`.github/workflows/macos.yml` (new):**
+  - tests, then a build on `macos-15`;
+  - `main` publishes to the rolling pre-release `macos-dev`; tags `v*.*.*`
+    publish a release (the tag must match `frontend/package.json`);
+  - without the secret it only builds and keeps the files as an artifact.
+- Docs: `docs/macos-app.md` "Updates" now describes the code and the
+  verification. Also ROADMAP and README.
+
+**Why**
+- The user approved the plan (`ec70b9e`): the app should follow several
+  iterations a day.
+- **Differences from the plan:**
+  - One failed start is enough to roll back, instead of three crashes.
+  - The menu has an Updates submenu, so the main menu stays short.
+  - Development files carry the build number: a new build never overwrites
+    a file an older manifest points to.
+- **The lock was added** because `requirements.txt` has only lower bounds.
+  Without it, every CI build could change the fingerprint and force a whole
+  new app.
+
+**Verified**
+- On a separate test copy (test bundle id, data folder and key, a local web
+  server); the user's app and data were not touched:
+  - update 134 → 135 within a second of the check; `/api/healthz` reported
+    135 and it was marked ok after 2 minutes;
+  - a tampered manifest was refused;
+  - a package with a syntax error was refused at install;
+  - a package that fails at start was rolled back within a second and not
+    downloaded again;
+  - a package for another runtime asked for the app;
+  - two builds with the same lock gave the same fingerprint.
+- `swift build` passes and `macos/build.sh` passes (check, signature).
+  `.venv/bin/pytest`, `npm test`, `npm run check:i18n` and `npm run build`
+  pass.
+
+**Known limits**
+- Not yet:
+  - a key: the user runs `keygen --github`;
+  - the workflow on GitHub;
+  - a real update from `macos-dev`;
+  - the menu seen on screen;
+  - the `.dmg` download from the menu.
+- The current `build/LuNetka.app` has no key, so it does not update itself.
+  The first app with updates must be installed by hand once.
+
+## 2026-12-20 09:26: macOS app: plan for automatic updates (`ec70b9e`)
 
 **What changed**
 - `docs/macos-app.md`: new section "Updates: plan", a draft waiting for

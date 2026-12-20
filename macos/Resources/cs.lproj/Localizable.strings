@@ -63,3 +63,34 @@
 "Map" = "Mapa";
 "Help" = "Nápověda";
 "LuNetka Website" = "Web LuNetka";
+
+/* updates */
+"Check for Updates…" = "Zkontrolovat aktualizace…";
+"Checking for updates…" = "Hledají se aktualizace…";
+"Downloading version %@…" = "Stahuje se verze %@…";
+"Starting version %@…" = "Spouští se verze %@…";
+"Updated to version %@" = "Aktualizováno na verzi %@";
+"Version %@ did not start: back on %@" = "Verze %@ se nespustila, znovu běží %@";
+"Install Version %@" = "Nainstalovat verzi %@";
+"Version %@ needs a new app: Download…" = "Verze %@ potřebuje novou aplikaci: Stáhnout…";
+"Downloading the new app…" = "Stahuje se nová aplikace…";
+"The update check failed: see the log" = "Kontrola aktualizací selhala: podrobnosti v protokolu";
+"Updates" = "Aktualizace";
+"Version %@ · %@" = "Verze %@ · %@";
+"Stable" = "Stabilní";
+"Development" = "Vývojová";
+"Install Updates Automatically" = "Instalovat aktualizace automaticky";
+"Show Update Log" = "Ukázat protokol aktualizací";
+"Updates are off in this build" = "Tato verze aplikace se neaktualizuje";
+"LuNetka is up to date" = "LuNetka je aktuální";
+"The update failed" = "Aktualizace selhala";
+"A new version needs a new app" = "Nová verze potřebuje novou aplikaci";
+"Version %@ uses a different Python or different libraries, so it comes as a whole new app. Download it now?" = "Verze %@ používá jiný Python nebo jiné knihovny, a proto přichází jako celá nová aplikace. Stáhnout ji teď?";
+"Download" = "Stáhnout";
+"The new app is in Downloads" = "Nová aplikace je ve Stažených souborech";
+"Quit LuNetka, drag the LuNetka app from the opened disk image to Applications (replace the old one) and start it again. The data stays." = "Ukončete aplikaci LuNetka, z otevřeného obrazu disku přetáhněte aplikaci LuNetka do Aplikací (nahraďte tu starou) a znovu ji spusťte. Data zůstanou.";
+"Cannot reach the update server: %@" = "Server s aktualizacemi není dostupný: %@";
+"The update has no valid signature" = "Aktualizace nemá platný podpis";
+"The update information is damaged" = "Informace o aktualizaci jsou poškozené";
+"The download is damaged (checksum)" = "Stažený soubor je poškozený (kontrolní součet)";
+"The update package is not valid: %@" = "Balíček aktualizace není platný: %@";

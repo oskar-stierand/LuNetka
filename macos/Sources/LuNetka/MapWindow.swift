@@ -20,7 +20,7 @@ final class MapWindowController: NSWindowController, NSWindowDelegate, WKNavigat
     init() {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()   // keeps the admin login and map settings between launches
-        config.applicationNameForUserAgent = "LuNetka-macOS/\(Paths.version)"
+        config.applicationNameForUserAgent = "LuNetka-macOS/\(Paths.bundledVersion)"
         webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsMagnification = true

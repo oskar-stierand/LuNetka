@@ -9,6 +9,11 @@ import Foundation
 /// - launcher.py exits by itself when this app disappears (crash, force quit),
 ///   so no orphaned backend stays behind.
 /// - A crash is restarted with back-off; after `maxFailures` in a row it stops.
+/// - The code comes from the newest installed update package that fits the app,
+///   else from the app itself (`UpdateStore.best()`). A new package is on trial:
+///   if it does not answer in 60 s or exits within its first 2 minutes, it is
+///   marked bad and the previous version starts at once; after 2 minutes of
+///   running it is marked ok.
 @MainActor
 final class Backend {
     enum State: Equatable {
@@ -22,6 +27,11 @@ final class Backend {
     private(set) var port: Int = Prefs.defaultPort
     private(set) var host: String = "127.0.0.1"
     var onChange: (() -> Void)?
+    var onTrialPassed: ((CodeSource) -> Void)?
+    var onTrialFailed: ((_ bad: CodeSource, _ now: CodeSource) -> Void)?
+
+    /// The code the backend runs (or last ran).
+    private(set) var source: CodeSource = UpdateStore.bundled
 
     /// What the map window and the status poller talk to (always loopback).
     var baseURL: URL { URL(string: "http://127.0.0.1:\(port)/")! }
@@ -33,6 +43,8 @@ final class Backend {
     private var startedAt = Date()
     private var healthTask: Task<Void, Never>?
     private var restartTask: Task<Void, Never>?
+    private var trialTask: Task<Void, Never>?
+    private static let trialSeconds: TimeInterval = 120
     private static let maxFailures = 5
     private static let backoff: [Double] = [1, 2, 5, 10, 10]
 
@@ -42,6 +54,7 @@ final class Backend {
         guard process == nil else { return }
         restartTask?.cancel()
         stopping = false
+        source = UpdateStore.best()
         host = Prefs.allowLAN ? "0.0.0.0" : "127.0.0.1"
         port = Net.pickPort(preferred: Prefs.port)
         state = .starting
@@ -60,7 +73,7 @@ final class Backend {
         p.executableURL = Paths.python
         // -I: isolated (no user site-packages, no PYTHON* variables); -B: never write .pyc into the bundle
         p.arguments = ["-I", "-B", Paths.launcher.path, "serve"]
-        p.currentDirectoryURL = Paths.appDir
+        p.currentDirectoryURL = source.dir
         p.environment = environment()
         p.standardInput = FileHandle.nullDevice
         p.standardOutput = log
@@ -69,7 +82,7 @@ final class Backend {
             let code = proc.terminationStatus
             Task { @MainActor in self?.terminated(proc, code: code) }
         }
-        writeLog("--- LuNetka \(Paths.version): starting backend on \(host):\(port)\n")
+        writeLog("--- LuNetka \(source.version)\(source.isUpdate ? " (update\(source.isTrial ? ", on trial" : ""))" : ""): starting backend on \(host):\(port)\n")
         do {
             try p.run()
         } catch {
@@ -89,7 +102,7 @@ final class Backend {
             "CONFIG_PATH": Paths.dataDir.appendingPathComponent("config.yaml").path,
             "LUNETKA_HOST": host,
             "LUNETKA_PORT": String(port),
-            "LUNETKA_VERSION": Paths.version,
+            "LUNETKA_VERSION": source.version,
             "PATH": "\(Paths.binDir.path):/usr/bin:/bin:/usr/sbin:/sbin",
             "LANG": "en_US.UTF-8",
             "PYTHONUNBUFFERED": "1",
@@ -110,6 +123,7 @@ final class Backend {
                 // 200 or 503 (polling stuck) both mean the server answers
                 if let code = await Self.httpStatus(url), code == 200 || code == 503 {
                     self.state = .running
+                    self.startTrialTimer(p)
                     return
                 }
                 try? await Task.sleep(nanoseconds: 300_000_000)
@@ -117,6 +131,21 @@ final class Backend {
             guard let self, self.process === p, !Task.isCancelled else { return }
             self.writeLog("backend did not answer /api/healthz in time\n")
             p.terminate()
+        }
+    }
+
+    /// A package on trial that keeps running for 2 minutes is marked ok.
+    private func startTrialTimer(_ p: Process) {
+        trialTask?.cancel()
+        guard source.isTrial else { return }
+        let src = source
+        let wait = Self.trialSeconds - Date().timeIntervalSince(startedAt)
+        trialTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(max(wait, 1) * 1_000_000_000))
+            guard let self, !Task.isCancelled, self.process === p, p.isRunning else { return }
+            UpdateStore.markOK(src)
+            self.writeLog("version \(src.version) ran fine for 2 minutes\n")
+            self.onTrialPassed?(src)
         }
     }
 
@@ -133,6 +162,7 @@ final class Backend {
         guard process === p else { return }
         process = nil
         healthTask?.cancel()
+        trialTask?.cancel()
         writeLog("--- backend exited with status \(code)\n")
         try? log?.close()
         log = nil
@@ -140,6 +170,16 @@ final class Backend {
             state = .stopped
             stopWaiters.forEach { $0() }
             stopWaiters.removeAll()
+            return
+        }
+        if source.isTrial, Date().timeIntervalSince(startedAt) < Self.trialSeconds {
+            // a new version that does not come up: back to the previous one at once
+            let bad = source
+            UpdateStore.markBad(bad, reason: "exit status \(code) after \(Int(Date().timeIntervalSince(startedAt))) s")
+            failures = 0
+            start()
+            writeLog("version \(bad.version) did not start: back on \(source.version)\n")
+            onTrialFailed?(bad, source)
             return
         }
         if Date().timeIntervalSince(startedAt) > 120 { failures = 0 }  // it ran fine for a while
@@ -163,6 +203,7 @@ final class Backend {
     func stop(_ done: (() -> Void)? = nil) {
         restartTask?.cancel()
         healthTask?.cancel()
+        trialTask?.cancel()
         guard let p = process, p.isRunning else {
             process = nil
             state = .stopped
@@ -186,6 +227,7 @@ final class Backend {
     func stopAndWait(timeout: TimeInterval = 5) {
         restartTask?.cancel()
         healthTask?.cancel()
+        trialTask?.cancel()
         guard let p = process, p.isRunning else {
             process = nil
             state = .stopped

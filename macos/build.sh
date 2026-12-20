@@ -1,7 +1,12 @@
 #!/bin/bash
 # Builds LuNetka.app and LuNetka-<version>.dmg into build/ (git-ignored).
 #
-#   macos/build.sh [--no-frontend] [--no-dmg]
+#   macos/build.sh [--no-frontend] [--no-dmg] [--relock]
+#
+# The backend's dependencies come from macos/requirements.lock (exact versions),
+# so every build of the same commit has the same runtime and the runtime
+# fingerprint changes only when the lock does. --relock resolves
+# requirements.txt again and rewrites the lock (commit it).
 #
 # The result runs on any Apple silicon Mac with macOS 13 or newer: Python, the
 # backend's dependencies, iperf3 and the frontend are inside the app, and step
@@ -12,6 +17,19 @@
 # vtool, otool, hdiutil), Node/npm, curl and internet for the pinned downloads
 # in macos/deps.lock (cached in build/cache/). Xcode is not needed.
 #
+# Updates (docs/macos-app.md, "Updates"):
+#   CHANNEL=dev|stable   the update channel the build belongs to (default dev).
+#                        stable: version = frontend/package.json's version;
+#                        dev: <version>-dev.<commit count>+<short sha>.
+#   LUNETKA_UPDATE_PUBLIC_KEY  Ed25519 public key the app trusts (default: the
+#                        file macos/update-public-key; none = updates off).
+#   LUNETKA_UPDATE_REPO  owner/repo whose GitHub releases carry the updates.
+#   BUNDLE_ID, DATA_FOLDER  a separate test copy (own prefs, data and updates),
+#                        e.g. BUNDLE_ID=com.lunetka.LuNetka.test DATA_FOLDER="LuNetka Test".
+# The runtime fingerprint (Python, the exact dependencies, the launcher) goes
+# into Info.plist (LNRuntime) and build/build-info.json; macos/package.sh makes
+# the update package and the signed manifest from them.
+#
 # Signing: SIGN_IDENTITY defaults to "-" (ad-hoc, for local testing). With a
 # Developer ID later: SIGN_IDENTITY="Developer ID Application: …" also turns on
 # the hardened runtime and a secure timestamp; then notarize the .dmg
@@ -20,10 +38,12 @@ set -euo pipefail
 
 FRONTEND=1
 DMG=1
+RELOCK=0
 for arg in "$@"; do
   case "$arg" in
     --no-frontend) FRONTEND=0 ;;
     --no-dmg) DMG=0 ;;
+    --relock) RELOCK=1 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -39,6 +59,22 @@ PY=3.12
 
 VERSION=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$ROOT/frontend/package.json" | head -1)
 BUILD_NO=$(git -C "$ROOT" rev-list --count HEAD 2>/dev/null || echo 1)
+COMMIT=$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)
+CHANNEL="${CHANNEL:-dev}"
+case "$CHANNEL" in
+  stable) FULL_VERSION="$VERSION" ;;
+  dev) FULL_VERSION="$VERSION-dev.$BUILD_NO+${COMMIT:0:7}" ;;
+  *) echo "CHANNEL must be dev or stable" >&2; exit 2 ;;
+esac
+BUNDLE_ID="${BUNDLE_ID:-com.lunetka.LuNetka}"
+DATA_FOLDER="${DATA_FOLDER:-LuNetka}"
+UPDATE_REPO="${LUNETKA_UPDATE_REPO:-oskar-stierand/LuNetka}"
+UPDATE_KEY="${LUNETKA_UPDATE_PUBLIC_KEY:-$(cat "$(dirname "$0")/update-public-key" 2>/dev/null || true)}"
+UPDATE_KEY="$(echo "$UPDATE_KEY" | tr -d '[:space:]')"
+# for local tests of the updater (a local web server instead of GitHub)
+URL_STABLE="${LUNETKA_UPDATE_URL_STABLE:-https://github.com/$UPDATE_REPO/releases/latest/download/update.json}"
+URL_DEV="${LUNETKA_UPDATE_URL_DEV:-https://github.com/$UPDATE_REPO/releases/download/macos-dev/update.json}"
+LOCK="$MACOS_DIR/requirements.lock"
 export MACOSX_DEPLOYMENT_TARGET=$MIN_MACOS
 
 step() { printf '\n==> %s\n' "$*"; }
@@ -61,7 +97,8 @@ fetch() {
 
 [[ "$(uname -m)" == arm64 ]] || die "build on an Apple silicon Mac (the bundled Python is arm64)"
 
-step "LuNetka $VERSION (build $BUILD_NO), macOS $MIN_MACOS+, arm64"
+step "LuNetka $FULL_VERSION ($CHANNEL, build $BUILD_NO), macOS $MIN_MACOS+, arm64"
+[[ -n "$UPDATE_KEY" ]] || echo "note: no update public key (macos/update-public-key): this build does not update itself"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 RES="$APP/Contents/Resources"
@@ -79,7 +116,16 @@ swift_opts=(-c release --triple "arm64-apple-macos$MIN_MACOS" --package-path "$M
 swift build "${swift_opts[@]}"
 cp "$(swift build "${swift_opts[@]}" --show-bin-path)/LuNetka" "$APP/Contents/MacOS/LuNetka"
 sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD_NO/" "$MACOS_DIR/Resources/Info.plist.in" > "$APP/Contents/Info.plist"
-plutil -lint "$APP/Contents/Info.plist" >/dev/null
+PLIST="$APP/Contents/Info.plist"
+plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$PLIST"
+plutil -replace LNVersion -string "$FULL_VERSION" "$PLIST"
+plutil -replace LNChannel -string "$CHANNEL" "$PLIST"
+plutil -replace LNCommit -string "$COMMIT" "$PLIST"
+plutil -replace LNDataFolder -string "$DATA_FOLDER" "$PLIST"
+plutil -replace LNUpdateKey -string "$UPDATE_KEY" "$PLIST"
+plutil -replace LNUpdateURLStable -string "$URL_STABLE" "$PLIST"
+plutil -replace LNUpdateURLDev -string "$URL_DEV" "$PLIST"
+plutil -lint "$PLIST" >/dev/null
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp "$MACOS_DIR/Resources/AppIcon.icns" "$MACOS_DIR"/Resources/menubarTemplate*.png "$RES/"
 cp -R "$MACOS_DIR/Resources/en.lproj" "$MACOS_DIR/Resources/cs.lproj" "$RES/"
@@ -93,10 +139,37 @@ PYBIN="$PYDIR/bin/python3"
 SITE="$PYDIR/lib/python$PY/site-packages"
 
 step "backend dependencies (wheels for macOS $MIN_MACOS arm64)"
-"$PYBIN" -I -m pip install --quiet --disable-pip-version-check --no-compile \
-  --target "$SITE" --upgrade \
-  --platform "macosx_${MIN_MACOS/./_}_arm64" --python-version "$PY" --implementation cp --only-binary=:all: \
-  -r "$ROOT/requirements.txt"
+pip_opts=(--quiet --disable-pip-version-check --no-compile --target "$SITE" --upgrade
+  --platform "macosx_${MIN_MACOS/./_}_arm64" --python-version "$PY" --implementation cp --only-binary=:all:)
+if [[ $RELOCK == 1 || ! -f "$LOCK" ]]; then
+  "$PYBIN" -I -m pip install "${pip_opts[@]}" -r "$ROOT/requirements.txt"
+  {
+    echo "# Exact backend dependencies of the macOS app (macos/build.sh --relock writes this)."
+    echo "# A change here changes the runtime fingerprint: installed apps then need a new app,"
+    echo "# not just an update package. See docs/macos-app.md, \"Updates\"."
+    "$PYBIN" -I -m pip freeze --disable-pip-version-check --path "$SITE" | LC_ALL=C sort
+  } > "$LOCK"
+  echo "wrote $LOCK (commit it)"
+else
+  # every package of requirements.txt must be in the lock
+  norm() { tr 'A-Z_.' 'a-z--'; }
+  while read -r req; do
+    name=$(echo "$req" | sed -E 's/[[<>=!~; ].*//' | norm)
+    [[ -z "$name" || "$name" == \#* ]] && continue
+    grep -qi "^$name==" <(sed -E 's/==/ == /; s/ == /==/' "$LOCK" | norm) || die "$name (requirements.txt) is not in macos/requirements.lock: run macos/build.sh --relock"
+  done < "$ROOT/requirements.txt"
+  "$PYBIN" -I -m pip install "${pip_opts[@]}" --no-deps -r "$LOCK"
+fi
+
+step "runtime fingerprint (Python, exact dependencies, launcher)"
+RUNTIME=$( {
+  "$PYBIN" -I -c 'import sys; print(sys.version)'
+  grep -v '^#' "$LOCK" | LC_ALL=C sort
+  shasum -a 256 "$MACOS_DIR/launcher.py" | cut -d' ' -f1
+  echo "contract 1"
+} | shasum -a 256 | cut -c1-16)
+plutil -replace LNRuntime -string "$RUNTIME" "$PLIST"
+echo "runtime $RUNTIME"
 
 step "trim the runtime"
 rm -rf "$SITE"/pip "$SITE"/pip-*.dist-info "$SITE/README.txt" \
@@ -192,10 +265,20 @@ if [[ $DMG == 1 ]]; then
   mkdir -p "$STAGE"
   cp -R "$APP" "$STAGE/"
   ln -s /Applications "$STAGE/Applications"
-  hdiutil create -quiet -volname "LuNetka" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG_FILE"
+  # hdiutil now and then fails with "Resource busy" (seen on CI runners): retry
+  for try in 1 2 3; do
+    hdiutil create -quiet -volname "LuNetka" -srcfolder "$STAGE" -fs HFS+ -format UDZO -imagekey zlib-level=9 -ov "$DMG_FILE" && break
+    [[ $try == 3 ]] && die "hdiutil failed"
+    sleep 5
+  done
   rm -rf "$STAGE"
   [[ $SIGN_IDENTITY == - ]] || codesign --force --sign "$SIGN_IDENTITY" --timestamp "$DMG_FILE"
   du -sh "$DMG_FILE" | awk '{print "dmg size: " $1}'
 fi
 
-step "done: $APP"
+cat > "$BUILD/build-info.json" <<JSON
+{"version": "$FULL_VERSION", "channel": "$CHANNEL", "build": $BUILD_NO, "commit": "$COMMIT",
+ "runtime": "$RUNTIME", "bundle_id": "$BUNDLE_ID", "dmg": "$([[ $DMG == 1 ]] && echo "LuNetka-$VERSION.dmg")"}
+JSON
+
+step "done: $APP ($FULL_VERSION)"
