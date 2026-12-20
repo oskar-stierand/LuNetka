@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="{{=lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="{{=root}}favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="{{=url}}">
+{{=alternates}}
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_description}}">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="{{=url}}">
+<meta property="og:locale" content="{{=locale}}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{=root}}assets/style.css">
+</head>
+<body data-copy-done="{{copied}}">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="{{=root}}favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">{{nav_features}}</a>
+      <a class="opt" href="#install">{{nav_install}}</a>
+      <a class="opt" href="#privacy">{{nav_privacy}}</a>
+      <a class="opt" href="#support">{{nav_support}}</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      {{=switcher}}
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="{{=root}}favicon.svg" alt="{{logo_alt}}">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">{{lead}}</p>
+    <p class="sub">{{sub}}</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">{{copy}}</button>
+    </div>
+    <p class="cmd-note">{{cmd_note}}</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">{{btn_truenas}}</a>
+      <a class="btn" href="#install-mac">{{btn_mac}} <span class="soon">{{beta}}</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="{{img-src:flow}}" data-static="{{img-src:flow-static}}">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="{{img-src:flow-static}}">
+          <img {{img:flow}} alt="{{alt_flow}}">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">{{caption_flow}}</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>{{who_title}}</h2>
+      <p class="intro">{{who_intro}}</p>
+      <div class="who">
+        <div><b>{{who_homelab}}</b><p>{{who_homelab_text}}</p></div>
+        <div><b>{{who_family}}</b><p>{{who_family_text}}</p></div>
+        <div><b>{{who_office}}</b><p>{{who_office_text}}</p></div>
+        <div><b>{{who_tailscale}}</b><p>{{who_tailscale_text}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>{{features_title}}</h2>
+      <p class="intro">{{features_intro}}</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>{{f_wizard}}</h3><p>{{f_wizard_text}}</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>{{f_find}}</h3><p>{{f_find_text}}</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>{{f_ai}}</h3><p>{{f_ai_text}}</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>{{f_map}}</h3><p>{{f_map_text}}</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>{{f_log}}</h3><p>{{f_log_text}}</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>{{f_alerts}}</h3><p>{{f_alerts_text}}</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>{{f_review}}</h3><p>{{f_review_text}}</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>{{f_history}}</h3><p>{{f_history_text}}</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>{{f_speed}}</h3><p>{{f_speed_text}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>{{tour_wizard}}</h3>
+          <p>{{tour_wizard_text}}</p>
+          <p>{{tour_wizard_yaml}}</p>
+        </div>
+        <a class="shot zoom" href="{{img-src:wizard}}"><img {{img:wizard}} loading="lazy" alt="{{alt_wizard}}"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>{{tour_detail}}</h3>
+          <p>{{tour_detail_text}}</p>
+        </div>
+        <a class="shot zoom" href="{{img-src:detail}}"><img {{img:detail}} loading="lazy" alt="{{alt_detail}}"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>{{tour_review}}</h3>
+          <p>{{tour_review_text}}</p>
+          <ul><li>{{tour_review_1}}</li><li>{{tour_review_2}}</li><li>{{tour_review_3}}</li></ul>
+        </div>
+        <a class="shot zoom" href="{{img-src:review}}"><img {{img:review}} loading="lazy" alt="{{alt_review}}"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>{{tour_summary}}</h3>
+          <p>{{tour_summary_text}}</p>
+        </div>
+        <a class="shot zoom" href="{{img-src:summary}}"><img {{img:summary}} loading="lazy" alt="{{alt_summary}}"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>{{tour_bell}}</h3>
+          <p>{{tour_bell_text}}</p>
+          <ul><li>{{tour_bell_1}}</li><li>{{tour_bell_2}}</li><li>{{tour_bell_3}}</li></ul>
+        </div>
+        <a class="shot zoom" href="{{img-src:bell}}"><img {{img:bell}} loading="lazy" alt="{{alt_bell}}"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>{{tour_log}}</h3>
+          <p>{{tour_log_text}}</p>
+        </div>
+        <a class="shot zoom" href="{{img-src:log}}"><img {{img:log}} loading="lazy" alt="{{alt_log}}"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>{{install_title}}</h2>
+      <p class="intro">{{install_intro}}</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">{{ready}}</span></h3>
+          <p>{{docker_text}}</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">{{copy}}</button>
+          </div>
+          <p>{{docker_network}}</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">{{docker_guide}}</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">{{ready}}</span></h3>
+          <p>{{truenas_text}}</p>
+          <p>{{truenas_catalog}}</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">{{truenas_guide}}</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>{{btn_mac}} <span class="badge soon">{{beta}}</span></h3>
+          <p>{{mac_text}}</p>
+          <p>{{mac_requirements}}</p>
+          <a class="btn primary" href="{{=root}}download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>{{mac_download}}</a>
+          <p>{{mac_unsigned}}</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>{{source_title}}</h3>
+          <p>{{source_needs}}</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">{{copy}}</button>
+          </div>
+          <p>{{source_data}}</p>
+        </div>
+      </div>
+      <p class="caption note-left">{{demo_try}}</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>{{privacy_title}}</h2>
+      <p class="intro">{{privacy_intro}}</p>
+      <ul class="safe">
+        <li>{{privacy_data}}</li>
+        <li>{{privacy_home}}</li>
+        <li>{{privacy_scan}}</li>
+        <li>{{privacy_secrets}}</li>
+        <li>{{privacy_admin}}</li>
+        <li>{{privacy_open}}</li>
+      </ul>
+      <p class="honest">{{privacy_optin}}</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>{{support_title}}</h2>
+      <p class="intro">{{support_intro}}</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>{{sponsors_text}}</p>
+          <a class="btn primary" data-support href="">{{sponsors_btn}}</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ {{kofi_title}}</h3>
+          <p>{{kofi_text}}</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>{{btc_text}}</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">{{copy}}</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>{{ln_text}}</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">{{copy}}</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ {{star_title}}</h3>
+          <p>{{star_text}}</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">{{star_btn}}</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ {{contribute_title}}</h3>
+          <p>{{contribute_text}}</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">{{contribute_btn}}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>{{footer_license}}</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    {{=footer_langs}}
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="{{lightbox_label}}">
+  <button class="lb-close" type="button" aria-label="{{close}}">×</button>
+  <img alt="">
+</dialog>
+
+<script src="{{=root}}assets/site.js" defer></script>
+</body>
+</html>

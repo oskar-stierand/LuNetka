@@ -6,16 +6,29 @@
 <title>LuNetka: a live map of your network, self-hosted</title>
 <meta name="description" content="LuNetka draws your home or homelab network as a live map: what is online, how it is connected and how fast. Tailscale-aware, set up in the browser, runs on your own NAS or server.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
 <link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
 <meta property="og:title" content="LuNetka: a live map of your network">
 <meta property="og:description" content="Self-hosted live network map with monitoring. Tailscale-aware, set up in the browser.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/">
+<meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body data-copy-done="Copied">
 
 <header class="top">
   <div class="wrap">
@@ -25,8 +38,8 @@
       <a class="opt" href="#install">Install</a>
       <a class="opt" href="#privacy">Privacy</a>
       <a class="opt" href="#support">Support</a>
-      <a href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
-      <a class="lang" href="cs/" hreflang="cs" lang="cs">Česky</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Language: English"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>English</span></summary><ul><li><a href="./" hreflang="en" lang="en" aria-current="page">English</a></li><li><a href="cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="es/" hreflang="es" lang="es">Español</a></li><li><a href="fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="it/" hreflang="it" lang="it">Italiano</a></li><li><a href="hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li></ul></details>
     </nav>
   </div>
 </header>
@@ -49,16 +62,18 @@
     <div class="buttons">
       <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
       <a class="btn" href="#install-truenas">TrueNAS app</a>
-      <a class="btn" href="#install-mac">Mac app <span class="soon">soon</span></a>
+      <a class="btn" href="#install-mac">Mac app <span class="soon">beta</span></a>
     </div>
 
     <figure class="shot hero-shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="img/flow-static-en.webp">
-        <img src="img/flow-en.webp" width="1170" height="470" alt="Part of the LuNetka map: a router, switch, NAS and access point with cable and Wi-Fi lines; small dots move along the lines with the live traffic">
-      </picture>
+      <a class="zoom" href="img/en/flow.webp" data-static="img/en/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="img/en/flow-static.webp">
+          <img src="img/en/flow.webp" width="1254" height="559" alt="Part of the LuNetka map of a home network: the internet, a router, a NAS, computers, TVs and phones with cable and Wi-Fi lines; small dots move along the lines">
+        </picture>
+      </a>
     </figure>
-    <p class="caption">The lines are cable, Wi-Fi, internet and Tailscale. Where LuNetka can read traffic counters (router, managed switch), the dots move with the real traffic. All screenshots show the built-in demo network.</p>
+    <p class="caption">The lines are cable, Wi-Fi, internet and Tailscale. Where LuNetka can read traffic counters (router, managed switch), the dots move with the real traffic. The screenshots show the author's own home network, with simulated live data.</p>
   </div>
 
   <section id="who">
@@ -100,29 +115,29 @@
           <p>Pick how you want to start: let LuNetka find your devices, load a backup, or add them by hand. Then Tailscale and your integrations, and the map is ready.</p>
           <p>The configuration is one readable YAML file. You never have to touch it, but it is there for backups and version control.</p>
         </div>
-        <div class="shot"><img src="img/wizard-en.webp" width="1000" height="588" loading="lazy" alt="The setup wizard asking how to start: find devices on my network (recommended), load a backup, or add devices by hand"></div>
+        <a class="shot zoom" href="img/en/wizard.webp"><img src="img/en/wizard.webp" width="1015" height="629" loading="lazy" alt="The setup wizard asking how to start: find devices on my network (recommended), load a backup, or add devices by hand"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>Everything about a device in one click</h3>
           <p>Status, addresses, MAC and vendor, which port it is plugged into, the speed of its link and 30 days of history.</p>
         </div>
-        <div class="shot"><img src="img/detail-en.webp" width="1100" height="813" loading="lazy" alt="The detail panel of the NAS: status, Tailscale and LAN addresses, MAC address with vendor, the port on the router, link speed and an availability chart"></div>
+        <a class="shot zoom" href="img/en/detail.webp"><img src="img/en/detail.webp" width="1100" height="813" loading="lazy" alt="The detail panel of the NAS: status, Tailscale and LAN addresses, the port on the router, the link speed and an availability chart"></a>
       </div>
       <div class="row">
         <div>
           <h3>A review of your network</h3>
           <p>One button checks the topology and the last week of history, and tells you in plain words what to fix.</p>
-          <ul><li>a camera that keeps dropping off Wi-Fi</li><li>a cable that negotiated 100 Mbit instead of 1 Gbit</li><li>five devices behind one switch with no other path</li></ul>
+          <ul><li>a smart plug that keeps dropping off Wi-Fi</li><li>a 5G modem that goes down at 3 a.m. most nights</li><li>six devices behind one switch with no other path</li></ul>
         </div>
-        <div class="shot"><img src="img/review-en.webp" width="1100" height="813" loading="lazy" alt="The network review panel listing warnings and tips, each linked to the devices it is about"></div>
+        <a class="shot zoom" href="img/en/review.webp"><img src="img/en/review.webp" width="1100" height="813" loading="lazy" alt="The network review panel listing warnings and tips, each linked to the devices it is about"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>A week at a glance</h3>
           <p>Every Monday LuNetka counts the outages, the availability and what changed. With the AI assistant on, Claude writes it up in a few sentences; without it you still get the numbers.</p>
         </div>
-        <div class="shot"><img src="img/summary-en.webp" width="1100" height="813" loading="lazy" alt="The weekly summary: a short text about the week, availability 99.76 %, 119 outages and repeated outages of the garden camera"></div>
+        <a class="shot zoom" href="img/en/summary.webp"><img src="img/en/summary.webp" width="1100" height="813" loading="lazy" alt="The weekly summary: a short text about the week, the availability, the number of outages and the time devices were down"></a>
       </div>
       <div class="row">
         <div>
@@ -130,14 +145,14 @@
           <p>The bell in the header shows how many changes you have not seen yet. Click it and the change log opens next to the map. Click an entry and you are at the device.</p>
           <ul><li>outages and recoveries, a device that keeps flapping merged into one line</li><li>configuration changes and where they came from: Settings, the wizard, an AI proposal, a restored backup</li><li>new and closed ports, and the weekly summaries</li></ul>
         </div>
-        <div class="shot"><img src="img/bell-en.webp" width="1100" height="813" loading="lazy" alt="The change log panel next to the map: the garden camera went down 18 times, devices back online, the gaming PC plugged into port 4 on the switch, the TV renamed"></div>
+        <a class="shot zoom" href="img/en/bell.webp"><img src="img/en/bell.webp" width="1100" height="813" loading="lazy" alt="The change log panel next to the map: a smart plug that went down many times, computers and TVs back online, a renamed TV"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>Every change on one page</h3>
           <p>The change log also has a page of its own, filtered by kind (on / off, configuration, ports, summaries) and by location. LuNetka keeps 90 days of it. Put it on a screen on the wall and see what your network is doing.</p>
         </div>
-        <div class="shot"><img src="img/log-en.webp" width="1100" height="813" loading="lazy" alt="The change log as a full page with filters for on / off, configuration, ports and summaries, and entries grouped by day"></div>
+        <a class="shot zoom" href="img/en/log.webp"><img src="img/en/log.webp" width="1100" height="813" loading="lazy" alt="The change log as a full page with filters for on / off, configuration, ports, summaries and new devices, and entries grouped by day"></a>
       </div>
     </div>
   </section>
@@ -168,10 +183,11 @@
         </div>
 
         <div class="card" id="install-mac">
-          <h3>Mac app <span class="badge soon">coming soon</span></h3>
+          <h3>Mac app <span class="badge soon">beta</span></h3>
           <p>A menu bar app: download the .dmg, drag LuNetka to Applications, and the map runs on your Mac. No Docker, no terminal.</p>
-          <p>Until then, run it from source (below).</p>
-          <a class="more" href="https://github.com/oskar-stierand/LuNetka/releases">Watch the releases on GitHub →</a>
+          <p>For Apple silicon (M1 and newer) with macOS 13 Ventura or newer.</p>
+          <a class="btn primary" href="download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Download for Mac (.dmg)</a>
+          <p><b>Not signed by Apple yet.</b> The first time, macOS refuses to open it. Open System Settings → Privacy &amp; Security, scroll down to “LuNetka was blocked” and click <b>Open Anyway</b>. This is needed only once.</p>
         </div>
 
         <div class="card" id="install-source">
@@ -187,7 +203,7 @@
           <p>Data is kept in <code>./data</code>. Leave out <code>--host 0.0.0.0</code> to open the map on this computer only.</p>
         </div>
       </div>
-      <p class="caption" style="text-align:left;margin:20px 0 0">Just want a look? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> starts the read-only demo network.</p>
+      <p class="caption note-left">Just want a look? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> starts the read-only demo network.</p>
     </div>
   </section>
 
@@ -197,7 +213,7 @@
       <p class="intro">LuNetka is self-hosted. There is no LuNetka cloud, no account and no telemetry.</p>
       <ul class="safe">
         <li><b>Your data stays with you.</b> The map, the configuration and the history are files on your own machine, in one folder you can back up.</li>
-        <li><b>Nothing phones home.</b> No usage statistics, no update checks, no tracking. Device vendors come from a table built into the app.</li>
+        <li><b>Nothing phones home.</b> No usage statistics, no tracking. Device vendors come from a table built into the app. Only the Mac app asks for signed updates of itself.</li>
         <li><b>Scanning stays inside.</b> LuNetka only scans private and tailnet addresses, with plain connections and no root.</li>
         <li><b>Passwords and tokens never leave the server.</b> They live in a separate file readable only by LuNetka, and the browser only sees whether one is set.</li>
         <li><b>Changes need the admin password.</b> The map is read-only for everyone else. Sessions and logins are protected against CSRF and brute force.</li>
@@ -212,7 +228,7 @@
       <h2>Support LuNetka</h2>
       <p class="intro">LuNetka is free and made in the evenings by one person in Czechia. If it saves you time, here is how you can help.</p>
       <div class="support">
-        <!-- Support links: fill in href / the address. A card with an empty link stays hidden. -->
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
         <div class="card" data-hide-empty>
           <h3>💜 GitHub Sponsors</h3>
           <p>A monthly or one-time sponsorship through your GitHub account.</p>
@@ -251,9 +267,15 @@
 <footer>
   <div class="wrap">
     <span>LuNetka · open source under <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · made in Czechia</span>
-    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a> · <a href="cs/" hreflang="cs">Česky</a></span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Language"><a href="./" hreflang="en" lang="en" aria-current="page">English</a> <a href="cs/" hreflang="cs" lang="cs">Čeština</a> <a href="de/" hreflang="de" lang="de">Deutsch</a> <a href="es/" hreflang="es" lang="es">Español</a> <a href="fr/" hreflang="fr" lang="fr">Français</a> <a href="it/" hreflang="it" lang="it">Italiano</a> <a href="hu/" hreflang="hu" lang="hu">Magyar</a> <a href="nb/" hreflang="nb" lang="nb">Norsk</a> <a href="pl/" hreflang="pl" lang="pl">Polski</a> <a href="fi/" hreflang="fi" lang="fi">Suomi</a> <a href="ja/" hreflang="ja" lang="ja">日本語</a> <a href="zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></nav>
   </div>
 </footer>
+
+<dialog class="lightbox" aria-label="Enlarged screenshot">
+  <button class="lb-close" type="button" aria-label="Close">×</button>
+  <img alt="">
+</dialog>
 
 <script src="assets/site.js" defer></script>
 </body>

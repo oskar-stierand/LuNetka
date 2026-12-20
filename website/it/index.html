@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka: una mappa in tempo reale della tua rete, self-hosted</title>
+<meta name="description" content="LuNetka disegna la rete di casa o del tuo homelab come una mappa in tempo reale: cosa è online, come è collegato e a che velocità. Compatibile con Tailscale, si configura nel browser e gira sul tuo NAS o server.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
+<meta property="og:title" content="LuNetka: una mappa in tempo reale della tua rete">
+<meta property="og:description" content="Mappa di rete self-hosted in tempo reale, con monitoraggio. Compatibile con Tailscale, si configura nel browser.">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/it/">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy-done="Copiato">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">Funzioni</a>
+      <a class="opt" href="#install">Installa</a>
+      <a class="opt" href="#privacy">Privacy</a>
+      <a class="opt" href="#support">Sostieni</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Lingua: Italiano"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>Italiano</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it" aria-current="page">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li></ul></details>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="Logo di LuNetka: una falce di luna con una piccola rete">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">Una mappa in tempo reale della tua rete. Self-hosted.</p>
+    <p class="sub">Vedi ogni dispositivo, come è collegato e a che velocità, e sai subito quando qualcosa smette di funzionare. Si configura nel browser, è compatibile con Tailscale e gira sul tuo NAS o server.</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">Copia</button>
+    </div>
+    <p class="cmd-note">Poi apri <code>http://localhost:8467</code> e la procedura guidata pensa al resto. Immagini per amd64 e arm64.</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">App TrueNAS</a>
+      <a class="btn" href="#install-mac">App per Mac <span class="soon">beta</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="../img/it/flow.webp" data-static="../img/it/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/it/flow-static.webp">
+          <img src="../img/it/flow.webp" width="1254" height="559" alt="Parte della mappa LuNetka di una rete domestica: internet, un router, un NAS, computer, TV e telefoni con linee via cavo e Wi-Fi; piccoli punti si muovono lungo le linee">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">Le linee sono cavo, Wi-Fi, internet e Tailscale. Dove LuNetka può leggere i contatori di traffico (router, switch gestito), i punti si muovono con il traffico reale. Gli screenshot mostrano la rete di casa dell’autore, con dati in tempo reale simulati.</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Per chi è</h2>
+      <p class="intro">Per chiunque si occupi di una rete e ne voglia un’immagine, non l’ennesimo elenco di indirizzi IP.</p>
+      <div class="who">
+        <div><b>Homelab e self-hosting</b><p>Un NAS, qualche Raspberry Pi, Home Assistant, un server o due. Tutto su un’unica mappa.</p></div>
+        <div><b>L’assistenza tecnica di famiglia</b><p>La persona che tutti chiamano quando il Wi-Fi «non va». Sai cosa non funziona prima che squilli il telefono.</p></div>
+        <div><b>Piccoli uffici</b><p>Un router, uno switch, access point e stampanti. Una mappa che chiunque sa leggere e che si aggiorna da sola.</p></div>
+        <div><b>Utenti Tailscale</b><p>Più luoghi uniti da una tailnet: casa, casa di campagna, ufficio, un VPS. Un’unica mappa, con i percorsi diretti e tramite relay in vista.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Cosa fa</h2>
+      <p class="intro">Nessun agente sui tuoi dispositivi, nessun account cloud. Un solo container che sorveglia la tua rete e la disegna.</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>Una procedura guidata, non un file YAML</h3><p>Al primo avvio LuNetka scansiona la rete, riconosce il router e propone la mappa. Tu rinomini, spunti e salvi. Un backup si carica in un solo passo.</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>Trova i tuoi dispositivi</h3><p>Ping sweep, ARP, nomi UPnP, una tabella offline dei produttori MAC, rilevamento UniFi e TP-Link, e gli elenchi dei client del tuo switch, del controller UniFi o di Home Assistant. Non serve root.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>Assistente IA (facoltativo)</h3><p>Chiedi «perché la videocamera si disconnette?» e ottieni una risposta basata sui tuoi dati. Legge soltanto, non cambia mai nulla da solo ed è disattivato finché non aggiungi la tua chiave API di Claude.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Una mappa in tempo reale che si dispone da sola</h3><p>Ogni dispositivo indica dove è collegato. LuNetka disegna l’albero, le porte di router e switch, i tipi e le velocità dei collegamenti e, sopra, la tua tailnet Tailscale con i percorsi diretti e tramite relay.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Registro modifiche e campanella</h3><p>Un’unica cronologia di cosa è cambiato: interruzioni e ripristini, porte nuove e chiuse, dispositivi aggiunti, spostati o rinominati. La campanella conta ciò che non hai ancora visto.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Avvisi</h3><p>Non raggiungibile dopo alcuni controlli falliti, di nuovo online quando si riprende, e anche i riavvii UniFi. Via ntfy, Telegram, Home Assistant o un webhook.</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>Analisi della rete</h3><p>Regole fisse cercano singoli punti di guasto, dispositivi in Wi-Fi che dovrebbero stare via cavo, collegamenti lenti, percorsi Tailscale tramite relay e interruzioni ripetute.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Cronologia e riepilogo settimanale</h3><p>Disponibilità, latenza e interruzioni da 24 ore a 90 giorni, e un breve riepilogo settimanale di cosa è successo e perché.</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>Velocità dei collegamenti e porte aperte</h3><p>Velocità negoziate e misurate, uno speed test dal browser, SNMP e iperf3. Una scansione delle porte mostra cosa gira su ogni dispositivo.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>Pronto in pochi minuti</h3>
+          <p>Scegli come iniziare: lascia che LuNetka trovi i tuoi dispositivi, carica un backup o aggiungili a mano. Poi Tailscale e le tue integrazioni, e la mappa è pronta.</p>
+          <p>La configurazione è un unico file YAML leggibile. Non devi mai toccarlo, ma è lì per i backup e il controllo di versione.</p>
+        </div>
+        <a class="shot zoom" href="../img/it/wizard.webp"><img src="../img/it/wizard.webp" width="1015" height="629" loading="lazy" alt="La procedura guidata chiede come iniziare: trova i dispositivi nella mia rete (consigliato), carica un backup o aggiungi i dispositivi a mano"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Tutto su un dispositivo in un clic</h3>
+          <p>Stato, indirizzi, MAC e produttore, a quale porta è collegato, la velocità del collegamento e 30 giorni di cronologia.</p>
+        </div>
+        <a class="shot zoom" href="../img/it/detail.webp"><img src="../img/it/detail.webp" width="1100" height="813" loading="lazy" alt="Il pannello di dettaglio del NAS: stato, indirizzi Tailscale e LAN, la porta sul router, la velocità del collegamento e un grafico della disponibilità"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Un’analisi della tua rete</h3>
+          <p>Un pulsante controlla la topologia e la cronologia dell’ultima settimana, e ti dice in parole semplici cosa sistemare.</p>
+          <ul><li>una presa smart che continua a staccarsi dal Wi-Fi</li><li>un modem 5G che si blocca alle 3 di notte quasi ogni notte</li><li>sei dispositivi dietro un unico switch senza un altro percorso</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/it/review.webp"><img src="../img/it/review.webp" width="1100" height="813" loading="lazy" alt="Il pannello dell’analisi della rete con avvisi e suggerimenti, ciascuno collegato ai dispositivi a cui si riferisce"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>La settimana a colpo d’occhio</h3>
+          <p>Ogni lunedì LuNetka conta le interruzioni, la disponibilità e cosa è cambiato. Con l’assistente IA attivo, Claude lo racconta in poche frasi; senza, hai comunque i numeri.</p>
+        </div>
+        <a class="shot zoom" href="../img/it/summary.webp"><img src="../img/it/summary.webp" width="1100" height="813" loading="lazy" alt="Il riepilogo settimanale: un breve testo sulla settimana, la disponibilità, il numero di interruzioni e il tempo in cui i dispositivi sono stati fuori servizio"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Sai cosa è cambiato</h3>
+          <p>La campanella nell’intestazione mostra quante modifiche non hai ancora visto. Cliccala e il registro modifiche si apre accanto alla mappa. Clicca una voce e sei sul dispositivo.</p>
+          <ul><li>interruzioni e ripristini; un dispositivo che va e viene continuamente, riunito in una sola riga</li><li>modifiche alla configurazione e da dove vengono: Impostazioni, la procedura guidata, una proposta dell’IA, un backup ripristinato</li><li>porte nuove e chiuse, e i riepiloghi settimanali</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/it/bell.webp"><img src="../img/it/bell.webp" width="1100" height="813" loading="lazy" alt="Il pannello del registro modifiche accanto alla mappa: una presa smart andata giù molte volte, computer e TV di nuovo online, una TV rinominata"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Ogni modifica su una pagina</h3>
+          <p>Il registro modifiche ha anche una pagina tutta sua, filtrabile per tipo (acceso / spento, configurazione, porte, riepiloghi) e per sede. LuNetka ne conserva 90 giorni. Mettilo su uno schermo a parete e guarda cosa fa la tua rete.</p>
+        </div>
+        <a class="shot zoom" href="../img/it/log.webp"><img src="../img/it/log.webp" width="1100" height="813" loading="lazy" alt="Il registro modifiche a pagina intera, con filtri per acceso / spento, configurazione, porte, riepiloghi e nuovi dispositivi, e voci raggruppate per giorno"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Installa</h2>
+      <p class="intro">LuNetka gira dove si trova la tua rete: su un NAS, un server di casa o un Raspberry Pi. Aprilo in un browser sulla porta 8467.</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">pronta</span></h3>
+          <p>Qualsiasi macchina Linux, NAS o Raspberry Pi 4/5 con Docker.</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">Copia</button>
+          </div>
+          <p>Usa la rete dell’host, così LuNetka può vedere e scansionare la tua LAN.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Guida Docker →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">pronta</span></h3>
+          <p>Installalo come Custom App da un breve file YAML: Apps → Discover Apps → ⋮ → Install via YAML. Con l’app Tailscale sullo stesso NAS, LuNetka vede anche la tua tailnet.</p>
+          <p>Un’app nel catalogo della community di TrueNAS è in arrivo.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">Guida TrueNAS e YAML →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>App per Mac <span class="badge soon">beta</span></h3>
+          <p>Un’app nella barra dei menu: scarica il .dmg, trascina LuNetka in Applicazioni e la mappa gira sul tuo Mac. Niente Docker, niente terminale.</p>
+          <p>Per Apple silicon (M1 e successivi) con macOS 13 Ventura o successivo.</p>
+          <a class="btn primary" href="../download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Scarica per Mac (.dmg)</a>
+          <p><b>Non ancora firmata da Apple.</b> La prima volta macOS si rifiuta di aprirla. Apri Impostazioni di Sistema → Privacy e sicurezza, scorri fino all’avviso che “LuNetka” è stato bloccato e fai clic su <b>Apri comunque</b>. Serve solo una volta.</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>macOS / Linux senza Docker</h3>
+          <p>Richiede Python 3.12 e Node.js 22.</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">Copia</button>
+          </div>
+          <p>I dati sono salvati in <code>./data</code>. Ometti <code>--host 0.0.0.0</code> per aprire la mappa solo su questo computer.</p>
+        </div>
+      </div>
+      <p class="caption note-left">Vuoi solo dare un’occhiata? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> avvia la rete demo in sola lettura.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>La tua rete resta tua</h2>
+      <p class="intro">LuNetka è self-hosted. Non c’è nessun cloud LuNetka, nessun account e nessuna telemetria.</p>
+      <ul class="safe">
+        <li><b>I tuoi dati restano con te.</b> La mappa, la configurazione e la cronologia sono file sulla tua macchina, in un’unica cartella di cui puoi fare il backup.</li>
+        <li><b>Niente telefona a casa.</b> Nessuna statistica d’uso, nessun tracciamento. I produttori dei dispositivi vengono da una tabella integrata nell’app. Solo l’app per Mac cerca aggiornamenti firmati di sé stessa.</li>
+        <li><b>Le scansioni restano all’interno.</b> LuNetka scansiona solo indirizzi privati e della tailnet, con connessioni normali e senza root.</li>
+        <li><b>Password e token non lasciano mai il server.</b> Stanno in un file separato leggibile solo da LuNetka, e il browser vede soltanto se sono impostati.</li>
+        <li><b>Le modifiche richiedono la password di amministratore.</b> Per tutti gli altri la mappa è in sola lettura. Sessioni e accessi sono protetti da CSRF e attacchi di forza bruta.</li>
+        <li><b>Open source.</b> Il codice è su GitHub con licenza AGPL-3.0, così puoi controllarne ogni riga.</li>
+      </ul>
+      <p class="honest"><b>Solo se li attivi:</b> l’assistente IA invia ad Anthropic la tua topologia, i nomi e gli indirizzi dei dispositivi con la tua chiave API, e gli avvisi partono sul canale che scegli (ntfy, Telegram, un webhook). Entrambi sono disattivati per impostazione predefinita.</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Sostieni LuNetka</h2>
+      <p class="intro">LuNetka è gratuito e nasce la sera, per mano di una sola persona in Cechia. Se ti fa risparmiare tempo, ecco come puoi aiutare.</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>Una sponsorizzazione mensile o una tantum tramite il tuo account GitHub.</p>
+          <a class="btn primary" data-support href="">Sponsorizza</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ Offrimi un caffè</h3>
+          <p>Un grazie una tantum tramite Ko-fi, con carta o PayPal.</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>Indirizzo on-chain:</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">Copia</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>Un indirizzo Lightning per piccole mance:</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">Copia</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ Una stella e un passaparola</h3>
+          <p>Una stella su GitHub aiuta altri a trovare LuNetka. Parlarne a un amico con un homelab aiuta ancora di più.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Stella su GitHub</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ Segnala, traduci, contribuisci</h3>
+          <p>Hai trovato un bug o un dispositivo che LuNetka non riconosce? Apri una issue. Una nuova lingua è un solo file JSON.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">Apri una issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · open source con licenza <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · fatto in Cechia</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Lingua"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it" aria-current="page">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nb/" hreflang="nb" lang="nb">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../fi/" hreflang="fi" lang="fi">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot ingrandito">
+  <button class="lb-close" type="button" aria-label="Chiudi">×</button>
+  <img alt="">
+</dialog>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

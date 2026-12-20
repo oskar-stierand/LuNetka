@@ -6,16 +6,29 @@
 <title>LuNetka: živá mapa vaší sítě, na vlastním serveru</title>
 <meta name="description" content="LuNetka nakreslí vaši domácí síť nebo homelab jako živou mapu: co je online, jak je to propojené a jak rychle. Rozumí Tailscale, nastavuje se v prohlížeči a běží na vašem NASu nebo serveru.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/cs/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
 <link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
 <meta property="og:title" content="LuNetka: živá mapa vaší sítě">
 <meta property="og:description" content="Živá mapa sítě s hlídáním výpadků na vlastním serveru. Rozumí Tailscale, nastavuje se v prohlížeči.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/cs/">
+<meta property="og:locale" content="cs_CZ">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
-<body>
+<body data-copy-done="Zkopírováno">
 
 <header class="top">
   <div class="wrap">
@@ -25,8 +38,8 @@
       <a class="opt" href="#install">Instalace</a>
       <a class="opt" href="#privacy">Soukromí</a>
       <a class="opt" href="#support">Podpora</a>
-      <a href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
-      <a class="lang" href="../" hreflang="en" lang="en">English</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Jazyk: Čeština"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>Čeština</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs" aria-current="page">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li></ul></details>
     </nav>
   </div>
 </header>
@@ -49,16 +62,18 @@
     <div class="buttons">
       <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
       <a class="btn" href="#install-truenas">Aplikace pro TrueNAS</a>
-      <a class="btn" href="#install-mac">Aplikace pro Mac <span class="soon">brzy</span></a>
+      <a class="btn" href="#install-mac">Aplikace pro Mac <span class="soon">beta</span></a>
     </div>
 
     <figure class="shot hero-shot">
-      <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="../img/flow-static-cs.webp">
-        <img src="../img/flow-cs.webp" width="1170" height="470" alt="Část mapy LuNetka: router, switch, NAS a přístupový bod se spoji kabelem a přes Wi-Fi; po čarách se pohybují tečky podle skutečného provozu">
-      </picture>
+      <a class="zoom" href="../img/cs/flow.webp" data-static="../img/cs/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/cs/flow-static.webp">
+          <img src="../img/cs/flow.webp" width="1254" height="559" alt="Část mapy LuNetka s domácí sítí: internet, router, NAS, počítače, televize a telefony se spoji kabelem a přes Wi-Fi; po čarách se pohybují tečky">
+        </picture>
+      </a>
     </figure>
-    <p class="caption">Čáry jsou kabel, Wi-Fi, internet a Tailscale. Kde LuNetka umí číst čítače provozu (router, spravovatelný switch), pohybují se tečky podle skutečného provozu. Všechny screenshoty ukazují vestavěnou ukázkovou síť.</p>
+    <p class="caption">Čáry jsou kabel, Wi-Fi, internet a Tailscale. Kde LuNetka umí číst čítače provozu (router, spravovatelný switch), pohybují se tečky podle skutečného provozu. Screenshoty ukazují vlastní domácí síť autora se simulovanými živými daty.</p>
   </div>
 
   <section id="who">
@@ -97,32 +112,32 @@
       <div class="row">
         <div>
           <h3>Nastaveno za pár minut</h3>
-          <p>Vyberte si, jak začít: nechte LuNetku najít zařízení, nahrajte zálohu, nebo je přidejte ručně. Pak Tailscale a integrace a mapa je hotová.</p>
+          <p>Vyberte si, jak začít: zařízení najde LuNetka sama, nahrajete zálohu, nebo je přidáte ručně. Pak Tailscale a integrace a mapa je hotová.</p>
           <p>Konfigurace je jeden čitelný soubor YAML. Nikdy na něj sahat nemusíte, ale máte ho pro zálohy i správu verzí.</p>
         </div>
-        <div class="shot"><img src="../img/wizard-cs.webp" width="1000" height="588" loading="lazy" alt="Průvodce se ptá, jak začít: najít zařízení v mé síti (doporučeno), nahrát zálohu, nebo přidat zařízení ručně"></div>
+        <a class="shot zoom" href="../img/cs/wizard.webp"><img src="../img/cs/wizard.webp" width="1015" height="629" loading="lazy" alt="Průvodce se ptá, jak začít: najít zařízení v mé síti (doporučeno), nahrát zálohu, nebo přidat zařízení ručně"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>Všechno o zařízení jedním klikem</h3>
           <p>Stav, adresy, MAC a výrobce, do kterého portu je zapojené, rychlost spojení a historie za 30 dní.</p>
         </div>
-        <div class="shot"><img src="../img/detail-cs.webp" width="1100" height="813" loading="lazy" alt="Detail NASu: stav, adresy v Tailscale i v LAN, MAC adresa s výrobcem, port na routeru, rychlost spojení a graf dostupnosti"></div>
+        <a class="shot zoom" href="../img/cs/detail.webp"><img src="../img/cs/detail.webp" width="1100" height="813" loading="lazy" alt="Detail NASu: stav, adresy v Tailscale i v LAN, port na routeru, rychlost spojení a graf dostupnosti"></a>
       </div>
       <div class="row">
         <div>
           <h3>Rozbor vaší sítě</h3>
           <p>Jedno tlačítko projde topologii a historii za poslední týden a srozumitelně řekne, co opravit.</p>
-          <ul><li>kamera, která pořád vypadává z Wi-Fi</li><li>kabel, který se domluvil na 100 Mbit místo 1 Gbit</li><li>pět zařízení za jedním switchem bez jiné cesty</li></ul>
+          <ul><li>chytrá zásuvka, která pořád vypadává z Wi-Fi</li><li>5G modem, který většinu nocí ve 3 hodiny vypadne</li><li>šest zařízení za jedním switchem bez jiné cesty</li></ul>
         </div>
-        <div class="shot"><img src="../img/review-cs.webp" width="1100" height="813" loading="lazy" alt="Panel rozboru sítě s varováními a tipy, u každého odkazy na zařízení, kterých se týká"></div>
+        <a class="shot zoom" href="../img/cs/review.webp"><img src="../img/cs/review.webp" width="1100" height="813" loading="lazy" alt="Panel rozboru sítě s varováními a tipy, u každého odkazy na zařízení, kterých se týká"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>Týden na jeden pohled</h3>
           <p>Každé pondělí LuNetka sečte výpadky, dostupnost a změny. Se zapnutým AI asistentem to Claude shrne do pár vět, bez něj dostanete čísla.</p>
         </div>
-        <div class="shot"><img src="../img/summary-cs.webp" width="1100" height="813" loading="lazy" alt="Týdenní shrnutí: krátký text o týdnu, dostupnost, počet výpadků a opakované výpadky kamery na zahradě"></div>
+        <a class="shot zoom" href="../img/cs/summary.webp"><img src="../img/cs/summary.webp" width="1100" height="813" loading="lazy" alt="Týdenní shrnutí: krátký text o týdnu, dostupnost, počet výpadků a doba, kdy zařízení nefungovala"></a>
       </div>
       <div class="row">
         <div>
@@ -130,14 +145,14 @@
           <p>Zvoneček v záhlaví ukazuje, kolik změn jste ještě neviděli. Klik na něj otevře log změn vedle mapy a klik na záznam vás přenese k zařízení.</p>
           <ul><li>výpadky a návraty, opakované výpadky jednoho zařízení sloučené do jednoho řádku</li><li>změny konfigurace i to, odkud přišly: Nastavení, průvodce, návrh AI, obnovená záloha</li><li>nové a zavřené porty a týdenní shrnutí</li></ul>
         </div>
-        <div class="shot"><img src="../img/bell-cs.webp" width="1100" height="813" loading="lazy" alt="Panel logu změn vedle mapy: kamera na zahradě 18× vypadla, zařízení zase fungují, herní PC zapojené do portu 4 na switchi, přejmenovaná televize"></div>
+        <a class="shot zoom" href="../img/cs/bell.webp"><img src="../img/cs/bell.webp" width="1100" height="813" loading="lazy" alt="Panel logu změn vedle mapy: chytrá zásuvka mnohokrát vypadla, počítače a televize jsou zase online, přejmenovaná televize"></a>
       </div>
       <div class="row flip">
         <div>
           <h3>Všechny změny na jedné stránce</h3>
           <p>Log změn má i vlastní stránku s filtry podle druhu (zapnutí / vypnutí, konfigurace, porty, shrnutí) a lokality. LuNetka ho uchovává 90 dní. Dejte ho na obrazovku na zeď a uvidíte, co se v síti děje.</p>
         </div>
-        <div class="shot"><img src="../img/log-cs.webp" width="1100" height="813" loading="lazy" alt="Log změn jako samostatná stránka s filtry zapnutí / vypnutí, konfigurace, porty a shrnutí a záznamy po dnech"></div>
+        <a class="shot zoom" href="../img/cs/log.webp"><img src="../img/cs/log.webp" width="1100" height="813" loading="lazy" alt="Log změn jako samostatná stránka s filtry zapnutí / vypnutí, konfigurace, porty, shrnutí a nová zařízení a se záznamy po dnech"></a>
       </div>
     </div>
   </section>
@@ -168,10 +183,11 @@
         </div>
 
         <div class="card" id="install-mac">
-          <h3>Aplikace pro Mac <span class="badge soon">brzy</span></h3>
-          <p>Aplikace v menu baru: stáhnete .dmg, přetáhnete LuNetku do Aplikací a mapa běží na vašem Macu. Bez Dockeru a bez terminálu.</p>
-          <p>Do té doby ji spustíte ze zdrojového kódu (níže).</p>
-          <a class="more" href="https://github.com/oskar-stierand/LuNetka/releases">Sledovat vydání na GitHubu →</a>
+          <h3>Aplikace pro Mac <span class="badge soon">beta</span></h3>
+          <p>Aplikace v menu baru: stáhnete .dmg, přetáhnete aplikaci LuNetka do Aplikací a mapa běží na vašem Macu. Bez Dockeru a bez terminálu.</p>
+          <p>Pro Macy s čipem Apple (M1 a novější) a macOS 13 Ventura nebo novějším.</p>
+          <a class="btn primary" href="../download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Stáhnout pro Mac (.dmg)</a>
+          <p><b>Zatím bez podpisu od Applu.</b> Napoprvé ji macOS odmítne otevřít. Otevřete Nastavení systému → Soukromí a zabezpečení, sjeďte dolů k hlášce „Aplikace LuNetka byla zablokována“ a klikněte na <b>Přesto otevřít</b>. Stačí to udělat jednou.</p>
         </div>
 
         <div class="card" id="install-source">
@@ -187,7 +203,7 @@
           <p>Data se ukládají do <code>./data</code>. Bez <code>--host 0.0.0.0</code> bude mapa dostupná jen na tomto počítači.</p>
         </div>
       </div>
-      <p class="caption" style="text-align:left;margin:20px 0 0">Chcete se jen podívat? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> spustí ukázkovou síť jen pro čtení.</p>
+      <p class="caption note-left">Chcete se jen podívat? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> spustí ukázkovou síť jen pro čtení.</p>
     </div>
   </section>
 
@@ -197,7 +213,7 @@
       <p class="intro">LuNetka běží na vašem vlastním hardwaru. Žádný cloud LuNetka, žádný účet, žádná telemetrie.</p>
       <ul class="safe">
         <li><b>Data zůstávají u vás.</b> Mapa, konfigurace i historie jsou soubory na vašem počítači, v jedné složce, kterou snadno zazálohujete.</li>
-        <li><b>Nic nikam neposílá.</b> Žádné statistiky používání, žádná kontrola aktualizací, žádné sledování. Výrobce zařízení zjistí z tabulky přímo v aplikaci.</li>
+        <li><b>Nic nikam neposílá.</b> Žádné statistiky používání, žádné sledování. Výrobce zařízení zjistí z tabulky přímo v aplikaci. Jen aplikace pro Mac se ptá na podepsané aktualizace sebe sama.</li>
         <li><b>Sken zůstává uvnitř.</b> LuNetka skenuje jen soukromé adresy a adresy v tailnetu, obyčejným připojením a bez roota.</li>
         <li><b>Hesla a tokeny neopustí server.</b> Jsou v samostatném souboru, který čte jen LuNetka, a prohlížeč vidí jen to, jestli jsou zadané.</li>
         <li><b>Změny chrání heslo správce.</b> Pro ostatní je mapa jen ke čtení. Přihlášení je chráněné proti CSRF i hádání hesla.</li>
@@ -209,10 +225,10 @@
 
   <section id="support">
     <div class="wrap">
-      <h2>Podpořte LuNetku</h2>
+      <h2>Podpořte projekt LuNetka</h2>
       <p class="intro">LuNetka je zdarma a vzniká po večerech v Česku. Pokud vám šetří čas, tady je, jak můžete pomoct.</p>
       <div class="support">
-        <!-- Odkazy na podporu: vyplňte href / adresu. Karta s prázdným odkazem zůstane skrytá. -->
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
         <div class="card" data-hide-empty>
           <h3>💜 GitHub Sponsors</h3>
           <p>Měsíční nebo jednorázový příspěvek přes váš účet na GitHubu.</p>
@@ -235,7 +251,7 @@
         </div>
         <div class="card">
           <h3>⭐ Hvězdička a doporučení</h3>
-          <p>Hvězdička na GitHubu pomůže LuNetku najít dalším. Doporučení kamarádovi s homelabem pomůže ještě víc.</p>
+          <p>Hvězdička na GitHubu pomůže dalším lidem projekt LuNetka najít. Doporučení kamarádovi s homelabem pomůže ještě víc.</p>
           <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Hvězdička na GitHubu</a>
         </div>
         <div class="card">
@@ -251,9 +267,15 @@
 <footer>
   <div class="wrap">
     <span>LuNetka · otevřený zdrojový kód pod licencí <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · vyrobeno v Česku</span>
-    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a> · <a href="../" hreflang="en">English</a></span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Jazyk"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs" aria-current="page">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nb/" hreflang="nb" lang="nb">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../fi/" hreflang="fi" lang="fi">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></nav>
   </div>
 </footer>
+
+<dialog class="lightbox" aria-label="Zvětšený screenshot">
+  <button class="lb-close" type="button" aria-label="Zavřít">×</button>
+  <img alt="">
+</dialog>
 
 <script src="../assets/site.js" defer></script>
 </body>

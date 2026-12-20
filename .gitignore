@@ -24,6 +24,8 @@ frontend/dist/
 .claude/
 
 # macOS app build output (macos/build.sh)
+# and the .dmg uploaded to the website by hand
+website/download/
 /build/
 macos/.build/
 macos/.swiftpm/

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka: et sanntidskart over nettverket ditt, på din egen server</title>
+<meta name="description" content="LuNetka tegner hjemme- eller homelab-nettverket ditt som et sanntidskart: hva som er tilkoblet, hvordan det henger sammen og hvor raskt. Støtter Tailscale, settes opp i nettleseren og kjører på din egen NAS eller server.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
+<meta property="og:title" content="LuNetka: et sanntidskart over nettverket ditt">
+<meta property="og:description" content="Sanntidskart over nettverket med overvåking, på din egen server. Støtter Tailscale, settes opp i nettleseren.">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/nb/">
+<meta property="og:locale" content="nb_NO">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy-done="Kopiert">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">Funksjoner</a>
+      <a class="opt" href="#install">Installer</a>
+      <a class="opt" href="#privacy">Personvern</a>
+      <a class="opt" href="#support">Støtt</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Språk: Norsk"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>Norsk</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nb/" hreflang="nb" lang="nb" aria-current="page">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li></ul></details>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="LuNetka-logoen: en månesigd med et lite nettverk">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">Et sanntidskart over nettverket ditt. På din egen server.</p>
+    <p class="sub">Se hver enhet, hvordan den er koblet til og hvor raskt, og få vite det med en gang noe går ned. Settes opp i nettleseren, støtter Tailscale og kjører på din egen NAS eller server.</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">Kopier</button>
+    </div>
+    <p class="cmd-note">Åpne så <code>http://localhost:8467</code>, og oppsettsveiviseren tar det derfra. Images for amd64 og arm64.</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">TrueNAS-app</a>
+      <a class="btn" href="#install-mac">Mac-app <span class="soon">beta</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="../img/nb/flow.webp" data-static="../img/nb/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/nb/flow-static.webp">
+          <img src="../img/nb/flow.webp" width="1254" height="559" alt="Utsnitt av LuNetka-kartet over et hjemmenettverk: internett, en ruter, en NAS, datamaskiner, TV-er og telefoner med kabel- og Wi-Fi-linjer; små prikker beveger seg langs linjene">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">Linjene er kabel, Wi-Fi, internett og Tailscale. Der LuNetka kan lese trafikktellere (ruter, administrert svitsj), beveger prikkene seg i takt med den faktiske trafikken. Skjermbildene viser utviklerens eget hjemmenettverk, med simulerte sanntidsdata.</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Hvem er det for?</h2>
+      <p class="intro">For alle som har ansvar for et nettverk og vil ha et bilde av det, ikke enda en liste med IP-adresser.</p>
+      <div class="who">
+        <div><b>Homelab og selvhosting</b><p>En NAS, noen Raspberry Pi-er, Home Assistant, en server eller to. Se alt på ett kart.</p></div>
+        <div><b>Familiens IT-ansvarlige</b><p>Den alle ringer når Wi-Fi-en er «ødelagt». Vit hva som er nede før telefonen ringer.</p></div>
+        <div><b>Små kontorer</b><p>En ruter, en svitsj, tilgangspunkter og skrivere. Et kart alle kan lese, som holder seg oppdatert av seg selv.</p></div>
+        <div><b>Tailscale-brukere</b><p>Flere steder samlet i et tailnet: hjemme, hytta, kontoret, en VPS. Ett kart, med direkte og relébaserte forbindelser.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Hva det gjør</h2>
+      <p class="intro">Ingen agenter på enhetene dine, ingen skykonto. Én container som følger med på nettverket ditt og tegner det.</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>En veiviser i stedet for YAML</h3><p>Ved første oppstart søker LuNetka gjennom nettverket ditt, kjenner igjen ruteren og foreslår kartet. Du gir nye navn, krysser av og lagrer. En sikkerhetskopi lastes inn i ett steg.</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>Finner enhetene dine</h3><p>Ping-sveip, ARP, UPnP-navn, en offline tabell over MAC-produsenter, UniFi- og TP-Link-oppdagelse og klientlistene fra svitsjen, UniFi-kontrolleren eller Home Assistant. Krever ikke root.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>KI-assistent (valgfritt)</h3><p>Spør «hvorfor faller kameraet ut?» og få svar basert på dine egne data. Den leser bare, endrer aldri noe på egen hånd, og er av til du legger inn din egen Claude API-nøkkel.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Et sanntidskart som ordner seg selv</h3><p>Hver enhet vet hvor den er koblet til. LuNetka tegner treet, portene på rutere og svitsjer, tilkoblingstyper og hastigheter, og Tailscale-tailnettet ditt på toppen, med direkte og relébaserte forbindelser.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Endringslogg og bjelle</h3><p>Én tidslinje over hva som har endret seg: utfall og gjenoppretting, nye og lukkede porter, enheter som er lagt til, flyttet eller har fått nytt navn. Bjellen teller det du ikke har sett ennå.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Varsler</h3><p>Nede etter noen mislykkede sjekker, oppe igjen når den kommer tilbake, og UniFi-omstarter også. Via ntfy, Telegram, Home Assistant eller en webhook.</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>Nettverksgjennomgang</h3><p>Faste regler ser etter enkeltpunkter for feil, enheter på Wi-Fi som burde stå på kabel, trege forbindelser, Tailscale-forbindelser via relé og gjentatte utfall.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Historikk og ukesammendrag</h3><p>Tilgjengelighet, forsinkelse og utfall for alt fra 24 timer til 90 dager, og et kort ukesammendrag av hva som skjedde og hvorfor.</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>Hastighet og åpne porter</h3><p>Forhandlede og målte hastigheter, en hastighetstest fra nettleseren din, SNMP og iperf3. En portskanning viser hva som kjører på hver enhet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>Klart på noen få minutter</h3>
+          <p>Velg hvordan du vil begynne: la LuNetka finne enhetene dine, last inn en sikkerhetskopi eller legg dem til for hånd. Deretter Tailscale og integrasjonene dine, og kartet er klart.</p>
+          <p>Konfigurasjonen er én lettlest YAML-fil. Du trenger aldri røre den, men den er der for sikkerhetskopier og versjonskontroll.</p>
+        </div>
+        <a class="shot zoom" href="../img/nb/wizard.webp"><img src="../img/nb/wizard.webp" width="1015" height="629" loading="lazy" alt="Oppsettsveiviseren spør hvordan du vil begynne: finn enheter i nettverket mitt (anbefalt), last inn en sikkerhetskopi eller legg til enheter for hånd"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Alt om en enhet med ett klikk</h3>
+          <p>Status, adresser, MAC og produsent, hvilken port den står i, hastigheten på forbindelsen og 30 dager med historikk.</p>
+        </div>
+        <a class="shot zoom" href="../img/nb/detail.webp"><img src="../img/nb/detail.webp" width="1100" height="813" loading="lazy" alt="Detaljpanelet for NAS-en: status, Tailscale- og LAN-adresser, porten på ruteren, hastigheten på forbindelsen og et tilgjengelighetsdiagram"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>En gjennomgang av nettverket ditt</h3>
+          <p>Én knapp sjekker topologien og historikken for den siste uken, og forteller deg med enkle ord hva du bør fikse.</p>
+          <ul><li>en smartplugg som stadig faller ut av Wi-Fi</li><li>et 5G-modem som går ned klokken 3 om natten de fleste netter</li><li>seks enheter bak én svitsj uten noen annen vei</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/nb/review.webp"><img src="../img/nb/review.webp" width="1100" height="813" loading="lazy" alt="Panelet for nettverksgjennomgang med advarsler og tips, hver lenket til enhetene det gjelder"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Uken med ett blikk</h3>
+          <p>Hver mandag teller LuNetka utfallene, tilgjengeligheten og hva som er endret. Med KI-assistenten på skriver Claude det sammen i noen få setninger; uten den får du fortsatt tallene.</p>
+        </div>
+        <a class="shot zoom" href="../img/nb/summary.webp"><img src="../img/nb/summary.webp" width="1100" height="813" loading="lazy" alt="Ukesammendraget: en kort tekst om uken, tilgjengeligheten, antall utfall og hvor lenge enheter var nede"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Vit hva som er endret</h3>
+          <p>Bjellen i toppfeltet viser hvor mange endringer du ikke har sett ennå. Klikk på den, så åpnes endringsloggen ved siden av kartet. Klikk på en oppføring, så er du ved enheten.</p>
+          <ul><li>utfall og gjenoppretting; en enhet som stadig faller ut og kommer tilbake, slås sammen til én linje</li><li>konfigurasjonsendringer og hvor de kom fra: Innstillinger, oppsettsveiviseren, et KI-forslag, en gjenopprettet sikkerhetskopi</li><li>nye og lukkede porter, og ukesammendragene</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/nb/bell.webp"><img src="../img/nb/bell.webp" width="1100" height="813" loading="lazy" alt="Endringsloggen ved siden av kartet: en smartplugg som har vært nede mange ganger, datamaskiner og TV-er oppe igjen, en TV som har fått nytt navn"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Alle endringer på én side</h3>
+          <p>Endringsloggen har også en egen side, som kan filtreres på type (på / av, konfigurasjon, porter, sammendrag) og sted. LuNetka tar vare på 90 dager av den. Sett den på en skjerm på veggen og se hva nettverket ditt holder på med.</p>
+        </div>
+        <a class="shot zoom" href="../img/nb/log.webp"><img src="../img/nb/log.webp" width="1100" height="813" loading="lazy" alt="Endringsloggen som en hel side med filtre for på / av, konfigurasjon, porter, sammendrag og nye enheter, og oppføringer gruppert etter dag"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Installer</h2>
+      <p class="intro">LuNetka kjører der nettverket ditt er: på en NAS, en hjemmeserver eller en Raspberry Pi. Åpne det i nettleseren på port 8467.</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">klar</span></h3>
+          <p>Enhver Linux-maskin, NAS eller Raspberry Pi 4/5 med Docker.</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">Kopier</button>
+          </div>
+          <p>Bruker vertsnettverket, slik at LuNetka kan se og skanne lokalnettet ditt.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Docker-veiledning →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">klar</span></h3>
+          <p>Installer som en Custom App fra en kort YAML-fil: Apps → Discover Apps → ⋮ → Install via YAML. Med Tailscale-appen på samme NAS ser LuNetka også tailnettet ditt.</p>
+          <p>En app i TrueNAS-fellesskapskatalogen er på vei.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">TrueNAS-veiledning og YAML →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>Mac-app <span class="badge soon">beta</span></h3>
+          <p>En menylinjeapp: last ned .dmg-filen, dra LuNetka til Programmer, og kartet kjører på Mac-en din. Ingen Docker, ingen terminal.</p>
+          <p>For Apple silicon (M1 og nyere) med macOS 13 Ventura eller nyere.</p>
+          <a class="btn primary" href="../download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Last ned for Mac (.dmg)</a>
+          <p><b>Ikke signert av Apple ennå.</b> Første gang nekter macOS å åpne den. Åpne Systeminnstillinger → Personvern og sikkerhet, rull ned til «LuNetka ble blokkert» og klikk på <b>Åpne likevel</b>. Dette trengs bare én gang.</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>macOS / Linux uten Docker</h3>
+          <p>Krever Python 3.12 og Node.js 22.</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">Kopier</button>
+          </div>
+          <p>Dataene lagres i <code>./data</code>. Utelat <code>--host 0.0.0.0</code> hvis kartet bare skal kunne åpnes på denne maskinen.</p>
+        </div>
+      </div>
+      <p class="caption note-left">Vil du bare ta en titt? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> starter demonettverket i skrivebeskyttet modus.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Nettverket ditt forblir ditt</h2>
+      <p class="intro">LuNetka kjører på din egen server. Det finnes ingen LuNetka-sky, ingen konto og ingen telemetri.</p>
+      <ul class="safe">
+        <li><b>Dataene dine blir hos deg.</b> Kartet, konfigurasjonen og historikken er filer på din egen maskin, i én mappe du kan sikkerhetskopiere.</li>
+        <li><b>Ingenting ringer hjem.</b> Ingen bruksstatistikk, ingen sporing. Enhetsprodusentene hentes fra en tabell som er bygd inn i appen. Bare Mac-appen ser etter signerte oppdateringer av seg selv.</li>
+        <li><b>Skanningen holder seg innenfor.</b> LuNetka skanner bare private adresser og tailnet-adresser, med vanlige tilkoblinger og uten root.</li>
+        <li><b>Passord og tokener forlater aldri serveren.</b> De ligger i en egen fil som bare LuNetka kan lese, og nettleseren ser bare om noe er satt.</li>
+        <li><b>Endringer krever administratorpassordet.</b> For alle andre er kartet skrivebeskyttet. Økter og pålogginger er beskyttet mot CSRF og brute force.</li>
+        <li><b>Åpen kildekode.</b> Koden ligger på GitHub under AGPL-3.0-lisensen, så du kan sjekke hver eneste linje.</li>
+      </ul>
+      <p class="honest"><b>Bare når du slår dem på:</b> KI-assistenten sender topologien, enhetsnavnene og adressene dine til Anthropic med din egen API-nøkkel, og varsler går ut gjennom kanalen du velger (ntfy, Telegram, en webhook). Begge er av som standard.</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Støtt LuNetka</h2>
+      <p class="intro">LuNetka er gratis og lages på kveldstid av én person i Tsjekkia. Hvis det sparer deg for tid, kan du hjelpe slik.</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>Månedlig eller engangs sponsing via GitHub-kontoen din.</p>
+          <a class="btn primary" data-support href="">Spons</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ Spander en kaffe</h3>
+          <p>En engangs takk via Ko-fi, med kort eller PayPal.</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>On-chain-adresse:</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">Kopier</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>En Lightning-adresse for små tips:</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">Kopier</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ Gi en stjerne og del</h3>
+          <p>En stjerne på GitHub hjelper andre med å finne LuNetka. Å fortelle om det til en venn med homelab hjelper enda mer.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Gi stjerne på GitHub</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ Rapporter, oversett, bidra</h3>
+          <p>Har du funnet en feil eller en enhet LuNetka ikke kjenner igjen? Opprett en issue. Et nytt språk er én JSON-fil.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">Opprett en issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · åpen kildekode under <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · laget i Tsjekkia</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Språk"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nb/" hreflang="nb" lang="nb" aria-current="page">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../fi/" hreflang="fi" lang="fi">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Forstørret skjermbilde">
+  <button class="lb-close" type="button" aria-label="Lukk">×</button>
+  <img alt="">
+</dialog>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

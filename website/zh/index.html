@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka：自托管的网络实时地图</title>
+<meta name="description" content="LuNetka 把你的家庭或 homelab 网络绘制成一张实时地图：哪些设备在线、如何连接、速度多快，一目了然。支持 Tailscale，在浏览器中完成设置，运行在你自己的 NAS 或服务器上。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
+<meta property="og:title" content="LuNetka：你的网络实时地图">
+<meta property="og:description" content="自托管的网络实时地图，自带监控。支持 Tailscale，在浏览器中完成设置。">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/zh/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy-done="已复制">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">功能</a>
+      <a class="opt" href="#install">安装</a>
+      <a class="opt" href="#privacy">隐私</a>
+      <a class="opt" href="#support">支持</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="语言: 中文（简体）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>中文（简体）</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh" aria-current="page">中文（简体）</a></li></ul></details>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="LuNetka 标志：一弯新月和一个小网络">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">你的网络实时地图。自托管。</p>
+    <p class="sub">看到每一台设备、它如何连接、速度多快，一旦有设备离线立刻知晓。在浏览器中完成设置，支持 Tailscale，运行在你自己的 NAS 或服务器上。</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">复制</button>
+    </div>
+    <p class="cmd-note">然后打开 <code>http://localhost:8467</code>，设置向导会带你完成剩下的步骤。镜像支持 amd64 和 arm64。</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">TrueNAS 应用</a>
+      <a class="btn" href="#install-mac">Mac 应用 <span class="soon">测试版</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="../img/zh/flow.webp" data-static="../img/zh/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/zh/flow-static.webp">
+          <img src="../img/zh/flow.webp" width="1254" height="557" alt="LuNetka 绘制的家庭网络地图局部：互联网、路由器、NAS、电脑、电视和手机，由有线和 Wi-Fi 连线相连；小圆点沿着连线移动">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">连线分别代表有线、Wi-Fi、互联网和 Tailscale。在 LuNetka 能读取流量计数器的设备上（路由器、可管理交换机），圆点会随真实流量移动。截图展示的是作者自己的家庭网络，实时数据为模拟数据。</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>适合谁</h2>
+      <p class="intro">适合所有管理网络、想要一张全景图而不是又一份 IP 地址列表的人。</p>
+      <div class="who">
+        <div><b>Homelab 与自托管</b><p>一台 NAS、几块 Raspberry Pi、Home Assistant、一两台服务器。全部尽收一张地图。</p></div>
+        <div><b>家庭网管</b><p>Wi-Fi 一“坏”大家就会找的那个人。在电话打来之前，就知道什么离线了。</p></div>
+        <div><b>小型办公室</b><p>路由器、交换机、接入点和打印机。一张人人都看得懂的地图，自动保持最新。</p></div>
+        <div><b>Tailscale 用户</b><p>通过 tailnet 连接的多个地点：家、度假屋、办公室、VPS。一张地图，直连和中继路径都会显示。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>功能</h2>
+      <p class="intro">无需在设备上安装代理，无需云账号。一个容器负责监视你的网络并把它画出来。</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>用向导代替 YAML</h3><p>首次启动时，LuNetka 会扫描你的网络、识别路由器并给出建议的地图。你只需重命名、勾选并保存。备份也能一步加载。</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>自动发现设备</h3><p>Ping 扫描、ARP、UPnP 名称、离线 MAC 厂商表、UniFi 和 TP-Link 发现，以及交换机、UniFi 控制器或 Home Assistant 的客户端列表。无需 root 权限。</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI 助手（可选）</h3><p>问一句“摄像头为什么总掉线？”，它会根据你自己的数据给出答案。它只读取，从不自行更改任何内容；在你填入自己的 Claude API 密钥之前一直处于关闭状态。</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>自动布局的实时地图</h3><p>每台设备只需说明它接在哪里。LuNetka 会画出树状结构、路由器和交换机上的端口、连接类型和速度，并在上面叠加你的 Tailscale tailnet，显示直连和中继路径。</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>变更日志与铃铛</h3><p>一条时间线记录所有变化：离线与恢复、新开放和已关闭的端口、设备的添加、移动或重命名。铃铛会显示你还没看过的数量。</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>告警</h3><p>连续几次检查失败即告警离线，恢复时通知恢复，UniFi 重启也会提醒。支持 ntfy、Telegram、Home Assistant 或 Webhook。</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>网络诊断</h3><p>按固定规则查找单点故障、本该用网线却连着 Wi-Fi 的设备、慢速连接、经中继的 Tailscale 路径以及反复出现的中断。</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>历史与每周摘要</h3><p>24 小时到 90 天的可用性、延迟和中断记录，外加一份简短的每周摘要，说明发生了什么以及原因。</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>连接速度与开放端口</h3><p>协商速率与实测速度、从浏览器发起的测速、SNMP 和 iperf3。端口扫描可显示每台设备上运行着什么。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>几分钟完成设置</h3>
+          <p>选择开始方式：让 LuNetka 查找你的设备、加载备份，或手动添加。接着设置 Tailscale 和集成，地图就准备好了。</p>
+          <p>配置是一个易读的 YAML 文件。你永远不必手动修改它，但可以用它来备份和做版本管理。</p>
+        </div>
+        <a class="shot zoom" href="../img/zh/wizard.webp"><img src="../img/zh/wizard.webp" width="1015" height="623" loading="lazy" alt="设置向导询问如何开始：查找我网络中的设备（推荐）、加载备份或手动添加设备"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>一次点击，了解设备的一切</h3>
+          <p>状态、地址、MAC 和厂商、接在哪个端口、连接速度以及 30 天的历史记录。</p>
+        </div>
+        <a class="shot zoom" href="../img/zh/detail.webp"><img src="../img/zh/detail.webp" width="1100" height="813" loading="lazy" alt="NAS 的详情面板：状态、Tailscale 和局域网地址、路由器上的端口、连接速度和可用性图表"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>诊断你的网络</h3>
+          <p>一个按钮即可检查拓扑和最近一周的历史，并用通俗的语言告诉你该修什么。</p>
+          <ul><li>一个总是从 Wi-Fi 掉线的智能插座</li><li>一台几乎每晚凌晨 3 点离线的 5G 调制解调器</li><li>六台设备挂在同一台交换机后面，没有其他路径</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/zh/review.webp"><img src="../img/zh/review.webp" width="1100" height="813" loading="lazy" alt="网络诊断面板列出警告和建议，每一条都链接到相关设备"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>一周概况，一目了然</h3>
+          <p>每周一，LuNetka 会统计中断次数、可用性和变更。开启 AI 助手后，Claude 会用几句话写成摘要；不开启也能看到各项数字。</p>
+        </div>
+        <a class="shot zoom" href="../img/zh/summary.webp"><img src="../img/zh/summary.webp" width="1100" height="813" loading="lazy" alt="每周摘要：一段关于本周的简短文字、可用性、中断次数和设备离线时长"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>掌握每一处变化</h3>
+          <p>页头的铃铛显示你还没看过的变更数量。点击它，变更日志会在地图旁打开；点击某一条，就会跳到对应设备。</p>
+          <ul><li>离线与恢复，反复掉线的设备合并为一行</li><li>配置变更及其来源：设置、设置向导、AI 建议、恢复的备份</li><li>新开放和已关闭的端口，以及每周摘要</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/zh/bell.webp"><img src="../img/zh/bell.webp" width="1100" height="813" loading="lazy" alt="地图旁的变更日志面板：多次离线的智能插座、恢复在线的电脑和电视、被重命名的电视"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>所有变更尽在一页</h3>
+          <p>变更日志也有独立页面，可按类型（上线 / 离线、配置、端口、摘要）和地点筛选。LuNetka 会保留 90 天的记录。把它投到墙上的屏幕，随时看到网络在做什么。</p>
+        </div>
+        <a class="shot zoom" href="../img/zh/log.webp"><img src="../img/zh/log.webp" width="1100" height="813" loading="lazy" alt="整页显示的变更日志，带有上线 / 离线、配置、端口、摘要和新设备筛选，条目按天分组"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>安装</h2>
+      <p class="intro">LuNetka 运行在你的网络所在之处：NAS、家庭服务器或 Raspberry Pi。在浏览器中打开 8467 端口即可。</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">可用</span></h3>
+          <p>任何装有 Docker 的 Linux 机器、NAS 或 Raspberry Pi 4/5。</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">复制</button>
+          </div>
+          <p>使用主机网络，LuNetka 才能看到并扫描你的局域网。</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Docker 指南 →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">可用</span></h3>
+          <p>通过一个简短的 YAML 文件作为自定义应用安装：Apps → Discover Apps → ⋮ → Install via YAML。如果同一台 NAS 上装有 Tailscale 应用，LuNetka 也能看到你的 tailnet。</p>
+          <p>TrueNAS 社区目录中的应用正在准备中。</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">TrueNAS 指南和 YAML →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>Mac 应用 <span class="badge soon">测试版</span></h3>
+          <p>一款菜单栏应用：下载 .dmg，把 LuNetka 拖到“应用程序”文件夹，地图就在你的 Mac 上运行了。无需 Docker，无需终端。</p>
+          <p>适用于 Apple 芯片（M1 及更新机型），需要 macOS 13 Ventura 或更高版本。</p>
+          <a class="btn primary" href="../download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>下载 Mac 版（.dmg）</a>
+          <p><b>尚未经过 Apple 签名。</b>首次打开时 macOS 会拒绝运行。请打开 系统设置 → 隐私与安全性，向下滚动找到 LuNetka 已被阻止的提示，然后点击<b>仍要打开</b>。只需操作一次。</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>不使用 Docker 的 macOS / Linux</h3>
+          <p>需要 Python 3.12 和 Node.js 22。</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">复制</button>
+          </div>
+          <p>数据保存在 <code>./data</code> 中。去掉 <code>--host 0.0.0.0</code> 则只能在本机打开地图。</p>
+        </div>
+      </div>
+      <p class="caption note-left">只想看看？运行 <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> 即可启动只读的演示网络。</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>你的网络只属于你</h2>
+      <p class="intro">LuNetka 是自托管的。没有 LuNetka 云，没有账号，也没有遥测。</p>
+      <ul class="safe">
+        <li><b>数据留在你手中。</b>地图、配置和历史都是你自己机器上的文件，集中在一个文件夹里，方便备份。</li>
+        <li><b>不会偷偷联网。</b>没有使用统计，没有跟踪。设备厂商信息来自应用内置的数据表。只有 Mac 应用会检查自身的签名更新。</li>
+        <li><b>扫描只在内部进行。</b>LuNetka 只扫描私有地址和 tailnet 地址，使用普通连接，无需 root 权限。</li>
+        <li><b>密码和令牌从不离开服务器。</b>它们保存在一个只有 LuNetka 能读取的独立文件中，浏览器只能看到是否已设置。</li>
+        <li><b>更改需要管理员密码。</b>对其他人来说地图是只读的。会话和登录都有 CSRF 和暴力破解防护。</li>
+        <li><b>开源。</b>代码以 AGPL-3.0 许可证发布在 GitHub 上，每一行都可以检查。</li>
+      </ul>
+      <p class="honest"><b>仅在你开启时：</b>AI 助手会使用你自己的 API 密钥把拓扑、设备名称和地址发送给 Anthropic，告警会通过你选择的渠道（ntfy、Telegram、Webhook）发出。两者默认都是关闭的。</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>支持 LuNetka</h2>
+      <p class="intro">LuNetka 是免费的，由捷克的一个人利用晚上的时间开发。如果它为你节省了时间，可以通过以下方式支持。</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>通过你的 GitHub 账号按月或一次性赞助。</p>
+          <a class="btn primary" data-support href="">赞助</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ 请我喝杯咖啡</h3>
+          <p>通过 Ko-fi 用银行卡或 PayPal 一次性表示感谢。</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>链上地址：</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">复制</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>用于小额打赏的 Lightning 地址：</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">复制</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ 点星与分享</h3>
+          <p>在 GitHub 上点一颗星，能帮助更多人发现 LuNetka。告诉一位有 homelab 的朋友，帮助更大。</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">在 GitHub 上点星</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ 反馈、翻译、贡献</h3>
+          <p>发现了 bug，或者有 LuNetka 识别不了的设备？请提交 issue。新增一种语言只需一个 JSON 文件。</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">提交 issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · 基于 <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> 开源 · 捷克制造</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="语言"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nb/" hreflang="nb" lang="nb">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../fi/" hreflang="fi" lang="fi">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../zh/" hreflang="zh-Hans" lang="zh" aria-current="page">中文（简体）</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="放大的截图">
+  <button class="lb-close" type="button" aria-label="关闭">×</button>
+  <img alt="">
+</dialog>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

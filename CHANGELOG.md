@@ -77,6 +77,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
 | `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
+| `website/`, `tools/website/` | The site `lunetka.com` in 12 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
 | `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
@@ -94,7 +95,125 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 16:36: Roadmap: the website is live on lunetka.com (this commit)
+## 2026-12-20 17:08: Website in 12 languages, screenshots of a real network, lightbox (this commit)
+
+**What changed**
+- `lunetka.com` is in all 12 languages of the app (cs de en es fi fr hu it
+  ja nb pl zh): English at the root, the others in `/<lang>/`. Each page has
+  `<html lang>`, a canonical link, `hreflang` alternates (`zh-Hans`, plus
+  `x-default`) and `og:locale`.
+- The pages are generated: `tools/website/page.html` (the template) and
+  `tools/website/strings/<lang>.json` → `tools/website/build.py` writes
+  `website/index.html` and `website/<lang>/index.html`. The site itself stays
+  static, with no build step on the server.
+- `tools/website/check.py` (also `tests/test_website.py`): pages up to date,
+  the same element ids, links and images in every language, every image
+  present and not too big, alt texts, hreflang, canonical, no leftover
+  placeholder, "LuNetka" never declined (the regex of `tests/test_i18n.py`).
+- The language switcher: a `<details>` menu in the header (works without
+  JavaScript; `site.js` only closes it on an outside click or Esc), and a list
+  of all languages in the footer. It replaces the English/Czech link.
+- Screenshots and the flow animation are retaken in every language from the
+  user's own network (its YAML, with simulated live data), in
+  `website/img/<lang>/`, with translated alt texts. The old
+  `img/*-en.webp` / `*-cs.webp` from the demo network are gone.
+  - `tools/website/demo_server.py`: runs `backend/demo` (`LUNETKA_DEMO=1`) on
+    any config. It points `backend.demo.CONFIG_PATH` at the file and replaces
+    the demo's per-device tables (`PROFILES`, `UNIFI`, `TAILNET`,
+    `DEMO_EDITS`, `link_view`, `SUMMARY_TEXTS`) with ones derived by device
+    type, so no backend code changed. `--wizard` runs a normal server on an
+    empty folder for the wizard shot. Summary texts per language in
+    `tools/website/summary/<lang>.md`.
+  - `tools/website/shots.mjs`: headless Chrome over the DevTools protocol with
+    Node's built-in WebSocket, ImageMagick for WebP; no new dependency.
+    1440×900 at 2×; panels saved at 1100×813, the wizard at its card, the
+    animation cropped to the first site (40 frames × 80 ms, animations paused
+    and stepped with `currentTime`, so frames are exact). The demo banner and
+    the summary's "example text" notes are hidden in the shots.
+- A click on a screenshot opens it enlarged: a link to the image (works
+  without JavaScript) that `site.js` turns into a modal `<dialog>`; it closes
+  on a click, the × button or Esc, and gives focus back. Reduced motion gets
+  the still flow image.
+- Text fixes: the Czech page no longer declines the brand ("LuNetku" →
+  rephrased); "no update checks" was wrong since the Mac app checks for its own
+  signed updates, now said so in every language; the caption says the images
+  show the author's network with simulated data; the review bullets match the
+  new screenshots. Copy-button labels come from the page (`data-copy-done`),
+  not from a two-language table in `site.js`.
+- `website/README.md` explains the sources, the check and how to retake the
+  screenshots; the roadmap is updated.
+
+**Why**
+- The app speaks 12 languages; the site spoke two. One template with string
+  files keeps 12 pages identical in structure; 12 hand-edited copies would
+  drift (a check script alone would only report the drift).
+- The user found the demo-network screenshots not pretty and wants their own
+  network in them, names and IPs visible. That network had no simulated data,
+  so the demo simulator was reused on it instead of polling the real network
+  (lively, reproducible, nothing touches the real `data/`). Generic rules by
+  device type were chosen over a profile per device id so no device ids of the
+  user's network go into git (only the images show them; the config stays out).
+- Translations reuse the app's terms (`frontend/src/locales/*.json`) so the
+  site and the app say the same thing.
+- `<details>` and `<dialog>` are native, accessible and need no library.
+
+**Verified**
+- `check.py`: 12 pages OK. Images 10.3 MB in total (about 0.9 MB per language,
+  0.49 MB of it the animation).
+- In the browser (local `http.server`): ja and zh fonts, de and fi long words
+  on a 375 px phone, the switcher (ja → fi), the lightbox (click, Esc, ×,
+  focus back) on desktop and phone; no language overflows at 375 px.
+- `.venv/bin/pytest`: 540 passed. `frontend/` was not changed.
+
+**Known limitations**
+- Translations of 10 languages were written by AI agents from the English and
+  the app's locale files, not by native speakers. The macOS "Open Anyway"
+  wording in each language is from memory of Apple's strings, not checked on
+  a localized Mac.
+- The screenshots show the user's real network (names, LAN and Tailscale IPs)
+  in a public repository, on purpose.
+- Site names on the map stay as in the config ("Home", "Cottage") in every
+  language.
+- The images are only as fresh as the last `shots.mjs` run; the date in the
+  summary shot is the day they were taken.
+
+## 2026-12-20 16:39: Website: download button for the Mac app (this commit)
+
+**What changed**
+- The Mac card on `lunetka.com` (English and Czech):
+  - a "Download for Mac (.dmg)" button linking to `download/LuNetka.dmg`
+    on the same host;
+  - the requirements (Apple silicon, macOS 13 Ventura or newer);
+  - a short note on opening an unsigned app (System Settings → Privacy &
+    Security → **Open Anyway**);
+  - "beta" badges instead of "coming soon", also on the hero button.
+- `.gitignore` ignores `website/download/`.
+- `website/README.md` describes how to upload a new `.dmg`.
+
+**Why**
+- The user wants people to download the Mac app from the website. They
+  host the `.dmg` themselves on the webhosting for now, and it is not
+  signed with a Developer ID yet.
+- A fixed file name (`LuNetka.dmg`) keeps the link stable across versions.
+  The alternatives were a versioned name, which needs an HTML change for
+  every build, and GitHub releases, which the user does not want to use for
+  this yet.
+- The page does not mention right-click → Open, because macOS 15 and newer
+  no longer allow that bypass; Open Anyway works everywhere.
+
+**Verified**
+- A local preview of a scratch copy of `website/` with a dummy `.dmg`:
+  - the button resolves to the file in both languages (`download/…` and
+    `../download/…`);
+  - the card layout was checked in the browser.
+- `pytest` passed.
+
+**Known limitations**
+- The button gives a 404 until the user uploads `download/LuNetka.dmg`.
+- The site does not show the version or size of the `.dmg`, so that it
+  never goes stale.
+
+## 2026-12-20 16:36: Roadmap: the website is live on lunetka.com (`b91e34a`)
 
 **What changed**
 - `docs/ROADMAP.md`: the website item is ticked. Adding the support links

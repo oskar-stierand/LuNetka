@@ -473,8 +473,16 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       i IPv6 (i pro `www`), certifikát Let's Encrypt Wildcard
       (`lunetka.com` + `*.lunetka.com`, prodlužuje se sám), vynucené
       přesměrování `http://` → `https://`. Odkaz na web je i u repa na GitHubu
+- [x] **Web ve 12 jazycích** (20. 12. 2026): stejné jazyky jako aplikace,
+      angličtina v kořeni, ostatní ve vlastní složce (`/cs/`, `/de/`…),
+      přepínač jazyků bez JavaScriptu, `hreflang` a canonical. Stránky se
+      generují z jedné šablony a překladů (`tools/website/`), kontrolu dělá
+      `tools/website/check.py` (i v pytestu). Screenshoty a animace toku
+      z vlastní sítě autora se simulovanými daty, pro každý jazyk zvlášť,
+      skriptem `tools/website/shots.mjs`; klik na screenshot ho zvětší.
+      Mac aplikace ke stažení (`download/LuNetka.dmg`, zatím nepodepsaná)
 - [ ] Doplnit na web odkazy na podporu (GitHub Sponsors, Ko-fi, Bitcoin,
-      Lightning) v `website/index.html` a `website/cs/index.html`
+      Lightning) v `tools/website/page.html` a pak `tools/website/build.py`
 - [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
       subnet routerem, skupina Tailscale) se simulovanými živými daty
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci

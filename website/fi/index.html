@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka: verkkosi reaaliaikainen kartta omalla palvelimellasi</title>
+<meta name="description" content="LuNetka piirtää koti- tai homelab-verkkosi reaaliaikaiseksi kartaksi: mikä on verkossa, miten se on kytketty ja kuinka nopeasti. Tailscale-tuki, käyttöönotto selaimessa ja toimii omalla NAS-laitteellasi tai palvelimellasi.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
+<meta property="og:title" content="LuNetka: verkkosi reaaliaikainen kartta">
+<meta property="og:description" content="Reaaliaikainen verkkokartta ja valvonta omalle palvelimelle. Tailscale-tuki, käyttöönotto selaimessa.">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/fi/">
+<meta property="og:locale" content="fi_FI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy-done="Kopioitu">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#features">Ominaisuudet</a>
+      <a class="opt" href="#install">Asennus</a>
+      <a class="opt" href="#privacy">Tietosuoja</a>
+      <a class="opt" href="#support">Tue</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Kieli: Suomi"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>Suomi</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../fi/" hreflang="fi" lang="fi" aria-current="page">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li></ul></details>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="LuNetka-logo: kuunsirppi ja pieni verkko">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">Verkkosi reaaliaikainen kartta. Omalla palvelimellasi.</p>
+    <p class="sub">Näet jokaisen laitteen, miten se on kytketty ja kuinka nopeasti, ja tiedät heti, kun jokin putoaa verkosta. Käyttöönotto selaimessa, Tailscale-tuki, ja se toimii omalla NAS-laitteellasi tai palvelimellasi.</p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">Kopioi</button>
+    </div>
+    <p class="cmd-note">Avaa sitten <code>http://localhost:8467</code>, ja ohjattu asennus hoitaa loput. Imaget amd64- ja arm64-arkkitehtuureille.</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">TrueNAS-sovellus</a>
+      <a class="btn" href="#install-mac">Mac-sovellus <span class="soon">beta</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="../img/fi/flow.webp" data-static="../img/fi/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/fi/flow-static.webp">
+          <img src="../img/fi/flow.webp" width="1254" height="595" alt="Osa kotiverkon LuNetka-kartasta: internet, reititin, NAS, tietokoneet, televisiot ja puhelimet kaapeli- ja Wi-Fi-viivoineen; pienet pisteet liikkuvat viivoja pitkin">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">Viivat ovat kaapeli, Wi-Fi, internet ja Tailscale. Kun LuNetka pystyy lukemaan liikennelaskureita (reititin, hallittava kytkin), pisteet liikkuvat todellisen liikenteen tahdissa. Kuvakaappaukset ovat tekijän omasta kotiverkosta, ja reaaliaikainen data on simuloitua.</p>
+  </div>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Kenelle</h2>
+      <p class="intro">Kaikille, jotka huolehtivat verkosta ja haluavat siitä kuvan eivätkä taas yhtä IP-osoitelistaa.</p>
+      <div class="who">
+        <div><b>Homelab ja oma palvelin</b><p>NAS, muutama Raspberry Pi, Home Assistant, palvelin tai kaksi. Kaikki yhdellä kartalla.</p></div>
+        <div><b>Perheen IT-tuki</b><p>Se, jolle kaikki soittavat, kun Wi-Fi on ”rikki”. Tiedät, mikä ei toimi, ennen kuin puhelin soi.</p></div>
+        <div><b>Pienet toimistot</b><p>Reititin, kytkin, tukiasemat ja tulostimet. Kartta, jota kuka tahansa osaa lukea ja joka pysyy itsestään ajan tasalla.</p></div>
+        <div><b>Tailscale-käyttäjät</b><p>Monta paikkaa samassa tailnetissä: koti, mökki, toimisto, VPS. Yksi kartta, jossa näkyvät suorat ja relayn kautta kulkevat yhteydet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Mitä se tekee</h2>
+      <p class="intro">Ei agentteja laitteisiin eikä pilvitiliä. Yksi kontti, joka valvoo verkkoasi ja piirtää sen.</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>Ohjattu asennus YAMLin sijaan</h3><p>Ensimmäisellä käynnistyskerralla LuNetka skannaa verkkosi, tunnistaa reitittimen ja ehdottaa karttaa. Sinä nimeät, valitset ja tallennat. Varmuuskopion voi ladata yhdellä askeleella.</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>Löytää laitteesi</h3><p>Ping-skannaus, ARP, UPnP-nimet, offline-taulukko MAC-valmistajista, UniFi- ja TP-Link-haku sekä kytkimen, UniFi-ohjaimen tai Home Assistant -palvelimen asiakaslistat. Root-oikeuksia ei tarvita.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>Tekoälyavustaja (valinnainen)</h3><p>Kysy ”miksi kamera katkeilee?” ja saat vastauksen omista tiedoistasi. Avustaja vain lukee eikä muuta mitään itse, ja se on pois päältä, kunnes lisäät oman Claude API -avaimesi.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Kartta, joka asettelee itsensä</h3><p>Jokainen laite kertoo, mihin se on kytketty. LuNetka piirtää puun, reitittimien ja kytkimien portit, yhteystyypit ja nopeudet sekä niiden päälle Tailscale-tailnetisi suorine ja relayn kautta kulkevine yhteyksineen.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Muutosloki ja kello</h3><p>Yksi aikajana kaikesta, mikä muuttui: katkot ja palautumiset, uudet ja suljetut portit, lisätyt, siirretyt ja uudelleennimetyt laitteet. Kello laskee, mitä et ole vielä nähnyt.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Hälytykset</h3><p>Hälytys, kun laite ei vastaa muutamaan tarkistukseen, ja uusi viesti, kun se palaa. Myös UniFi-laitteiden uudelleenkäynnistykset. ntfy, Telegram, Home Assistant tai webhook.</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>Verkon katsaus</h3><p>Kiinteät säännöt etsivät yksittäisiä vikaantumispisteitä, Wi-Fi-laitteita, jotka kuuluisivat kaapeliin, hitaita yhteyksiä, relayn kautta kulkevia Tailscale-yhteyksiä ja toistuvia katkoja.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Historia ja viikkokooste</h3><p>Saatavuus, vasteaika ja katkot 24 tunnista 90 päivään sekä lyhyt viikkokooste siitä, mitä tapahtui ja miksi.</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>Yhteysnopeus ja avoimet portit</h3><p>Neuvotellut ja mitatut nopeudet, nopeustesti selaimesta, SNMP ja iperf3. Porttiskannaus näyttää, mitä kullakin laitteella on käynnissä.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>Valmis muutamassa minuutissa</h3>
+          <p>Valitse, miten haluat aloittaa: etsi laitteet verkostasi, lataa varmuuskopio tai lisää laitteet käsin. Sitten Tailscale ja integraatiot, ja kartta on valmis.</p>
+          <p>Asetukset ovat yhdessä selkeässä YAML-tiedostossa. Siihen ei tarvitse koskaan koskea, mutta se on tallessa varmuuskopioita ja versionhallintaa varten.</p>
+        </div>
+        <a class="shot zoom" href="../img/fi/wizard.webp"><img src="../img/fi/wizard.webp" width="1015" height="610" loading="lazy" alt="Ohjattu asennus kysyy, miten aloitetaan: etsi laitteet verkostani (suositeltu), lataa varmuuskopio tai lisää laitteet käsin"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Kaikki laitteesta yhdellä napsautuksella</h3>
+          <p>Tila, osoitteet, MAC ja valmistaja, mihin porttiin laite on kytketty, yhteyden nopeus ja 30 päivän historia.</p>
+        </div>
+        <a class="shot zoom" href="../img/fi/detail.webp"><img src="../img/fi/detail.webp" width="1100" height="813" loading="lazy" alt="NAS-laitteen tietopaneeli: tila, Tailscale- ja LAN-osoitteet, portti reitittimessä, yhteysnopeus ja saatavuuskaavio"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Verkkosi katsaus</h3>
+          <p>Yksi painike tarkistaa topologian ja viime viikon historian ja kertoo selkokielellä, mitä kannattaa korjata.</p>
+          <ul><li>älypistorasia, joka putoaa jatkuvasti Wi-Fistä</li><li>5G-modeemi, joka katkeaa useimpina öinä kello 3</li><li>kuusi laitetta yhden kytkimen takana ilman muuta reittiä</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/fi/review.webp"><img src="../img/fi/review.webp" width="1100" height="813" loading="lazy" alt="Verkon katsaus -paneeli, jossa on varoituksia ja vinkkejä, kukin linkitettynä laitteisiin, joita se koskee"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Viikko yhdellä silmäyksellä</h3>
+          <p>Joka maanantai LuNetka laskee katkot, saatavuuden ja muutokset. Kun tekoälyavustaja on käytössä, Claude kirjoittaa niistä muutaman lauseen; ilman sitäkin saat luvut.</p>
+        </div>
+        <a class="shot zoom" href="../img/fi/summary.webp"><img src="../img/fi/summary.webp" width="1100" height="813" loading="lazy" alt="Viikkokooste: lyhyt teksti viikosta, saatavuus, katkojen määrä ja aika, jonka laitteet olivat poissa verkosta"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Tiedä, mikä muuttui</h3>
+          <p>Yläpalkin kello näyttää, montako muutosta et ole vielä nähnyt. Napsauta sitä, niin muutosloki avautuu kartan viereen. Napsauta merkintää, niin pääset suoraan laitteeseen.</p>
+          <ul><li>katkot ja palautumiset; jatkuvasti katkeilevan laitteen merkinnät yhdistetään yhdelle riville</li><li>asetusmuutokset ja niiden lähde: Asetukset, ohjattu asennus, tekoälyn ehdotus, palautettu varmuuskopio</li><li>uudet ja suljetut portit sekä viikkokoosteet</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/fi/bell.webp"><img src="../img/fi/bell.webp" width="1100" height="813" loading="lazy" alt="Muutosloki kartan vieressä: monta kertaa katkennut älypistorasia, tietokoneet ja televisiot taas verkossa, uudelleennimetty televisio"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Kaikki muutokset yhdellä sivulla</h3>
+          <p>Muutoslokilla on myös oma sivunsa, jota voi suodattaa tyypin (päällä / pois, asetukset, portit, koosteet) ja sijainnin mukaan. LuNetka säilyttää sitä 90 päivää. Laita se seinänäytölle ja näe, mitä verkossasi tapahtuu.</p>
+        </div>
+        <a class="shot zoom" href="../img/fi/log.webp"><img src="../img/fi/log.webp" width="1100" height="813" loading="lazy" alt="Muutosloki koko sivuna: suodattimet päällä / pois, asetukset, portit, koosteet ja uudet laitteet sekä merkinnät päivittäin ryhmiteltyinä"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Asennus</h2>
+      <p class="intro">LuNetka toimii siellä, missä verkkosi on: NAS-laitteella, kotipalvelimella tai Raspberry Pillä. Avaa se selaimessa portissa 8467.</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">valmis</span></h3>
+          <p>Mikä tahansa Linux-kone, NAS tai Raspberry Pi 4/5, jossa on Docker.</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">Kopioi</button>
+          </div>
+          <p>Käyttää isäntäkoneen verkkoa, jotta LuNetka näkee lähiverkkosi ja voi skannata sen.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Docker-ohje →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">valmis</span></h3>
+          <p>Asenna se mukautettuna sovelluksena lyhyestä YAML-tiedostosta: Apps → Discover Apps → ⋮ → Install via YAML. Kun samalla NAS-laitteella on Tailscale-sovellus, LuNetka näkee myös tailnetisi.</p>
+          <p>Sovellus TrueNAS-yhteisökatalogiin on tulossa.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">TrueNAS-ohje ja YAML →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>Mac-sovellus <span class="badge soon">beta</span></h3>
+          <p>Valikkorivin sovellus: lataa .dmg, vedä LuNetka-sovellus Ohjelmat-kansioon, ja kartta toimii Macillasi. Ei Docker-asennusta, ei päätettä.</p>
+          <p>Apple silicon -Maceille (M1 ja uudemmat), macOS 13 Ventura tai uudempi.</p>
+          <a class="btn primary" href="../download/LuNetka.dmg" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Lataa Macille (.dmg)</a>
+          <p><b>Applen allekirjoitusta ei vielä ole.</b> Ensimmäisellä kerralla macOS ei suostu avaamaan sovellusta. Avaa Järjestelmäasetukset → Tietosuoja ja suojaus, vieritä alas Suojaus-kohtaan, jossa näkyy ilmoitus estetystä LuNetka-sovelluksesta, ja klikkaa <b>Avaa kuitenkin</b>. Tämä tarvitaan vain kerran.</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>macOS / Linux ilman Docker-konttia</h3>
+          <p>Vaatii Python 3.12:n ja Node.js 22:n.</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">Kopioi</button>
+          </div>
+          <p>Tiedot tallennetaan kansioon <code>./data</code>. Jätä <code>--host 0.0.0.0</code> pois, jos haluat kartan auki vain tällä tietokoneella.</p>
+        </div>
+      </div>
+      <p class="caption note-left">Haluatko vain vilkaista? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> käynnistää vain luku -tilassa toimivan esittelyverkon.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Verkkosi pysyy sinun</h2>
+      <p class="intro">LuNetka toimii omalla palvelimellasi. LuNetka-pilveä, tiliä tai telemetriaa ei ole.</p>
+      <ul class="safe">
+        <li><b>Tietosi pysyvät sinulla.</b> Kartta, asetukset ja historia ovat tiedostoja omalla koneellasi, yhdessä kansiossa, jonka voit varmuuskopioida.</li>
+        <li><b>Mitään ei lähetetä kotiin.</b> Ei käyttötilastoja, ei seurantaa. Laitevalmistajat tulevat sovellukseen sisäänrakennetusta taulukosta. Vain Mac-sovellus hakee omia allekirjoitettuja päivityksiään.</li>
+        <li><b>Skannaus pysyy sisäverkossa.</b> LuNetka skannaa vain yksityisiä ja tailnet-osoitteita, tavallisilla yhteyksillä ja ilman root-oikeuksia.</li>
+        <li><b>Salasanat ja tunnisteet eivät koskaan poistu palvelimelta.</b> Ne ovat erillisessä tiedostossa, jota vain LuNetka voi lukea, ja selain näkee vain, onko arvo asetettu.</li>
+        <li><b>Muutokset vaativat ylläpitäjän salasanan.</b> Muille kartta on vain luku -tilassa. Istunnot ja kirjautumiset on suojattu CSRF-hyökkäyksiltä ja salasanojen arvailulta.</li>
+        <li><b>Avointa lähdekoodia.</b> Koodi on julki GitHub-palvelussa AGPL-3.0-lisenssillä, joten voit tarkistaa jokaisen rivin.</li>
+      </ul>
+      <p class="honest"><b>Vain jos otat ne käyttöön:</b> tekoälyavustaja lähettää topologian, laitteiden nimet ja osoitteet Anthropic-rajapintaan omalla API-avaimellasi, ja hälytykset kulkevat valitsemasi kanavan kautta (ntfy, Telegram, webhook). Molemmat ovat oletuksena pois päältä.</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Tue LuNetka-projektia</h2>
+      <p class="intro">LuNetka on ilmainen, ja sitä tekee iltaisin yksi ihminen Tšekissä. Jos se säästää aikaasi, näin voit auttaa.</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>Kuukausittainen tai kertaluonteinen tuki GitHub-tililläsi.</p>
+          <a class="btn primary" data-support href="">Sponsoroi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ Tarjoa kahvi</h3>
+          <p>Kertakiitos Ko-fi-palvelun kautta, kortilla tai PayPalilla.</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>On-chain-osoite:</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">Kopioi</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>Lightning-osoite pieniin tippeihin:</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">Kopioi</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ Tähti ja jako</h3>
+          <p>GitHub-tähti auttaa muita löytämään LuNetka-sovelluksen. Vielä enemmän auttaa, jos kerrot siitä kaverille, jolla on homelab.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Anna GitHub-tähti</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ Ilmoita, käännä, osallistu</h3>
+          <p>Löysitkö virheen tai laitteen, jota LuNetka ei tunnista? Avaa issue. Uusi kieli on yksi JSON-tiedosto.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">Avaa issue</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · avointa lähdekoodia, lisenssi <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · tehty Tšekissä</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Kieli"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nb/" hreflang="nb" lang="nb">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../fi/" hreflang="fi" lang="fi" aria-current="page">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Suurennettu kuvakaappaus">
+  <button class="lb-close" type="button" aria-label="Sulje">×</button>
+  <img alt="">
+</dialog>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
