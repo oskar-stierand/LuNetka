@@ -465,13 +465,16 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       přepnuté na Endoru
 - [ ] Ověřit ochranné známky (ÚPV, EUIPO). Pozor: `lunetka.cz` patří někomu
       jinému (registrovaná od února 2025)
-- [ ] **Web projektu `lunetka.com`** (`website/`, angličtina a čeština):
-      statická stránka bez sledování a bez načítání čehokoli z internetu,
-      screenshoty a animace toku z ukázkové sítě, instalace (Docker,
-      TrueNAS, ze zdrojového kódu, Mac „brzy“), bezpečnost a podpora.
-      Hotovo v repu; zbývá nahrát na Endoru (hosting zatím přiřazený
-      k `lunetka.cz`, čeká se na podporu) a doplnit odkazy na podporu
-      (GitHub Sponsors, Ko-fi, Bitcoin, Lightning)
+- [x] **Web projektu [`lunetka.com`](https://lunetka.com)** (`website/`,
+      angličtina a čeština): statická stránka bez sledování a bez načítání
+      čehokoli z internetu, screenshoty a animace toku z ukázkové sítě,
+      instalace (Docker, TrueNAS, ze zdrojového kódu, Mac „brzy“),
+      bezpečnost a podpora. Běží na Endoře od 20. 12. 2026: DNS s IPv4
+      i IPv6 (i pro `www`), certifikát Let's Encrypt Wildcard
+      (`lunetka.com` + `*.lunetka.com`, prodlužuje se sám), vynucené
+      přesměrování `http://` → `https://`. Odkaz na web je i u repa na GitHubu
+- [ ] Doplnit na web odkazy na podporu (GitHub Sponsors, Ko-fi, Bitcoin,
+      Lightning) v `website/index.html` a `website/cs/index.html`
 - [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
       subnet routerem, skupina Tailscale) se simulovanými živými daty
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci

@@ -94,7 +94,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:45: macOS app: automatic updates (this commit)
+## 2026-12-20 16:36: Roadmap: the website is live on lunetka.com (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`: the website item is ticked. Adding the support links
+  (Sponsors, Ko-fi, Bitcoin, Lightning) is now its own open item.
+- The GitHub repository's website field now points to
+  `https://lunetka.com`. This is set through `gh repo edit`, not a file.
+
+**Why**
+- The site now runs on Endora. The user set up DNS with IPv4 and IPv6,
+  including an AAAA record for `www`, a Let's Encrypt wildcard certificate
+  and a forced HTTP to HTTPS redirect.
+
+**Verified**
+- Checked from this Mac:
+  - all three Endora nameservers return the A and AAAA records for
+    `lunetka.com` and `www`;
+  - the certificate covers `lunetka.com` and `*.lunetka.com` (Let's
+    Encrypt, valid until 2027-03-20) and verifies on IPv4 and IPv6 for both
+    names;
+  - `http://` answers with a 301 to `https://` and keeps the path and the
+    query.
+- `pytest` passed.
+## 2026-12-20 09:45: macOS app: automatic updates (`c03babb`)
 
 **What changed**
 - **Layer A, LuNetka's own code (`macos/Sources/LuNetka/Updater.swift`,
