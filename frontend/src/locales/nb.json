@@ -1121,5 +1121,19 @@
     "explain": "Forklar med KI",
     "ai_prompt": "Hvorfor faller {name} ut gang på gang? Forklar de gjentatte utfallene og hva jeg bør sjekke først.",
     "ai_prompt_all": "Forklar de gjentatte utfallene de siste 7 dagene og hva jeg bør sjekke først."
+  },
+  "devices": {
+    "open": "Enheter",
+    "title": "Enheter",
+    "summary": "{online} av {total} på nett",
+    "back_map": "Tilbake til kartet",
+    "search": "Søk etter navn eller adresse",
+    "col_device": "Enhet",
+    "col_now": "Nå",
+    "open_map": "Åpne på kartet",
+    "quiet": "Ikke overvåket",
+    "other": "Andre",
+    "empty": "Ingen enheter samsvarer med søket.",
+    "none": "Det er ingen enheter på kartet ennå."
   }
 }

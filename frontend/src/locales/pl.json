@@ -1121,5 +1121,19 @@
     "explain": "Wyjaśnij z AI",
     "ai_prompt": "Dlaczego {name} ciągle przestaje działać? Wyjaśnij powtarzające się awarie i co sprawdzić najpierw.",
     "ai_prompt_all": "Wyjaśnij powtarzające się awarie z ostatnich 7 dni i co sprawdzić najpierw."
+  },
+  "devices": {
+    "open": "Urządzenia",
+    "title": "Urządzenia",
+    "summary": "online {online} z {total}",
+    "back_map": "Wróć do mapy",
+    "search": "Szukaj po nazwie lub adresie",
+    "col_device": "Urządzenie",
+    "col_now": "Teraz",
+    "open_map": "Otwórz na mapie",
+    "quiet": "Bez monitorowania",
+    "other": "Inne",
+    "empty": "Żadne urządzenie nie pasuje do wyszukiwania.",
+    "none": "Na mapie nie ma jeszcze urządzeń."
   }
 }

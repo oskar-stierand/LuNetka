@@ -1121,5 +1121,19 @@
     "explain": "Explain with AI",
     "ai_prompt": "Why does {name} keep going down? Explain its repeated outages and what to check first.",
     "ai_prompt_all": "Explain the repeated outages found in the last 7 days and what to check first."
+  },
+  "devices": {
+    "open": "Devices",
+    "title": "Devices",
+    "summary": "{online} of {total} online",
+    "back_map": "Back to the map",
+    "search": "Search by name or address",
+    "col_device": "Device",
+    "col_now": "Now",
+    "open_map": "Open on the map",
+    "quiet": "Not monitored",
+    "other": "Other",
+    "empty": "No device matches the search.",
+    "none": "There are no devices on the map yet."
   }
 }

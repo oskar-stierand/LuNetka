@@ -1121,5 +1121,19 @@
     "explain": "Vysvětlit pomocí AI",
     "ai_prompt": "Proč zařízení {name} pořád vypadává? Vysvětli opakované výpadky a co zkontrolovat nejdřív.",
     "ai_prompt_all": "Vysvětli opakované výpadky za posledních 7 dní a co zkontrolovat nejdřív."
+  },
+  "devices": {
+    "open": "Zařízení",
+    "title": "Zařízení",
+    "summary": "online {online} z {total}",
+    "back_map": "Zpět na mapu",
+    "search": "Hledat podle názvu nebo adresy",
+    "col_device": "Zařízení",
+    "col_now": "Teď",
+    "open_map": "Otevřít na mapě",
+    "quiet": "Bez sledování",
+    "other": "Ostatní",
+    "empty": "Hledání neodpovídá žádné zařízení.",
+    "none": "Na mapě zatím nejsou žádná zařízení."
   }
 }

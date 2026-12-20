@@ -1121,5 +1121,19 @@
     "explain": "Selitä tekoälyllä",
     "ai_prompt": "Miksi {name} katkeaa yhä uudelleen? Selitä toistuvat katkot ja mitä tarkistaa ensin.",
     "ai_prompt_all": "Selitä viimeisten 7 päivän toistuvat katkot ja mitä tarkistaa ensin."
+  },
+  "devices": {
+    "open": "Laitteet",
+    "title": "Laitteet",
+    "summary": "{online}/{total} verkossa",
+    "back_map": "Takaisin karttaan",
+    "search": "Hae nimellä tai osoitteella",
+    "col_device": "Laite",
+    "col_now": "Nyt",
+    "open_map": "Avaa kartalla",
+    "quiet": "Ei valvontaa",
+    "other": "Muut",
+    "empty": "Mikään laite ei vastaa hakua.",
+    "none": "Kartalla ei ole vielä laitteita."
   }
 }

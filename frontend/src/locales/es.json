@@ -1121,5 +1121,19 @@
     "explain": "Explicar con IA",
     "ai_prompt": "¿Por qué {name} se cae una y otra vez? Explica sus caídas repetidas y qué revisar primero.",
     "ai_prompt_all": "Explica las caídas repetidas de los últimos 7 días y qué revisar primero."
+  },
+  "devices": {
+    "open": "Dispositivos",
+    "title": "Dispositivos",
+    "summary": "{online} de {total} en línea",
+    "back_map": "Volver al mapa",
+    "search": "Buscar por nombre o dirección",
+    "col_device": "Dispositivo",
+    "col_now": "Ahora",
+    "open_map": "Abrir en el mapa",
+    "quiet": "Sin supervisión",
+    "other": "Otros",
+    "empty": "Ningún dispositivo coincide con la búsqueda.",
+    "none": "Todavía no hay dispositivos en el mapa."
   }
 }

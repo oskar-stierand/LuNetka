@@ -1121,5 +1121,19 @@
     "explain": "Spiega con l'IA",
     "ai_prompt": "Perché {name} continua a interrompersi? Spiega le interruzioni ripetute e cosa controllare per primo.",
     "ai_prompt_all": "Spiega le interruzioni ripetute degli ultimi 7 giorni e cosa controllare per primo."
+  },
+  "devices": {
+    "open": "Dispositivi",
+    "title": "Dispositivi",
+    "summary": "{online} su {total} online",
+    "back_map": "Torna alla mappa",
+    "search": "Cerca per nome o indirizzo",
+    "col_device": "Dispositivo",
+    "col_now": "Ora",
+    "open_map": "Apri sulla mappa",
+    "quiet": "Non monitorati",
+    "other": "Altro",
+    "empty": "Nessun dispositivo corrisponde alla ricerca.",
+    "none": "Sulla mappa non ci sono ancora dispositivi."
   }
 }

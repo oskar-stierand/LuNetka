@@ -1121,5 +1121,19 @@
     "explain": "用 AI 解释",
     "ai_prompt": "{name} 为什么一再中断？请解释它的反复中断以及应先检查什么。",
     "ai_prompt_all": "请解释过去 7 天的反复中断以及应先检查什么。"
+  },
+  "devices": {
+    "open": "设备",
+    "title": "设备",
+    "summary": "{total} 台中 {online} 台在线",
+    "back_map": "返回地图",
+    "search": "按名称或地址搜索",
+    "col_device": "设备",
+    "col_now": "当前",
+    "open_map": "在地图上打开",
+    "quiet": "未监控",
+    "other": "其他",
+    "empty": "没有符合搜索条件的设备。",
+    "none": "地图上还没有设备。"
   }
 }

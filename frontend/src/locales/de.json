@@ -1121,5 +1121,19 @@
     "explain": "Mit KI erklären",
     "ai_prompt": "Warum fällt {name} immer wieder aus? Erkläre die wiederholten Ausfälle und was zuerst zu prüfen ist.",
     "ai_prompt_all": "Erkläre die wiederholten Ausfälle der letzten 7 Tage und was zuerst zu prüfen ist."
+  },
+  "devices": {
+    "open": "Geräte",
+    "title": "Geräte",
+    "summary": "{online} von {total} online",
+    "back_map": "Zurück zur Karte",
+    "search": "Nach Name oder Adresse suchen",
+    "col_device": "Gerät",
+    "col_now": "Jetzt",
+    "open_map": "Auf der Karte öffnen",
+    "quiet": "Nicht überwacht",
+    "other": "Sonstige",
+    "empty": "Kein Gerät passt zur Suche.",
+    "none": "Auf der Karte sind noch keine Geräte."
   }
 }

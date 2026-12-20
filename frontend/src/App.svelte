@@ -21,6 +21,8 @@
   import SummaryPanel from './components/SummaryPanel.svelte';
   import { renamed } from './lib/rename.js';
   import ChangeLog from './components/ChangeLog.svelte';
+  import Devices from './components/Devices.svelte';
+  import { linkedNode } from './lib/devices.js';
   import { DEMO_UNREAD, badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
 
   initLanguage(null); // browser / saved language until the config is known
@@ -284,6 +286,7 @@
   const screen = $derived.by(() => {
     if (phase !== 'ready') return phase;
     if (route === '#/log' && data.state === 'ready' && can.log) return 'log'; // the change log as a page
+    if (route === '#/devices' && data.state === 'ready') return 'devices'; // the device list: public like the map
     if (can.on) return data.state === 'ready' ? 'ready' : data.state; // the demo is always the map
     if (route === '#/log') return auth.password_set ? 'login' : data.state;
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
@@ -391,6 +394,22 @@
     });
   });
 
+  // #/?node=<id> (the device list's links, also a deep link): the map with that
+  // device's detail open; the address goes back to #/ (the list stays one step back)
+  $effect(() => {
+    const id = linkedNode(route);
+    if (!id || screen !== 'ready') return;
+    untrack(() => {
+      history.replaceState(null, '', location.pathname + location.search);
+      route = '#/';
+      if (nodes[id]) selectNode(id);
+    });
+  });
+  // the device list replaces the map: a detail left open there would come back stale
+  $effect(() => {
+    if (screen === 'devices') untrack(() => (selected = null));
+  });
+
   $effect(() => {
     if (screen === 'ready' && can.speedtest) whoami().then((w) => (me = w)).catch(() => (me = null));
     else me = null;
@@ -418,7 +437,7 @@
   });
 
   $effect(() => {
-    if (screen !== 'ready' && screen !== 'log') return;
+    if (screen !== 'ready' && screen !== 'log' && screen !== 'devices') return;
     let stopped = false;
     let timer;
     const expected = Object.keys(nodes).length;
@@ -440,7 +459,7 @@
 
 <svelte:window onpointermove={onpeekmove} />
 
-<Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log'} {live} {time}>
+<Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log' || screen === 'devices'} {live} {time}>
   {#if phase === 'ready' && screen === 'ready' && aiMode}
     <button class="hbtn" type="button" aria-expanded={aiOpen}
       onclick={() => (aiOpen ? closeLeft() : openAssistant(null))}>✦ {t('assistant.open')}</button>
@@ -452,6 +471,9 @@
   {#if phase === 'ready' && screen === 'ready' && can.review}
     <button class="hbtn" type="button" aria-expanded={summaryOpen}
       onclick={toggleSummary}>▤ {t('summary.open')}</button>
+  {/if}
+  {#if phase === 'ready' && screen === 'ready'}
+    <button class="hbtn" type="button" onclick={() => go('#/devices')}>▦ {t('devices.open')}</button>
   {/if}
   {#if phase === 'ready' && screen === 'ready' && can.speedtest}
     <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
@@ -490,6 +512,8 @@
   {/key}
 {:else if screen === 'error'}
   <ConfigErrors issues={data.issues} />
+{:else if screen === 'devices'}
+  <Devices nodes={data.config.nodes || []} sites={data.config.sites || []} {status} onclose={() => go('#/')} />
 {:else if screen === 'log'}
   <ChangeLog mode="page" entries={logEntries} more={logMore} loading={logLoading} error={logError} unread={logUnread}
     seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}

@@ -1121,5 +1121,19 @@
     "explain": "Expliquer avec l'IA",
     "ai_prompt": "Pourquoi {name} tombe-t-il sans cesse en panne ? Explique ses pannes répétées et quoi vérifier d'abord.",
     "ai_prompt_all": "Explique les pannes répétées des 7 derniers jours et quoi vérifier d'abord."
+  },
+  "devices": {
+    "open": "Appareils",
+    "title": "Appareils",
+    "summary": "{online} sur {total} en ligne",
+    "back_map": "Retour à la carte",
+    "search": "Rechercher par nom ou adresse",
+    "col_device": "Appareil",
+    "col_now": "Maintenant",
+    "open_map": "Ouvrir sur la carte",
+    "quiet": "Non surveillés",
+    "other": "Autres",
+    "empty": "Aucun appareil ne correspond à la recherche.",
+    "none": "Il n’y a pas encore d’appareils sur la carte."
   }
 }

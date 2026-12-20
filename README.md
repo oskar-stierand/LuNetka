@@ -78,7 +78,11 @@ screenshot shows the built-in demo network (see [Demo](#demo)).
   in *Settings → Alerts*, with a test message; single devices can be left out.
 - **History** — every check's state and latency go to `data/history.sqlite`
   (raw for 7 days, hourly for 90); the device detail shows a sparkline and
-  availability for 24 h / 7 d / 30 d.
+  availability for 24 h / 7 d / 30 d. The **Devices** page (`#/devices`, a
+  button in the header) lists every device under its location with the same
+  latency-and-state chart, its availability and the latency now, for one range
+  at a time; a name opens the map with that device's detail (`#/?node=<id>`,
+  also usable as a link from elsewhere).
 - **Link speed** — a link shows its capacity and measured throughput
   ("1 Gbit · measured 940 Mbit") without typing it: the negotiated rate of the
   LuNetka machine's own NIC / Wi-Fi, the router's WAN traffic over UPnP IGD, a
