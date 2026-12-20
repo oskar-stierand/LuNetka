@@ -244,7 +244,8 @@
     "proposal_no_change": "Ehdotus ei muuta mitään.",
     "proposal_not_found": "Ehdotusta ei ole enää.",
     "proposal_outdated": "Asetukset tallennettiin tämän ehdotuksen jälkeen.",
-    "proposal_no_config": "Muutettavaa kelvollista tallennettua asetusta ei ole."
+    "proposal_no_config": "Muutettavaa kelvollista tallennettua asetusta ei ole.",
+    "reset_code_invalid": "Koodi on väärä, vanhentunut tai jo käytetty. Luo uusi."
   },
   "common": {
     "back": "Takaisin",
@@ -288,7 +289,33 @@
     "too_many": "Liian monta yritystä. Yritä uudelleen {seconds} s kuluttua.",
     "open": "Kirjaudu",
     "create_title": "Luo ylläpitäjän salasana",
-    "create_lead": "Asetukset on suojattu salasanalla (vähintään {min} merkkiä). Kartta näkyy edelleen kaikille verkossasi."
+    "create_lead": "Asetukset on suojattu salasanalla (vähintään {min} merkkiä). Kartta näkyy edelleen kaikille verkossasi.",
+    "remember": "Pysy kirjautuneena tällä laitteella",
+    "forgot": "Unohtuiko salasana?",
+    "show_password": "Näytä salasana",
+    "hide_password": "Piilota salasana",
+    "caps_lock": "Caps Lock on päällä",
+    "save_title": "Säilytä salasana turvallisessa paikassa",
+    "save_text": "Tallenna se salasanojen hallintaan (tai selaimeen). LuNetka ei voi näyttää sitä uudelleen. Jos unohdat sen, voit asettaa uuden palvelimen lokiin tulevalla kertakäyttöisellä koodilla.",
+    "reset": {
+      "title": "Unohtunut salasana",
+      "lead": "LuNetka ei käytä sähköpostia eikä pilvitiliä. Sen sijaan osoitat, että ylläpidät palvelinta: LuNetka kirjoittaa kertakäyttöisen koodin omaan lokiinsa, jota vain sinä voit lukea.",
+      "step_make": "Napsauta ”Luo palautuskoodi”. Koodi on voimassa 15 minuuttia ja toimii kerran.",
+      "where_truenas": "Avaa TrueNASissa Apps → LuNetka ja Workloads-kohdasta kontin lokit (View Logs). Etsi rivi ”LuNetka password reset code”. Koodi on myös tiedostossa {file} sovelluksen data-datasetissä.",
+      "where_docker": "Suorita koneella, jolla LuNetka toimii, docker logs lunetka (tai docker compose logs; käytä konttisi nimeä). Etsi rivi ”LuNetka password reset code”. Koodi on myös tiedostossa {file} data-volumessa.",
+      "where_macos": "Valitse LuNetka-valikosta (valikkorivillä) ”Show Data in Finder” ja avaa tiedosto {file}.",
+      "where_manual": "Katso päätettä, jossa LuNetka toimii: koodi on lohkossa, jossa on rivi ”LuNetka password reset code”. Se on myös tiedostossa {file} datakansiossa (oletuksena ./data).",
+      "step_enter": "Palaa tänne ja anna koodi ja uusi salasana.",
+      "keeps": "Kartta, laitteet ja asetukset pysyvät ennallaan. Kaikki selaimet kirjataan ulos.",
+      "back": "Takaisin kirjautumiseen",
+      "make": "Luo palautuskoodi",
+      "made": "Palautuskoodi kirjoitettiin palvelimen lokiin.",
+      "code": "Palautuskoodi",
+      "code_hint": "8 merkkiä, esim. ABCD-EFGH. Voimassa 15 minuuttia.",
+      "code_incomplete": "Koodissa on 8 merkkiä.",
+      "again": "Uusi koodi",
+      "submit": "Aseta uusi salasana"
+    }
   },
   "integrations": {
     "url": "Osoite (URL)",
@@ -446,7 +473,7 @@
       "general": "Yleiset",
       "integrations": "Integraatiot",
       "alerts": "Hälytykset",
-      "security": "Salasana"
+      "security": "Pääsy"
     },
     "new_device": "Uusi laite",
     "via": "kautta {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Tämä ei ole kelvollinen MAC-osoite (esim. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "Asetukset on tallennettu muualla sen jälkeen, kun avasit Asetukset (esimerkiksi laite nimettiin uudelleen kartalla). Tallentaminen nyt korvaa nämä muutokset. Tallennetaanko silti?",
     "clear_unifi_key": "Poista UniFi-API-avain",
-    "clear_unifi_password": "Poista UniFi-salasana"
+    "clear_unifi_password": "Poista UniFi-salasana",
+    "forgot_hint": "Unohtuiko salasana? Napsauta kirjautumissivulla ”Unohtuiko salasana?”: palvelimen lokiin tuleva kertakäyttöinen koodi antaa asettaa uuden.",
+    "session_until": "Tämä selain pysyy kirjautuneena {date} asti.",
+    "logout_others": "Kirjaa ulos kaikki muut selaimet",
+    "logout_others_confirm": "Kirjataanko kaikki muut selaimet ja laitteet ulos? Ne tarvitsevat salasanan uudelleen. Tämä selain pysyy kirjautuneena.",
+    "logout_others_done": "Kaikki muut selaimet on kirjattu ulos.",
+    "logout_others_hint": "Hyödyllinen, jos kirjauduit vieraalla laitteella tai kadotit laitteen."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",

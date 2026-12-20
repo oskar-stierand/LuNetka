@@ -244,7 +244,8 @@
     "proposal_no_change": "La propuesta no cambia nada.",
     "proposal_not_found": "La propuesta ya no existe.",
     "proposal_outdated": "La configuración se guardó después de crear esta propuesta.",
-    "proposal_no_config": "No hay una configuración guardada válida que cambiar."
+    "proposal_no_config": "No hay una configuración guardada válida que cambiar.",
+    "reset_code_invalid": "El código es incorrecto, ha caducado o ya se usó. Crea uno nuevo."
   },
   "common": {
     "back": "Atrás",
@@ -288,7 +289,33 @@
     "too_many": "Demasiados intentos. Vuelve a intentarlo en {seconds} s.",
     "open": "Iniciar sesión",
     "create_title": "Crear una contraseña de administrador",
-    "create_lead": "La configuración está protegida con una contraseña (al menos {min} caracteres). El mapa sigue visible para todos en tu red."
+    "create_lead": "La configuración está protegida con una contraseña (al menos {min} caracteres). El mapa sigue visible para todos en tu red.",
+    "remember": "Mantener la sesión en este dispositivo",
+    "forgot": "¿Olvidaste la contraseña?",
+    "show_password": "Mostrar contraseña",
+    "hide_password": "Ocultar contraseña",
+    "caps_lock": "Bloq Mayús está activado",
+    "save_title": "Guarda la contraseña en un lugar seguro",
+    "save_text": "Guárdala en un gestor de contraseñas (o en el navegador). LuNetka no puede volver a mostrártela. Si la olvidas, podrás poner una nueva con un código de un solo uso del registro del servidor.",
+    "reset": {
+      "title": "Contraseña olvidada",
+      "lead": "LuNetka no tiene correo ni cuenta en la nube. En su lugar demuestras que gestionas el servidor: LuNetka escribe un código de un solo uso en su propio registro, que solo tú puedes leer.",
+      "step_make": "Haz clic en «Crear código de restablecimiento». El código vale 15 minutos y sirve una vez.",
+      "where_truenas": "En TrueNAS abre Apps → LuNetka y, en Workloads, los registros del contenedor (View Logs). Busca la línea «LuNetka password reset code». El código también está en el archivo {file} del dataset de datos de la app.",
+      "where_docker": "En el equipo donde corre LuNetka ejecuta docker logs lunetka (o docker compose logs; usa el nombre de tu contenedor). Busca la línea «LuNetka password reset code». El código también está en el archivo {file} del volumen de datos.",
+      "where_macos": "En el menú de LuNetka (en la barra de menús) elige «Show Data in Finder» y abre el archivo {file}.",
+      "where_manual": "Mira la terminal donde corre LuNetka: el código está en un bloque con la línea «LuNetka password reset code». También está en el archivo {file} de la carpeta de datos (./data por defecto).",
+      "step_enter": "Vuelve aquí e introduce el código y una contraseña nueva.",
+      "keeps": "El mapa, los dispositivos y los ajustes no cambian. Se cierra la sesión en todos los navegadores.",
+      "back": "Volver al inicio de sesión",
+      "make": "Crear código de restablecimiento",
+      "made": "Se ha escrito un código de restablecimiento en el registro del servidor.",
+      "code": "Código de restablecimiento",
+      "code_hint": "8 caracteres, p. ej. ABCD-EFGH. Vale 15 minutos.",
+      "code_incomplete": "El código tiene 8 caracteres.",
+      "again": "Código nuevo",
+      "submit": "Poner contraseña nueva"
+    }
   },
   "integrations": {
     "url": "Dirección (URL)",
@@ -446,7 +473,7 @@
       "general": "General",
       "integrations": "Integraciones",
       "alerts": "Alertas",
-      "security": "Contraseña"
+      "security": "Acceso"
     },
     "new_device": "Nuevo dispositivo",
     "via": "vía {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "No es una dirección MAC válida (p. ej. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "La configuración se guardó en otro lugar después de abrir Ajustes (por ejemplo, un dispositivo renombrado en el mapa). Guardar ahora reemplaza esos cambios. ¿Guardar de todos modos?",
     "clear_unifi_key": "Quitar clave API de UniFi",
-    "clear_unifi_password": "Quitar contraseña de UniFi"
+    "clear_unifi_password": "Quitar contraseña de UniFi",
+    "forgot_hint": "¿Olvidaste la contraseña? En la página de inicio de sesión haz clic en «¿Olvidaste la contraseña?»: un código de un solo uso del registro del servidor te permite poner una nueva.",
+    "session_until": "Este navegador mantiene la sesión hasta el {date}.",
+    "logout_others": "Cerrar sesión en los demás navegadores",
+    "logout_others_confirm": "¿Cerrar sesión en todos los demás navegadores y dispositivos? Volverán a necesitar la contraseña. Este navegador mantiene la sesión.",
+    "logout_others_done": "Se ha cerrado la sesión en todos los demás navegadores.",
+    "logout_others_hint": "Útil si iniciaste sesión en un dispositivo ajeno o perdiste alguno."
   },
   "discover": {
     "find": "Buscar dispositivos en la red",

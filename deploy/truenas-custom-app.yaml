@@ -19,6 +19,7 @@ services:
     environment:
       LUNETKA_PORT: "8467"      # CHANGE if 8467 is taken on the NAS
       TZ: Europe/Prague        # CHANGE to your time zone (history and alerts use it)
+      LUNETKA_INSTALL: truenas # the "Forgot password?" page then points to the app's logs
 
     volumes:
       # CHANGE: an empty dataset for LuNetka's data (config, password, history).

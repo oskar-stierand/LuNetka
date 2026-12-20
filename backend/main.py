@@ -22,7 +22,10 @@ Browser speed test (public, capped; see backend/speedtest.py):
 Setup (only while no admin password exists):
     POST /api/setup/password
 Session:
-    POST /api/login  /api/logout
+    POST /api/login  /api/logout        login {password, remember}
+Forgotten password (the code goes only to the server log and DATA_DIR, see backend/auth.py):
+    POST /api/password-reset            write a one-time reset code to the log
+    POST /api/password-reset/confirm    {code, password} → new password, logged in
 Admin (session cookie + `X-LuNetka: 1` header):
     GET/PUT /api/admin/config      full config incl. monitors / replace it (PUT ?source= for the change log)
     GET     /api/admin/changes?after=&before=&limit=  the network change log, newest first (backend/netlog.py)
@@ -31,6 +34,7 @@ Admin (session cookie + `X-LuNetka: 1` header):
     POST    /api/admin/integrations/test
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
+    POST    /api/admin/logout-others   log out every other browser (new session key, same password)
     POST    /api/admin/iperf3/{node_id}  measure the link to a device running `iperf3 -s`
     GET     /api/admin/review        the network review: rule findings (backend/review.py)
     GET     /api/admin/outages[/{node_id}]  repeated outages of the last 7 days (backend/outages.py)
@@ -53,6 +57,9 @@ Environment:
                   off, nothing is polled, discovered, alerted or written to DATA_DIR
     LUNETKA_DEMO_AI_KEY  with LUNETKA_DEMO: an Anthropic API key that turns the AI
                   assistant on for every visitor (its tools only see demo data)
+    LUNETKA_INSTALL  truenas | docker | macos | manual: where the "Forgot password?"
+                  page says the server log is (set by the image, the TrueNAS app and
+                  the Mac launcher; unset → docker inside a container, else manual)
 """
 from __future__ import annotations
 
@@ -61,6 +68,7 @@ import contextlib
 import json
 import logging
 import os
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -77,7 +85,8 @@ import yaml
 
 from . import alerts, assistant, clients, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
 from .demo import DemoRuntime
-from .auth import COOKIE, MIN_PASSWORD, SESSION_SECONDS, Auth, LoginThrottle
+from .auth import (COOKIE, MIN_PASSWORD, RESET_FILE, SESSION_SECONDS, SHORT_SESSION_SECONDS, Auth,
+                   LoginThrottle, format_code)
 from .history import RANGES, History
 from .layout import build_view, public_config
 from .migrate import migrate
@@ -369,6 +378,31 @@ def assistant_settings(s: Secrets) -> assistant.Settings:
     return assistant.Settings(enabled=s.assistant_enabled, model=model, api_key=s.assistant_key)
 
 
+INSTALLS = ("truenas", "docker", "macos", "manual")
+
+
+def install_kind() -> str:
+    """How this server was installed, so the "Forgot password?" page can say where
+    its log is: LUNETKA_INSTALL (the Dockerfile, the TrueNAS app and the Mac
+    launcher set it), else a container guess, else "manual"."""
+    kind = os.environ.get("LUNETKA_INSTALL", "").strip().lower()
+    if kind in INSTALLS:
+        return kind
+    return "docker" if Path("/.dockerenv").exists() else "manual"
+
+
+def reset_notice(code: str, expires: int) -> str:
+    """The text written to the log and to DATA_DIR/password-reset-code.txt."""
+    until = time.strftime("%Y-%m-%d %H:%M", time.localtime(expires))
+    line = "=" * 64
+    return (f"{line}\n"
+            f"LuNetka password reset code: {format_code(code)}\n"
+            f"Valid until {until} (15 minutes), once. Enter it on the login page\n"
+            f"under \"Forgot password?\" together with a new password.\n"
+            f"Did not ask for it? Ignore it: the password stays the same.\n"
+            f"{line}\n")
+
+
 def demo_env() -> bool:
     """LUNETKA_DEMO=1: the server runs only the demo network (see the module docstring)."""
     return os.environ.get("LUNETKA_DEMO", "").strip().lower() in ("1", "true", "yes", "on")
@@ -453,8 +487,19 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def logged_in(request: Request) -> bool:
         return auth.verify_token(request.cookies.get(COOKIE))
 
-    def start_session(request: Request, response: Response) -> None:
-        response.set_cookie(COOKIE, auth.issue_token(), max_age=SESSION_SECONDS, httponly=True,
+    def start_session(request: Request, response: Response, remember: bool = True,
+                      expires: int | None = None) -> None:
+        """Set the session cookie. remember=False: a cookie that ends with the browser
+        session (and a token of SHORT_SESSION_SECONDS). `expires`: re-issue after the
+        key changed (password change, "log out other browsers") keeping the expiry."""
+        now = int(time.time())
+        if expires is not None:
+            remember = expires - now > SHORT_SESSION_SECONDS
+            token = auth.issue_token(expires=expires)
+        else:
+            token = auth.issue_token(seconds=SESSION_SECONDS if remember else SHORT_SESSION_SECONDS)
+            expires = auth.token_expires(token)
+        response.set_cookie(COOKIE, token, max_age=(expires - now) if remember else None, httponly=True,
                             samesite="strict", secure=request.url.scheme == "https", path="/")
 
     def csrf(request: Request) -> None:
@@ -663,11 +708,18 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def api_auth(request: Request):
         if demo_only:  # a public demo: nobody logs in; the AI is open to all when a key is set
             return {"password_set": True, "logged_in": False, "min_password": MIN_PASSWORD,
-                    "assistant": demo_assistant_settings(store.load_secrets()).ready, "demo": True}
-        return {"password_set": auth.password_set(), "logged_in": logged_in(request),
-                "min_password": MIN_PASSWORD,
-                # the map shows the "AI" button only when this is true (and the user is logged in)
-                "assistant": assistant_settings(store.load_secrets()).ready, "demo": False}
+                    "assistant": demo_assistant_settings(store.load_secrets()).ready, "demo": True,
+                    "install": install_kind()}
+        expires = auth.token_expires(request.cookies.get(COOKIE))
+        out = {"password_set": auth.password_set(), "logged_in": expires is not None,
+               "min_password": MIN_PASSWORD,
+               # the map shows the "AI" button only when this is true (and the user is logged in)
+               "assistant": assistant_settings(store.load_secrets()).ready, "demo": False,
+               # where the server log is (the "Forgot password?" page explains how to read it)
+               "install": install_kind()}
+        if expires is not None:
+            out["session_expires"] = expires
+        return out
 
     # ------------------------------------------------------------ setup + session
     @app.post("/api/setup/password", dependencies=[Depends(not_demo), Depends(csrf)])
@@ -681,18 +733,59 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         start_session(request, response)
         return {"ok": True}
 
+    def too_many(wait: int) -> JSONResponse:
+        return JSONResponse({"error": "too_many_attempts", "retry_after": wait}, status_code=429,
+                            headers={"Retry-After": str(wait)})
+
     @app.post("/api/login", dependencies=[Depends(not_demo), Depends(csrf)])
-    def login(request: Request, response: Response, password: str = Body(..., embed=True)):
+    def login(request: Request, response: Response, password: str = Body(...),
+              remember: bool = Body(True)):
         client = request.client.host if request.client else "?"
         wait = throttle.retry_after(client)
         if wait:
-            return JSONResponse({"error": "too_many_attempts", "retry_after": wait}, status_code=429,
-                                headers={"Retry-After": str(wait)})
+            return too_many(wait)
         if not auth.verify_password(password):
             throttle.failed(client)
             return JSONResponse({"error": "wrong_password"}, status_code=401)
         throttle.succeeded(client)
-        start_session(request, response)
+        start_session(request, response, remember=remember)
+        return {"ok": True}
+
+    @app.post("/api/password-reset", dependencies=[Depends(not_demo), Depends(csrf)])
+    def password_reset_request():
+        """Write a one-time reset code to the server log and DATA_DIR. Anyone may ask;
+        only someone who can read the server's output can use it."""
+        if not auth.password_set():
+            raise HTTPException(409, "no password set")
+        code, expires = auth.create_reset_code()
+        if code:  # None: one was made less than a minute ago and is still valid
+            text = reset_notice(code, expires)
+            try:
+                auth.write_reset_file(text)
+            except OSError as e:  # the log still has it
+                log.warning("cannot write %s: %s", RESET_FILE, e)
+            # straight to stderr: the "lunetka" logger has no handler of its own, and
+            # this must show in `docker logs`, the TrueNAS app log and the Mac app's log
+            print("\n" + text, file=sys.stderr, flush=True)
+        return {"ok": True, "expires": expires, "file": RESET_FILE, "install": install_kind()}
+
+    @app.post("/api/password-reset/confirm", dependencies=[Depends(not_demo), Depends(csrf)])
+    def password_reset_confirm(request: Request, response: Response, code: str = Body(...),
+                               password: str = Body(...)):
+        client = "reset:" + (request.client.host if request.client else "?")
+        wait = throttle.retry_after(client)
+        if wait:
+            return too_many(wait)
+        try:
+            auth.use_reset_code(code, password)
+        except ValueError as e:
+            if str(e) == "password_too_short":
+                return _issues_response([Issue("password_too_short", min=MIN_PASSWORD)])
+            throttle.failed(client)
+            return JSONResponse({"error": "reset_code_invalid"}, status_code=401)
+        throttle.succeeded(client)
+        log.warning("the admin password was reset with a reset code (from %s)", client[6:])
+        start_session(request, response)  # set_password rotated the key: every other browser is out
         return {"ok": True}
 
     @app.post("/api/logout", dependencies=[Depends(csrf)])
@@ -1220,11 +1313,20 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                        current: str = Body(...), new: str = Body(...)):
         if not auth.verify_password(current):
             return JSONResponse({"error": "wrong_password"}, status_code=401)
+        expires = auth.token_expires(request.cookies.get(COOKIE))
         try:
             auth.set_password(new)  # rotates the session key → other browsers are logged out
         except ValueError as e:
             return _issues_response([Issue(str(e), min=MIN_PASSWORD)])
-        start_session(request, response)
+        start_session(request, response, expires=expires)
+        return {"ok": True}
+
+    @app.post("/api/admin/logout-others", dependencies=[Depends(admin)])
+    def admin_logout_others(request: Request, response: Response):
+        """Every other browser has to log in again; this one stays (same expiry)."""
+        expires = auth.token_expires(request.cookies.get(COOKIE))
+        auth.rotate_sessions()
+        start_session(request, response, expires=expires)
         return {"ok": True}
 
     # ------------------------------------------------------------ frontend

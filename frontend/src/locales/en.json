@@ -244,7 +244,8 @@
     "proposal_no_change": "The proposal changes nothing.",
     "proposal_not_found": "The proposal no longer exists.",
     "proposal_outdated": "The configuration was saved after this proposal was made.",
-    "proposal_no_config": "There is no valid saved configuration to change."
+    "proposal_no_config": "There is no valid saved configuration to change.",
+    "reset_code_invalid": "The code is wrong, expired or already used. Create a new one."
   },
   "common": {
     "back": "Back",
@@ -288,7 +289,33 @@
     "too_many": "Too many attempts. Try again in {seconds} s.",
     "open": "Log in",
     "create_title": "Create an admin password",
-    "create_lead": "Settings are protected by a password (at least {min} characters). The map stays visible to everyone on your network."
+    "create_lead": "Settings are protected by a password (at least {min} characters). The map stays visible to everyone on your network.",
+    "remember": "Stay logged in on this device",
+    "forgot": "Forgot password?",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "caps_lock": "Caps Lock is on",
+    "save_title": "Keep the password somewhere safe",
+    "save_text": "Save it in a password manager (or in your browser). LuNetka cannot show it to you again. If you forget it, you can set a new one with a one-time code from the server log.",
+    "reset": {
+      "title": "Forgot password",
+      "lead": "LuNetka has no e-mail and no cloud account. Instead you prove that you run the server: LuNetka writes a one-time code to its own log, which only you can read.",
+      "step_make": "Click “Create reset code”. The code is valid for 15 minutes and works once.",
+      "where_truenas": "In TrueNAS open Apps → LuNetka and, under Workloads, the container's logs (View Logs). Look for the line “LuNetka password reset code”. The code is also in the file {file} in the app's data dataset.",
+      "where_docker": "On the machine running LuNetka run docker logs lunetka (or docker compose logs; use your container's name). Look for the line “LuNetka password reset code”. The code is also in the file {file} in the data volume.",
+      "where_macos": "In the LuNetka menu (in the menu bar) choose “Show Data in Finder” and open the file {file}.",
+      "where_manual": "Look in the terminal where LuNetka runs: the code is in a block with the line “LuNetka password reset code”. It is also in the file {file} in the data folder (./data by default).",
+      "step_enter": "Come back here and enter the code and a new password.",
+      "keeps": "The map, devices and settings stay as they are. Every browser is logged out.",
+      "back": "Back to login",
+      "make": "Create reset code",
+      "made": "A reset code was written to the server log.",
+      "code": "Reset code",
+      "code_hint": "8 characters, e.g. ABCD-EFGH. Valid for 15 minutes.",
+      "code_incomplete": "The code has 8 characters.",
+      "again": "New code",
+      "submit": "Set new password"
+    }
   },
   "integrations": {
     "url": "Address (URL)",
@@ -446,7 +473,7 @@
       "general": "General",
       "integrations": "Integrations",
       "alerts": "Alerts",
-      "security": "Password"
+      "security": "Access"
     },
     "new_device": "New device",
     "via": "via {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "This is not a valid MAC address (e.g. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "The configuration was saved elsewhere after you opened Settings (for example a device renamed on the map). Saving now replaces those changes. Save anyway?",
     "clear_unifi_key": "Remove UniFi API key",
-    "clear_unifi_password": "Remove UniFi password"
+    "clear_unifi_password": "Remove UniFi password",
+    "forgot_hint": "Forgot the password? On the login page click “Forgot password?”: a one-time code from the server log lets you set a new one.",
+    "session_until": "This browser stays logged in until {date}.",
+    "logout_others": "Log out all other browsers",
+    "logout_others_confirm": "Log out every other browser and device? They will need the password again. This browser stays logged in.",
+    "logout_others_done": "All other browsers have been logged out.",
+    "logout_others_hint": "Use this if you logged in on a device that is not yours, or lost one."
   },
   "discover": {
     "find": "Find devices on the network",

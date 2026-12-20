@@ -244,7 +244,8 @@
     "proposal_no_change": "A javaslat semmit sem változtat.",
     "proposal_not_found": "A javaslat már nem létezik.",
     "proposal_outdated": "A konfigurációt a javaslat után mentették.",
-    "proposal_no_config": "Nincs érvényes mentett konfiguráció, amit módosítani lehetne."
+    "proposal_no_config": "Nincs érvényes mentett konfiguráció, amit módosítani lehetne.",
+    "reset_code_invalid": "A kód hibás, lejárt vagy már felhasználták. Hozz létre újat."
   },
   "common": {
     "back": "Vissza",
@@ -288,7 +289,33 @@
     "too_many": "Túl sok próbálkozás. Próbáld újra {seconds} mp múlva.",
     "open": "Bejelentkezés",
     "create_title": "Rendszergazdai jelszó létrehozása",
-    "create_lead": "A beállításokat jelszó védi (legalább {min} karakter). A térkép mindenki számára látható marad a hálózatodon."
+    "create_lead": "A beállításokat jelszó védi (legalább {min} karakter). A térkép mindenki számára látható marad a hálózatodon.",
+    "remember": "Maradjak bejelentkezve ezen az eszközön",
+    "forgot": "Elfelejtett jelszó?",
+    "show_password": "Jelszó megjelenítése",
+    "hide_password": "Jelszó elrejtése",
+    "caps_lock": "A Caps Lock be van kapcsolva",
+    "save_title": "Tartsd biztonságos helyen a jelszót",
+    "save_text": "Mentsd el egy jelszókezelőben (vagy a böngészőben). A LuNetka nem tudja újra megmutatni. Ha elfelejted, a szervernaplóba írt egyszeri kóddal újat állíthatsz be.",
+    "reset": {
+      "title": "Elfelejtett jelszó",
+      "lead": "A LuNetka nem használ e-mailt és felhőfiókot. Ehelyett azt igazolod, hogy te üzemelteted a szervert: a LuNetka egyszeri kódot ír a saját naplójába, amelyet csak te olvashatsz.",
+      "step_make": "Kattints a „Visszaállító kód létrehozása” gombra. A kód 15 percig érvényes, és egyszer használható.",
+      "where_truenas": "A TrueNAS-ban nyisd meg az Apps → LuNetka oldalt, majd a Workloads alatt a konténer naplóit (View Logs). Keresd a „LuNetka password reset code” sort. A kód a(z) {file} fájlban is megvan az alkalmazás adat-datasetjében.",
+      "where_docker": "Azon a gépen, ahol a LuNetka fut, futtasd: docker logs lunetka (vagy docker compose logs; a saját konténered nevével). Keresd a „LuNetka password reset code” sort. A kód a(z) {file} fájlban is megvan az adatkötetben.",
+      "where_macos": "A LuNetka menüben (a menüsoron) válaszd a „Show Data in Finder” pontot, és nyisd meg a(z) {file} fájlt.",
+      "where_manual": "Nézd meg a terminált, ahol a LuNetka fut: a kód egy „LuNetka password reset code” sort tartalmazó blokkban van. A(z) {file} fájlban is megvan az adatmappában (alapból ./data).",
+      "step_enter": "Gyere vissza ide, és add meg a kódot és az új jelszót.",
+      "keeps": "A térkép, az eszközök és a beállítások változatlanok maradnak. Minden böngésző kijelentkezik.",
+      "back": "Vissza a bejelentkezéshez",
+      "make": "Visszaállító kód létrehozása",
+      "made": "A visszaállító kód bekerült a szervernaplóba.",
+      "code": "Visszaállító kód",
+      "code_hint": "8 karakter, pl. ABCD-EFGH. 15 percig érvényes.",
+      "code_incomplete": "A kód 8 karakterből áll.",
+      "again": "Új kód",
+      "submit": "Új jelszó beállítása"
+    }
   },
   "integrations": {
     "url": "Cím (URL)",
@@ -446,7 +473,7 @@
       "general": "Általános",
       "integrations": "Integrációk",
       "alerts": "Értesítések",
-      "security": "Jelszó"
+      "security": "Hozzáférés"
     },
     "new_device": "Új eszköz",
     "via": "ezen át: {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Ez nem érvényes MAC-cím (pl. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "A beállítások megnyitása óta a konfigurációt máshol mentették (például egy eszközt átneveztek a térképen). A mentés felülírja ezeket a változásokat. Mégis mentsük?",
     "clear_unifi_key": "UniFi API-kulcs törlése",
-    "clear_unifi_password": "UniFi jelszó törlése"
+    "clear_unifi_password": "UniFi jelszó törlése",
+    "forgot_hint": "Elfelejtetted a jelszót? A bejelentkezési oldalon kattints az „Elfelejtett jelszó?” linkre: a szervernaplóba írt egyszeri kóddal újat állíthatsz be.",
+    "session_until": "Ez a böngésző eddig marad bejelentkezve: {date}.",
+    "logout_others": "Minden más böngésző kijelentkeztetése",
+    "logout_others_confirm": "Kijelentkeztetsz minden más böngészőt és eszközt? Újra meg kell adniuk a jelszót. Ez a böngésző bejelentkezve marad.",
+    "logout_others_done": "Minden más böngésző ki lett jelentkeztetve.",
+    "logout_others_hint": "Hasznos, ha idegen eszközön jelentkeztél be, vagy elvesztettél egyet."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",

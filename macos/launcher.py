@@ -41,6 +41,8 @@ def serve() -> None:
     import uvicorn
 
     threading.Thread(target=watch_parent, args=(os.getppid(),), daemon=True).start()
+    # the "Forgot password?" page then points to the data folder (menu: Show Data in Finder)
+    os.environ.setdefault("LUNETKA_INSTALL", "macos")
     uvicorn.run(
         "backend.main:app",
         host=os.environ.get("LUNETKA_HOST", "127.0.0.1"),

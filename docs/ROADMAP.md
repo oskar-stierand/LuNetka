@@ -548,6 +548,19 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       aktualizace systému a zabezpečení (kdo je udržuje), první nastavení
       Wi-Fi a hesla, opotřebení SD karty (zápisy historie). Zatím stačí návod
       v README: Raspberry Pi OS + Docker + `docker compose up -d`.
+- [x] **Přístup správce: zapomenuté heslo a přihlášení.** Hotovo 20. 12. 2026.
+      „Zapomenuté heslo?“ na přihlášení: jednorázový kód (15 minut, jednou)
+      jen do logu serveru a do `data/password-reset-code.txt`, návod podle
+      instalace (TrueNAS / Docker / Mac / ručně), bez e-mailu a cloudu.
+      Přihlášení: zobrazit heslo, Caps Lock, odpočet při zablokování,
+      „Zapamatovat přihlášení“. Nastavení → Přístup: změna hesla, platnost
+      přihlášení, „Odhlásit všechny ostatní prohlížeče“. Upozornění na
+      bezpečné uložení hesla všude, kde se nastavuje.
+      - [ ] Později, zatím neschválené: poslední přihlášení (čas, IP) a
+            neúspěšné pokusy, zápis do zvonečku a upozornění přes ntfy /
+            Telegram; příkaz `lunetka-reset-password` pro `docker exec`;
+            položka „Obnovit heslo správce…“ v menu Mac aplikace; TOTP
+            (spíš přehnané pro domácí síť).
 - [x] **Log změn v síti a notifikační centrum (zvoneček).** Hotovo
       19. 12. 2026 podle návrhu níže (zbývá jen bod „Později“). LuNetka si vede
       chronologický log toho, co se v síti změnilo:

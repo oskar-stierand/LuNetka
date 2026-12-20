@@ -244,7 +244,8 @@
     "proposal_no_change": "提议没有改变任何内容。",
     "proposal_not_found": "该提议已不存在。",
     "proposal_outdated": "在此提议之后配置已被保存。",
-    "proposal_no_config": "没有可更改的有效已保存配置。"
+    "proposal_no_config": "没有可更改的有效已保存配置。",
+    "reset_code_invalid": "代码错误、已过期或已被使用。请创建新代码。"
   },
   "common": {
     "back": "返回",
@@ -288,7 +289,33 @@
     "too_many": "尝试次数过多。请在 {seconds} 秒后重试。",
     "open": "登录",
     "create_title": "创建管理员密码",
-    "create_lead": "设置受密码保护（至少 {min} 个字符）。地图对你网络中的所有人仍然可见。"
+    "create_lead": "设置受密码保护（至少 {min} 个字符）。地图对你网络中的所有人仍然可见。",
+    "remember": "在此设备上保持登录",
+    "forgot": "忘记密码？",
+    "show_password": "显示密码",
+    "hide_password": "隐藏密码",
+    "caps_lock": "大写锁定已开启",
+    "save_title": "请把密码保存在安全的地方",
+    "save_text": "请将其保存在密码管理器 (或浏览器) 中。LuNetka 无法再次向你显示密码。如果忘记，可以用服务器日志中的一次性代码设置新密码。",
+    "reset": {
+      "title": "忘记密码",
+      "lead": "LuNetka 没有电子邮件，也没有云账户。取而代之的是证明你在运行这台服务器：LuNetka 会把一次性代码写入它自己的日志，只有你能读到。",
+      "step_make": "点击“创建重置代码”。代码 15 分钟内有效，只能使用一次。",
+      "where_truenas": "在 TrueNAS 中打开 Apps → LuNetka，在 Workloads 下打开容器日志 (View Logs)。查找 “LuNetka password reset code” 这一行。代码也在应用数据数据集中的文件 {file} 里。",
+      "where_docker": "在运行 LuNetka 的机器上执行 docker logs lunetka (或 docker compose logs；使用你的容器名称)。查找 “LuNetka password reset code” 这一行。代码也在数据卷中的文件 {file} 里。",
+      "where_macos": "在菜单栏的 LuNetka 菜单中选择 “Show Data in Finder”，然后打开文件 {file}。",
+      "where_manual": "查看运行 LuNetka 的终端：代码位于包含 “LuNetka password reset code” 一行的区块中。它也在数据文件夹 (默认 ./data) 的文件 {file} 里。",
+      "step_enter": "回到这里，输入代码和新密码。",
+      "keeps": "地图、设备和设置保持不变。所有浏览器都会退出登录。",
+      "back": "返回登录",
+      "make": "创建重置代码",
+      "made": "重置代码已写入服务器日志。",
+      "code": "重置代码",
+      "code_hint": "8 个字符，例如 ABCD-EFGH。15 分钟内有效。",
+      "code_incomplete": "代码为 8 个字符。",
+      "again": "新代码",
+      "submit": "设置新密码"
+    }
   },
   "integrations": {
     "url": "地址 (URL)",
@@ -446,7 +473,7 @@
       "general": "常规",
       "integrations": "集成",
       "alerts": "告警",
-      "security": "密码"
+      "security": "访问"
     },
     "new_device": "新设备",
     "via": "经由 {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "这不是有效的 MAC 地址(例如 AA:BB:CC:DD:EE:FF)。",
     "changed_elsewhere": "打开设置后,配置已在别处保存(例如在地图上重命名了设备)。现在保存会覆盖这些更改。仍要保存吗?",
     "clear_unifi_key": "移除 UniFi API 密钥",
-    "clear_unifi_password": "移除 UniFi 密码"
+    "clear_unifi_password": "移除 UniFi 密码",
+    "forgot_hint": "忘记密码？在登录页点击“忘记密码？”：用服务器日志中的一次性代码即可设置新密码。",
+    "session_until": "此浏览器将保持登录至 {date}。",
+    "logout_others": "退出所有其他浏览器",
+    "logout_others_confirm": "要让所有其他浏览器和设备退出登录吗？它们需要重新输入密码。此浏览器保持登录。",
+    "logout_others_done": "所有其他浏览器已退出登录。",
+    "logout_others_hint": "适用于在别人的设备上登录过，或丢失了设备的情况。"
   },
   "discover": {
     "find": "在网络中查找设备",

@@ -244,7 +244,8 @@
     "proposal_no_change": "提案は何も変更しません。",
     "proposal_not_found": "提案はもう存在しません。",
     "proposal_outdated": "この提案の作成後に設定が保存されました。",
-    "proposal_no_config": "変更できる有効な保存済み設定がありません。"
+    "proposal_no_config": "変更できる有効な保存済み設定がありません。",
+    "reset_code_invalid": "コードが正しくないか、期限切れか、使用済みです。新しいコードを作成してください。"
   },
   "common": {
     "back": "戻る",
@@ -288,7 +289,33 @@
     "too_many": "試行回数が多すぎます。{seconds} 秒後にもう一度お試しください。",
     "open": "ログイン",
     "create_title": "管理者パスワードを作成",
-    "create_lead": "設定はパスワード ({min} 文字以上) で保護されます。マップはネットワーク内の全員が引き続き閲覧できます。"
+    "create_lead": "設定はパスワード ({min} 文字以上) で保護されます。マップはネットワーク内の全員が引き続き閲覧できます。",
+    "remember": "このデバイスでログインしたままにする",
+    "forgot": "パスワードをお忘れですか？",
+    "show_password": "パスワードを表示",
+    "hide_password": "パスワードを隠す",
+    "caps_lock": "Caps Lock がオンです",
+    "save_title": "パスワードを安全な場所に保管してください",
+    "save_text": "パスワードマネージャー (またはブラウザー) に保存してください。LuNetka はパスワードを再表示できません。忘れた場合は、サーバーログに出力されるワンタイムコードで新しいパスワードを設定できます。",
+    "reset": {
+      "title": "パスワードを忘れた場合",
+      "lead": "LuNetka にはメールもクラウドアカウントもありません。代わりに、サーバーを運用しているのがあなたであることを確認します。LuNetka は自身のログにワンタイムコードを書き込み、それを読めるのはあなただけです。",
+      "step_make": "「リセットコードを作成」をクリックします。コードは 15 分間有効で、1 回だけ使えます。",
+      "where_truenas": "TrueNAS で Apps → LuNetka を開き、Workloads からコンテナーのログ (View Logs) を開きます。「LuNetka password reset code」の行を探してください。コードはアプリのデータ データセット内のファイル {file} にもあります。",
+      "where_docker": "LuNetka が動いているマシンで docker logs lunetka (または docker compose logs。コンテナー名は環境に合わせて) を実行します。「LuNetka password reset code」の行を探してください。コードはデータボリューム内のファイル {file} にもあります。",
+      "where_macos": "メニューバーの LuNetka メニューで「Show Data in Finder」を選び、ファイル {file} を開きます。",
+      "where_manual": "LuNetka を実行しているターミナルを見てください。コードは「LuNetka password reset code」の行があるブロックにあります。データフォルダー (既定は ./data) のファイル {file} にもあります。",
+      "step_enter": "ここに戻り、コードと新しいパスワードを入力します。",
+      "keeps": "マップ、デバイス、設定はそのままです。すべてのブラウザーがログアウトされます。",
+      "back": "ログインに戻る",
+      "make": "リセットコードを作成",
+      "made": "リセットコードをサーバーログに書き込みました。",
+      "code": "リセットコード",
+      "code_hint": "8 文字 (例: ABCD-EFGH)。15 分間有効です。",
+      "code_incomplete": "コードは 8 文字です。",
+      "again": "新しいコード",
+      "submit": "新しいパスワードを設定"
+    }
   },
   "integrations": {
     "url": "アドレス (URL)",
@@ -446,7 +473,7 @@
       "general": "一般",
       "integrations": "連携",
       "alerts": "通知",
-      "security": "パスワード"
+      "security": "アクセス"
     },
     "new_device": "新しいデバイス",
     "via": "{parent} 経由",
@@ -538,7 +565,13 @@
     "mac_invalid": "有効な MAC アドレスではありません(例: AA:BB:CC:DD:EE:FF)。",
     "changed_elsewhere": "設定を開いた後に、別の場所で設定が保存されました(マップでのデバイス名の変更など)。今保存するとその変更は置き換えられます。保存しますか?",
     "clear_unifi_key": "UniFi API キーを削除",
-    "clear_unifi_password": "UniFi パスワードを削除"
+    "clear_unifi_password": "UniFi パスワードを削除",
+    "forgot_hint": "パスワードを忘れた場合は、ログインページの「パスワードをお忘れですか？」から、サーバーログのワンタイムコードで新しいパスワードを設定できます。",
+    "session_until": "このブラウザーは {date} までログインしたままです。",
+    "logout_others": "他のすべてのブラウザーをログアウト",
+    "logout_others_confirm": "他のすべてのブラウザーとデバイスをログアウトしますか？ 再度パスワードが必要になります。このブラウザーはログインしたままです。",
+    "logout_others_done": "他のすべてのブラウザーをログアウトしました。",
+    "logout_others_hint": "他人のデバイスでログインした場合や、デバイスを紛失した場合に使います。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",

@@ -480,9 +480,9 @@
 {:else if screen === 'wizard'}
   <Wizard {auth} ondone={afterSetup} ondemo={() => enterDemo('wizard')} />
 {:else if screen === 'login'}
-  <Login min={auth.min_password} ondone={afterLogin} oncancel={data.state === 'setup' ? null : () => go('#/')} />
+  <Login min={auth.min_password} install={auth.install} ondone={afterLogin} oncancel={data.state === 'setup' ? null : () => go('#/')} />
 {:else if screen === 'create_password'}
-  <Login mode="create" min={auth.min_password} ondone={refreshAuth} oncancel={() => go('#/')} />
+  <Login mode="create" min={auth.min_password} install={auth.install} ondone={refreshAuth} oncancel={() => go('#/')} />
 {:else if screen === 'settings'}
   {#key route}
     <Settings {intent} {prefill} onprefilled={() => (prefill = null)} onsaved={load} onclose={() => go('#/')} onloggedout={loggedOut}

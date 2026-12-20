@@ -161,8 +161,31 @@ TRUENAS_KEY=       # TrueNAS → API Keys
 # TAILSCALE_BIN=/usr/bin/tailscale   # if tailscale is not on PATH in the container
 ```
 
-**Forgot the admin password?** Delete `data/auth.yaml` and reload the page —
-you will be asked to create a new one. The map and its configuration stay.
+### Forgot the admin password?
+
+On the login page click **Forgot password?**
+and then **Create reset code**. LuNetka has no e-mail and no cloud account, so
+it proves you run the server instead: it writes a one-time code (valid
+15 minutes, used once) to its own log and to `data/password-reset-code.txt`,
+never to the browser. Where to find it (the page says the same for your install):
+
+| Install | Where the code is |
+|---|---|
+| TrueNAS app | Apps → LuNetka → Workloads → the container's logs (View Logs), or the file in the app's data dataset |
+| Docker | `docker logs lunetka` (or `docker compose logs`), or the file in the data volume |
+| Mac app | menu **Show Data in Finder** → `password-reset-code.txt` |
+| Run by hand | the terminal where LuNetka runs, or `./data/password-reset-code.txt` |
+
+Enter the code and a new password: you are logged in, every other browser is
+logged out, the map and its configuration stay. A request within a minute of
+the last one keeps the same code, five wrong codes void it, and a restart voids
+it too. (Deleting `data/auth.yaml` still works as a last resort, but then
+whoever opens LuNetka first sets the new password.)
+
+**Settings → Access** changes the password, shows until when this browser stays
+logged in and logs out every other browser (for a device you lost or that was
+not yours). On the login page, **Stay logged in on this device** keeps the
+session for 30 days; without it the cookie ends with the browser (12 hours at most).
 
 ### Demo
 
@@ -590,6 +613,9 @@ perfect for the internet uplink, dumb switches, APs, etc.
 - Passwords are stored as scrypt hashes (`data/auth.yaml`, mode 600); sessions
   are HttpOnly, SameSite=Strict cookies, and every change also needs an
   `X-LuNetka` header (CSRF protection). Failed logins are rate-limited.
+- A forgotten password is reset with a one-time code that only the server's own
+  log (and its data folder) shows, so only someone who can reach the server can
+  use it; see [Forgot the admin password?](#forgot-the-admin-password).
 - Credentials for integrations never leave the server; the UI only shows
   whether one is set.
 - **The server does not run as root.** The image starts as root only to give
