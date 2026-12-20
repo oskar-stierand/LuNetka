@@ -94,7 +94,32 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:07: macOS app: the backup download in the window is verified (this commit)
+## 2026-12-20 09:10: macOS app: "Open Map" leads the menu-bar menu (this commit)
+
+**What changed**
+- `macos/Sources/LuNetka/StatusItem.swift`: "Open Map" is now the first item
+  of the menu-bar menu:
+  - bold;
+  - with the SF Symbol `map`;
+  - with ⌘O.
+
+  The network status line follows it (it still opens the map on a click).
+  Before, the status line came first and "Open Map" looked like any other
+  item.
+
+**Why**
+- The user tested the menu and asked for a more visible "Open Map": it is
+  the menu's main action.
+- A bold first item with an icon follows how macOS menu-bar apps mark their
+  main action. A custom view (a real button) was not used: it loses the
+  menu's own highlight, keyboard navigation and accessibility.
+
+**Verified**
+- Rebuilt with `macos/build.sh`; the build check and the signature pass. The
+  app restarted on the user's data and `/api/healthz` answers.
+- Not seen on screen yet.
+
+## 2026-12-20 09:07: macOS app: the backup download in the window is verified (`46b8488`)
 
 **What changed**
 - `docs/ROADMAP.md`, `docs/macos-app.md`: the backup download in the map

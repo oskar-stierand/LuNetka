@@ -94,6 +94,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private func rebuild() {
         menu.removeAllItems()
 
+        // the main action first and bold, with an icon and ⌘O (works while the menu is open)
+        let open = add(L("Open Map"), #selector(AppDelegate.showMap(_:)), key: "o")
+        let size = NSFont.menuFont(ofSize: 0).pointSize
+        open.attributedTitle = NSAttributedString(string: L("Open Map"),
+                                                  attributes: [.font: NSFont.boldSystemFont(ofSize: size)])
+        open.image = NSImage(systemSymbolName: "map", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: size, weight: .semibold))
+
         let status = add(statusText(), #selector(AppDelegate.showMap(_:)))
         let dot: NSColor
         switch (app.backend.state, app.poller.summary) {
@@ -103,7 +111,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         default: dot = .systemOrange
         }
         status.image = Self.dot(dot)
-        _ = add(L("Open Map"), #selector(AppDelegate.showMap(_:)))
         menu.addItem(.separator())
 
         let lan = add(L("Allow from Local Network"), #selector(AppDelegate.toggleLAN(_:)))
