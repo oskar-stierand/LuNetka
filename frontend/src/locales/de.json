@@ -244,7 +244,8 @@
     "proposal_no_change": "Der Vorschlag ändert nichts.",
     "proposal_not_found": "Den Vorschlag gibt es nicht mehr.",
     "proposal_outdated": "Die Konfiguration wurde nach diesem Vorschlag gespeichert.",
-    "proposal_no_config": "Es gibt keine gültige gespeicherte Konfiguration zum Ändern."
+    "proposal_no_config": "Es gibt keine gültige gespeicherte Konfiguration zum Ändern.",
+    "reset_code_invalid": "Der Code ist falsch, abgelaufen oder schon benutzt. Erstelle einen neuen."
   },
   "common": {
     "back": "Zurück",
@@ -288,7 +289,33 @@
     "too_many": "Zu viele Versuche. Versuche es in {seconds} s erneut.",
     "open": "Anmelden",
     "create_title": "Admin-Passwort festlegen",
-    "create_lead": "Die Einstellungen sind durch ein Passwort geschützt (mindestens {min} Zeichen). Die Karte bleibt für alle in deinem Netzwerk sichtbar."
+    "create_lead": "Die Einstellungen sind durch ein Passwort geschützt (mindestens {min} Zeichen). Die Karte bleibt für alle in deinem Netzwerk sichtbar.",
+    "remember": "Auf diesem Gerät angemeldet bleiben",
+    "forgot": "Passwort vergessen?",
+    "show_password": "Passwort anzeigen",
+    "hide_password": "Passwort verbergen",
+    "caps_lock": "Feststelltaste ist aktiv",
+    "save_title": "Bewahre das Passwort sicher auf",
+    "save_text": "Speichere es in einem Passwortmanager (oder im Browser). LuNetka kann es dir nicht noch einmal zeigen. Wenn du es vergisst, setzt du mit einem Einmalcode aus dem Server-Log ein neues.",
+    "reset": {
+      "title": "Passwort vergessen",
+      "lead": "LuNetka hat keine E-Mail und kein Cloud-Konto. Stattdessen zeigst du, dass du den Server betreibst: LuNetka schreibt einen Einmalcode in sein eigenes Log, das nur du lesen kannst.",
+      "step_make": "Klicke auf „Code zum Zurücksetzen erstellen“. Der Code gilt 15 Minuten und funktioniert einmal.",
+      "where_truenas": "Öffne in TrueNAS Apps → LuNetka und unter Workloads die Logs des Containers (View Logs). Suche die Zeile „LuNetka password reset code“. Der Code steht auch in der Datei {file} im Daten-Dataset der App.",
+      "where_docker": "Führe auf dem Rechner, auf dem LuNetka läuft, docker logs lunetka aus (oder docker compose logs; nimm den Namen deines Containers). Suche die Zeile „LuNetka password reset code“. Der Code steht auch in der Datei {file} im Daten-Volume.",
+      "where_macos": "Wähle im LuNetka-Menü (in der Menüleiste) „Show Data in Finder“ und öffne die Datei {file}.",
+      "where_manual": "Sieh im Terminal nach, in dem LuNetka läuft: Der Code steht in einem Block mit der Zeile „LuNetka password reset code“. Er steht auch in der Datei {file} im Datenordner (standardmäßig ./data).",
+      "step_enter": "Komm hierher zurück und gib den Code und ein neues Passwort ein.",
+      "keeps": "Karte, Geräte und Einstellungen bleiben, wie sie sind. Alle Browser werden abgemeldet.",
+      "back": "Zurück zur Anmeldung",
+      "make": "Code zum Zurücksetzen erstellen",
+      "made": "Ein Code zum Zurücksetzen wurde ins Server-Log geschrieben.",
+      "code": "Code zum Zurücksetzen",
+      "code_hint": "8 Zeichen, z. B. ABCD-EFGH. Gilt 15 Minuten.",
+      "code_incomplete": "Der Code hat 8 Zeichen.",
+      "again": "Neuer Code",
+      "submit": "Neues Passwort festlegen"
+    }
   },
   "integrations": {
     "url": "Adresse (URL)",
@@ -446,7 +473,7 @@
       "general": "Allgemein",
       "integrations": "Integrationen",
       "alerts": "Benachrichtigungen",
-      "security": "Passwort"
+      "security": "Zugang"
     },
     "new_device": "Neues Gerät",
     "via": "über {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Keine gültige MAC-Adresse (z. B. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "Die Konfiguration wurde anderswo gespeichert, nachdem du die Einstellungen geöffnet hast (z. B. ein auf der Karte umbenanntes Gerät). Speichern ersetzt diese Änderungen. Trotzdem speichern?",
     "clear_unifi_key": "UniFi-API-Schlüssel entfernen",
-    "clear_unifi_password": "UniFi-Passwort entfernen"
+    "clear_unifi_password": "UniFi-Passwort entfernen",
+    "forgot_hint": "Passwort vergessen? Klicke auf der Anmeldeseite auf „Passwort vergessen?“: Mit einem Einmalcode aus dem Server-Log setzt du ein neues.",
+    "session_until": "Dieser Browser bleibt bis {date} angemeldet.",
+    "logout_others": "Alle anderen Browser abmelden",
+    "logout_others_confirm": "Alle anderen Browser und Geräte abmelden? Sie brauchen dann wieder das Passwort. Dieser Browser bleibt angemeldet.",
+    "logout_others_done": "Alle anderen Browser wurden abgemeldet.",
+    "logout_others_hint": "Nützlich, wenn du dich auf einem fremden Gerät angemeldet oder eines verloren hast."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",

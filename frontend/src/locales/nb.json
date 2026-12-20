@@ -244,7 +244,8 @@
     "proposal_no_change": "Forslaget endrer ingenting.",
     "proposal_not_found": "Forslaget finnes ikke lenger.",
     "proposal_outdated": "Konfigurasjonen ble lagret etter at dette forslaget ble laget.",
-    "proposal_no_config": "Det finnes ingen gyldig lagret konfigurasjon å endre."
+    "proposal_no_config": "Det finnes ingen gyldig lagret konfigurasjon å endre.",
+    "reset_code_invalid": "Koden er feil, utløpt eller allerede brukt. Lag en ny."
   },
   "common": {
     "back": "Tilbake",
@@ -288,7 +289,33 @@
     "too_many": "For mange forsøk. Prøv igjen om {seconds} s.",
     "open": "Logg inn",
     "create_title": "Opprett et administratorpassord",
-    "create_lead": "Innstillingene er beskyttet med et passord (minst {min} tegn). Kartet er fortsatt synlig for alle i nettverket ditt."
+    "create_lead": "Innstillingene er beskyttet med et passord (minst {min} tegn). Kartet er fortsatt synlig for alle i nettverket ditt.",
+    "remember": "Forbli innlogget på denne enheten",
+    "forgot": "Glemt passordet?",
+    "show_password": "Vis passord",
+    "hide_password": "Skjul passord",
+    "caps_lock": "Caps Lock er på",
+    "save_title": "Ta vare på passordet et trygt sted",
+    "save_text": "Lagre det i en passordbehandler (eller i nettleseren). LuNetka kan ikke vise det til deg igjen. Glemmer du det, kan du sette et nytt med en engangskode fra serverloggen.",
+    "reset": {
+      "title": "Glemt passord",
+      "lead": "LuNetka har verken e-post eller skykonto. I stedet viser du at du driver serveren: LuNetka skriver en engangskode til sin egen logg, som bare du kan lese.",
+      "step_make": "Klikk «Lag tilbakestillingskode». Koden gjelder i 15 minutter og virker én gang.",
+      "where_truenas": "I TrueNAS åpner du Apps → LuNetka og, under Workloads, containerens logger (View Logs). Se etter linjen «LuNetka password reset code». Koden ligger også i filen {file} i appens data-datasett.",
+      "where_docker": "Kjør docker logs lunetka på maskinen som kjører LuNetka (eller docker compose logs; bruk navnet på containeren din). Se etter linjen «LuNetka password reset code». Koden ligger også i filen {file} i datavolumet.",
+      "where_macos": "Velg «Show Data in Finder» i LuNetka-menyen (i menylinjen) og åpne filen {file}.",
+      "where_manual": "Se i terminalen der LuNetka kjører: koden står i en blokk med linjen «LuNetka password reset code». Den ligger også i filen {file} i datamappen (./data som standard).",
+      "step_enter": "Kom tilbake hit og skriv inn koden og et nytt passord.",
+      "keeps": "Kartet, enhetene og innstillingene forblir som de er. Alle nettlesere logges ut.",
+      "back": "Tilbake til innlogging",
+      "make": "Lag tilbakestillingskode",
+      "made": "En tilbakestillingskode ble skrevet til serverloggen.",
+      "code": "Tilbakestillingskode",
+      "code_hint": "8 tegn, f.eks. ABCD-EFGH. Gjelder i 15 minutter.",
+      "code_incomplete": "Koden har 8 tegn.",
+      "again": "Ny kode",
+      "submit": "Sett nytt passord"
+    }
   },
   "integrations": {
     "url": "Adresse (URL)",
@@ -446,7 +473,7 @@
       "general": "Generelt",
       "integrations": "Integrasjoner",
       "alerts": "Varsler",
-      "security": "Passord"
+      "security": "Tilgang"
     },
     "new_device": "Ny enhet",
     "via": "via {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Dette er ikke en gyldig MAC-adresse (f.eks. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "Konfigurasjonen ble lagret et annet sted etter at du åpnet Innstillinger (for eksempel en enhet som fikk nytt navn på kartet). Lagrer du nå, erstattes disse endringene. Lagre likevel?",
     "clear_unifi_key": "Fjern UniFi API-nøkkel",
-    "clear_unifi_password": "Fjern UniFi-passord"
+    "clear_unifi_password": "Fjern UniFi-passord",
+    "forgot_hint": "Glemt passordet? Klikk «Glemt passordet?» på innloggingssiden: en engangskode fra serverloggen lar deg sette et nytt.",
+    "session_until": "Denne nettleseren er innlogget til {date}.",
+    "logout_others": "Logg ut alle andre nettlesere",
+    "logout_others_confirm": "Logge ut alle andre nettlesere og enheter? De må skrive inn passordet igjen. Denne nettleseren forblir innlogget.",
+    "logout_others_done": "Alle andre nettlesere er logget ut.",
+    "logout_others_hint": "Nyttig hvis du logget inn på en enhet som ikke er din, eller mistet en."
   },
   "discover": {
     "find": "Finn enheter i nettverket",

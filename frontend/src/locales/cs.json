@@ -244,7 +244,8 @@
     "proposal_no_change": "Návrh nic nemění.",
     "proposal_not_found": "Návrh už neexistuje.",
     "proposal_outdated": "Konfigurace byla uložena až po vytvoření tohoto návrhu.",
-    "proposal_no_config": "Není uložená platná konfigurace, kterou by šlo změnit."
+    "proposal_no_config": "Není uložená platná konfigurace, kterou by šlo změnit.",
+    "reset_code_invalid": "Kód je špatný, vypršel nebo už byl použit. Vytvořte nový."
   },
   "common": {
     "back": "Zpět",
@@ -288,7 +289,33 @@
     "too_many": "Příliš mnoho pokusů. Zkuste to znovu za {seconds} s.",
     "open": "Přihlásit",
     "create_title": "Vytvořte heslo správce",
-    "create_lead": "Nastavení chrání heslo (aspoň {min} znaků). Mapa zůstane viditelná všem ve vaší síti."
+    "create_lead": "Nastavení chrání heslo (aspoň {min} znaků). Mapa zůstane viditelná všem ve vaší síti.",
+    "remember": "Zapamatovat přihlášení na tomto zařízení",
+    "forgot": "Zapomenuté heslo?",
+    "show_password": "Zobrazit heslo",
+    "hide_password": "Skrýt heslo",
+    "caps_lock": "Je zapnutý Caps Lock",
+    "save_title": "Uložte si heslo na bezpečné místo",
+    "save_text": "Uložte ho do správce hesel (nebo do prohlížeče). LuNetka vám ho už znovu ukázat neumí. Když ho zapomenete, nastavíte nové pomocí jednorázového kódu z logu serveru.",
+    "reset": {
+      "title": "Zapomenuté heslo",
+      "lead": "LuNetka nemá e-mail ani účet v cloudu. Místo toho stačí doložit, že server provozujete vy: LuNetka zapíše jednorázový kód do svého logu, který můžete číst jen vy.",
+      "step_make": "Klikněte na „Vytvořit kód pro obnovení“. Kód platí 15 minut a jde použít jednou.",
+      "where_truenas": "V TrueNAS otevřete Apps → LuNetka a v části Workloads logy kontejneru (View Logs). Hledejte řádek „LuNetka password reset code“. Kód je také v souboru {file} v datovém datasetu aplikace.",
+      "where_docker": "Na počítači, kde LuNetka běží, spusťte docker logs lunetka (nebo docker compose logs; použijte název svého kontejneru). Hledejte řádek „LuNetka password reset code“. Kód je také v souboru {file} v datovém volume.",
+      "where_macos": "V nabídce LuNetka (na liště nahoře) zvolte „Ukázat data ve Finderu“ a otevřete soubor {file}.",
+      "where_manual": "Podívejte se do terminálu, kde LuNetka běží: kód je v bloku s řádkem „LuNetka password reset code“. Je také v souboru {file} v datové složce (výchozí ./data).",
+      "step_enter": "Vraťte se sem a zadejte kód a nové heslo.",
+      "keeps": "Mapa, zařízení i nastavení zůstanou, jak jsou. Všechny prohlížeče se odhlásí.",
+      "back": "Zpět na přihlášení",
+      "make": "Vytvořit kód pro obnovení",
+      "made": "Kód pro obnovení je zapsaný v logu serveru.",
+      "code": "Kód pro obnovení",
+      "code_hint": "8 znaků, např. ABCD-EFGH. Platí 15 minut.",
+      "code_incomplete": "Kód má 8 znaků.",
+      "again": "Nový kód",
+      "submit": "Nastavit nové heslo"
+    }
   },
   "integrations": {
     "url": "Adresa (URL)",
@@ -446,7 +473,7 @@
       "general": "Obecné",
       "integrations": "Integrace",
       "alerts": "Upozornění",
-      "security": "Heslo"
+      "security": "Přístup"
     },
     "new_device": "Nové zařízení",
     "via": "přes {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Tohle není platná MAC adresa (např. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "Od otevření Nastavení byla konfigurace uložena jinde (třeba přejmenování zařízení na mapě). Uložením se tyto změny přepíšou. Přesto uložit?",
     "clear_unifi_key": "Odebrat API klíč UniFi",
-    "clear_unifi_password": "Odebrat heslo UniFi"
+    "clear_unifi_password": "Odebrat heslo UniFi",
+    "forgot_hint": "Zapomenuté heslo? Na přihlašovací stránce klikněte na „Zapomenuté heslo?“: jednorázový kód z logu serveru umožní nastavit nové.",
+    "session_until": "Tento prohlížeč zůstane přihlášený do {date}.",
+    "logout_others": "Odhlásit všechny ostatní prohlížeče",
+    "logout_others_confirm": "Odhlásit všechny ostatní prohlížeče a zařízení? Budou potřebovat heslo znovu. Tento prohlížeč zůstane přihlášený.",
+    "logout_others_done": "Všechny ostatní prohlížeče jsou odhlášené.",
+    "logout_others_hint": "Hodí se, když jste se přihlásili na cizím zařízení nebo nějaké ztratili."
   },
   "discover": {
     "find": "Najít zařízení v síti",

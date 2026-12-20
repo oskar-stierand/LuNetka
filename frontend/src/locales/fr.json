@@ -244,7 +244,8 @@
     "proposal_no_change": "La proposition ne change rien.",
     "proposal_not_found": "La proposition n’existe plus.",
     "proposal_outdated": "La configuration a été enregistrée après cette proposition.",
-    "proposal_no_config": "Il n’y a pas de configuration enregistrée valide à modifier."
+    "proposal_no_config": "Il n’y a pas de configuration enregistrée valide à modifier.",
+    "reset_code_invalid": "Le code est faux, expiré ou déjà utilisé. Créez-en un nouveau."
   },
   "common": {
     "back": "Retour",
@@ -288,7 +289,33 @@
     "too_many": "Trop de tentatives. Réessayez dans {seconds} s.",
     "open": "Se connecter",
     "create_title": "Créer un mot de passe administrateur",
-    "create_lead": "Les paramètres sont protégés par un mot de passe (au moins {min} caractères). La carte reste visible pour tout votre réseau."
+    "create_lead": "Les paramètres sont protégés par un mot de passe (au moins {min} caractères). La carte reste visible pour tout votre réseau.",
+    "remember": "Rester connecté sur cet appareil",
+    "forgot": "Mot de passe oublié ?",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "caps_lock": "Verr. Maj est activé",
+    "save_title": "Conservez le mot de passe en lieu sûr",
+    "save_text": "Enregistrez-le dans un gestionnaire de mots de passe (ou dans le navigateur). LuNetka ne peut pas vous le montrer à nouveau. En cas d'oubli, vous en définirez un nouveau avec un code à usage unique du journal du serveur.",
+    "reset": {
+      "title": "Mot de passe oublié",
+      "lead": "LuNetka n'a ni e-mail ni compte cloud. À la place, vous prouvez que vous gérez le serveur : LuNetka écrit un code à usage unique dans son propre journal, que vous seul pouvez lire.",
+      "step_make": "Cliquez sur « Créer un code de réinitialisation ». Le code est valable 15 minutes et sert une fois.",
+      "where_truenas": "Dans TrueNAS, ouvrez Apps → LuNetka puis, sous Workloads, les journaux du conteneur (View Logs). Cherchez la ligne « LuNetka password reset code ». Le code est aussi dans le fichier {file} du dataset de données de l'app.",
+      "where_docker": "Sur la machine qui fait tourner LuNetka, lancez docker logs lunetka (ou docker compose logs ; utilisez le nom de votre conteneur). Cherchez la ligne « LuNetka password reset code ». Le code est aussi dans le fichier {file} du volume de données.",
+      "where_macos": "Dans le menu LuNetka (dans la barre des menus), choisissez « Show Data in Finder » et ouvrez le fichier {file}.",
+      "where_manual": "Regardez le terminal où tourne LuNetka : le code est dans un bloc avec la ligne « LuNetka password reset code ». Il est aussi dans le fichier {file} du dossier de données (./data par défaut).",
+      "step_enter": "Revenez ici et saisissez le code et un nouveau mot de passe.",
+      "keeps": "La carte, les appareils et les réglages restent tels quels. Tous les navigateurs sont déconnectés.",
+      "back": "Retour à la connexion",
+      "make": "Créer un code de réinitialisation",
+      "made": "Un code de réinitialisation a été écrit dans le journal du serveur.",
+      "code": "Code de réinitialisation",
+      "code_hint": "8 caractères, p. ex. ABCD-EFGH. Valable 15 minutes.",
+      "code_incomplete": "Le code compte 8 caractères.",
+      "again": "Nouveau code",
+      "submit": "Définir le nouveau mot de passe"
+    }
   },
   "integrations": {
     "url": "Adresse (URL)",
@@ -446,7 +473,7 @@
       "general": "Général",
       "integrations": "Intégrations",
       "alerts": "Alertes",
-      "security": "Mot de passe"
+      "security": "Accès"
     },
     "new_device": "Nouvel appareil",
     "via": "via {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Ce n’est pas une adresse MAC valide (p. ex. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "La configuration a été enregistrée ailleurs depuis l’ouverture des Réglages (par exemple un appareil renommé sur la carte). Enregistrer maintenant remplace ces changements. Enregistrer quand même ?",
     "clear_unifi_key": "Supprimer la clé API UniFi",
-    "clear_unifi_password": "Supprimer le mot de passe UniFi"
+    "clear_unifi_password": "Supprimer le mot de passe UniFi",
+    "forgot_hint": "Mot de passe oublié ? Sur la page de connexion, cliquez sur « Mot de passe oublié ? » : un code à usage unique du journal du serveur permet d'en définir un nouveau.",
+    "session_until": "Ce navigateur reste connecté jusqu'au {date}.",
+    "logout_others": "Déconnecter tous les autres navigateurs",
+    "logout_others_confirm": "Déconnecter tous les autres navigateurs et appareils ? Ils devront saisir à nouveau le mot de passe. Ce navigateur reste connecté.",
+    "logout_others_done": "Tous les autres navigateurs ont été déconnectés.",
+    "logout_others_hint": "Utile si vous vous êtes connecté sur un appareil qui n'est pas le vôtre, ou en avez perdu un."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",

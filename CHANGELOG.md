@@ -57,7 +57,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/snmp.py` | Minimal SNMP v2c client (GET/GETNEXT, BER) on the standard library; IF-MIB port speed / status / octet counters |
 | `backend/metrics.py` | Prometheus `/metrics` (off until enabled, optional bearer token): hand-written text exposition from the in-memory statuses, link view and poll counters |
 | `backend/speedtest.py` | Browser speed test ("Změřit spojení"): tokens, concurrency/cooldown/byte/time caps, download stream and timed upload |
-| `backend/auth.py` | Admin password (scrypt), signed session cookie, login throttling |
+| `backend/auth.py` | Admin password (scrypt), signed session cookie (30 days or a browser session), "log out other browsers", one-time reset codes for a forgotten password (memory only, shown only in the server log and `DATA_DIR/password-reset-code.txt`), login throttling |
 | `backend/assistant.py` | AI assistant (phase 6): read tools + `propose_changes`, the streamed tool loop over the Anthropic API, in-memory conversations; `/api/admin/assistant/chat`, `/api/admin/assistant/proposals/{id}` |
 | `backend/outages.py` | Repeated outages (phase 6): outage episodes and reboots from the change log, the rules (≥3 own outages in 7 days, a time-of-day pattern, devices behind a common parent that stayed up, repeated reboots); merged into the review, the drawer, the change-log badge and the summary; `/api/admin/outages[/{id}]` |
 | `backend/weekly.py` | Weekly summary (phase 6): facts of a week from the history and the change log, one Claude Haiku 5.5 call that writes the text, alert-channel delivery, `<DATA_DIR>/summaries.json` (last 12), the Monday 7:00 scheduler; `/api/admin/summaries[/{id}[/text]]` |
@@ -76,7 +76,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `access.js` login / reset-code helpers, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
 | `website/`, `tools/website/` | The site `lunetka.com` in 12 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
 | `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
@@ -94,6 +94,89 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   ARP), so the image stays small and needs no root.
 - Commits and pushes happen only when the user asks for them.
 
+
+## 2026-12-20 22:49: Access: forgotten password, a better login page, Settings → Access (this commit)
+
+**What changed**
+- **Forgotten password without e-mail or cloud.** The login page has a
+  "Forgot password?" link. "Create reset code" (`POST /api/password-reset`)
+  makes a one-time code (8 characters, `XXXX-XXXX`, no 0/O/1/I/L), valid
+  15 minutes, used once, and writes it **only** to the server's stderr (the
+  TrueNAS app log, `docker logs`, the Mac app's log, the terminal) and to
+  `DATA_DIR/password-reset-code.txt` (mode 600), never to the browser.
+  `POST /api/password-reset/confirm {code, password}` sets the new password
+  (which rotates the session key: every other browser is out) and logs this
+  browser in. The page tells the user where the code is for their install,
+  from the new `install` field of `/api/auth`: `LUNETKA_INSTALL` set by the
+  Dockerfile (`docker`), the TrueNAS catalog template and the custom-app YAML
+  (`truenas`) and `macos/launcher.py` (`macos`); unset → `docker` inside a
+  container (`/.dockerenv`), else `manual`.
+- **Login page:** the logo, a show/hide password button and a Caps Lock warning
+  (new `PasswordInput.svelte`, also used by the wizard, the create-password
+  screen and Settings), a live countdown while logins are locked, and
+  "Stay logged in on this device" (on: a 30-day cookie as before; off: a
+  browser-session cookie whose token lasts 12 hours at most).
+- **Settings → Access** (the "Password" tab, renamed): the password change,
+  "This browser stays logged in until …" (`session_expires` in `/api/auth`),
+  "Log out all other browsers" (`POST /api/admin/logout-others`: a new session
+  key, same password; this browser gets a new token with the **same** expiry),
+  Log out, and a hint how to reset a forgotten password.
+- **"Keep the password somewhere safe"** notice (new `SavePasswordNotice.svelte`)
+  wherever a password is set: the wizard, the create-password screen, the
+  reset form and the password change. The user asked for this explicitly.
+- A password change now re-issues this browser's cookie with its old expiry
+  instead of a fresh 30 days.
+- New issue code `reset_code_invalid`; all UI texts in the 12 locales.
+- README: a "Forgot the admin password?" section with a table per install,
+  Settings → Access, a Security bullet. ROADMAP: the item and what was left out.
+
+**Why**
+- Until now a forgotten password meant deleting `data/auth.yaml` by hand,
+  which is hard on TrueNAS (a dataset owned by uid 568), in Docker (a volume)
+  and in the Mac app (`~/Library/Application Support`), was mentioned only in
+  the README, and left a window in which whoever opened LuNetka first set the
+  new password. The user wanted access to look and feel more professional.
+- Proof of access = being able to read the server's own output. That fits a
+  self-hosted homelab tool with one admin and no e-mail. The code is printed
+  to stderr directly because the `lunetka` logger has no handler (only
+  WARNING+ would reach stderr via logging's last resort).
+- Against abuse: a stranger can ask for codes but never sees one; a request
+  within 60 s of the last keeps the pending code (so clicking the button
+  again and again cannot keep replacing the admin's code); five wrong codes
+  void it; confirm attempts are throttled per client like logins; a restart
+  voids the code and removes its file (memory only, hashed with SHA-256).
+  One error code for wrong / expired / used, so nothing leaks which.
+- "Log out other browsers" keeps this one logged in: logging out everywhere
+  including here is what the Log out button plus a password change already do.
+- Options proposed and **not** chosen by the user (kept in the ROADMAP): a
+  `lunetka-reset-password` command for `docker exec`, a Mac app menu item,
+  last login + failed attempts + alerts, TOTP (proposed as overkill).
+
+**Verified**
+- pytest (554 passed): new `test_auth.py` cases (rotate, expiry, re-issue,
+  code normalisation, one use, expiry, wrong guesses void the code, the
+  60-second gap, restart) and `test_admin_api.py` cases (the whole reset flow
+  through the API incl. the code in stderr and never in the response, wrong
+  codes + throttle, 409 without a password, off in demo mode, remember on/off
+  cookies, `session_expires`, `install`, log out other browsers).
+- `npm test` (new `tests/access.test.js`), `npm run check:i18n`, `npm run build`.
+- In the browser on a scratch copy (demo config, port 8591,
+  `LUNETKA_INSTALL=truenas`, throwaway passwords): the login page in Czech,
+  "Forgot password?" → create code → code in the server log and the file →
+  typed in lower case without the dash (formatted to `XXXX-XXXX`) → new
+  password → logged in; the file was removed, the old password and the old
+  browser's cookie got 401; Settings → Access with the session expiry.
+
+**Limitations**
+- The TrueNAS menu path ("Apps → LuNetka → Workloads → View Logs") is written
+  from TrueNAS 24.10/25.x; not checked on the user's NAS in this change.
+- The Mac app has no menu item for it; its users open the file through
+  "Show Data in Finder" (the backend log is in `~/Library/Logs/LuNetka`).
+- The Mac app's menu is only in English and Czech, so the other locales name
+  the English "Show Data in Finder".
+- `LUNETKA_INSTALL` reaches an existing TrueNAS install only after the catalog
+  app is updated; until then the guess is `docker` (the page then shows the
+  Docker steps, which also mention the data file).
 
 ## 2026-12-20 20:57: Docs: the README links the website, stale hash placeholders (this commit)
 

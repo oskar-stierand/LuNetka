@@ -75,7 +75,11 @@ export const api = {
     request('GET', demoPath(`/api/history/${encodeURIComponent(id)}?range=${encodeURIComponent(range)}`, demo)),
   auth: () => request('GET', '/api/auth'),
   setupPassword: (password) => request('POST', '/api/setup/password', { password }),
-  login: (password) => request('POST', '/api/login', { password }),
+  login: (password, remember = true) => request('POST', '/api/login', { password, remember }),
+  // forgotten password: the code goes only to the server log (and DATA_DIR), never to the browser
+  requestReset: () => request('POST', '/api/password-reset'),
+  confirmReset: (code, password) => request('POST', '/api/password-reset/confirm', { code, password }),
+  logoutOthers: () => request('POST', '/api/admin/logout-others'),
   logout: () => request('POST', '/api/logout'),
   adminConfig: () => request('GET', '/api/admin/config'),
   // source: where the save came from, for the change log (settings | assistant | wizard | rename)

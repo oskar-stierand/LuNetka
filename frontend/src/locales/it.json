@@ -244,7 +244,8 @@
     "proposal_no_change": "La proposta non cambia nulla.",
     "proposal_not_found": "La proposta non esiste più.",
     "proposal_outdated": "La configurazione è stata salvata dopo questa proposta.",
-    "proposal_no_config": "Non c’è una configurazione salvata valida da modificare."
+    "proposal_no_config": "Non c’è una configurazione salvata valida da modificare.",
+    "reset_code_invalid": "Il codice è errato, scaduto o già usato. Creane uno nuovo."
   },
   "common": {
     "back": "Indietro",
@@ -288,7 +289,33 @@
     "too_many": "Troppi tentativi. Riprova tra {seconds} s.",
     "open": "Accedi",
     "create_title": "Crea una password di amministratore",
-    "create_lead": "Le impostazioni sono protette da una password (almeno {min} caratteri). La mappa resta visibile a tutti nella tua rete."
+    "create_lead": "Le impostazioni sono protette da una password (almeno {min} caratteri). La mappa resta visibile a tutti nella tua rete.",
+    "remember": "Resta connesso su questo dispositivo",
+    "forgot": "Password dimenticata?",
+    "show_password": "Mostra password",
+    "hide_password": "Nascondi password",
+    "caps_lock": "Bloc Maiusc è attivo",
+    "save_title": "Conserva la password in un posto sicuro",
+    "save_text": "Salvala in un gestore di password (o nel browser). LuNetka non può mostrartela di nuovo. Se la dimentichi, ne imposti una nuova con un codice monouso dal log del server.",
+    "reset": {
+      "title": "Password dimenticata",
+      "lead": "LuNetka non ha e-mail né account cloud. Dimostri invece di gestire il server: LuNetka scrive un codice monouso nel proprio log, che solo tu puoi leggere.",
+      "step_make": "Fai clic su «Crea codice di ripristino». Il codice vale 15 minuti e funziona una volta.",
+      "where_truenas": "In TrueNAS apri Apps → LuNetka e, sotto Workloads, i log del container (View Logs). Cerca la riga «LuNetka password reset code». Il codice è anche nel file {file} nel dataset dei dati dell'app.",
+      "where_docker": "Sulla macchina che esegue LuNetka lancia docker logs lunetka (o docker compose logs; usa il nome del tuo container). Cerca la riga «LuNetka password reset code». Il codice è anche nel file {file} nel volume dei dati.",
+      "where_macos": "Nel menu di LuNetka (nella barra dei menu) scegli «Show Data in Finder» e apri il file {file}.",
+      "where_manual": "Guarda il terminale in cui gira LuNetka: il codice è in un blocco con la riga «LuNetka password reset code». È anche nel file {file} nella cartella dei dati (./data di default).",
+      "step_enter": "Torna qui e inserisci il codice e una nuova password.",
+      "keeps": "La mappa, i dispositivi e le impostazioni restano come sono. Tutti i browser vengono disconnessi.",
+      "back": "Torna all'accesso",
+      "make": "Crea codice di ripristino",
+      "made": "Un codice di ripristino è stato scritto nel log del server.",
+      "code": "Codice di ripristino",
+      "code_hint": "8 caratteri, es. ABCD-EFGH. Vale 15 minuti.",
+      "code_incomplete": "Il codice ha 8 caratteri.",
+      "again": "Nuovo codice",
+      "submit": "Imposta nuova password"
+    }
   },
   "integrations": {
     "url": "Indirizzo (URL)",
@@ -446,7 +473,7 @@
       "general": "Generale",
       "integrations": "Integrazioni",
       "alerts": "Avvisi",
-      "security": "Password"
+      "security": "Accesso"
     },
     "new_device": "Nuovo dispositivo",
     "via": "tramite {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "Non è un indirizzo MAC valido (es. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "La configurazione è stata salvata altrove dopo l’apertura delle Impostazioni (ad esempio un dispositivo rinominato sulla mappa). Salvare ora sostituisce quelle modifiche. Salvare comunque?",
     "clear_unifi_key": "Rimuovi chiave API UniFi",
-    "clear_unifi_password": "Rimuovi password UniFi"
+    "clear_unifi_password": "Rimuovi password UniFi",
+    "forgot_hint": "Password dimenticata? Nella pagina di accesso fai clic su «Password dimenticata?»: un codice monouso dal log del server ti permette di impostarne una nuova.",
+    "session_until": "Questo browser resta connesso fino al {date}.",
+    "logout_others": "Disconnetti tutti gli altri browser",
+    "logout_others_confirm": "Disconnettere tutti gli altri browser e dispositivi? Dovranno inserire di nuovo la password. Questo browser resta connesso.",
+    "logout_others_done": "Tutti gli altri browser sono stati disconnessi.",
+    "logout_others_hint": "Utile se hai effettuato l'accesso su un dispositivo non tuo o ne hai perso uno."
   },
   "discover": {
     "find": "Trova dispositivi nella rete",

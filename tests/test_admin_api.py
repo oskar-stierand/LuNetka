@@ -1,6 +1,10 @@
+import re
+import time
+
 import yaml
 from fastapi.testclient import TestClient
 
+from backend.auth import RESET_FILE, SHORT_SESSION_SECONDS
 from backend.main import create_app
 from backend.store import Store
 
@@ -26,7 +30,7 @@ def setup_admin(c):
 def test_first_run_password_flow(tmp_path):
     with make(tmp_path) as c:
         assert c.get("/api/auth").json() == {"password_set": False, "logged_in": False, "min_password": 8,
-                                          "assistant": False, "demo": False}
+                                          "assistant": False, "demo": False, "install": "manual"}
         setup_admin(c)
         assert c.get("/api/auth").json()["logged_in"] is True
         # only once
@@ -71,6 +75,116 @@ def test_login_success(tmp_path):
         c.cookies.clear()
         assert c.post("/api/login", json={"password": PW}, headers=H).status_code == 200
         assert c.get("/api/admin/config").status_code == 200
+
+
+def test_auth_reports_session_expiry(tmp_path):
+    with make(tmp_path) as c:
+        setup_admin(c)
+        a = c.get("/api/auth").json()
+        assert a["logged_in"] and a["session_expires"] > time.time() + 29 * 24 * 3600
+        c.cookies.clear()
+        assert "session_expires" not in c.get("/api/auth").json()
+
+
+def test_login_remember_sets_persistent_cookie_only_when_asked(tmp_path):
+    with make(tmp_path) as c:
+        setup_admin(c)
+        c.cookies.clear()
+        r = c.post("/api/login", json={"password": PW}, headers=H)
+        assert "max-age=" in r.headers["set-cookie"].lower()
+        c.cookies.clear()
+        r = c.post("/api/login", json={"password": PW, "remember": False}, headers=H)
+        assert "max-age=" not in r.headers["set-cookie"].lower() and "expires=" not in r.headers["set-cookie"].lower()
+        expires = c.get("/api/auth").json()["session_expires"]
+        assert expires <= time.time() + SHORT_SESSION_SECONDS + 5
+
+
+def test_install_kind_from_env(tmp_path, monkeypatch):
+    monkeypatch.setenv("LUNETKA_INSTALL", "truenas")
+    with make(tmp_path) as c:
+        assert c.get("/api/auth").json()["install"] == "truenas"
+    monkeypatch.setenv("LUNETKA_INSTALL", "bogus")
+    with make(tmp_path) as c:
+        assert c.get("/api/auth").json()["install"] in ("docker", "manual")
+
+
+# ------------------------------------------------------------------ forgotten password
+def _code_from(tmp_path):
+    text = (tmp_path / RESET_FILE).read_text()
+    return re.search(r"reset code: (\w{4}-\w{4})", text).group(1)
+
+
+def test_password_reset_flow(tmp_path, capsys):
+    with make(tmp_path) as c:
+        setup_admin(c)
+        other = c.cookies.get("lunetka_session")
+        c.cookies.clear()
+        assert c.post("/api/password-reset").status_code == 403  # CSRF header
+        r = c.post("/api/password-reset", headers=H)
+        assert r.status_code == 200 and r.json()["file"] == RESET_FILE
+        code = _code_from(tmp_path)
+        assert code in capsys.readouterr().err  # the server log has it too
+        assert code not in r.text  # never in the answer to the browser
+        # too short: the code stays usable
+        r = c.post("/api/password-reset/confirm", json={"code": code, "password": "short"}, headers=H)
+        assert r.status_code == 422 and r.json()["issues"][0]["code"] == "password_too_short"
+        r = c.post("/api/password-reset/confirm", json={"code": code.lower().replace("-", " "),
+                                                         "password": "brand new pass"}, headers=H)
+        assert r.status_code == 200
+        assert c.get("/api/admin/config").status_code == 200  # logged in
+        assert not (tmp_path / RESET_FILE).exists()
+        # used once
+        r = c.post("/api/password-reset/confirm", json={"code": code, "password": "another pass"}, headers=H)
+        assert r.status_code == 401 and r.json()["error"] == "reset_code_invalid"
+        # the new password works, the old one and the old browser do not
+        c.cookies.clear()
+        assert c.post("/api/login", json={"password": PW}, headers=H).status_code == 401
+        assert c.post("/api/login", json={"password": "brand new pass"}, headers=H).status_code == 200
+        c.cookies.clear()
+        c.cookies.set("lunetka_session", other)
+        assert c.get("/api/admin/config").status_code == 401
+
+
+def test_password_reset_wrong_codes_and_limits(tmp_path):
+    with make(tmp_path) as c:
+        # no password yet: nothing to reset
+        assert c.post("/api/password-reset", headers=H).status_code == 409
+        setup_admin(c)
+        c.cookies.clear()
+        c.post("/api/password-reset", headers=H)
+        code = _code_from(tmp_path)
+        # a second request within a minute keeps the first code
+        c.post("/api/password-reset", headers=H)
+        assert _code_from(tmp_path) == code
+        for _ in range(5):
+            r = c.post("/api/password-reset/confirm", json={"code": "AAAA-AAAA", "password": "brand new pass"},
+                       headers=H)
+            assert r.status_code == 401
+        r = c.post("/api/password-reset/confirm", json={"code": code, "password": "brand new pass"}, headers=H)
+        assert r.status_code == 429  # throttled per client
+        assert c.post("/api/login", json={"password": PW}, headers=H).status_code == 200
+
+
+def test_password_reset_off_in_demo(tmp_path, monkeypatch):
+    monkeypatch.setenv("LUNETKA_DEMO", "1")
+    with make(tmp_path) as c:
+        assert c.post("/api/password-reset", headers=H).status_code == 403
+
+
+def test_logout_other_browsers(tmp_path):
+    with make(tmp_path) as c:
+        setup_admin(c)
+        first = c.cookies.get("lunetka_session")
+        c.cookies.clear()
+        c.post("/api/login", json={"password": PW}, headers=H)
+        expires = c.get("/api/auth").json()["session_expires"]
+        assert c.post("/api/admin/logout-others").status_code == 403  # CSRF header
+        assert c.post("/api/admin/logout-others", headers=H).status_code == 200
+        assert c.get("/api/auth").json()["session_expires"] == expires  # this one stays, not extended
+        assert c.post("/api/login", json={"password": PW}, headers=H).status_code == 200  # password unchanged
+        c.cookies.clear()
+        c.cookies.set("lunetka_session", first)
+        assert c.get("/api/admin/config").status_code == 401
 
 
 # ------------------------------------------------------------------ config

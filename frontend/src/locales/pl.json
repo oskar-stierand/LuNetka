@@ -244,7 +244,8 @@
     "proposal_no_change": "Propozycja niczego nie zmienia.",
     "proposal_not_found": "Propozycja już nie istnieje.",
     "proposal_outdated": "Konfigurację zapisano po utworzeniu tej propozycji.",
-    "proposal_no_config": "Brak poprawnej zapisanej konfiguracji do zmiany."
+    "proposal_no_config": "Brak poprawnej zapisanej konfiguracji do zmiany.",
+    "reset_code_invalid": "Kod jest błędny, wygasł lub został już użyty. Utwórz nowy."
   },
   "common": {
     "back": "Wstecz",
@@ -288,7 +289,33 @@
     "too_many": "Zbyt wiele prób. Spróbuj ponownie za {seconds} s.",
     "open": "Zaloguj",
     "create_title": "Utwórz hasło administratora",
-    "create_lead": "Ustawienia są chronione hasłem (co najmniej {min} znaków). Mapa pozostaje widoczna dla wszystkich w Twojej sieci."
+    "create_lead": "Ustawienia są chronione hasłem (co najmniej {min} znaków). Mapa pozostaje widoczna dla wszystkich w Twojej sieci.",
+    "remember": "Zapamiętaj logowanie na tym urządzeniu",
+    "forgot": "Nie pamiętasz hasła?",
+    "show_password": "Pokaż hasło",
+    "hide_password": "Ukryj hasło",
+    "caps_lock": "Caps Lock jest włączony",
+    "save_title": "Przechowuj hasło w bezpiecznym miejscu",
+    "save_text": "Zapisz je w menedżerze haseł (lub w przeglądarce). LuNetka nie pokaże go ponownie. Jeśli o nim zapomnisz, ustawisz nowe jednorazowym kodem z logu serwera.",
+    "reset": {
+      "title": "Odzyskiwanie hasła",
+      "lead": "LuNetka nie ma e-maila ani konta w chmurze. Zamiast tego potwierdzasz, że to ty prowadzisz serwer: LuNetka zapisuje jednorazowy kod we własnym logu, który tylko ty możesz przeczytać.",
+      "step_make": "Kliknij „Utwórz kod resetowania”. Kod jest ważny 15 minut i działa raz.",
+      "where_truenas": "W TrueNAS otwórz Apps → LuNetka, a w sekcji Workloads logi kontenera (View Logs). Szukaj wiersza „LuNetka password reset code”. Kod jest też w pliku {file} w datasecie danych aplikacji.",
+      "where_docker": "Na komputerze, na którym działa LuNetka, uruchom docker logs lunetka (lub docker compose logs; użyj nazwy swojego kontenera). Szukaj wiersza „LuNetka password reset code”. Kod jest też w pliku {file} w wolumenie danych.",
+      "where_macos": "W menu LuNetka (na pasku menu) wybierz „Show Data in Finder” i otwórz plik {file}.",
+      "where_manual": "Zajrzyj do terminala, w którym działa LuNetka: kod jest w bloku z wierszem „LuNetka password reset code”. Jest też w pliku {file} w folderze danych (domyślnie ./data).",
+      "step_enter": "Wróć tutaj i wpisz kod oraz nowe hasło.",
+      "keeps": "Mapa, urządzenia i ustawienia pozostają bez zmian. Wszystkie przeglądarki zostaną wylogowane.",
+      "back": "Wróć do logowania",
+      "make": "Utwórz kod resetowania",
+      "made": "Kod resetowania zapisano w logu serwera.",
+      "code": "Kod resetowania",
+      "code_hint": "8 znaków, np. ABCD-EFGH. Ważny 15 minut.",
+      "code_incomplete": "Kod ma 8 znaków.",
+      "again": "Nowy kod",
+      "submit": "Ustaw nowe hasło"
+    }
   },
   "integrations": {
     "url": "Adres (URL)",
@@ -446,7 +473,7 @@
       "general": "Ogólne",
       "integrations": "Integracje",
       "alerts": "Powiadomienia",
-      "security": "Hasło"
+      "security": "Dostęp"
     },
     "new_device": "Nowe urządzenie",
     "via": "przez {parent}",
@@ -538,7 +565,13 @@
     "mac_invalid": "To nie jest prawidłowy adres MAC (np. AA:BB:CC:DD:EE:FF).",
     "changed_elsewhere": "Po otwarciu Ustawień konfigurację zapisano gdzie indziej (na przykład zmieniono nazwę urządzenia na mapie). Zapisanie teraz zastąpi te zmiany. Zapisać mimo to?",
     "clear_unifi_key": "Usuń klucz API UniFi",
-    "clear_unifi_password": "Usuń hasło UniFi"
+    "clear_unifi_password": "Usuń hasło UniFi",
+    "forgot_hint": "Nie pamiętasz hasła? Na stronie logowania kliknij „Nie pamiętasz hasła?”: jednorazowy kod z logu serwera pozwala ustawić nowe.",
+    "session_until": "Ta przeglądarka pozostaje zalogowana do {date}.",
+    "logout_others": "Wyloguj wszystkie inne przeglądarki",
+    "logout_others_confirm": "Wylogować wszystkie inne przeglądarki i urządzenia? Będą znowu potrzebować hasła. Ta przeglądarka pozostaje zalogowana.",
+    "logout_others_done": "Wszystkie inne przeglądarki zostały wylogowane.",
+    "logout_others_hint": "Przydaje się po zalogowaniu na cudzym urządzeniu albo po zgubieniu urządzenia."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",

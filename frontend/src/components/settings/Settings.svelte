@@ -2,7 +2,10 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { api, ApiError } from '../../lib/api.js';
-  import { LANGUAGES, t } from '../../lib/i18n.svelte.js';
+  import { LANGUAGES, locale, t } from '../../lib/i18n.svelte.js';
+  import { newPasswordProblems } from '../../lib/access.js';
+  import PasswordInput from '../PasswordInput.svelte';
+  import SavePasswordNotice from '../SavePasswordNotice.svelte';
   import { issueText } from '../../lib/status.js';
   import { uniqueId } from '../../lib/ids.js';
   import { applyFormSite, cleanNode, defaultParent, formSite, newMonitor, removeSite, siteOf } from '../../lib/editing.js';
@@ -56,6 +59,23 @@
   let pw = $state({ current: '', next: '', confirm: '' });
   let pwMsg = $state('');
   let pwOk = $state(false);
+  // this browser's session (Settings → Access)
+  let sessionExpires = $state(null);
+  let othersMsg = $state('');
+  let othersOk = $state(false);
+  $effect(() => {
+    if (tab === 'security') untrack(loadSession);
+  });
+  async function loadSession() {
+    try {
+      sessionExpires = (await api.auth()).session_expires || null;
+    } catch {
+      sessionExpires = null;
+    }
+  }
+  const expiresText = $derived(sessionExpires
+    ? new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeStyle: 'short' }).format(new Date(sessionExpires * 1000))
+    : '');
 
   onMount(async () => {
     try {
@@ -443,8 +463,8 @@
   async function changePassword() {
     pwMsg = '';
     pwOk = false;
-    if (pw.next.length < 8) return (pwMsg = t('wizard.password.too_short', { min: 8 }));
-    if (pw.next !== pw.confirm) return (pwMsg = t('wizard.password.mismatch'));
+    const p = newPasswordProblems(pw.next, pw.confirm, 8);
+    if (p.length) return (pwMsg = t(p[0], { min: 8 }));
     try {
       await api.changePassword(pw.current, pw.next);
       pw = { current: '', next: '', confirm: '' };
@@ -452,6 +472,20 @@
       pwMsg = t('settings.password_changed');
     } catch (e) {
       pwMsg = e instanceof ApiError && e.status === 401 ? t('login.wrong') : t('app.api_error');
+    }
+  }
+
+  async function logoutOthers() {
+    othersMsg = '';
+    othersOk = false;
+    if (!confirm(t('settings.logout_others_confirm'))) return;
+    try {
+      await api.logoutOthers();
+      othersOk = true;
+      othersMsg = t('settings.logout_others_done');
+      loadSession();
+    } catch {
+      othersMsg = t('app.api_error');
     }
   }
 
@@ -700,23 +734,31 @@
     {:else if tab === 'security'}
       <h3>{t('settings.change_password')}</h3>
       <div class="narrow">
-        <label class="field"><span>{t('settings.current_password')}</span>
-          <input class="input" type="password" bind:value={pw.current} autocomplete="current-password" /></label>
-        <label class="field"><span>{t('settings.new_password')}</span>
-          <input class="input" type="password" bind:value={pw.next} autocomplete="new-password" /></label>
-        <label class="field"><span>{t('wizard.password.confirm')}</span>
-          <input class="input" type="password" bind:value={pw.confirm} autocomplete="new-password" /></label>
+        <PasswordInput bind:value={pw.current} label={t('settings.current_password')} autocomplete="current-password" />
+        <PasswordInput bind:value={pw.next} label={t('settings.new_password')} autocomplete="new-password" />
+        <PasswordInput bind:value={pw.confirm} label={t('wizard.password.confirm')} autocomplete="new-password" />
+        <SavePasswordNotice />
         {#if pwMsg}<p class={pwOk ? 'ok-msg' : 'problems'}>{pwMsg}</p>{/if}
         <button class="btn" type="button" onclick={changePassword} disabled={!pw.current || !pw.next}>{t('settings.change_password')}</button>
+        <p class="hint">{t('settings.forgot_hint')}</p>
       </div>
       <h3>{t('settings.session')}</h3>
-      <button class="btn secondary" type="button" onclick={logout}>{t('settings.logout')}</button>
+      <div class="narrow">
+        {#if expiresText}<p class="hint">{t('settings.session_until', { date: expiresText })}</p>{/if}
+        <div class="session-actions">
+          <button class="btn secondary" type="button" onclick={logout}>{t('settings.logout')}</button>
+          <button class="btn secondary" type="button" onclick={logoutOthers}>{t('settings.logout_others')}</button>
+        </div>
+        <p class="hint">{t('settings.logout_others_hint')}</p>
+        {#if othersMsg}<p class={othersOk ? 'ok-msg' : 'problems'}>{othersMsg}</p>{/if}
+      </div>
     {/if}
   {/if}
 </main>
 
 <style>
   .wide { max-width: 900px; }
+  .session-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
   .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
   .head h2 { margin: 0; }
   .spacer { flex: 1; }

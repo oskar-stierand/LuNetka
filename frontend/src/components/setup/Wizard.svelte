@@ -5,6 +5,8 @@
   import { issueText } from '../../lib/status.js';
   import { buildConfig, INTERNET_KINDS, newAnswers, newSite, stepProblems } from '../../lib/wizard.js';
   import IntegrationsForm from '../IntegrationsForm.svelte';
+  import PasswordInput from '../PasswordInput.svelte';
+  import SavePasswordNotice from '../SavePasswordNotice.svelte';
   import StepReview from './StepReview.svelte';
   import StepSite from './StepSite.svelte';
   import StepTailscale from './StepTailscale.svelte';
@@ -174,11 +176,10 @@
     {#if passwordDone}
       <p class="ok-msg">✓ {t('wizard.password.done')}</p>
     {:else}
-      <label class="field"><span>{t('login.password')}</span>
-        <input class="input" type="password" bind:value={password} autocomplete="new-password" /></label>
-      <label class="field"><span>{t('wizard.password.confirm')}</span>
-        <input class="input" type="password" bind:value={confirm} autocomplete="new-password" /></label>
+      <PasswordInput bind:value={password} label={t('login.password')} autocomplete="new-password" />
+      <PasswordInput bind:value={confirm} label={t('wizard.password.confirm')} autocomplete="new-password" />
     {/if}
+    <SavePasswordNotice />
 
   {:else if step.id === 'start'}
     <h2>{t('wizard.start.title')}</h2>
