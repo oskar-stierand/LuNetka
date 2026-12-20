@@ -36,7 +36,8 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Packaging: multi-stage Dockerfile (node build → python slim), `docker-compose.yml`,
   data in a `DATA_DIR` volume (`/data`). The server runs as uid/gid 568, not
   root (`deploy/docker-entrypoint.sh`); the TrueNAS catalog app is in
-  `deploy/truenas-catalog/`.
+  `deploy/truenas-catalog/`. A native macOS app (Swift shell + bundled Python)
+  is built by `macos/build.sh`, see `docs/macos-app.md`.
 - CI (GitHub Actions): pytest, `npm test`, `npm run check:i18n`, frontend build,
   docker build.
 
@@ -76,6 +77,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
 | `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
+| `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
 **Principles that hold throughout:**
@@ -92,7 +94,130 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 00:20: Roadmap brought up to date (this commit)
+## 2026-12-20 01:05: LuNetka for macOS, the first unsigned build (this commit)
+
+**What changed**
+- `macos/`: a native app (Phase 7), planned in `docs/macos-app.md`:
+  - **Swift/AppKit shell** built with SwiftPM, no Xcode needed:
+    - the map in its own `WKWebView` window. Downloads (backup export), the
+      open panel (backup import) and JS `alert` / `confirm` / `prompt` are
+      native. Links outside the backend's origin open in the default browser.
+      A native "Starting LuNetka…" view and an error view replace browser
+      error pages;
+    - a menu-bar extra with the network state at a glance: a red dot on the
+      template icon when a monitored device is down; the summary comes from
+      `/api/status` every 15 s. The menu has Open Map, Allow from Local Network
+      (shows the address for others), Launch at Login (`SMAppService`),
+      Import Data…, Show Data in Finder, Show Log, About and Quit;
+    - an app menu (LuNetka, Edit, View with reload and zoom, Window, Help);
+    - like Tailscale: closing the window keeps LuNetka running in the menu bar
+      and removes the Dock icon; a start at login does not open the window.
+  - **Backend supervision** (`Backend.swift`, `launcher.py`):
+    - the bundled Python runs uvicorn with `DATA_DIR` in
+      `~/Library/Application Support/LuNetka` and a fixed `PATH` (the app's
+      own `bin/` plus the system folders);
+    - port 8467, or the next free one when it is taken;
+    - crash restart with back-off; a parent watchdog in `launcher.py`, so a
+      force-quit app leaves no backend behind;
+    - SIGTERM to the app quits like ⌘Q.
+  - **Data import** (`DataImport.swift`): copies an existing `data/` folder.
+    The old data moves to `backup-<date>/`, secrets get mode 600, and
+    `history.sqlite` is copied with SQLite's backup API.
+  - **`build.sh`** produces `build/LuNetka.app` (119 MB) and `LuNetka-0.9.8.dmg`
+    (33 MB):
+    - python-build-standalone CPython 3.12 and iperf3 3.22.2, both pinned with
+      SHA-256 in `deps.lock`;
+    - wheels chosen for `macosx_13_0_arm64`;
+    - the runtime trimmed (tk, idle, tests, pip, the unused `libpython` dylib)
+      and `.pyc` precompiled as unchecked-hash;
+    - iperf3 built statically without OpenSSL;
+    - a smoke test of the imports in a clean environment;
+    - a check that every Mach-O is arm64, needs macOS 13.0 or older and links
+      only system libraries;
+    - an ad-hoc signature (`SIGN_IDENTITY` for a Developer ID later) and an
+      `hdiutil` `.dmg`.
+  - **Icons:** `icons/appicon.svg` (the mark on a dark macOS plate) and
+    `icons/menubar.svg` (a one-color template with thicker lines), rendered by
+    `icons.sh`; the outputs are committed, so a build does not need librsvg.
+  - **Native strings** in English and Czech (`Resources/*.lproj`), including
+    the Local Network prompt text.
+- `backend/pollers.py`: the Tailscale CLI runs with `SHLVL` set
+  (`cli_env()`) and stdin from `/dev/null`.
+- `tests/test_pollers.py`: a test that the CLI gets `SHLVL=1` and that a
+  shell's own value is kept.
+- `docs/macos-app.md` (plan, decisions, verification), `docs/ROADMAP.md`
+  (Phase 7), `README.md` ("macOS app (preview)"), `.gitignore` (`/build/`,
+  SwiftPM folders), `.dockerignore` (`build`, `macos`: the Docker build
+  context must not carry the 150 MB app build).
+
+**Why**
+- The user wants a third way to install LuNetka, for people without a NAS or
+  Docker.
+- The decisions were made with the user on 2026-12-20:
+  - **a native app, not a launcher for a web page.** The map lives in the
+    window, and only links go to the browser; there is deliberately no "open
+    in browser" item;
+  - **Swift over py2app/PyInstaller + rumps:** real window and menus,
+    `SMAppService`, and the Local Network prompt names a proper app; it is
+    also easier to sign later;
+  - **independent of the build machine:** arm64, macOS 13+, nothing from
+    Homebrew at runtime (hence a bundled iperf3 rather than "use it if
+    Homebrew has it"), and the build check enforces it;
+  - **Python 3.12** matches the Docker image. python-build-standalone is
+    relocatable; Homebrew's Python is not. arm64 only, because universal
+    would double the size.
+- The **Tailscale `SHLVL` fix** came from testing. The binary in
+  Tailscale.app is both the GUI and the CLI, and with no `SHLVL` (no shell
+  around it, as under LuNetka.app or launchd) it starts as the app and never
+  answers ("no answer in 10 s"). Bisecting the environment found `SHLVL` as
+  the one variable that matters.
+- **Quitting stops the backend synchronously.** The first version used
+  `.terminateLater` with an async callback that is not delivered while AppKit
+  terminates, so the app hung after the backend had already stopped.
+
+**Verified** (on this Mac, macOS 27.2, with the preferred port set to 18467;
+the test data was moved away afterwards, so the next start is a clean first
+run)
+- `build.sh`: the check passes (every Mach-O arm64, `minos` 13.0 or lower,
+  no Homebrew links) and the `.dmg` mounts with a valid app signature.
+- The app starts: `/api/healthz` answers on 127.0.0.1 only, data and logs go
+  to the Library folders, and the window loads the page.
+- The wizard and the demo are served from the bundle (screenshots from the
+  demo only).
+- From the app's backend, without root:
+  - ping to 127.0.0.1 and to the gateway;
+  - the Tailscale lookup (7 devices, after the fix);
+  - the bundled iperf3 against `iperf3 -s` on 127.0.0.1.
+- LAN switch: on → `*:port`, off → `127.0.0.1`.
+- Import, through a small Swift harness with a scratch copy of
+  `backend/demo/config.yaml`:
+  - its own folder and a folder without `config.yaml` are refused;
+  - the old data goes to the backup folder and `secrets.yaml` becomes 600;
+  - a WAL database copies with every row;
+  - the app then starts with the 24 imported nodes.
+- Quitting:
+  - `kill -9` of the app: the backend stops within 1 s;
+  - `killall LuNetka`: app and backend are gone within 0.5 s.
+- `pytest` (538), `npm test` (185), `npm run check:i18n` and `npm run build`
+  pass.
+
+**Known limitations / not verified yet**
+- **The Local Network permission was not granted overnight.** A scan from the
+  app found 2 devices, the same scan from the terminal found 8. The macOS
+  prompt is most likely waiting for the user.
+- **Not checked on screen yet:**
+  - the window and the menu-bar extra;
+  - Launch at Login;
+  - the menu-driven import dialogs;
+  - macOS 13–26.
+- **No hint yet** when the Local Network permission is denied.
+- **Native strings only in en/cs;** de, es, fi, fr, hu, it, ja, nb, pl and zh
+  fall back to English.
+- **Unsigned (ad-hoc).** Developer ID signing, notarization, Sparkle and a
+  Homebrew cask stay open in the roadmap.
+- **The macOS build is not part of CI.**
+
+## 2026-12-20 00:20: Roadmap brought up to date (`c67b0ba`)
 
 **What changed**
 - `docs/ROADMAP.md`:

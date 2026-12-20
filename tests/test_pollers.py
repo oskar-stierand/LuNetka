@@ -258,3 +258,22 @@ def test_tailscale_cli_timeout(monkeypatch, tmp_path):
     monkeypatch.setattr(pollers, "TAILSCALE_TIMEOUT", 0.2)
     data, error = asyncio.run(pollers._tailscale_status(slow))
     assert data is None and "no answer" in error
+
+
+def test_tailscale_cli_gets_shlvl(monkeypatch, tmp_path):
+    # Tailscale.app's binary acts as the CLI only when SHLVL is set (a shell is around);
+    # LuNetka.app and launchd start the backend without one.
+    cli = _script(tmp_path / "ts", "echo '" + STATUS_JSON + "'")
+    monkeypatch.delenv("SHLVL", raising=False)
+    seen = {}
+    real = asyncio.create_subprocess_exec
+
+    async def spy(*args, **kw):
+        seen.update(kw.get("env") or {})
+        return await real(*args, **kw)
+    monkeypatch.setattr(pollers.asyncio, "create_subprocess_exec", spy)
+    data, error = asyncio.run(pollers._tailscale_status(cli))
+    assert error is None and data is not None
+    assert seen.get("SHLVL") == "1"
+    monkeypatch.setenv("SHLVL", "3")
+    assert pollers.cli_env()["SHLVL"] == "3"  # a real shell's value is kept

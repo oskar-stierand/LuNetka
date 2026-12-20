@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 3 27 27">
+  <!-- LuNetka mark for the menu bar: one color (macOS template image, black on
+       transparent; the system tints it). Lines and nodes are thicker than in
+       favicon.svg so they survive 18 px. Rendered by icons.sh. -->
+  <defs>
+    <mask id="m"><rect width="32" height="32" fill="#fff"/><circle cx="21.5" cy="11" r="9.5" fill="#000"/></mask>
+  </defs>
+  <circle cx="15" cy="17" r="12.5" fill="#000" mask="url(#m)"/>
+  <g stroke="#000" stroke-width="2.2" stroke-linecap="round">
+    <path d="M17.5 7.5L26 9.5M26 9.5L22.5 16.5M22.5 16.5L17.5 7.5"/>
+  </g>
+  <g fill="#000">
+    <circle cx="17.5" cy="7.5" r="2.6"/><circle cx="26" cy="9.5" r="2.6"/><circle cx="22.5" cy="16.5" r="2.6"/>
+  </g>
+</svg>

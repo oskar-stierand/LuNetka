@@ -197,26 +197,37 @@ Rozhodnutí:
 
 Instalace bez GitHubu, terminálu a Dockeru: stáhnu `.dmg`, přetáhnu aplikaci LuNetka
 do Aplikací a spustím ji. Docker image a TrueNAS aplikace zůstávají.
+Plán a výsledky ověření: [macos-app.md](macos-app.md).
 
-- [ ] Aplikace v menu baru (ikona aplikace LuNetka): stav sítě na první pohled,
-      „Otevřít mapu“, „Spouštět po přihlášení“, ukončení. Mapa se otevře
-      v okně aplikace nebo v prohlížeči.
-- [ ] Backend uvnitř aplikace: přibalený Python s aplikací LuNetka (bez nutnosti
-      instalovat Python), spuštěný jako proces na pozadí na volném portu.
-- [ ] Data v `~/Library/Application Support/LuNetka` (konfigurace, tajné
-      klíče, později historie). Import ze stávající složky `data/`.
-- [ ] Oprávnění macOS: přístup k místní síti (hledání zařízení, ping)
-      s vysvětlujícím textem; ověřit, že ping funguje bez roota.
-- [ ] Tailscale: najít CLI v aplikaci Tailscale.app (cesta už je ošetřená).
-- [ ] Volba, jestli mapa poslouchá jen na tomto Macu, nebo i v místní síti
-      (aby ji viděli ostatní doma).
+Rozhodnuto 20. 12. 2026: nativní aplikace ve Swiftu (AppKit, bez Xcode), mapa
+ve vlastním okně (do prohlížeče jdou jen odkazy), přibalený Python 3.12,
+jen Apple silicon, macOS 13 a novější, nezávislá na tom, co je na Macu
+nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
+
+- [x] První nepodepsaná verze (20. 12. 2026): `macos/`, `macos/build.sh` →
+      `LuNetka.app` (119 MB) a `.dmg` (33 MB). Build sám kontroluje, že nic
+      nepotřebuje novější macOS ani Homebrew.
+- [x] Okno s mapou (WKWebView): stahování a nahrávání zálohy, dialogy,
+      externí odkazy do prohlížeče, nativní „Spouští se…“ a chybová obrazovka
+- [x] Ikona v menu baru: stav sítě na první pohled (červená tečka, když
+      něco nejede), „Otevřít mapu“, „Povolit z místní sítě“, „Spouštět po
+      přihlášení“, import dat, data ve Finderu, protokol, ukončení
+- [x] Backend uvnitř aplikace: přibalený Python s aplikací LuNetka, port 8467
+      (obsazený → další volný), hlídání pádu, žádné osiřelé procesy
+- [x] Data v `~/Library/Application Support/LuNetka`, import stávající
+      složky `data/` (stará data do zálohy)
+- [x] Ping bez roota, Tailscale přes Tailscale.app (oprava: CLI potřebuje
+      `SHLVL`), přibalený iperf3
+- [x] Volba, jestli mapa poslouchá jen na tomto Macu, nebo i v místní síti
+- [x] Texty aplikace v angličtině a češtině
+- [ ] Ověřit s uživatelem: povolení přístupu k místní síti (hledání
+      zařízení), okno a menu na obrazovce, spouštění po přihlášení
+- [ ] Ověřit na starším macOS (13–26)
+- [ ] Nápověda v menu, když je přístup k místní síti zakázaný
+- [ ] Texty aplikace v dalších 10 jazycích webu
 - [ ] Distribuce: podepsané a notarizované `.dmg` (vyžaduje Apple Developer
       Program, 99 USD ročně), automatické aktualizace (Sparkle), případně
       Homebrew cask.
-
-Rozhodnutí k vyřešení: obal ve Swiftu (menu bar, WKWebView) nad přibaleným
-Pythonem, nebo čistě Python (py2app / PyInstaller + rumps). Swift dá
-nativnější aplikaci, Python méně kódu ve druhém jazyce.
 
 ## Fáze 8: Rychlost spojů ✅
 

@@ -219,6 +219,16 @@ async def _localapi_status(path: str) -> tuple[dict | None, str | None]:
     return _status_json(r.content)
 
 
+def cli_env() -> dict[str, str]:
+    """Environment for the Tailscale CLI. The binary inside Tailscale.app is both
+    the GUI app and the CLI: without SHLVL (set by every shell) it starts as the
+    app and never answers. A server started by launchd or by LuNetka.app has no
+    shell around it, so SHLVL is set here."""
+    env = dict(os.environ)
+    env.setdefault("SHLVL", "1")
+    return env
+
+
 async def _tailscale_status(exe: str) -> tuple[dict | None, str | None]:
     """Read the status from `exe`: a `socket:<path>` (LocalAPI) or a CLI to run
     as `<exe> status --json` → (data, None) on success, (None, error) otherwise.
@@ -227,7 +237,8 @@ async def _tailscale_status(exe: str) -> tuple[dict | None, str | None]:
         return await _localapi_status(exe[len(SOCKET_PREFIX):])
     try:
         proc = await asyncio.create_subprocess_exec(
-            exe, "status", "--json",
+            exe, "status", "--json", env=cli_env(),
+            stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     except FileNotFoundError:
         raise

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- LuNetka app icon: the mark from frontend/public/favicon.svg on the macOS
+       icon plate (824 × 824 at 100,100, corner radius 185). Rendered by icons.sh. -->
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2436"/><stop offset="1" stop-color="#0c111c"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#b36bff"/>
+    </linearGradient>
+    <mask id="m"><rect width="32" height="32" fill="#fff"/><circle cx="21.5" cy="11" r="9.5" fill="#000"/></mask>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#plate)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+  <g transform="translate(512 512) scale(21) translate(-15.3 -17)">
+    <circle cx="15" cy="17" r="12.5" fill="url(#g)" mask="url(#m)"/>
+    <g stroke="url(#g)" stroke-width="1.6" stroke-linecap="round">
+      <path d="M17.5 7.5L26 9.5M26 9.5L22.5 16.5M22.5 16.5L17.5 7.5"/>
+    </g>
+    <g fill="#e8f1ff">
+      <circle cx="17.5" cy="7.5" r="2.1"/><circle cx="26" cy="9.5" r="2.1"/><circle cx="22.5" cy="16.5" r="2.1"/>
+    </g>
+  </g>
+</svg>

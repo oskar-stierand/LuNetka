@@ -22,3 +22,8 @@ frontend/dist/
 .idea/
 .vscode/
 .claude/
+
+# macOS app build output (macos/build.sh)
+/build/
+macos/.build/
+macos/.swiftpm/

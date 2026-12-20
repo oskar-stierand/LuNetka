@@ -497,6 +497,22 @@ the Vite dev server where the backend is, e.g.
 Tests: `.venv/bin/pytest` and `npm test`; translations:
 `npm run check:i18n`.
 
+### macOS app (preview)
+
+A native app for Apple silicon Macs with macOS 13 or newer: the map in its own
+window, the network state in the menu bar, Python and everything else inside
+the app. It is not signed yet, so there is no download; build it yourself:
+
+```bash
+macos/build.sh        # → build/LuNetka.app and build/LuNetka-<version>.dmg
+```
+
+The build needs the Command Line Tools (`xcode-select --install`) and Node; Xcode
+is not needed. Data lives in `~/Library/Application Support/LuNetka`. An app
+built on another Mac is blocked by Gatekeeper: right-click it → **Open**, or
+System Settings → Privacy & Security → **Open Anyway**. Details:
+[docs/macos-app.md](docs/macos-app.md).
+
 ## Configuration
 
 `data/config.yaml` (format version 2). See [`backend/demo/config.yaml`](backend/demo/config.yaml) for a full,
@@ -614,9 +630,9 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) (in Czech). Done: setup in the browser, device
 discovery, TrueNAS app, alerts, history, link speeds, open ports, the
-read-only AI assistant, the network review and Prometheus metrics. Next: the
-AI assistant proposing config changes, a macOS app, and
-publishing (a TrueNAS catalog app).
+read-only AI assistant, the network review and Prometheus metrics. In
+progress: the macOS app (an unsigned preview builds from source). Next: the AI
+assistant proposing config changes and publishing (a TrueNAS catalog app).
 
 ## Contributing
 

@@ -1,0 +1,142 @@
+import AppKit
+
+/// The menu-bar extra: the LuNetka mark that shows the network state at a glance
+/// (a red dot when a device is offline, dimmed while the backend is not running)
+/// and the app's menu for when the window is closed.
+@MainActor
+final class StatusItemController: NSObject, NSMenuDelegate {
+    private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let menu = NSMenu()
+    private unowned let app: AppDelegate
+    private let baseIcon: NSImage
+
+    init(app: AppDelegate) {
+        self.app = app
+        let image = Bundle.main.image(forResource: "menubarTemplate") ?? NSImage(systemSymbolName: "network", accessibilityDescription: nil)!
+        image.isTemplate = true
+        image.size = NSSize(width: 18, height: 18)
+        baseIcon = image
+        super.init()
+        menu.delegate = self
+        menu.autoenablesItems = false
+        item.menu = menu
+        item.button?.image = baseIcon
+        item.button?.toolTip = "LuNetka"
+        update()
+    }
+
+    // MARK: icon
+
+    func update() {
+        guard let button = item.button else { return }
+        let running = app.backend.state == .running
+        button.appearsDisabled = !running
+        if running, case .offline = app.poller.summary {
+            button.image = Self.withAlertDot(baseIcon)
+        } else {
+            button.image = baseIcon
+        }
+        button.setAccessibilityLabel("LuNetka: " + statusText())
+        if menu.highlightedItem == nil, menu.numberOfItems > 0 { rebuild() }
+    }
+
+    /// The mark in the menu bar's text color (it follows light/dark) with a red dot.
+    private static func withAlertDot(_ base: NSImage) -> NSImage {
+        let size = base.size
+        let image = NSImage(size: size, flipped: false) { rect in
+            base.draw(in: rect)
+            NSColor.labelColor.set()
+            rect.fill(using: .sourceAtop)
+            let d: CGFloat = 7
+            let dot = NSRect(x: rect.maxX - d, y: rect.minY, width: d, height: d)
+            NSColor.systemRed.setFill()
+            NSBezierPath(ovalIn: dot).fill()
+            return true
+        }
+        image.isTemplate = false
+        return image
+    }
+
+    // MARK: menu
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        app.refreshStatus()
+        rebuild()
+    }
+
+    private func statusText() -> String {
+        switch app.backend.state {
+        case .stopped: return L("Map service stopped")
+        case .failed: return L("Map service stopped: see the log")
+        case .starting: return L("Starting…")
+        case .running: break
+        }
+        switch app.poller.summary {
+        case .unknown: return L("Starting…")
+        case .notSetUp: return L("Not set up yet: open the map to start")
+        case .configError: return L("The configuration has errors")
+        case .allOnline(let total):
+            return total == 0 ? L("No devices are monitored yet") : L("All devices online (%d)", total)
+        case .offline(let names, let total):
+            let shown = names.prefix(3).joined(separator: ", ") + (names.count > 3 ? "…" : "")
+            return L("%d of %d devices offline: %@", names.count, total, shown)
+        }
+    }
+
+    private func add(_ title: String, _ action: Selector?, key: String = "", target: AnyObject? = nil) -> NSMenuItem {
+        let i = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        i.target = target ?? app
+        i.isEnabled = action != nil
+        menu.addItem(i)
+        return i
+    }
+
+    private func rebuild() {
+        menu.removeAllItems()
+
+        let status = add(statusText(), #selector(AppDelegate.showMap(_:)))
+        let dot: NSColor
+        switch (app.backend.state, app.poller.summary) {
+        case (.running, .offline): dot = .systemRed
+        case (.running, .allOnline): dot = .systemGreen
+        case (.running, _), (.starting, _): dot = .systemGray
+        default: dot = .systemOrange
+        }
+        status.image = Self.dot(dot)
+        _ = add(L("Open Map"), #selector(AppDelegate.showMap(_:)))
+        menu.addItem(.separator())
+
+        let lan = add(L("Allow from Local Network"), #selector(AppDelegate.toggleLAN(_:)))
+        lan.state = Prefs.allowLAN ? .on : .off
+        if Prefs.allowLAN, app.backend.state == .running {
+            if let ip = Net.lanAddress() {
+                let address = "http://\(ip):\(app.backend.port)"
+                let i = add(L("Others open: %@", address), #selector(AppDelegate.copyLANAddress(_:)))
+                i.representedObject = address
+                i.indentationLevel = 1
+                i.toolTip = L("Click to copy the address")
+            } else {
+                let i = add(L("Not connected to a local network"), nil)
+                i.indentationLevel = 1
+            }
+        }
+        let login = add(L("Launch at Login"), #selector(AppDelegate.toggleLaunchAtLogin(_:)))
+        login.state = LoginItem.isEnabled ? .on : (LoginItem.needsApproval ? .mixed : .off)
+        menu.addItem(.separator())
+
+        _ = add(L("Import Data…"), #selector(AppDelegate.importData(_:)))
+        _ = add(L("Show Data in Finder"), #selector(AppDelegate.showData(_:)))
+        _ = add(L("Show Log"), #selector(AppDelegate.showLog(_:)))
+        menu.addItem(.separator())
+        _ = add(L("About LuNetka %@", Paths.version), #selector(AppDelegate.showAbout(_:)))
+        _ = add(L("Quit LuNetka"), #selector(NSApplication.terminate(_:)), key: "q", target: NSApp)
+    }
+
+    private static func dot(_ color: NSColor) -> NSImage {
+        NSImage(size: NSSize(width: 10, height: 10), flipped: false) { rect in
+            color.setFill()
+            NSBezierPath(ovalIn: rect.insetBy(dx: 1, dy: 1)).fill()
+            return true
+        }
+    }
+}

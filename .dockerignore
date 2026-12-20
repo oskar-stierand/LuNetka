@@ -12,3 +12,5 @@ config.yaml
 backend/update_oui.py
 website
 deploy/truenas-catalog
+build
+macos

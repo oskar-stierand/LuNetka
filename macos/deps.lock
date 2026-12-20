@@ -1,0 +1,5 @@
+# Pinned downloads for macos/build.sh. Each line: name, URL, SHA-256.
+# Update: change the URL, download it, check the upstream checksum and put the
+# new SHA-256 here (shasum -a 256 <file>).
+python https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz 608715a9847420a9928bdf8d2fb8138b85fdd688880a5f957c25513160597255
+iperf3 https://github.com/esnet/iperf/releases/download/3.22.2/iperf-3.22.2.tar.gz b9c1cc6c7e16152e0fff7921bd3a88d9d242c4670edf4df6ef815e89d9b260a4
