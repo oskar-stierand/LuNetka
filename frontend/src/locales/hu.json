@@ -303,7 +303,7 @@
       "step_make": "Kattints a „Visszaállító kód létrehozása” gombra. A kód 15 percig érvényes, és egyszer használható.",
       "where_truenas": "A TrueNAS-ban nyisd meg az Apps → LuNetka oldalt, majd a Workloads alatt a konténer naplóit (View Logs). Keresd a „LuNetka password reset code” sort. A kód a(z) {file} fájlban is megvan az alkalmazás adat-datasetjében.",
       "where_docker": "Azon a gépen, ahol a LuNetka fut, futtasd: docker logs lunetka (vagy docker compose logs; a saját konténered nevével). Keresd a „LuNetka password reset code” sort. A kód a(z) {file} fájlban is megvan az adatkötetben.",
-      "where_macos": "A LuNetka menüben (a menüsoron) válaszd a „Show Data in Finder” pontot, és nyisd meg a(z) {file} fájlt.",
+      "where_macos": "A menüsoron kattints a LuNetka ikonra, és válaszd a „Password Reset Code…” pontot: az alkalmazás megmutatja a kódot, és ki is tudja másolni. A kód a(z) {file} fájlban is megvan (ugyanebben a menüben „Show Data in Finder”).",
       "where_manual": "Nézd meg a terminált, ahol a LuNetka fut: a kód egy „LuNetka password reset code” sort tartalmazó blokkban van. A(z) {file} fájlban is megvan az adatmappában (alapból ./data).",
       "step_enter": "Gyere vissza ide, és add meg a kódot és az új jelszót.",
       "keeps": "A térkép, az eszközök és a beállítások változatlanok maradnak. Minden böngésző kijelentkezik.",

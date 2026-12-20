@@ -303,7 +303,7 @@
       "step_make": "Klicke auf „Code zum Zurücksetzen erstellen“. Der Code gilt 15 Minuten und funktioniert einmal.",
       "where_truenas": "Öffne in TrueNAS Apps → LuNetka und unter Workloads die Logs des Containers (View Logs). Suche die Zeile „LuNetka password reset code“. Der Code steht auch in der Datei {file} im Daten-Dataset der App.",
       "where_docker": "Führe auf dem Rechner, auf dem LuNetka läuft, docker logs lunetka aus (oder docker compose logs; nimm den Namen deines Containers). Suche die Zeile „LuNetka password reset code“. Der Code steht auch in der Datei {file} im Daten-Volume.",
-      "where_macos": "Wähle im LuNetka-Menü (in der Menüleiste) „Show Data in Finder“ und öffne die Datei {file}.",
+      "where_macos": "Klicke in der Menüleiste auf das LuNetka-Symbol und wähle „Password Reset Code…“: Die App zeigt den Code an und kann ihn kopieren. Der Code steht auch in der Datei {file} („Show Data in Finder“ im selben Menü).",
       "where_manual": "Sieh im Terminal nach, in dem LuNetka läuft: Der Code steht in einem Block mit der Zeile „LuNetka password reset code“. Er steht auch in der Datei {file} im Datenordner (standardmäßig ./data).",
       "step_enter": "Komm hierher zurück und gib den Code und ein neues Passwort ein.",
       "keeps": "Karte, Geräte und Einstellungen bleiben, wie sie sind. Alle Browser werden abgemeldet.",

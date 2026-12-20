@@ -303,7 +303,7 @@
       "step_make": "Klikněte na „Vytvořit kód pro obnovení“. Kód platí 15 minut a jde použít jednou.",
       "where_truenas": "V TrueNAS otevřete Apps → LuNetka a v části Workloads logy kontejneru (View Logs). Hledejte řádek „LuNetka password reset code“. Kód je také v souboru {file} v datovém datasetu aplikace.",
       "where_docker": "Na počítači, kde LuNetka běží, spusťte docker logs lunetka (nebo docker compose logs; použijte název svého kontejneru). Hledejte řádek „LuNetka password reset code“. Kód je také v souboru {file} v datovém volume.",
-      "where_macos": "V nabídce LuNetka (na liště nahoře) zvolte „Ukázat data ve Finderu“ a otevřete soubor {file}.",
+      "where_macos": "Na liště nahoře klikněte na ikonu LuNetka a zvolte „Kód pro obnovu hesla…“: aplikace kód ukáže a umí ho zkopírovat. Kód je také v souboru {file} („Ukázat data ve Finderu“ ve stejné nabídce).",
       "where_manual": "Podívejte se do terminálu, kde LuNetka běží: kód je v bloku s řádkem „LuNetka password reset code“. Je také v souboru {file} v datové složce (výchozí ./data).",
       "step_enter": "Vraťte se sem a zadejte kód a nové heslo.",
       "keeps": "Mapa, zařízení i nastavení zůstanou, jak jsou. Všechny prohlížeče se odhlásí.",

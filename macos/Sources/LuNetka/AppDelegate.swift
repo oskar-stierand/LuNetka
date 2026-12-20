@@ -68,17 +68,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     // MARK: window and Dock
 
     @objc func showMap(_ sender: Any?) {
+        open(nil)
+    }
+
+    /// The device list (#/devices).
+    @objc func showDevices(_ sender: Any?) {
+        open("#/devices")
+    }
+
+    /// The map with one device's detail open (the menu's offline devices).
+    @objc func showDevice(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String,
+              let escaped = id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return }
+        open("#/?node=\(escaped)")
+    }
+
+    /// The window, on the page `hash` (nil: as it is, the map when new).
+    func open(_ hash: String?) {
         if map == nil {
             let m = MapWindowController()
             m.onShowLog = { [weak self] in self?.showLog(nil) }
             m.onRetry = { [weak self] in self?.backend.retry() }
             m.onClose = { [weak self] in self?.mapClosed() }
             map = m
+            if let hash { m.go(hash) }   // remembered until the page loads
             switch backend.state {
             case .running: m.backendReady(backend.baseURL)
             case .failed: m.showFailed()
             default: m.showStarting()
             }
+        } else if let hash {
+            map?.go(hash)
         }
         NSApp.setActivationPolicy(.regular)
         map?.showWindow(nil)
@@ -140,6 +160,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc func showData(_ sender: Any?) {
         try? FileManager.default.createDirectory(at: Paths.dataDir, withIntermediateDirectories: true)
         NSWorkspace.shared.activateFileViewerSelecting([Paths.dataDir])
+    }
+
+    @objc func showResetCode(_ sender: Any?) {
+        let base = backend.baseURL
+        let running = backend.state == .running
+        Task { @MainActor in
+            do {
+                guard running else { throw PasswordReset.Failure.notRunning }
+                let code = try await PasswordReset.obtain(base: base)
+                PasswordReset.show(code) { self.open("#/login") }
+            } catch {
+                PasswordReset.showFailure(error)
+            }
+        }
     }
 
     @objc func showLog(_ sender: Any?) {

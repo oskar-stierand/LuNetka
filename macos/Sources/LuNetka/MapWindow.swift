@@ -13,6 +13,7 @@ final class MapWindowController: NSWindowController, NSWindowDelegate, WKNavigat
     let webView: WKWebView
     private let overlay = StatusOverlay()
     private var loadedBase: URL?
+    private var pendingHash: String?   // a page asked for before the map was loaded
     var onShowLog: (() -> Void)?
     var onRetry: (() -> Void)?
     var onClose: (() -> Void)?
@@ -74,8 +75,32 @@ final class MapWindowController: NSWindowController, NSWindowDelegate, WKNavigat
             webView.reload()
         } else {
             loadedBase = base
-            webView.load(URLRequest(url: base))
+            webView.load(URLRequest(url: Self.url(base, hash: pendingHash)))
+            pendingHash = nil
         }
+    }
+
+    /// A page of the web app by its hash (#/devices, #/?node=<id>): in the loaded page
+    /// the hash changes (the app follows popstate), before that it is loaded with it.
+    func go(_ hash: String) {
+        guard let base = loadedBase, webView.url != nil else {
+            pendingHash = hash
+            return
+        }
+        if webView.isLoading {
+            webView.load(URLRequest(url: Self.url(base, hash: hash)))
+            return
+        }
+        guard let literal = try? String(data: JSONSerialization.data(withJSONObject: [hash]), encoding: .utf8) else { return }
+        webView.evaluateJavaScript("location.hash = \(literal)[0]") { [weak self] _, error in
+            if error != nil { self?.webView.load(URLRequest(url: Self.url(base, hash: hash))) }
+        }
+    }
+
+    private static func url(_ base: URL, hash: String?) -> URL {
+        guard let hash, var c = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return base }
+        c.fragment = String(hash.dropFirst())   // without the "#"
+        return c.url ?? base
     }
 
     // MARK: actions (View menu)

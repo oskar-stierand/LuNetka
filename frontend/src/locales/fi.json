@@ -303,7 +303,7 @@
       "step_make": "Napsauta ”Luo palautuskoodi”. Koodi on voimassa 15 minuuttia ja toimii kerran.",
       "where_truenas": "Avaa TrueNASissa Apps → LuNetka ja Workloads-kohdasta kontin lokit (View Logs). Etsi rivi ”LuNetka password reset code”. Koodi on myös tiedostossa {file} sovelluksen data-datasetissä.",
       "where_docker": "Suorita koneella, jolla LuNetka toimii, docker logs lunetka (tai docker compose logs; käytä konttisi nimeä). Etsi rivi ”LuNetka password reset code”. Koodi on myös tiedostossa {file} data-volumessa.",
-      "where_macos": "Valitse LuNetka-valikosta (valikkorivillä) ”Show Data in Finder” ja avaa tiedosto {file}.",
+      "where_macos": "Napsauta valikkorivin LuNetka-kuvaketta ja valitse ”Password Reset Code…”: sovellus näyttää koodin ja voi kopioida sen. Koodi on myös tiedostossa {file} (”Show Data in Finder” samassa valikossa).",
       "where_manual": "Katso päätettä, jossa LuNetka toimii: koodi on lohkossa, jossa on rivi ”LuNetka password reset code”. Se on myös tiedostossa {file} datakansiossa (oletuksena ./data).",
       "step_enter": "Palaa tänne ja anna koodi ja uusi salasana.",
       "keeps": "Kartta, laitteet ja asetukset pysyvät ennallaan. Kaikki selaimet kirjataan ulos.",

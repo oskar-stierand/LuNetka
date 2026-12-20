@@ -215,13 +215,19 @@ to light and dark menu bars.
 
 **Menu:**
 ```
+  Open map                    ⌘O   ← brings the map window to front
 ● All 14 devices online          ← or "2 devices offline: NAS, Printer" / "Starting…" / "Backend stopped"
-  Open map                           ← brings the map window to front
+    ● NAS                        ← each offline device (up to 5, then "N more…"): the map with its detail
+  Devices                     ⌘D   ← the device list (#/devices)
   ──────────────
   Allow from local network       ✓  (shows http://192.168.1.20:8467 when on)
   Launch at login                ✓
   Import data…
   Show data in Finder
+  Password reset code…           ← shows the one-time code (Copy / Open sign-in page)
+  Show log
+  ──────────────
+  Check for updates…
   ──────────────
   About LuNetka 0.9.8
   Quit LuNetka                ⌘Q
@@ -230,6 +236,19 @@ to light and dark menu bars.
 **Status source:** `GET /api/status` every 15 s counts the `down` states; the
 names come from `/api/config`. Before the setup wizard is done, the menu shows
 "Not set up yet: open the map to start".
+
+**Pages:** the map window opens a page of the web app by its hash
+(`MapWindowController.go`): `#/devices` (menu "Devices", Window → Devices ⌘2)
+and `#/?node=<id>` (an offline device in the menu). A loaded page only changes
+`location.hash` (the web app follows `popstate`); before the first load the
+hash is kept and loaded with the page.
+
+**Password reset code** (`PasswordReset.swift`): the backend writes a reset
+code only to its log and `password-reset-code.txt` in the data folder. The Mac
+app runs that backend and the folder is the user's own, so the menu item shows
+a still-valid code from the file, or asks for a new one (`POST
+/api/password-reset`, the same call as the login page) and then shows it. The
+login page's macOS instructions point to this menu item.
 
 ### 9. Launch at login
 - `SMAppService.mainApp.register()` / `unregister()`; the checkbox reflects

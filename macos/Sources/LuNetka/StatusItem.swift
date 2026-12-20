@@ -9,6 +9,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let menu = NSMenu()
     private unowned let app: AppDelegate
     private let baseIcon: NSImage
+    private static let offlineShown = 5
 
     init(app: AppDelegate) {
         self.app = app
@@ -77,7 +78,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         case .configError: return L("The configuration has errors")
         case .allOnline(let total):
             return total == 0 ? L("No devices are monitored yet") : L("All devices online (%d)", total)
-        case .offline(let names, let total):
+        case .offline(let devices, let total):
+            let names = devices.map(\.name)
             let shown = names.prefix(3).joined(separator: ", ") + (names.count > 3 ? "…" : "")
             return L("%d of %d devices offline: %@", names.count, total, shown)
         }
@@ -111,6 +113,22 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         default: dot = .systemOrange
         }
         status.image = Self.dot(dot)
+        // the offline devices, each opening the map with its detail
+        if app.backend.state == .running, case .offline(let devices, _) = app.poller.summary {
+            for d in devices.prefix(Self.offlineShown) {
+                let i = add(d.name, #selector(AppDelegate.showDevice(_:)))
+                i.representedObject = d.id
+                i.indentationLevel = 1
+                i.image = Self.dot(.systemRed)
+                i.toolTip = L("Open on the map")
+            }
+            if devices.count > Self.offlineShown {
+                let more = add(L("%d more…", devices.count - Self.offlineShown), #selector(AppDelegate.showDevices(_:)))
+                more.indentationLevel = 1
+            }
+        }
+        let list = add(L("Devices"), #selector(AppDelegate.showDevices(_:)), key: "d")
+        list.image = NSImage(systemSymbolName: "list.bullet.rectangle", accessibilityDescription: nil)
         menu.addItem(.separator())
 
         let lan = add(L("Allow from Local Network"), #selector(AppDelegate.toggleLAN(_:)))
@@ -133,6 +151,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         _ = add(L("Import Data…"), #selector(AppDelegate.importData(_:)))
         _ = add(L("Show Data in Finder"), #selector(AppDelegate.showData(_:)))
+        _ = add(L("Password Reset Code…"), #selector(AppDelegate.showResetCode(_:)))
         _ = add(L("Show Log"), #selector(AppDelegate.showLog(_:)))
         menu.addItem(.separator())
 

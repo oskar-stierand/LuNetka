@@ -60,6 +60,7 @@ enum MainMenu {
         window.addItem(item(L("Close"), #selector(NSWindow.performClose(_:)), "w"))
         window.addItem(.separator())
         window.addItem(item(L("Map"), #selector(AppDelegate.showMap(_:)), "1"))
+        window.addItem(item(L("Devices"), #selector(AppDelegate.showDevices(_:)), "2"))
         NSApp.windowsMenu = window
 
         // Help

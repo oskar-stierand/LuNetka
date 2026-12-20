@@ -95,7 +95,44 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 23:14: Merge the Devices page into main (this commit)
+## 2026-12-20 23:35: Mac app: the Devices page and the password reset code (this commit)
+
+- **Devices in the app.** "Devices" (⌘D) in the menu-bar menu and Window →
+  Devices (⌘2) open the device list (`#/devices`). The offline devices are
+  listed under the status line (at most 5, then "N more…" to the list); a
+  click opens the map with that device's detail (`#/?node=<id>`). For that,
+  `StatusPoller` keeps each offline device's id with its name, and
+  `MapWindowController.go(hash)` changes `location.hash` in a loaded page (the
+  web app follows `popstate`) or loads the page with the hash.
+- **Password reset code** (new `PasswordReset.swift`): "Password Reset Code…"
+  in the menu-bar menu shows the one-time code in an alert with Copy Code /
+  Open Sign-in Page / Close. It reuses a still-valid code from
+  `password-reset-code.txt` in the data folder, otherwise asks the backend for
+  a new one (`POST /api/password-reset`, the call the login page makes) and
+  reads it from the file. Why: the Mac app runs the backend and the data
+  folder is the user's own, so showing the code there is no weaker than the
+  file. Opening the file by hand ("Show Data in Finder") was the only way
+  before. Failures (backend not running, 429, 409 with no password, 403 in a
+  demo) get their own message.
+- **Login page**: the macOS instructions (`login.reset.where_macos`, all 12
+  locales) now point to the menu item; the file is still mentioned.
+- App texts in English and Czech (the app has only these two so far).
+- Docs: `docs/macos-app.md` (menu, pages, reset code); the ROADMAP item for the
+  Mac menu entry is done.
+- CHANGELOG: the merge entry below gets its hash `7a75a22`.
+
+**Verified:** a separate test copy (`BUNDLE_ID=com.lunetka.LuNetka.test`,
+`DATA_FOLDER="LuNetka Test"`) with the user's own network config and a
+throwaway password: Window → Devices opened the list (15 of 19 online), a
+`#/?node=` link opened the map with the detail, a reset code was created and
+the app's parser read it (an expired one is rejected). pytest 554 passed, npm
+test 195/195, check:i18n clean, build ok.
+
+**Limitations:** the menu-bar menu items and the code alert were not clicked
+in the test (they need full-screen control); app texts in the other 10
+languages are still to do.
+
+## 2026-12-20 23:14: Merge the Devices page into main (`7a75a22`)
 
 - Merges `59c4f07` (branch `claude/devices-page-5fed9a`) after PR #2 (the
   access work) landed. The only conflict was this file: both branches added an

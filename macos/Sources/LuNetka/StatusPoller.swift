@@ -9,7 +9,13 @@ final class StatusPoller {
         case notSetUp                      // the setup wizard has not been finished
         case configError                   // config.yaml has errors (the map shows them)
         case allOnline(total: Int)         // every monitored device is up
-        case offline(names: [String], total: Int)
+        case offline(devices: [Device], total: Int)
+    }
+
+    /// An offline device: its id (for the map's #/?node=<id> link) and name.
+    struct Device: Equatable {
+        let id: String
+        let name: String
     }
 
     private(set) var summary: Summary = .unknown { didSet { if summary != oldValue { onChange?() } } }
@@ -58,14 +64,14 @@ final class StatusPoller {
         let status = await json(base.appendingPathComponent("api/status")) as? [String: Any] ?? [:]
         let nodes = (cfg["config"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []
         var total = 0
-        var down: [String] = []
+        var down: [Device] = []
         for n in nodes where n["monitor"] != nil {
             total += 1
             guard let id = n["id"] as? String,
                   let st = status[id] as? [String: Any],
                   st["state"] as? String == "down" else { continue }
-            down.append(n["name"] as? String ?? id)
+            down.append(Device(id: id, name: n["name"] as? String ?? id))
         }
-        return down.isEmpty ? .allOnline(total: total) : .offline(names: down, total: total)
+        return down.isEmpty ? .allOnline(total: total) : .offline(devices: down, total: total)
     }
 }

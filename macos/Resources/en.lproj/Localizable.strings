@@ -94,3 +94,19 @@
 "The update information is damaged" = "The update information is damaged";
 "The download is damaged (checksum)" = "The download is damaged (checksum)";
 "The update package is not valid: %@" = "The update package is not valid: %@";
+
+/* Devices page, password reset code */
+"Devices" = "Devices";
+"Open on the map" = "Open on the map";
+"%d more…" = "%d more…";
+"Password Reset Code…" = "Password Reset Code…";
+"Password Reset Code" = "Password Reset Code";
+"Valid until %@, once. On the map's sign-in page choose “Forgot password?” and enter this code with a new password. The map and its settings stay as they are." = "Valid until %@, once. On the map's sign-in page choose “Forgot password?” and enter this code with a new password. The map and its settings stay as they are.";
+"Copy Code" = "Copy Code";
+"Open Sign-in Page" = "Open Sign-in Page";
+"No reset code" = "No reset code";
+"The map service is not running. Start it (or see the log) and try again." = "The map service is not running. Start it (or see the log) and try again.";
+"Too many attempts. Wait a minute and try again." = "Too many attempts. Wait a minute and try again.";
+"No password is set yet: open the map to create one." = "No password is set yet: open the map to create one.";
+"The demo is read-only: it has no password to reset." = "The demo is read-only: it has no password to reset.";
+"LuNetka could not create a code. The log may say why." = "LuNetka could not create a code. The log may say why.";

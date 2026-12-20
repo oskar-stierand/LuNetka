@@ -303,7 +303,7 @@
       "step_make": "点击“创建重置代码”。代码 15 分钟内有效，只能使用一次。",
       "where_truenas": "在 TrueNAS 中打开 Apps → LuNetka，在 Workloads 下打开容器日志 (View Logs)。查找 “LuNetka password reset code” 这一行。代码也在应用数据数据集中的文件 {file} 里。",
       "where_docker": "在运行 LuNetka 的机器上执行 docker logs lunetka (或 docker compose logs；使用你的容器名称)。查找 “LuNetka password reset code” 这一行。代码也在数据卷中的文件 {file} 里。",
-      "where_macos": "在菜单栏的 LuNetka 菜单中选择 “Show Data in Finder”，然后打开文件 {file}。",
+      "where_macos": "在菜单栏中点击 LuNetka 图标，选择 “Password Reset Code…”：应用会显示代码，并可复制。代码也在文件 {file} 中（同一菜单中的 “Show Data in Finder”）。",
       "where_manual": "查看运行 LuNetka 的终端：代码位于包含 “LuNetka password reset code” 一行的区块中。它也在数据文件夹 (默认 ./data) 的文件 {file} 里。",
       "step_enter": "回到这里，输入代码和新密码。",
       "keeps": "地图、设备和设置保持不变。所有浏览器都会退出登录。",

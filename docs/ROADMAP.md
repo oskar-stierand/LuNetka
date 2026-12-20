@@ -559,8 +559,9 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       - [ ] Později, zatím neschválené: poslední přihlášení (čas, IP) a
             neúspěšné pokusy, zápis do zvonečku a upozornění přes ntfy /
             Telegram; příkaz `lunetka-reset-password` pro `docker exec`;
-            položka „Obnovit heslo správce…“ v menu Mac aplikace; TOTP
-            (spíš přehnané pro domácí síť).
+            TOTP (spíš přehnané pro domácí síť).
+      - [x] Mac aplikace: „Kód pro obnovu hesla…“ v menu na liště ukáže kód
+            (s tlačítky Kopírovat a Otevřít přihlášení), 20. 12. 2026.
 - [x] **Log změn v síti a notifikační centrum (zvoneček).** Hotovo
       19. 12. 2026 podle návrhu níže (zbývá jen bod „Později“). LuNetka si vede
       chronologický log toho, co se v síti změnilo:

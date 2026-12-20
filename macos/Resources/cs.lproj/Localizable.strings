@@ -94,3 +94,19 @@
 "The update information is damaged" = "Informace o aktualizaci jsou poškozené";
 "The download is damaged (checksum)" = "Stažený soubor je poškozený (kontrolní součet)";
 "The update package is not valid: %@" = "Balíček aktualizace není platný: %@";
+
+/* Devices page, password reset code */
+"Devices" = "Zařízení";
+"Open on the map" = "Otevřít na mapě";
+"%d more…" = "Další (%d)…";
+"Password Reset Code…" = "Kód pro obnovu hesla…";
+"Password Reset Code" = "Kód pro obnovu hesla";
+"Valid until %@, once. On the map's sign-in page choose “Forgot password?” and enter this code with a new password. The map and its settings stay as they are." = "Platí do %@ a jen jednou. Na přihlašovací stránce mapy zvolte „Zapomenuté heslo?“ a zadejte tento kód spolu s novým heslem. Mapa i její nastavení zůstanou beze změny.";
+"Copy Code" = "Kopírovat kód";
+"Open Sign-in Page" = "Otevřít přihlášení";
+"No reset code" = "Kód pro obnovu se nepodařilo získat";
+"The map service is not running. Start it (or see the log) and try again." = "Služba mapy neběží. Spusťte ji (nebo se podívejte do protokolu) a zkuste to znovu.";
+"Too many attempts. Wait a minute and try again." = "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.";
+"No password is set yet: open the map to create one." = "Heslo zatím není nastavené: vytvoříte ho po otevření mapy.";
+"The demo is read-only: it has no password to reset." = "Ukázka je jen ke čtení a nemá žádné heslo k obnovení.";
+"LuNetka could not create a code. The log may say why." = "Kód se nepodařilo vytvořit. Důvod může být v protokolu.";
