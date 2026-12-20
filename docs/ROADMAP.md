@@ -250,9 +250,15 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
             volba v menu, kontrola po startu, po probuzení a pravidelně
       - [x] GitHub Actions na macOS (`macos.yml`): build, balíček, podpis,
             vydání; soukromý klíč jen v tajemstvích GitHubu a ve správci hesel
-      - [ ] Klíč: uživatel spustí `swift macos/updatesign.swift keygen --github`,
-            commit veřejného klíče, první běh workflow a první skutečná
-            aktualizace z `macos-dev`
+      - [x] Workflow `macos.yml` na GitHubu sestaví aplikaci (první běh
+            20. 12. 2026 prošel; bez klíče nic nevydává)
+      - [ ] **Pokračovat tady:** uživatel v `/Users/oskarstierand/LuNeta`
+            spustí `swift macos/updatesign.swift keygen --github`; soukromý
+            klíč do správce hesel. Pak:
+            1. commit a push `macos/update-public-key`;
+            2. první vydání `macos-dev`;
+            3. jednorázová instalace té verze z `.dmg`;
+            4. první skutečná aktualizace dalším pushem.
       - [ ] Ověřit s uživatelem: řádky menu a dialogy, stažení nové aplikace
             (`.dmg`), povolení místní sítě a spouštění po přihlášení po
             aktualizaci

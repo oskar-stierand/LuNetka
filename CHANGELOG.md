@@ -95,7 +95,31 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 17:29: Website: the AI assistant up front (this commit)
+## 2026-12-20 17:53: Roadmap: what is left of the macOS updates (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, Phase 7: the leftovers of the update work.
+  - Ticked: the first run of `macos.yml` on GitHub built the app (no key,
+    so nothing was published).
+  - New item, "Pokračovat tady", with the next steps: the user runs
+    `keygen --github`, then the public key is committed, the first
+    `macos-dev` release is published, that build is installed once and the
+    next push gives the first real update.
+- Still open:
+  - menu lines and dialogs on screen;
+  - the `.dmg` download from the menu;
+  - the Local Network permission and the login item after an update;
+  - confirm dialogs in the window;
+  - that a start at login does not open the window.
+
+**Why**
+- The user closes this session for now; the next one should start from the
+  roadmap.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 17:29: Website: the AI assistant up front (`e09ebba`)
 
 **What changed**
 - The hero says it: the slogan is "A live map of your network, with an AI
