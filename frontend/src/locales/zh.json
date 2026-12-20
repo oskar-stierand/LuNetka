@@ -121,6 +121,7 @@
     "tailscale_direct": "直连",
     "tailscale_relay": "在线 · 当前无直连路径（中继 {relay}）",
     "tailscale_self": "本设备（LuNetka 运行于此）",
+    "tailscale_stopped": "运行 LuNetka 的设备上 Tailscale 未连接",
     "this_host": "本设备（LuNetka 运行于此）",
     "via_tailscale": "可通过 Tailscale 访问（{ip}）",
     "away_from_site": "未知 · LuNetka 当前不在 {site} 网络中",

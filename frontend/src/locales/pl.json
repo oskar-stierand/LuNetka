@@ -121,6 +121,7 @@
     "tailscale_direct": "połączenie bezpośrednie",
     "tailscale_relay": "online · teraz bez bezpośredniej ścieżki (relay {relay})",
     "tailscale_self": "to urządzenie (tu działa LuNetka)",
+    "tailscale_stopped": "Tailscale nie jest połączony tam, gdzie działa LuNetka",
     "this_host": "to urządzenie (tu działa LuNetka)",
     "via_tailscale": "osiągalne przez Tailscale ({ip})",
     "away_from_site": "nieznany · LuNetka nie jest teraz w sieci {site}",

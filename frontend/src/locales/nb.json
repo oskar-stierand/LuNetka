@@ -121,6 +121,7 @@
     "tailscale_direct": "direkte tilkobling",
     "tailscale_relay": "tilkoblet · ingen direkte rute nå (relé {relay})",
     "tailscale_self": "denne enheten (LuNetka kjører her)",
+    "tailscale_stopped": "Tailscale er ikke tilkoblet der LuNetka kjører",
     "this_host": "denne enheten (LuNetka kjører her)",
     "via_tailscale": "nåbar via Tailscale ({ip})",
     "away_from_site": "ukjent · LuNetka er ikke i nettverket {site} nå",

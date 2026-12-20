@@ -94,7 +94,46 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 01:05: LuNetka for macOS, the first unsigned build (this commit)
+## 2026-12-20 08:52: Tailscale switched off on the LuNetka host is shown (this commit)
+
+**What changed**
+- `backend/pollers.py`: `TailscaleCache` reads tailscaled's `BackendState`
+  (from both the CLI and the LocalAPI status). When it is not `Running`
+  (`Stopped`, `NeedsLogin`, `NeedsMachineAuth`, `Starting`):
+  - the host's own Tailscale is `down` with the new reason
+    `tailscale_stopped` (param `backend`);
+  - every peer is `unknown` with the same reason;
+  - every device in the device list counts as offline;
+  - the devices are still known, so the map keeps its pairings.
+- `frontend/src/locales/*.json`: `reason.tailscale_stopped` in all 12
+  languages ("Tailscale is not connected where LuNetka runs" / „Tailscale
+  není připojený tam, kde běží LuNetka“).
+- `tests/test_pollers.py`: Stopped → own host down, peers unknown, devices
+  offline; Running again → `tailscale_self`.
+- `docs/macos-app.md`, `docs/ROADMAP.md`: what the user checked in the
+  morning.
+
+**Why**
+- The user tested the macOS app. The devices at the cottage (behind a
+  Tailscale subnet router) were unreachable, yet the map showed the Mac's own
+  Tailscale as "this device (LuNetka runs here)", i.e. online.
+- The cause was Tailscale switched off on the Mac (`BackendState: Stopped`),
+  so the subnet route to 192.168.254.0/24 was gone.
+- The status JSON still lists the last known peers and their Online flags,
+  and LuNetka trusted them. On a NAS Tailscale is always on; on a laptop
+  switching it off is common, so the map has to say so.
+
+**Verified**
+- `pytest` (539), `npm test`, `npm run check:i18n` and `npm run build` pass.
+- On the user's Mac: `tailscale debug prefs` and `status --json` showed
+  `BackendState: Stopped` with the subnet route approved and `RouteAll: true`.
+  After the user connected Tailscale, the devices at the cottage came back.
+
+**Not verified**
+- The rebuilt app has not run yet; the user's app runs from `build/`, so it
+  was not rebuilt underneath it.
+
+## 2026-12-20 01:05: LuNetka for macOS, the first unsigned build (`c5b9f3f`)
 
 **What changed**
 - `macos/`: a native app (Phase 7), planned in `docs/macos-app.md`:

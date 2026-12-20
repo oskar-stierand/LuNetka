@@ -96,6 +96,29 @@ def test_tailscale_lookup():
     assert run(node(mon, "100.9.9.9"), c)["reason"] == "peer_not_found"
 
 
+
+def test_tailscale_stopped_on_this_host():
+    # Tailscale switched off where LuNetka runs (common on a Mac): the status still
+    # lists the last known peers with Online flags, which must not count.
+    ts = pollers.TailscaleCache()
+    ts.load_status({
+        "BackendState": "Stopped",
+        "Self": {"HostName": "mac", "TailscaleIPs": ["100.1.1.1"]},
+        "Peer": {"a": {"HostName": "nas", "Online": True, "CurAddr": "1.2.3.4:41641",
+                       "TailscaleIPs": ["100.1.1.2"]}},
+    })
+    c = ctx(tailscale=ts)
+    mon = {"type": "tailscale"}
+    me = run(node(mon, "100.1.1.1"), c)
+    assert (me["state"], me["reason"], me["params"]) == ("down", "tailscale_stopped", {"backend": "Stopped"})
+    peer = run(node(mon, "nas"), c)
+    assert (peer["state"], peer["reason"]) == ("unknown", "tailscale_stopped")
+    assert not any(d["online"] for d in ts.devices)
+    assert ts.device("nas") is not None  # still known, so the map keeps its pairings
+    # connected again
+    ts.load_status({"BackendState": "Running", "Self": {"HostName": "mac", "TailscaleIPs": ["100.1.1.1"]}, "Peer": {}})
+    assert run(node(mon, "100.1.1.1"), c)["reason"] == "tailscale_self"
+
 def test_tailscale_unavailable():
     ts = pollers.TailscaleCache()
     ts.available, ts.error = False, ("tailscale_cli_missing", {})

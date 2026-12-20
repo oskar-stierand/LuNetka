@@ -378,17 +378,23 @@ was removed afterwards, so the next start is a clean first run.
       0.5 s, nothing left.
 - [x] `.venv/bin/pytest`, `npm test`, `npm run check:i18n`, `npm run build`.
 
+**Checked by the user (2026-12-20 morning)**
+- [x] Local Network permission allowed: the wizard found the devices and
+      the map shows them live.
+- [x] The map window and the menu-bar extra: the icon with the red dot, the
+      summary ("Offline 11 z 17: …") and the Czech menu.
+- [x] Launch at Login switched on (the checkmark follows `SMAppService`).
+- [x] Found by it: devices at the cottage (a Tailscale subnet route) were
+      unreachable because Tailscale on the Mac was switched off, yet the map
+      showed this Mac's Tailscale as running. Fixed: `TailscaleCache` reads
+      `BackendState`; when it is not `Running`, this host's Tailscale is
+      `down` and every peer `unknown`, with the reason `tailscale_stopped`.
+
 **Waiting for the user (needs someone at the screen)**
-- [ ] **Local Network permission:** the network scan from the app found 2
-      devices, the same scan from the terminal 8. The app is most likely
-      waiting for the macOS "LuNetka wants to find devices on your local
-      network" prompt to be allowed. Allow it, then run the scan in the wizard
-      again.
-- [ ] Look at the map window and the menu-bar extra (icon, red dot, menu
-      texts in English and Czech); backup download and upload, confirm
-      dialogs and external links in the window.
-- [ ] Launch at login on and off (System Settings → General → Login Items);
-      a start at login does not open the window.
+- [ ] Closing the window removes the Dock icon, LuNetka stays in the menu
+      bar; a start at login does not open the window.
+- [ ] Backup download and upload, confirm dialogs and external links in the
+      window.
 - [ ] The import through the menu (the open panel and dialogs; the logic
       itself is tested above).
 - [ ] macOS 13–26: untested (needs another Mac or a VM).

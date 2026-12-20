@@ -121,6 +121,7 @@
     "tailscale_direct": "közvetlen kapcsolat",
     "tailscale_relay": "online · most nincs közvetlen út (relay {relay})",
     "tailscale_self": "ez az eszköz (itt fut a LuNetka)",
+    "tailscale_stopped": "A Tailscale nincs csatlakoztatva ott, ahol a LuNetka fut",
     "this_host": "ez az eszköz (itt fut a LuNetka)",
     "via_tailscale": "elérhető Tailscale-en át ({ip})",
     "away_from_site": "ismeretlen · a LuNetka most nincs a(z) {site} hálózatban",

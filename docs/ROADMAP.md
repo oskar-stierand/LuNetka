@@ -220,8 +220,14 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
       `SHLVL`), přibalený iperf3
 - [x] Volba, jestli mapa poslouchá jen na tomto Macu, nebo i v místní síti
 - [x] Texty aplikace v angličtině a češtině
-- [ ] Ověřit s uživatelem: povolení přístupu k místní síti (hledání
-      zařízení), okno a menu na obrazovce, spouštění po přihlášení
+- [x] Ověřeno s uživatelem (20. 12. 2026 ráno): přístup k místní síti
+      povolený, průvodce a mapa v okně, menu v menu baru s červenou tečkou
+      a česky, spouštění po přihlášení zapnuté
+- [x] Oprava nalezená při tom: LuNetka nepoznala, že je Tailscale na Macu
+      vypnutý (ukazovala ho jako běžící); teď „Tailscale není připojený tam,
+      kde běží LuNetka“
+- [ ] Ověřit s uživatelem: po zavření okna zmizí ikona z Docku, import
+      přes menu, stažení a nahrání zálohy v okně
 - [ ] Ověřit na starším macOS (13–26)
 - [ ] Nápověda v menu, když je přístup k místní síti zakázaný
 - [ ] Texty aplikace v dalších 10 jazycích webu

@@ -290,10 +290,20 @@ class TailscaleCache:
         self.error: tuple[str, dict] | None = None  # (reason, params)
         self.exe: str | None = None  # the CLI that worked last time
         self.devices: list[dict] = []
+        # tailscaled's BackendState on this host: Running, or Stopped / NeedsLogin /
+        # NeedsMachineAuth / Starting. The status JSON still lists the last known
+        # peers when it is not running, so their Online flags must not be trusted.
+        self.state = "Running"
+
+    @property
+    def running(self) -> bool:
+        return self.state == "Running"
 
     def load_status(self, data: dict) -> None:
         self.peers, self.available, self.error = {}, True, None
         self.devices = []  # for the import list: one entry per device
+        self.state = str(data.get("BackendState") or "Running")
+        running = self.running
 
         def put(info, *keys):
             for k in keys:
@@ -307,7 +317,7 @@ class TailscaleCache:
             dev = {
                 "name": d.get("HostName") or "", "dns": (d.get("DNSName") or "").rstrip(".") or None,
                 "ips": list(d.get("TailscaleIPs") or []), "os": d.get("OS") or "",
-                "online": True if is_self else bool(d.get("Online")), "self": is_self,
+                "online": running and (is_self or bool(d.get("Online"))), "self": is_self,
                 "lan": lan_endpoints(d)}
             self.devices.append(dev)
             return dev
@@ -319,7 +329,7 @@ class TailscaleCache:
         s = data.get("Self") or {}
         if s:
             dev = device(s, True)
-            put({"online": True, "self": True, "dev": dev}, *keys(s, dev))
+            put({"online": running, "self": True, "dev": dev}, *keys(s, dev))
         for p in (data.get("Peer") or {}).values():
             dev = device(p, False)
             put({"online": bool(p.get("Online")), "direct": bool(p.get("CurAddr")), "relay": p.get("Relay", ""),
@@ -364,6 +374,9 @@ class TailscaleCache:
         p = self.peers.get(str(target).rstrip(".").lower())
         if not p:
             return result("unknown", "peer_not_found", target=target)
+        if not self.running:
+            # this host is off the tailnet: it is down itself, and nothing is known of the others
+            return result("down" if p.get("self") else "unknown", "tailscale_stopped", backend=self.state)
         if p.get("self"):
             return result("online", "tailscale_self")
         if not p.get("online"):

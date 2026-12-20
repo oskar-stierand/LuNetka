@@ -121,6 +121,7 @@
     "tailscale_direct": "suora yhteys",
     "tailscale_relay": "online · ei nyt suoraa reittiä (relay {relay})",
     "tailscale_self": "tämä laite (LuNetka toimii täällä)",
+    "tailscale_stopped": "Tailscale ei ole yhdistetty laitteessa, jossa LuNetka toimii",
     "this_host": "tämä laite (LuNetka toimii tässä)",
     "via_tailscale": "tavoitettavissa Tailscalen kautta ({ip})",
     "away_from_site": "tuntematon · LuNetka ei ole nyt verkossa {site}",
