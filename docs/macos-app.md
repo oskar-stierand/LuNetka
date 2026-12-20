@@ -388,6 +388,11 @@ was removed afterwards, so the next start is a clean first run.
       the restart with the imported data).
 - [x] Backup download in the window: the save panel works and the
       downloaded file is fine.
+- [x] Backup upload in the window: the open panel works and the backup
+      loads.
+- [x] Closing the window: the Dock icon goes away and LuNetka stays in the
+      menu bar.
+- [x] External links open in the default browser.
 - [x] Found by it: devices at the cottage (a Tailscale subnet route) were
       unreachable because Tailscale on the Mac was switched off, yet the map
       showed this Mac's Tailscale as running. Fixed: `TailscaleCache` reads
@@ -395,9 +400,8 @@ was removed afterwards, so the next start is a clean first run.
       `down` and every peer `unknown`, with the reason `tailscale_stopped`.
 
 **Waiting for the user (needs someone at the screen)**
-- [ ] Closing the window removes the Dock icon, LuNetka stays in the menu
-      bar; a start at login does not open the window.
-- [ ] Backup upload, confirm dialogs and external links in the window.
+- [ ] A start at login does not open the window.
+- [ ] Confirm dialogs in the window.
 - [ ] macOS 13–26: untested (needs another Mac or a VM).
 
 **Known limitations and follow-ups**

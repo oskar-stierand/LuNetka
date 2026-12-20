@@ -94,7 +94,31 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:10: macOS app: "Open Map" leads the menu-bar menu (this commit)
+## 2026-12-20 09:11: macOS app: the backup upload, external links and closing the window are verified (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, `docs/macos-app.md`: ticked as verified:
+  - the backup upload in the map window;
+  - external links opening in the default browser;
+  - closing the window: the Dock icon goes away and LuNetka stays in the
+    menu bar, like Tailscale.
+
+**Why**
+- The user loaded a backup in the macOS app's window and confirmed that it
+  works. This checks `WKUIDelegate.runOpenPanel`: the web page's
+  `<input type="file">` opens the native open panel.
+- The user also checked two more things:
+  - External links open in the browser, which checks the navigation policy:
+    another origin goes to `NSWorkspace`.
+  - Closing the window behaves as planned, which checks the switch between
+    the `.regular` and `.accessory` activation policies.
+- Still open: confirm dialogs in the window, and that a start at login does
+  not open the window.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 09:10: macOS app: "Open Map" leads the menu-bar menu (`a6439e8`)
 
 **What changed**
 - `macos/Sources/LuNetka/StatusItem.swift`: "Open Map" is now the first item
