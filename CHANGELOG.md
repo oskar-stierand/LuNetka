@@ -94,7 +94,50 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:23: macOS app: installation from the .dmg and launch at login are verified (this commit)
+## 2026-12-20 09:26: macOS app: plan for automatic updates (this commit)
+
+**What changed**
+- `docs/macos-app.md`: new section "Updates: plan", a draft waiting for
+  approval.
+- `docs/ROADMAP.md`: Phase 7 lists the update items. Sparkle moved under
+  them as a later option.
+
+**What the plan proposes**
+- **Two layers.**
+  - **Layer A:** a signed package with `backend/` and `frontend/dist`
+    (about 3 MB) is installed next to the data, in
+    `Application Support/com.lunetka.LuNetka/updates`. Only the backend
+    restarts. If the new version does not come up, the app goes back to the
+    previous one.
+  - **Layer B:** the whole app, rarely. For now the menu offers the new
+    `.dmg`; later either a self-replacing app with a stable self-signed
+    certificate, or Sparkle with a Developer ID.
+- **Runtime fingerprint:** a SHA-256 of the Python version, `pip freeze` and
+  the launcher contract, in Info.plist and in every package. A package for
+  another runtime is never started.
+- **Channels:** stable (tags `v*.*.*`, the GitHub release of the tag) and
+  development (every push to `main`, one rolling pre-release `macos-dev`),
+  matching the Docker release and `edge` image.
+- **Signature:** an Ed25519 signature over `update.json`, which carries the
+  package's SHA-256 and size. CryptoKit verifies it in the app. Old manifests
+  are ignored, and unpacking is safe (no absolute paths, `..` or symlinks).
+- **CI:** a `macos.yml` workflow on `macos-15`: tests, build, package, sign,
+  upload. The private key lives only in a GitHub secret and the author's
+  password manager.
+
+**Why**
+- The user wants the app to update itself, because development runs several
+  iterations a day.
+- Replacing an app with an ad-hoc signature makes macOS ask for the Local
+  Network permission again and may drop the login item. Sparkle needs a
+  stable signature.
+- Most changes touch only Python and the web app, so updating just that
+  layer avoids the problem without an Apple Developer account.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 09:23: macOS app: installation from the .dmg and launch at login are verified (`dcddf94`)
 
 **What changed**
 - `docs/ROADMAP.md`, `docs/macos-app.md`: ticked as verified:

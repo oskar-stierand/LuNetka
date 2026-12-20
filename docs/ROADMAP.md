@@ -236,9 +236,23 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
 - [ ] Ověřit na starším macOS (13–26)
 - [ ] Nápověda v menu, když je přístup k místní síti zakázaný
 - [ ] Texty aplikace v dalších 10 jazycích webu
+- [ ] **Automatické aktualizace** (plán ke schválení v macos-app.md,
+      „Updates: plan“):
+      - [ ] Rychlá aktualizace LuNetky samotné (backend + web, asi 3 MB):
+            podepsaný balíček (Ed25519) z GitHub Releases, instalace vedle dat,
+            restart jen backendu, při chybě návrat na předchozí verzi. Aplikace
+            se nemění, takže zůstane povolení místní sítě i spouštění po
+            přihlášení.
+      - [ ] Otisk běhového prostředí (Python + knihovny): balíček, který
+            potřebuje novější aplikaci, se nespustí a menu nabídne nové `.dmg`
+      - [ ] Kanály: stabilní (tagy `v*`) a vývojový (každý push do `main`),
+            volba v menu, kontrola po startu, po probuzení a pravidelně
+      - [ ] GitHub Actions na macOS: build, balíček, podpis, vydání; soukromý
+            klíč jen v tajemstvích GitHubu a ve správci hesel
+      - [ ] Později: výměna celé aplikace sama sebou (stálý vlastní podpisový
+            certifikát), nebo Sparkle s Developer ID
 - [ ] Distribuce: podepsané a notarizované `.dmg` (vyžaduje Apple Developer
-      Program, 99 USD ročně), automatické aktualizace (Sparkle), případně
-      Homebrew cask.
+      Program, 99 USD ročně), případně Homebrew cask.
 
 ## Fáze 8: Rychlost spojů ✅
 
