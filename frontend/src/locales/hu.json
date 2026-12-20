@@ -1088,5 +1088,19 @@
     "explain": "Magyarázat MI-vel",
     "ai_prompt": "Miért esik ki újra és újra a(z) {name}? Magyarázd el az ismétlődő kieséseit, és mit ellenőrizzek először.",
     "ai_prompt_all": "Magyarázd el az elmúlt 7 nap ismétlődő kieséseit, és mit ellenőrizzek először."
+  },
+  "devices": {
+    "open": "Eszközök",
+    "title": "Eszközök",
+    "summary": "{online}/{total} online",
+    "back_map": "Vissza a térképhez",
+    "search": "Keresés név vagy cím alapján",
+    "col_device": "Eszköz",
+    "col_now": "Most",
+    "open_map": "Megnyitás a térképen",
+    "quiet": "Nincs figyelve",
+    "other": "Egyéb",
+    "empty": "Egy eszköz sem felel meg a keresésnek.",
+    "none": "A térképen még nincsenek eszközök."
   }
 }

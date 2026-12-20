@@ -32,7 +32,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 **Stack:**
 - Backend: Python 3.12, FastAPI, Pydantic v2, httpx, PyYAML.
 - Frontend: Svelte 5 (runes) + Vite, no UI library, hash routing (`#/`,
-  `#/settings`, `#/login`), i18n catalogs `frontend/src/locales/{en,cs}.json`.
+  `#/settings`, `#/login`, `#/log`, `#/devices`, `#/?node=<id>`), i18n catalogs `frontend/src/locales/{en,cs}.json`.
 - Packaging: multi-stage Dockerfile (node build → python slim), `docker-compose.yml`,
   data in a `DATA_DIR` volume (`/data`). The server runs as uid/gid 568, not
   root (`deploy/docker-entrypoint.sh`); the TrueNAS catalog app is in
@@ -76,7 +76,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/setup/*` | First-run wizard |
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
-| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes) tested with `node --test` |
+| `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes, `devices.js` the device list's groups, deep link and request queue) tested with `node --test` |
 | `website/`, `tools/website/` | The site `lunetka.com` in 12 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
 | `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
@@ -95,7 +95,74 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 20:57: Docs: the README links the website, stale hash placeholders (this commit)
+## 2026-12-20 23:05: Devices page: every device with its availability chart (this commit)
+
+**What changed**
+- A new page `#/devices` ("Zařízení" / "Devices", a ▦ button in the map's
+  header): every monitored device, one under another, grouped by location
+  (config order; a group "Other" for devices without a known location), in
+  the map's tree order. A row shows the live state dot, the type icon, name
+  and address, the history chart (latency line + state strip, hover for one
+  bucket), the availability over the chosen range and the latency now (red
+  "down" when it is down). A search box filters by name / address / MAC
+  (`matchNode`, the same as Settings).
+- One range switch (24 h / 7 d / 30 d) for the whole page, remembered in
+  this browser (`localStorage` `lunetka.devicesRange`).
+- Network elements without a check (internet nodes, unmanaged switches) have
+  no history: they are named in one line under their location
+  ("Bez sledování: Internet, Switch") instead of empty rows.
+- A device's name links to `#/?node=<id>`: the map with that device's detail
+  open. The same hash works as a deep link from anywhere. App opens the
+  drawer and replaces the address with `#/` (so Back returns to the list, and
+  a reload does not reopen the drawer). Entering the list closes a drawer left
+  open on the map.
+- The drawer's chart is now a shared component, `HistoryChart.svelte`
+  (`NodeHistory.svelte` keeps the range switch and availability, and uses it);
+  the chart's height is a prop (the list uses a lower one).
+- `lib/devices.js`: `deviceGroups`, `nodeLink` / `linkedNode`, `readRange` /
+  `writeRange` and `queue` (at most N tasks at once), with
+  `frontend/tests/devices.test.js`.
+- 12 new strings (`devices.*`) in all 12 languages.
+
+**Why / decisions**
+- Loading: one request per row through the existing `GET /api/history/{id}`
+  (and `/api/demo/history/{id}` in demo mode), only for rows on screen or
+  within 300 px of it (IntersectionObserver), at most 4 at a time, refreshed
+  every 60 s while visible. Measured before choosing: on a generated
+  120-device `history.sqlite` (7 days of per-minute samples + 30 days hourly,
+  30 MB) `History.query` takes 0.6–0.7 ms per device for any range, and 120
+  sequential HTTP requests take 0.85 s in total (~7 ms each, ~8.6 kB per
+  reply). A screen shows about ten rows, so a batch endpoint would only move
+  ~1 MB of JSON for rows nobody looks at; no backend change was needed.
+- Public like the map: the page shows whatever the map shows (the history
+  endpoint is already public), also in the demo. It is not behind the admin
+  login like the change-log page.
+- One range for the page rather than per row: comparing devices only makes
+  sense over the same period, and it is one control instead of a hundred.
+- `App.svelte` changes are kept small (route, header button, page branch,
+  the deep-link effect) because the login/password work edits the same file
+  in parallel.
+
+**Verified**
+- `npm test` (new `devices.test.js`: grouping, "other", search, link
+  round-trip incl. odd ids, remembered range incl. broken storage, queue
+  limit/order/errors), `npm run check:i18n`, `npm run build`, `.venv/bin/pytest`.
+- In the browser on a `LUNETKA_DEMO=1` scratch server and on a normal
+  scratch server with the generated 120-device config + history, at 1280 px
+  and 375 px: rows, 24 h / 7 d switch and its memory across a reload, search,
+  lazy loading (27 of 123 rows loaded after scrolling to the end), name →
+  map with the drawer open, Back → the list, `#/?node=nas` on a fresh load.
+
+**Known limitations**
+- The availability column is the chosen range only; the drawer still shows all
+  three.
+- Rows are not sortable (e.g. worst availability first): that would need every
+  history loaded, which the lazy loading avoids.
+- `tools/website/demo_server.py` fails on `backend/demo/config.yaml` itself
+  (`KeyError` in the demo's UniFi table for `router`); the demo was run with
+  `LUNETKA_DEMO=1` instead. Not changed here.
+
+## 2026-12-20 20:57: Docs: the README links the website, stale hash placeholders (`d76b13b`)
 
 - README: a link to https://lunetka.com under the badges; the macOS section and
   the roadmap summary now say the unsigned preview `.dmg` is downloadable from
