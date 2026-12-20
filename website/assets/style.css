@@ -32,7 +32,7 @@ code, pre { font: 0.92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .top nav a { color: var(--muted); }
 .top nav a:hover { color: var(--text); text-decoration: none; }
 .top nav > a { white-space: nowrap; }
-@media (max-width: 760px) { .top nav a.opt { display: none; } }
+@media (max-width: 1000px) { .top nav a.opt { display: none; } }
 
 /* language switcher: <details>, works without JavaScript */
 .langs { position: relative; font-size: 14px; }
@@ -53,6 +53,23 @@ code, pre { font: 0.92em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, mono
 .hero h1 b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero .lead { font-size: clamp(19px, 2.4vw, 23px); max-width: 720px; margin: 0 auto 10px; }
 .hero .sub { color: var(--muted); max-width: 660px; margin: 0 auto 30px; }
+
+/* the AI assistant: a line in the hero and its own section */
+.ai-line { display: flex; align-items: flex-start; gap: 12px; max-width: 760px; margin: -12px auto 30px; padding: 12px 16px; text-align: left; border-radius: var(--radius); border: 1px solid rgba(179,107,255,.45); background: linear-gradient(135deg, rgba(74,168,255,.10), rgba(179,107,255,.14)); font-size: 16px; }
+.ai-line a { white-space: nowrap; font-weight: 600; }
+.ai-tag { flex: none; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; margin-top: 2px; border-radius: 99px; background: var(--grad); color: #fff; }
+section.ai { background: radial-gradient(900px 400px at 15% 0%, rgba(179,107,255,.12), transparent 70%), radial-gradient(700px 360px at 90% 100%, rgba(74,168,255,.10), transparent 70%); }
+section.ai h2 .spark { font-size: .8em; }
+.ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.ai-card { background: var(--panel); border: 1px solid rgba(179,107,255,.35); border-radius: var(--radius); padding: 20px; }
+.ai-card .ico { font-size: 22px; line-height: 1; margin-bottom: 10px; }
+.ai-card h3 { margin: 0 0 6px; font-size: 18px; overflow-wrap: break-word; hyphens: auto; }
+.ai-card p { margin: 0; color: var(--muted); font-size: 15px; }
+.ai-ask { margin: 28px 0 0; }
+.ai-ask-label { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.chips li { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel2); font-size: 15px; }
+.chips li::before { content: "✨ "; }
 
 .cmd { display: flex; align-items: stretch; max-width: 880px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); text-align: left; overflow: hidden; }
 .cmd pre { flex: 1; margin: 0; padding: 14px 18px; overflow-x: auto; white-space: pre; }

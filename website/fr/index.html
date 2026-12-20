@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka : une carte en direct de votre réseau, auto-hébergée</title>
-<meta name="description" content="LuNetka dessine votre réseau domestique ou votre homelab sous forme de carte en direct : ce qui est en ligne, comment c’est connecté et à quelle vitesse. Compatible Tailscale, configuré dans le navigateur, il tourne sur votre propre NAS ou serveur.">
+<title>LuNetka : une carte en direct de votre réseau avec un assistant IA, auto-hébergée</title>
+<meta name="description" content="LuNetka dessine votre réseau domestique ou votre homelab sous forme de carte en direct : ce qui est en ligne, comment c’est connecté et à quelle vitesse. Avec un assistant IA facultatif qui trouve et explique les problèmes réseau, propose des améliorations et vous aide à tout configurer. Compatible Tailscale, il tourne sur votre propre NAS ou serveur.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/fr/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka : une carte en direct de votre réseau">
-<meta property="og:description" content="Carte réseau en direct et auto-hébergée, avec supervision. Compatible Tailscale, configurée dans le navigateur.">
+<meta property="og:title" content="LuNetka : une carte en direct de votre réseau, avec un assistant IA">
+<meta property="og:description" content="Carte réseau en direct et auto-hébergée, avec supervision et un assistant IA qui explique les problèmes et aide à la configuration. Compatible Tailscale, configurée dans le navigateur.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/fr/">
 <meta property="og:locale" content="fr_FR">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">Assistant IA</a>
       <a class="opt" href="#features">Fonctionnalités</a>
       <a class="opt" href="#install">Installation</a>
       <a class="opt" href="#privacy">Confidentialité</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="Logo de LuNetka : un croissant de lune avec un petit réseau">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">Une carte en direct de votre réseau. Auto-hébergée.</p>
+    <p class="lead">Une carte en direct de votre réseau, avec un assistant IA. Auto-hébergée.</p>
     <p class="sub">Voyez chaque appareil, comment il est connecté et à quelle vitesse, et sachez immédiatement quand quelque chose tombe en panne. Configuration dans le navigateur, compatible Tailscale, et il tourne sur votre propre NAS ou serveur.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>Avec un assistant IA qui veille sur votre réseau à vos côtés : il trouve et explique les problèmes, propose des améliorations et vous aide à tout configurer. <a href="#ai">Comment ça marche →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">Les lignes représentent le câble, le Wi-Fi, internet et Tailscale. Là où LuNetka peut lire les compteurs de trafic (routeur, switch administrable), les points suivent le trafic réel. Les captures montrent le réseau domestique de l’auteur, avec des données en direct simulées.</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> Un assistant IA qui connaît votre réseau</h2>
+      <p class="intro">Activez-le avec votre propre clé d’API Claude et LuNetka met un expert réseau à vos côtés. Il lit votre carte, les états en direct, l’historique et l’analyse du réseau, et vous répond simplement, dans votre langue.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Il trouve et explique les problèmes</h3><p>Quelque chose est-il en panne en ce moment, et pourquoi ? Il vérifie les états en direct, envoie un ping à l’appareil, regarde les pannes répétées et vous dit ce qui ne va pas et quoi essayer en premier.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Il vous aide à tout configurer</h3><p>Après une recherche d’appareils, il sait ce qu’il y a sur votre réseau. Demandez-lui de placer les appareils sur la carte, de les nommer et de les brancher là où ils doivent être ; il vous prépare toute la modification.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Il propose des améliorations</h3><p>Points de défaillance uniques, appareils en Wi-Fi qui devraient être câblés, liaisons lentes, chemins Tailscale relayés : il explique ce que l’analyse du réseau a trouvé et propose comment y remédier.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Il résume votre semaine</h3><p>Chaque lundi, Claude transforme les chiffres de la semaine en quelques phrases : ce qui a décroché, quand, à quelle fréquence et la cause probable.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Demandez par exemple :</p>
+        <ul class="chips">
+          <li>Quelque chose est-il en panne dans le réseau en ce moment ?</li>
+          <li>Pourquoi la caméra décroche-t-elle sans arrêt ?</li>
+          <li>Quels appareils ne sont pas surveillés ?</li>
+          <li>Comment mes appareils se connectent-ils via Tailscale ?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>Vous gardez la main.</b> L’assistant lit, il ne modifie jamais rien de lui-même : une modification proposée s’affiche comme un comparatif que vous vérifiez et enregistrez dans les Réglages. Il reste désactivé tant que vous n’ajoutez pas votre propre clé d’API Claude, vous payez directement Anthropic (une question coûte une fraction de centime avec Haiku), et les noms des appareils de votre réseau sont traités comme des données, jamais comme des instructions.</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>Pour qui ?</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>Un assistant plutôt que du YAML</h3><p>Au premier démarrage, LuNetka analyse votre réseau, reconnaît le routeur et propose la carte. Vous renommez, cochez et enregistrez. Une sauvegarde se charge en une étape.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Il trouve vos appareils</h3><p>Balayage ping, ARP, noms UPnP, table hors ligne des fabricants MAC, découverte UniFi et TP-Link, et listes de clients de votre switch, de votre contrôleur UniFi ou de Home Assistant. Pas besoin de root.</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>Assistant IA (facultatif)</h3><p>Demandez « pourquoi la caméra décroche-t-elle ? » et obtenez une réponse tirée de vos propres données. Il lit, ne modifie jamais rien de lui-même, et reste désactivé tant que vous n’ajoutez pas votre propre clé d’API Claude.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>Assistant IA (facultatif)</h3><p>Demandez « pourquoi la caméra décroche-t-elle ? » et obtenez une réponse tirée de vos propres données. Il trouve et explique les problèmes, propose des solutions et prépare des modifications de la carte, que vous vérifiez et enregistrez.</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>Une carte en direct qui s’organise toute seule</h3><p>Chaque appareil indique où il est branché. LuNetka dessine l’arbre, les ports des routeurs et des switchs, les types et vitesses de liaison, et par-dessus votre tailnet Tailscale, avec les chemins directs et relayés.</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>Journal des changements et cloche</h3><p>Une seule chronologie de ce qui a changé : pannes et rétablissements, ports ouverts et fermés, appareils ajoutés, déplacés ou renommés. La cloche compte ce que vous n’avez pas encore vu.</p></div>
         <div class="feature"><div class="ico">📣</div><h3>Alertes</h3><p>Hors service après quelques vérifications échouées, de retour une fois rétabli, et aussi les redémarrages UniFi. Par ntfy, Telegram, Home Assistant ou un webhook.</p></div>

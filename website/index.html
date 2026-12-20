@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka: a live map of your network, self-hosted</title>
-<meta name="description" content="LuNetka draws your home or homelab network as a live map: what is online, how it is connected and how fast. Tailscale-aware, set up in the browser, runs on your own NAS or server.">
+<title>LuNetka: a live map of your network with an AI assistant, self-hosted</title>
+<meta name="description" content="LuNetka draws your home or homelab network as a live map: what is online, how it is connected and how fast. With an optional AI assistant that finds and explains network problems, suggests improvements and helps you set it up. Tailscale-aware, runs on your own NAS or server.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka: a live map of your network">
-<meta property="og:description" content="Self-hosted live network map with monitoring. Tailscale-aware, set up in the browser.">
+<meta property="og:title" content="LuNetka: a live map of your network, with an AI assistant">
+<meta property="og:description" content="Self-hosted live network map with monitoring and an AI assistant that explains problems and helps with setup. Tailscale-aware, set up in the browser.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/">
 <meta property="og:locale" content="en_GB">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">AI assistant</a>
       <a class="opt" href="#features">Features</a>
       <a class="opt" href="#install">Install</a>
       <a class="opt" href="#privacy">Privacy</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="favicon.svg" alt="LuNetka logo: a crescent moon with a small network">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">A live map of your network. Self-hosted.</p>
+    <p class="lead">A live map of your network, with an AI assistant. Self-hosted.</p>
     <p class="sub">See every device, how it is connected and how fast, and know the moment something goes down. Set up in the browser, Tailscale-aware, and it runs on your own NAS or server.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>With an AI assistant that keeps an eye on your network with you: it finds and explains network problems, suggests improvements and helps you set everything up. <a href="#ai">How it works →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">The lines are cable, Wi-Fi, internet and Tailscale. Where LuNetka can read traffic counters (router, managed switch), the dots move with the real traffic. The screenshots show the author's own home network, with simulated live data.</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> An AI assistant that knows your network</h2>
+      <p class="intro">Turn it on with your own Claude API key and LuNetka gets a network expert at your side. It reads your map, the live states, the history and the network review, and answers in plain words, in your language.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Finds and explains problems</h3><p>Is anything down right now, and why? It checks the live states, pings the device, looks at the repeated outages and tells you what is wrong and what to try first.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Helps you set it up</h3><p>After a device search it knows what is on your network. Ask it to put the devices on the map, name them and plug them in where they belong; it prepares the whole change for you.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Suggests improvements</h3><p>Single points of failure, Wi-Fi devices that belong on a cable, slow links, relayed Tailscale paths: it explains what the network review found and proposes how to fix it.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Sums up your week</h3><p>Every Monday Claude turns the week's numbers into a few sentences: what dropped out, when, how often and the likely cause.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Ask, for example:</p>
+        <ul class="chips">
+          <li>Is anything in the network down right now?</li>
+          <li>Why does the camera keep dropping out?</li>
+          <li>Which devices are not monitored?</li>
+          <li>How do my devices connect over Tailscale?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>You stay in control.</b> The assistant reads, it never changes anything by itself: a proposed change is shown as a diff you review and save in Settings. It is off until you add your own Claude API key, you pay Anthropic directly (a question costs a fraction of a cent with Haiku), and device names from your network are treated as data, never as instructions.</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>Who it is for</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>A wizard instead of YAML</h3><p>On first start LuNetka scans your network, recognises the router and proposes the map. You rename, tick and save. A backup loads in one step.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Finds your devices</h3><p>Ping sweep, ARP, UPnP names, an offline MAC vendor table, UniFi and TP-Link discovery, and the client lists of your switch, UniFi controller or Home Assistant. No root needed.</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>AI assistant (optional)</h3><p>Ask "why is the camera dropping out?" and get an answer from your own data. It reads, it never changes anything by itself, and it is off until you add your own Claude API key.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI assistant (optional)</h3><p>Ask "why is the camera dropping out?" and get an answer from your own data. It finds and explains problems, suggests fixes and prepares changes to the map, which you review and save.</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>A live map that lays itself out</h3><p>Each device says where it is plugged in. LuNetka draws the tree, the ports on routers and switches, link types and speeds, and your Tailscale tailnet on top, with direct and relayed paths.</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>Change log and the bell</h3><p>One timeline of what changed: outages and recoveries, new and closed ports, devices added, moved or renamed. The bell counts what you have not seen yet.</p></div>
         <div class="feature"><div class="ico">📣</div><h3>Alerts</h3><p>Down after a few failed checks, back up when it recovers, and UniFi restarts too. ntfy, Telegram, Home Assistant or a webhook.</p></div>

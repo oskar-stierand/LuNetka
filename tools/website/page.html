@@ -22,6 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="{{=root}}favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">{{nav_ai}}</a>
       <a class="opt" href="#features">{{nav_features}}</a>
       <a class="opt" href="#install">{{nav_install}}</a>
       <a class="opt" href="#privacy">{{nav_privacy}}</a>
@@ -38,6 +39,7 @@
     <h1>Lu<b>Netka</b></h1>
     <p class="lead">{{lead}}</p>
     <p class="sub">{{sub}}</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>{{hero_ai}} <a href="#ai">{{hero_ai_more}}</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -63,6 +65,29 @@
     </figure>
     <p class="caption">{{caption_flow}}</p>
   </div>
+
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> {{ai_title}}</h2>
+      <p class="intro">{{ai_intro}}</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>{{ai_find}}</h3><p>{{ai_find_text}}</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>{{ai_setup}}</h3><p>{{ai_setup_text}}</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>{{ai_improve}}</h3><p>{{ai_improve_text}}</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>{{ai_summary}}</h3><p>{{ai_summary_text}}</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">{{ai_try}}</p>
+        <ul class="chips">
+          <li>{{app:assistant.ask_offline}}</li>
+          <li>{{ai_ask_camera}}</li>
+          <li>{{app:assistant.ask_unmonitored}}</li>
+          <li>{{app:assistant.ask_tailscale}}</li>
+        </ul>
+      </div>
+      <p class="honest">{{ai_control}}</p>
+    </div>
+  </section>
 
   <section id="who">
     <div class="wrap">

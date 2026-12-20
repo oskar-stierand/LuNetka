@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka: živá mapa vaší sítě, na vlastním serveru</title>
-<meta name="description" content="LuNetka nakreslí vaši domácí síť nebo homelab jako živou mapu: co je online, jak je to propojené a jak rychle. Rozumí Tailscale, nastavuje se v prohlížeči a běží na vašem NASu nebo serveru.">
+<title>LuNetka: živá mapa vaší sítě s AI asistentem, na vlastním serveru</title>
+<meta name="description" content="LuNetka nakreslí vaši domácí síť nebo homelab jako živou mapu: co je online, jak je to propojené a jak rychle. S volitelným AI asistentem, který najde a vysvětlí problémy v síti, navrhne zlepšení a pomůže s nastavením. Rozumí Tailscale a běží na vašem NASu nebo serveru.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/cs/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka: živá mapa vaší sítě">
-<meta property="og:description" content="Živá mapa sítě s hlídáním výpadků na vlastním serveru. Rozumí Tailscale, nastavuje se v prohlížeči.">
+<meta property="og:title" content="LuNetka: živá mapa vaší sítě s AI asistentem">
+<meta property="og:description" content="Živá mapa sítě s hlídáním výpadků a AI asistentem, který vysvětlí problémy a pomůže s nastavením. Na vlastním serveru, rozumí Tailscale.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/cs/">
 <meta property="og:locale" content="cs_CZ">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">AI asistent</a>
       <a class="opt" href="#features">Funkce</a>
       <a class="opt" href="#install">Instalace</a>
       <a class="opt" href="#privacy">Soukromí</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="Logo aplikace LuNetka: půlměsíc s malou sítí">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">Živá mapa vaší sítě. Na vašem vlastním serveru.</p>
+    <p class="lead">Živá mapa vaší sítě s AI asistentem. Na vašem vlastním serveru.</p>
     <p class="sub">Uvidíte každé zařízení, jak je připojené a jak rychle, a hned víte, když něco vypadne. Nastavení v prohlížeči, rozumí Tailscale a běží na vašem NASu nebo serveru.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>S AI asistentem, který na síť dohlíží s vámi: najde a vysvětlí problémy v síti, navrhne zlepšení a pomůže vám se vším nastavením. <a href="#ai">Jak to funguje →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">Čáry jsou kabel, Wi-Fi, internet a Tailscale. Kde LuNetka umí číst čítače provozu (router, spravovatelný switch), pohybují se tečky podle skutečného provozu. Screenshoty ukazují vlastní domácí síť autora se simulovanými živými daty.</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> AI asistent, který zná vaši síť</h2>
+      <p class="intro">Zapněte ho s vlastním klíčem ke Claude API a LuNetka dostane po bok síťového odborníka. Čte vaši mapu, živé stavy, historii i rozbor sítě a odpovídá srozumitelně a česky.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Najde a vysvětlí problémy</h3><p>Nefunguje teď něco, a proč? Zkontroluje živé stavy, pingne zařízení, podívá se na opakované výpadky a řekne, co je špatně a co zkusit nejdřív.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Pomůže s nastavením</h3><p>Po hledání zařízení ví, co ve vaší síti je. Požádejte ho, ať zařízení dá na mapu, pojmenuje je a zapojí tam, kam patří; celou změnu vám připraví.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Navrhne zlepšení</h3><p>Jediná místa selhání, zařízení na Wi-Fi, která patří na kabel, pomalé spoje, Tailscale přes relay: vysvětlí, co našel rozbor sítě, a navrhne, jak to opravit.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Shrne vám týden</h3><p>Každé pondělí Claude převede čísla za týden do pár vět: co vypadávalo, kdy, jak často a co bude nejspíš příčinou.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Zeptejte se třeba:</p>
+        <ul class="chips">
+          <li>Nejde teď něco v síti?</li>
+          <li>Proč pořád vypadává kamera?</li>
+          <li>Která zařízení nejsou hlídaná?</li>
+          <li>Jak se moje zařízení připojují přes Tailscale?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>Rozhodujete vy.</b> Asistent čte, sám nikdy nic nemění: navrženou změnu uvidíte jako rozdíl, který zkontrolujete a uložíte v Nastavení. Je vypnutý, dokud nezadáte vlastní klíč ke Claude API, platíte přímo společnosti Anthropic (jedna otázka stojí s modelem Haiku zlomek centu) a jména zařízení z vaší sítě jsou pro něj jen data, nikdy pokyny.</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>Pro koho je</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>Průvodce místo YAML</h3><p>Při prvním spuštění LuNetka proskenuje síť, pozná router a navrhne mapu. Vy jen přejmenujete, zaškrtnete a uložíte. Záloha se nahraje jedním krokem.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Najde vaše zařízení</h3><p>Ping, ARP, jména z UPnP, offline tabulka výrobců podle MAC, UniFi a TP-Link discovery a seznamy klientů ze switche, UniFi controlleru nebo Home Assistantu. Bez roota.</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>AI asistent (volitelný)</h3><p>Zeptejte se „proč vypadává kamera?“ a dostanete odpověď z vašich vlastních dat. Jen čte, sám nic nemění, a je vypnutý, dokud nezadáte vlastní klíč ke Claude API.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI asistent (volitelný)</h3><p>Zeptejte se „proč vypadává kamera?“ a dostanete odpověď z vašich vlastních dat. Najde a vysvětlí problémy, navrhne řešení a připraví změny mapy, které si zkontrolujete a uložíte.</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>Živá mapa, která se rozloží sama</h3><p>U každého zařízení je jen to, kam je připojené. LuNetka nakreslí strom, porty routerů a switchů, druhy spojení i rychlosti a nad tím váš tailnet s přímým i přeposílaným spojením.</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>Log změn a zvoneček</h3><p>Všechny změny na jedné časové ose: výpadky a návraty, nové a zavřené porty, přidaná, přepojená i přejmenovaná zařízení. Zvoneček ukazuje, co jste ještě neviděli.</p></div>
         <div class="feature"><div class="ico">📣</div><h3>Upozornění</h3><p>Výpadek po několika neúspěšných kontrolách, návrat po obnovení, i restarty UniFi. Přes ntfy, Telegram, Home Assistant nebo webhook.</p></div>

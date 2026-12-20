@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka：自托管的网络实时地图</title>
-<meta name="description" content="LuNetka 把你的家庭或 homelab 网络绘制成一张实时地图：哪些设备在线、如何连接、速度多快，一目了然。支持 Tailscale，在浏览器中完成设置，运行在你自己的 NAS 或服务器上。">
+<title>LuNetka：带 AI 助手的自托管网络实时地图</title>
+<meta name="description" content="LuNetka 把你的家庭或 homelab 网络绘制成一张实时地图：哪些设备在线、如何连接、速度多快，一目了然。可选的 AI 助手能发现并解释网络问题、提出改进建议，并帮你完成设置。支持 Tailscale，运行在你自己的 NAS 或服务器上。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka：你的网络实时地图">
-<meta property="og:description" content="自托管的网络实时地图，自带监控。支持 Tailscale，在浏览器中完成设置。">
+<meta property="og:title" content="LuNetka：你的网络实时地图，带 AI 助手">
+<meta property="og:description" content="自托管的网络实时地图，自带监控和 AI 助手，帮你解释问题、协助设置。支持 Tailscale，在浏览器中完成设置。">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/zh/">
 <meta property="og:locale" content="zh_CN">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">AI 助手</a>
       <a class="opt" href="#features">功能</a>
       <a class="opt" href="#install">安装</a>
       <a class="opt" href="#privacy">隐私</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="LuNetka 标志：一弯新月和一个小网络">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">你的网络实时地图。自托管。</p>
+    <p class="lead">带 AI 助手的网络实时地图。自托管。</p>
     <p class="sub">看到每一台设备、它如何连接、速度多快，一旦有设备离线立刻知晓。在浏览器中完成设置，支持 Tailscale，运行在你自己的 NAS 或服务器上。</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>还有一位 AI 助手和你一起照看网络：发现并解释网络问题，提出改进建议，帮你把一切设置好。 <a href="#ai">了解工作方式 →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">连线分别代表有线、Wi-Fi、互联网和 Tailscale。在 LuNetka 能读取流量计数器的设备上（路由器、可管理交换机），圆点会随真实流量移动。截图展示的是作者自己的家庭网络，实时数据为模拟数据。</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> 懂你网络的 AI 助手</h2>
+      <p class="intro">用你自己的 Claude API 密钥开启后，LuNetka 身边就多了一位网络专家。它读取你的地图、实时状态、历史记录和网络诊断，用通俗的语言、以你的语言回答。</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>发现并解释问题</h3><p>现在有什么出故障了吗？为什么？它会检查实时状态、ping 设备、查看反复出现的中断，然后告诉你问题出在哪里、应该先试什么。</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>帮你完成设置</h3><p>设备搜索之后，它就知道你的网络里有什么。让它把设备放到地图上、命名并接到正确的位置，它会为你准备好整套更改。</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>提出改进建议</h3><p>单点故障、本该用网线的 Wi-Fi 设备、慢速连接、经中继的 Tailscale 路径：它会解释网络诊断发现了什么，并提出修复方法。</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>总结你的一周</h3><p>每周一，Claude 会把本周的数字写成几句话：什么掉线了、什么时候、多少次，以及可能的原因。</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">例如可以问：</p>
+        <ul class="chips">
+          <li>现在网络里有什么出故障了吗？</li>
+          <li>摄像头为什么总是掉线？</li>
+          <li>哪些设备没有被监控？</li>
+          <li>我的设备如何通过 Tailscale 连接？</li>
+        </ul>
+      </div>
+      <p class="honest"><b>一切由你掌控。</b>助手只读取，从不自行更改任何内容：提议的更改会以差异的形式显示，由你在设置中检查并保存。在你填入自己的 Claude API 密钥之前它一直处于关闭状态，费用直接支付给 Anthropic（用 Haiku 提问一次不到 1 美分），来自你网络的设备名称只作为数据处理，绝不作为指令。</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>适合谁</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>用向导代替 YAML</h3><p>首次启动时，LuNetka 会扫描你的网络、识别路由器并给出建议的地图。你只需重命名、勾选并保存。备份也能一步加载。</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>自动发现设备</h3><p>Ping 扫描、ARP、UPnP 名称、离线 MAC 厂商表、UniFi 和 TP-Link 发现，以及交换机、UniFi 控制器或 Home Assistant 的客户端列表。无需 root 权限。</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>AI 助手（可选）</h3><p>问一句“摄像头为什么总掉线？”，它会根据你自己的数据给出答案。它只读取，从不自行更改任何内容；在你填入自己的 Claude API 密钥之前一直处于关闭状态。</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI 助手（可选）</h3><p>问一句“摄像头为什么总掉线？”，它会根据你自己的数据给出答案。它能发现并解释问题、提出修复建议，并准备地图的更改，由你检查并保存。</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>自动布局的实时地图</h3><p>每台设备只需说明它接在哪里。LuNetka 会画出树状结构、路由器和交换机上的端口、连接类型和速度，并在上面叠加你的 Tailscale tailnet，显示直连和中继路径。</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>变更日志与铃铛</h3><p>一条时间线记录所有变化：离线与恢复、新开放和已关闭的端口、设备的添加、移动或重命名。铃铛会显示你还没看过的数量。</p></div>
         <div class="feature"><div class="ico">📣</div><h3>告警</h3><p>连续几次检查失败即告警离线，恢复时通知恢复，UniFi 重启也会提醒。支持 ntfy、Telegram、Home Assistant 或 Webhook。</p></div>

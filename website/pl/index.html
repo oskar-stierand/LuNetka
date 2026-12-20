@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka: mapa Twojej sieci na żywo, na własnym serwerze</title>
-<meta name="description" content="LuNetka rysuje Twoją sieć domową lub homelab jako mapę na żywo: co jest online, jak jest połączone i z jaką prędkością. Obsługuje Tailscale, konfiguruje się w przeglądarce i działa na Twoim własnym NAS-ie lub serwerze.">
+<title>LuNetka: mapa Twojej sieci na żywo z asystentem AI, na własnym serwerze</title>
+<meta name="description" content="LuNetka rysuje Twoją sieć domową lub homelab jako mapę na żywo: co jest online, jak jest połączone i z jaką prędkością. Z opcjonalnym asystentem AI, który znajduje i wyjaśnia problemy w sieci, podpowiada ulepszenia i pomaga we wszystkich ustawieniach. Obsługuje Tailscale i działa na Twoim własnym NAS-ie lub serwerze.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/pl/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka: mapa Twojej sieci na żywo">
-<meta property="og:description" content="Mapa sieci na żywo z monitoringiem, na własnym serwerze. Obsługuje Tailscale, konfiguracja w przeglądarce.">
+<meta property="og:title" content="LuNetka: mapa Twojej sieci na żywo, z asystentem AI">
+<meta property="og:description" content="Mapa sieci na żywo z monitoringiem i asystentem AI, który wyjaśnia problemy i pomaga w konfiguracji. Na własnym serwerze, obsługuje Tailscale, konfiguracja w przeglądarce.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/pl/">
 <meta property="og:locale" content="pl_PL">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">Asystent AI</a>
       <a class="opt" href="#features">Funkcje</a>
       <a class="opt" href="#install">Instalacja</a>
       <a class="opt" href="#privacy">Prywatność</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="Logo LuNetka: sierp księżyca z małą siecią">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">Mapa Twojej sieci na żywo. Na Twoim serwerze.</p>
+    <p class="lead">Mapa Twojej sieci na żywo, z asystentem AI. Na Twoim serwerze.</p>
     <p class="sub">Zobacz każde urządzenie, jak jest połączone i z jaką prędkością, i dowiedz się od razu, gdy coś przestanie działać. Konfiguracja w przeglądarce, obsługa Tailscale, a całość działa na Twoim własnym NAS-ie lub serwerze.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>Z asystentem AI, który pilnuje sieci razem z Tobą: znajduje i wyjaśnia problemy w sieci, podpowiada ulepszenia i pomaga we wszystkich ustawieniach. <a href="#ai">Jak to działa →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">Linie to kabel, Wi-Fi, internet i Tailscale. Tam, gdzie LuNetka może odczytać liczniki ruchu (router, zarządzalny switch), kropki poruszają się zgodnie z rzeczywistym ruchem. Zrzuty ekranu pokazują domową sieć autora z symulowanymi danymi na żywo.</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> Asystent AI, który zna Twoją sieć</h2>
+      <p class="intro">Włącz go własnym kluczem API Claude, a aplikacja LuNetka zyska u boku eksperta od sieci. Asystent czyta Twoją mapę, stany na żywo, historię i przegląd sieci, a odpowiada prostymi słowami, w Twoim języku.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Znajduje i wyjaśnia problemy</h3><p>Czy coś teraz nie działa, i dlaczego? Sprawdza stany na żywo, pinguje urządzenie, przegląda powtarzające się awarie i mówi, co jest nie tak i co sprawdzić najpierw.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Pomaga w konfiguracji</h3><p>Po wyszukiwaniu urządzeń wie, co jest w Twojej sieci. Poproś, żeby umieścił urządzenia na mapie, nazwał je i podłączył tam, gdzie powinny być; całą zmianę przygotuje za Ciebie.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Podpowiada ulepszenia</h3><p>Pojedyncze punkty awarii, urządzenia na Wi-Fi, które powinny być na kablu, wolne połączenia, ścieżki Tailscale przez relay: wyjaśnia, co znalazł przegląd sieci, i proponuje, jak to naprawić.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Podsumowuje Twój tydzień</h3><p>W każdy poniedziałek Claude zamienia liczby z tygodnia w kilka zdań: co się rozłączało, kiedy, jak często i co jest najpewniej przyczyną.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Zapytaj na przykład:</p>
+        <ul class="chips">
+          <li>Czy coś w sieci teraz nie działa?</li>
+          <li>Czemu kamera ciągle się rozłącza?</li>
+          <li>Które urządzenia nie są monitorowane?</li>
+          <li>Jak moje urządzenia łączą się przez Tailscale?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>Decyzja należy do Ciebie.</b> Asystent tylko czyta, nigdy sam niczego nie zmienia: proponowana zmiana jest pokazana jako porównanie, które sprawdzasz i zapisujesz w Ustawieniach. Jest wyłączony, dopóki nie dodasz własnego klucza API Claude, płacisz bezpośrednio firmie Anthropic (jedno pytanie kosztuje z Haiku ułamek grosza), a nazwy urządzeń z Twojej sieci są traktowane jako dane, nigdy jako polecenia.</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>Dla kogo</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>Kreator zamiast YAML-a</h3><p>Przy pierwszym uruchomieniu LuNetka skanuje Twoją sieć, rozpoznaje router i proponuje mapę. Ty tylko zmieniasz nazwy, zaznaczasz i zapisujesz. Kopię zapasową wczytasz w jednym kroku.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Znajduje Twoje urządzenia</h3><p>Ping sweep, ARP, nazwy UPnP, wbudowana tabela producentów MAC (offline), wykrywanie UniFi i TP-Link oraz listy klientów z Twojego switcha, kontrolera UniFi lub Home Assistant. Bez uprawnień roota.</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>Asystent AI (opcjonalnie)</h3><p>Zapytaj „czemu kamera ciągle się rozłącza?” i dostań odpowiedź opartą na Twoich własnych danych. Asystent tylko czyta, nigdy sam niczego nie zmienia i jest wyłączony, dopóki nie dodasz własnego klucza API Claude.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>Asystent AI (opcjonalnie)</h3><p>Zapytaj „czemu kamera ciągle się rozłącza?” i dostań odpowiedź opartą na Twoich własnych danych. Asystent znajduje i wyjaśnia problemy, podpowiada rozwiązania i przygotowuje zmiany mapy, które sprawdzasz i zapisujesz.</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>Mapa na żywo, która sama się układa</h3><p>Każde urządzenie wie, gdzie jest podłączone. LuNetka rysuje drzewo, porty routerów i switchy, typy i prędkości połączeń, a nad tym Twój tailnet Tailscale ze ścieżkami bezpośrednimi i przez relay.</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>Dziennik zmian i dzwonek</h3><p>Jedna oś czasu wszystkich zmian: awarie i powroty, nowe i zamknięte porty, urządzenia dodane, przeniesione lub przemianowane. Dzwonek pokazuje, ile wpisów jest jeszcze nowych.</p></div>
         <div class="feature"><div class="ico">📣</div><h3>Powiadomienia</h3><p>Awaria po kilku nieudanych sprawdzeniach, powrót, gdy urządzenie znów działa, a także restarty UniFi. Przez ntfy, Telegram, Home Assistant lub webhook.</p></div>

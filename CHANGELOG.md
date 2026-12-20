@@ -95,7 +95,49 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 17:08: Website in 12 languages, screenshots of a real network, lightbox (this commit)
+## 2026-12-20 17:29: Website: the AI assistant up front (this commit)
+
+**What changed**
+- The hero says it: the slogan is "A live map of your network, with an AI
+  assistant. Self-hosted." and under the intro a highlighted line says the
+  assistant keeps an eye on the network with you, finds and explains problems,
+  suggests improvements and helps with the setup, with a link to the new
+  section.
+- A new section `#ai` right after the hero (and "AI assistant" first in the
+  header): four cards (finds and explains problems, helps you set it up,
+  suggests improvements, sums up your week), example questions and a "you stay
+  in control" note (reads only, changes are a diff you save, off until your
+  own key, you pay Anthropic, names are data, not instructions).
+- Three of the example questions are the app's own suggestion chips
+  (`assistant.ask_offline`, `ask_unmonitored`, `ask_tailscale` from
+  `frontend/src/locales`): `build.py` takes `{{app:key}}` from the app's
+  catalogs, so the site asks in the app's words.
+- `<title>`, meta description and Open Graph texts mention the assistant; the
+  AI feature card is reworded.
+- All 12 languages (10 translated by AI agents from en and cs with the app's
+  terms).
+- The header links hide below 1000 px instead of 760 px: with one more link,
+  longer languages would not fit just above the old limit.
+
+**Why**
+- The user sees the AI assistant as one of LuNetka's biggest assets, and the
+  site barely mentioned it (one feature card).
+- The wording sticks to what the assistant really does (backend/assistant.py):
+  it reads the config, live states, Tailscale, the review, repeated outages and
+  the device search, can ping a device, and *proposes* changes that a human
+  saves. So the site says "finds and explains", "suggests", "prepares the
+  change", never that it changes or fixes the network by itself.
+
+**Verified**
+- `check.py`: 12 pages OK. In the browser: cs at 1280 px, fi and de at 900 px,
+  ja at 375 px; no language overflows at 375, 1000, 1001 or 1100 px.
+- `.venv/bin/pytest` passed.
+
+**Known limitations**
+- There is no screenshot of the assistant itself: a real conversation needs a
+  Claude API key, and a made-up one would not be honest.
+
+## 2026-12-20 17:08: Website in 12 languages, screenshots of a real network, lightbox (`ea5cf45`)
 
 **What changed**
 - `lunetka.com` is in all 12 languages of the app (cs de en es fi fr hu it
@@ -177,7 +219,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - The images are only as fresh as the last `shots.mjs` run; the date in the
   summary shot is the day they were taken.
 
-## 2026-12-20 16:39: Website: download button for the Mac app (this commit)
+## 2026-12-20 16:39: Website: download button for the Mac app (`ea5cf45`)
 
 **What changed**
 - The Mac card on `lunetka.com` (English and Czech):

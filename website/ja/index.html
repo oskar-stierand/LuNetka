@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka：ネットワークのライブマップをセルフホストで</title>
-<meta name="description" content="LuNetka は自宅やホームラボのネットワークをライブマップとして描きます。何がオンラインか、どうつながっているか、どれくらい速いかがひと目でわかります。Tailscale 対応、ブラウザーで設定でき、自分の NAS やサーバーで動きます。">
+<title>LuNetka：AI アシスタント付きのネットワークのライブマップをセルフホストで</title>
+<meta name="description" content="LuNetka は自宅やホームラボのネットワークをライブマップとして描きます。何がオンラインか、どうつながっているか、どれくらい速いかがひと目でわかります。オプションの AI アシスタントがネットワークの問題を見つけて説明し、改善を提案し、設定を手伝います。Tailscale 対応、自分の NAS やサーバーで動きます。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka：ネットワークのライブマップ">
-<meta property="og:description" content="監視機能付きのセルフホスト型ネットワークライブマップ。Tailscale 対応、ブラウザーで設定できます。">
+<meta property="og:title" content="LuNetka：AI アシスタント付きのネットワークのライブマップ">
+<meta property="og:description" content="監視機能と AI アシスタントを備えたセルフホスト型ネットワークライブマップ。アシスタントが問題を説明し、設定を手伝います。Tailscale 対応、ブラウザーで設定できます。">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/ja/">
 <meta property="og:locale" content="ja_JP">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">AI アシスタント</a>
       <a class="opt" href="#features">機能</a>
       <a class="opt" href="#install">インストール</a>
       <a class="opt" href="#privacy">プライバシー</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="LuNetka のロゴ：三日月と小さなネットワーク">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">ネットワークのライブマップ。セルフホストで。</p>
+    <p class="lead">AI アシスタント付きの、ネットワークのライブマップ。セルフホストで。</p>
     <p class="sub">すべてのデバイスと、そのつながり方や速度が見え、何かが止まればすぐにわかります。ブラウザーで設定でき、Tailscale に対応し、自分の NAS やサーバーで動きます。</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>AI アシスタントがネットワークを一緒に見守ります。問題を見つけて説明し、改善を提案し、設定まで手伝います。 <a href="#ai">しくみを見る →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">線は有線、Wi-Fi、インターネット、Tailscale を表します。LuNetka がトラフィックカウンターを読める機器（ルーター、マネージドスイッチ）では、点が実際のトラフィックに合わせて動きます。スクリーンショットは作者自身の家庭内ネットワークで、ライブデータはシミュレーションです。</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> ネットワークを知り尽くした AI アシスタント</h2>
+      <p class="intro">自分の Claude API キーでオンにすれば、LuNetka にネットワークの専門家が加わります。マップ、ライブの状態、履歴、ネットワーク診断を読み取り、わかりやすい言葉で、あなたの言語で答えます。</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>問題を見つけて説明</h3><p>今止まっているものはある？その理由は？ライブの状態を確認し、デバイスに ping し、繰り返す停止を調べたうえで、何が問題で、まず何を試すべきかを伝えます。</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>設定を手伝う</h3><p>デバイス検索のあとなら、ネットワークに何があるかを把握しています。デバイスをマップに配置し、名前を付け、正しい接続先につなぐよう頼めば、変更一式を準備してくれます。</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>改善を提案</h3><p>単一障害点、有線にすべき Wi-Fi デバイス、遅い接続、リレー経由の Tailscale 経路。ネットワーク診断で見つかった内容を説明し、対処法を提案します。</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>1 週間をまとめる</h3><p>毎週月曜日、Claude がその週の数値を数文にまとめます。何が、いつ、何回停止したか、そして考えられる原因を。</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">たとえばこう聞いてみてください：</p>
+        <ul class="chips">
+          <li>今ネットワークで止まっているものはある？</li>
+          <li>カメラが何度も切れるのはなぜ？</li>
+          <li>監視されていない機器はどれ？</li>
+          <li>私の機器は Tailscale でどう接続している？</li>
+        </ul>
+      </div>
+      <p class="honest"><b>決めるのはあなたです。</b>アシスタントは読み取るだけで、勝手に何かを変更することはありません。提案された変更は差分として表示され、設定で確認して保存します。自分の Claude API キーを登録するまではオフで、料金は Anthropic に直接支払います（Haiku なら 1 回の質問は 1 セントにも満たない額です）。ネットワーク由来のデバイス名はデータとして扱われ、指示として扱われることはありません。</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>こんな方に</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>YAML の代わりにウィザード</h3><p>初回起動時に LuNetka がネットワークをスキャンし、ルーターを認識してマップを提案します。名前を変え、チェックを入れて保存するだけ。バックアップも 1 ステップで読み込めます。</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>デバイスを自動で発見</h3><p>Ping スイープ、ARP、UPnP の名前、オフラインの MAC ベンダー表、UniFi と TP-Link の検出、さらにスイッチ、UniFi コントローラー、Home Assistant のクライアント一覧を利用します。root 権限は不要です。</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>AI アシスタント（任意）</h3><p>「カメラが切れるのはなぜ？」と尋ねれば、自分のデータに基づいて答えます。読み取るだけで、勝手に何かを変更することはありません。自分の Claude API キーを登録するまではオフです。</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI アシスタント（任意）</h3><p>「カメラが切れるのはなぜ？」と尋ねれば、自分のデータに基づいて答えます。問題を見つけて説明し、対処を提案し、マップの変更を準備します。変更はあなたが確認して保存します。</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>自動でレイアウトされるライブマップ</h3><p>各デバイスに接続先を指定するだけ。LuNetka がツリー、ルーターやスイッチのポート、接続の種類と速度を描き、その上に Tailscale の tailnet を直接接続とリレー経由の経路付きで重ねます。</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>変更ログとベル</h3><p>停止と復旧、開いた・閉じたポート、デバイスの追加・移動・名前変更など、変化を 1 本のタイムラインに。ベルはまだ見ていない件数を表示します。</p></div>
         <div class="feature"><div class="ico">📣</div><h3>通知</h3><p>数回続けてチェックに失敗すると停止、復旧すれば復旧を通知し、UniFi の再起動も知らせます。ntfy、Telegram、Home Assistant、Webhook に対応しています。</p></div>

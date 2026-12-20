@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LuNetka: eine Live-Karte deines Netzwerks, selbst gehostet</title>
-<meta name="description" content="LuNetka zeichnet dein Heim- oder Homelab-Netzwerk als Live-Karte: was online ist, wie es verbunden ist und wie schnell. Kennt Tailscale, wird im Browser eingerichtet und läuft auf deinem eigenen NAS oder Server.">
+<title>LuNetka: eine Live-Karte deines Netzwerks mit KI-Assistent, selbst gehostet</title>
+<meta name="description" content="LuNetka zeichnet dein Heim- oder Homelab-Netzwerk als Live-Karte: was online ist, wie es verbunden ist und wie schnell. Mit einem optionalen KI-Assistenten, der Netzwerkprobleme findet und erklärt, Verbesserungen vorschlägt und dir bei der Einrichtung hilft. Kennt Tailscale und läuft auf deinem eigenen NAS oder Server.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://lunetka.com/de/">
 <link rel="alternate" hreflang="en" href="https://lunetka.com/">
@@ -20,8 +20,8 @@
 <link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
 <link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
 <link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
-<meta property="og:title" content="LuNetka: eine Live-Karte deines Netzwerks">
-<meta property="og:description" content="Selbst gehostete Live-Netzwerkkarte mit Monitoring. Kennt Tailscale, wird im Browser eingerichtet.">
+<meta property="og:title" content="LuNetka: eine Live-Karte deines Netzwerks, mit KI-Assistent">
+<meta property="og:description" content="Selbst gehostete Live-Netzwerkkarte mit Monitoring und einem KI-Assistenten, der Probleme erklärt und bei der Einrichtung hilft. Kennt Tailscale, wird im Browser eingerichtet.">
 <meta property="og:image" content="https://lunetka.com/img/social-preview.png">
 <meta property="og:url" content="https://lunetka.com/de/">
 <meta property="og:locale" content="de_DE">
@@ -34,6 +34,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
     <nav>
+      <a class="opt" href="#ai">KI-Assistent</a>
       <a class="opt" href="#features">Funktionen</a>
       <a class="opt" href="#install">Installation</a>
       <a class="opt" href="#privacy">Datenschutz</a>
@@ -48,8 +49,9 @@
   <div class="hero wrap">
     <img class="logo" src="../favicon.svg" alt="LuNetka-Logo: eine Mondsichel mit einem kleinen Netzwerk">
     <h1>Lu<b>Netka</b></h1>
-    <p class="lead">Eine Live-Karte deines Netzwerks. Selbst gehostet.</p>
+    <p class="lead">Eine Live-Karte deines Netzwerks, mit KI-Assistent. Selbst gehostet.</p>
     <p class="sub">Sieh jedes Gerät, wie es verbunden ist und wie schnell, und erfahre sofort, wenn etwas ausfällt. Im Browser eingerichtet, kennt Tailscale und läuft auf deinem eigenen NAS oder Server.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>Mit einem KI-Assistenten, der gemeinsam mit dir über dein Netzwerk wacht: Er findet und erklärt Netzwerkprobleme, schlägt Verbesserungen vor und hilft dir, alles einzurichten. <a href="#ai">So funktioniert es →</a></span></p>
 
     <div class="cmd">
       <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
@@ -76,6 +78,29 @@
     <p class="caption">Die Linien stehen für Kabel, WLAN, Internet und Tailscale. Wo LuNetka Verkehrszähler auslesen kann (Router, Managed Switch), bewegen sich die Punkte mit dem echten Datenverkehr. Die Screenshots zeigen das eigene Heimnetzwerk des Autors, mit simulierten Live-Daten.</p>
   </div>
 
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> Ein KI-Assistent, der dein Netzwerk kennt</h2>
+      <p class="intro">Schalte ihn mit deinem eigenen Claude-API-Schlüssel ein, und du hast in LuNetka einen Netzwerkexperten an deiner Seite. Er liest deine Karte, die Live-Zustände, den Verlauf und die Netzwerkprüfung und antwortet in klaren Worten, in deiner Sprache.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Findet und erklärt Probleme</h3><p>Ist gerade etwas ausgefallen, und warum? Er prüft die Live-Zustände, pingt das Gerät an, sieht sich wiederholte Ausfälle an und sagt dir, was los ist und was du zuerst probieren solltest.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Hilft beim Einrichten</h3><p>Nach einer Gerätesuche weiß er, was in deinem Netzwerk ist. Bitte ihn, die Geräte auf die Karte zu setzen, zu benennen und dort anzuschließen, wo sie hingehören; die ganze Änderung bereitet er für dich vor.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Schlägt Verbesserungen vor</h3><p>Single Points of Failure, Geräte im WLAN, die ans Kabel gehören, langsame Verbindungen, Tailscale über Relay: Er erklärt, was die Netzwerkprüfung gefunden hat, und schlägt vor, wie du es behebst.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Fasst deine Woche zusammen</h3><p>Jeden Montag macht Claude aus den Zahlen der Woche ein paar Sätze: was ausgefallen ist, wann, wie oft und was wahrscheinlich die Ursache war.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Frag zum Beispiel:</p>
+        <ul class="chips">
+          <li>Ist gerade etwas im Netzwerk ausgefallen?</li>
+          <li>Warum fällt die Kamera ständig aus?</li>
+          <li>Welche Geräte werden nicht überwacht?</li>
+          <li>Wie verbinden sich meine Geräte über Tailscale?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>Du behältst die Kontrolle.</b> Der Assistent liest nur und ändert nie selbst etwas: Eine vorgeschlagene Änderung siehst du als Diff, den du prüfst und in den Einstellungen speicherst. Er bleibt aus, bis du deinen eigenen Claude-API-Schlüssel einträgst, du bezahlst Anthropic direkt (eine Frage kostet mit Haiku einen Bruchteil eines Cents), und Gerätenamen aus deinem Netzwerk behandelt er als Daten, nie als Anweisungen.</p>
+    </div>
+  </section>
+
   <section id="who">
     <div class="wrap">
       <h2>Für wen ist es gedacht?</h2>
@@ -96,7 +121,7 @@
       <div class="features">
         <div class="feature star"><div class="ico">🧭</div><h3>Ein Assistent statt YAML</h3><p>Beim ersten Start durchsucht LuNetka dein Netzwerk, erkennt den Router und schlägt die Karte vor. Du benennst um, setzt Haken und speicherst. Eine Sicherung ist in einem Schritt geladen.</p></div>
         <div class="feature star"><div class="ico">🔎</div><h3>Findet deine Geräte</h3><p>Ping-Sweep, ARP, UPnP-Namen, eine Offline-Tabelle der MAC-Hersteller, UniFi- und TP-Link-Erkennung sowie die Client-Listen deines Switches, deines UniFi-Controllers oder von Home Assistant. Ohne Root-Rechte.</p></div>
-        <div class="feature star"><div class="ico">✨</div><h3>KI-Assistent (optional)</h3><p>Frag „Warum fällt die Kamera ständig aus?“ und bekomm eine Antwort aus deinen eigenen Daten. Er liest nur, ändert nie selbst etwas und bleibt aus, bis du deinen eigenen Claude-API-Schlüssel einträgst.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>KI-Assistent (optional)</h3><p>Frag „Warum fällt die Kamera ständig aus?“ und bekomm eine Antwort aus deinen eigenen Daten. Er findet und erklärt Probleme, schlägt Lösungen vor und bereitet Änderungen an der Karte vor, die du prüfst und speicherst.</p></div>
         <div class="feature"><div class="ico">🗺️</div><h3>Eine Live-Karte, die sich selbst anordnet</h3><p>Jedes Gerät weiß, wo es eingesteckt ist. LuNetka zeichnet daraus den Baum, die Ports an Routern und Switches, Verbindungsarten und Geschwindigkeiten und darüber dein Tailscale-Tailnet mit direkten und über Relay laufenden Verbindungen.</p></div>
         <div class="feature"><div class="ico">🔔</div><h3>Änderungsprotokoll und Glocke</h3><p>Eine Zeitleiste aller Änderungen: Ausfälle und Wiederkehr, neu geöffnete und geschlossene Ports, hinzugefügte, umgesteckte oder umbenannte Geräte. Die Glocke zählt, was du noch nicht gesehen hast.</p></div>
         <div class="feature"><div class="ico">📣</div><h3>Benachrichtigungen</h3><p>Ausgefallen nach ein paar fehlgeschlagenen Prüfungen, wieder online, sobald das Gerät zurück ist, dazu UniFi-Neustarts. Per ntfy, Telegram, Home Assistant oder Webhook.</p></div>

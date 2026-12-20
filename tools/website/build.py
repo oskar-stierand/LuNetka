@@ -68,6 +68,13 @@ def webp_size(path: Path) -> tuple[int, int]:
     raise ValueError(f"{path}: unknown WebP chunk {chunk!r}")
 
 
+def app_string(code: str, key: str) -> str:
+    d = json.loads((HERE.parents[1] / "frontend" / "src" / "locales" / f"{code}.json").read_text(encoding="utf-8"))
+    for part in key.split("."):
+        d = d[part]
+    return d
+
+
 def strings(code: str) -> dict[str, str]:
     return json.loads((HERE / "strings" / f"{code}.json").read_text(encoding="utf-8"))
 
@@ -100,6 +107,8 @@ def render(code: str, template: str, en: dict[str, str]) -> str:
         key = m.group(1)
         if key.startswith("="):
             return values[key[1:]]
+        if key.startswith("app:"):   # a string of the app itself (frontend/src/locales), the same words
+            return html.escape(app_string(code, key[4:]))
         if key.startswith("img-src:"):
             return f"{root}img/{code}/{key[8:]}.webp"
         if key.startswith("img:"):
