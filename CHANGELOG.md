@@ -94,7 +94,23 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:05: macOS app: the import through the menu is verified (this commit)
+## 2026-12-20 09:07: macOS app: the backup download in the window is verified (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, `docs/macos-app.md`: the backup download in the map
+  window is ticked as verified.
+
+**Why**
+- The user downloaded a backup in the macOS app's window and confirmed that
+  the file is fine. This checks the `WKDownload` path: an `<a download>`
+  link becomes a download and goes through the native save panel.
+- Still open: the backup upload, confirm dialogs and external links in the
+  window, and the Dock icon after the window closes.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 09:05: macOS app: the import through the menu is verified (`ac8f311`)
 
 **What changed**
 - `docs/ROADMAP.md`, `docs/macos-app.md`: "Import Data…" through the menu is

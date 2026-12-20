@@ -386,6 +386,8 @@ was removed afterwards, so the next start is a clean first run.
 - [x] Launch at Login switched on (the checkmark follows `SMAppService`).
 - [x] Import Data… through the menu works (the open panel, the dialogs and
       the restart with the imported data).
+- [x] Backup download in the window: the save panel works and the
+      downloaded file is fine.
 - [x] Found by it: devices at the cottage (a Tailscale subnet route) were
       unreachable because Tailscale on the Mac was switched off, yet the map
       showed this Mac's Tailscale as running. Fixed: `TailscaleCache` reads
@@ -395,8 +397,7 @@ was removed afterwards, so the next start is a clean first run.
 **Waiting for the user (needs someone at the screen)**
 - [ ] Closing the window removes the Dock icon, LuNetka stays in the menu
       bar; a start at login does not open the window.
-- [ ] Backup download and upload, confirm dialogs and external links in the
-      window.
+- [ ] Backup upload, confirm dialogs and external links in the window.
 - [ ] macOS 13–26: untested (needs another Mac or a VM).
 
 **Known limitations and follow-ups**
