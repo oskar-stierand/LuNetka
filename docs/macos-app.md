@@ -384,6 +384,8 @@ was removed afterwards, so the next start is a clean first run.
 - [x] The map window and the menu-bar extra: the icon with the red dot, the
       summary ("Offline 11 z 17: …") and the Czech menu.
 - [x] Launch at Login switched on (the checkmark follows `SMAppService`).
+- [x] Import Data… through the menu works (the open panel, the dialogs and
+      the restart with the imported data).
 - [x] Found by it: devices at the cottage (a Tailscale subnet route) were
       unreachable because Tailscale on the Mac was switched off, yet the map
       showed this Mac's Tailscale as running. Fixed: `TailscaleCache` reads
@@ -395,8 +397,6 @@ was removed afterwards, so the next start is a clean first run.
       bar; a start at login does not open the window.
 - [ ] Backup download and upload, confirm dialogs and external links in the
       window.
-- [ ] The import through the menu (the open panel and dialogs; the logic
-      itself is tested above).
 - [ ] macOS 13–26: untested (needs another Mac or a VM).
 
 **Known limitations and follow-ups**

@@ -94,7 +94,22 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 08:52: Tailscale switched off on the LuNetka host is shown (this commit)
+## 2026-12-20 09:05: macOS app: the import through the menu is verified (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, `docs/macos-app.md`: "Import Data…" through the menu is
+  ticked as verified.
+
+**Why**
+- The user tried the import in the macOS app and confirmed that it works:
+  the open panel, the dialogs and the restart with the imported data.
+- Its logic had been tested earlier, overnight, with a harness. The menu
+  path needed someone at the screen.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 08:52: Tailscale switched off on the LuNetka host is shown (`58f0327`)
 
 **What changed**
 - `backend/pollers.py`: `TailscaleCache` reads tailscaled's `BackendState`

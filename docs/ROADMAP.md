@@ -226,8 +226,9 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
 - [x] Oprava nalezená při tom: LuNetka nepoznala, že je Tailscale na Macu
       vypnutý (ukazovala ho jako běžící); teď „Tailscale není připojený tam,
       kde běží LuNetka“
-- [ ] Ověřit s uživatelem: po zavření okna zmizí ikona z Docku, import
-      přes menu, stažení a nahrání zálohy v okně
+- [x] Import dat přes menu ověřený s uživatelem (20. 12. 2026)
+- [ ] Ověřit s uživatelem: po zavření okna zmizí ikona z Docku, stažení
+      a nahrání zálohy v okně
 - [ ] Ověřit na starším macOS (13–26)
 - [ ] Nápověda v menu, když je přístup k místní síti zakázaný
 - [ ] Texty aplikace v dalších 10 jazycích webu
