@@ -95,7 +95,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 23:35: Mac app: the Devices page and the password reset code (this commit)
+## 2026-12-20 23:44: Website: the Mac download link carries the build number (this commit)
+
+- The "Download for Mac" button now links to `download/LuNetka.dmg?b=145`
+  (`MAC_DMG` in `tools/website/build.py`, used by `page.html`). The file name
+  stays fixed (`LuNetka.dmg`), but the query changes with every new `.dmg`, so
+  a browser that cached the old file fetches the new one. Why: the host sends
+  no `Cache-Control`, only `Last-Modified`/`ETag`, so heuristic caching could
+  keep serving an older build after an upload. Alternative considered: a
+  versioned file name per build; rejected because the README promises a link
+  that never changes and old files would pile up on the hosting.
+- New build for the web: 0.9.8-dev.145+`ddddb48` (the Devices page and the
+  password reset code in the Mac app). The upload zip (`build/`, not in git)
+  holds `download/LuNetka.dmg` and the 12 pages.
+- `website/README.md`: raise `MAC_DMG` with each new `.dmg`, upload the `.dmg`
+  first, then the pages.
+- CHANGELOG: the entry below gets its hash `ddddb48`.
+
+**Verified:** `build.py` and `check.py` (12 pages OK), `tests/test_website.py`,
+pytest 554 passed; the zip tests clean.
+
+**Limitations:** the number is raised by hand; the live site changes only once
+the user uploads the zip over FTP.
+
+## 2026-12-20 23:35: Mac app: the Devices page and the password reset code (`ddddb48`)
 
 - **Devices in the app.** "Devices" (⌘D) in the menu-bar menu and Window →
   Devices (⌘2) open the device list (`#/devices`). The offline devices are

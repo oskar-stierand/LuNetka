@@ -65,7 +65,10 @@ The "Download for Mac" button points to `download/LuNetka.dmg` on the same
 host. The `.dmg` is not in git (`website/download/` is ignored). For each new
 build, take `build/LuNetka-<version>.dmg` from `macos/build.sh`, rename it to
 `LuNetka.dmg` and upload it to `download/` in the web root, so the link never
-changes. Upload the `.dmg` before an HTML change that links to it.
+changes. The link carries the build number (`MAC_DMG` in
+`tools/website/build.py`, e.g. `download/LuNetka.dmg?b=145`) so browsers do not
+reuse a cached older file: raise it to the new build (`build/build-info.json`),
+run `build.py` and upload the `.dmg` first, then the pages.
 
 The app is not signed with a Developer ID yet, so the page explains
 **Open Anyway** in System Settings → Privacy & Security. The right-click →

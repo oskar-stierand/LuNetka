@@ -27,6 +27,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[1] / "website"
 BASE = "https://lunetka.com/"
+# The Mac .dmg on the web (download/LuNetka.dmg, see website/README.md). The link
+# carries its build so browsers fetch a new upload instead of a cached old one:
+# change it with every new .dmg (build/build-info.json, "build").
+MAC_DMG = "download/LuNetka.dmg?b=145"
 
 # the same codes, names and order as the app (frontend/src/lib/i18n.svelte.js)
 LANGUAGES = [
@@ -101,7 +105,8 @@ def render(code: str, template: str, en: dict[str, str]) -> str:
                            + [f'<link rel="alternate" hreflang="x-default" href="{BASE}">'])
     footer = f'<nav class="footer-langs" aria-label="{html.escape(s["language"])}">' + " ".join(link(c) for c in CODES) + "</nav>"
     values = {"lang": code, "root": root, "url": url(code), "locale": dict((c, l) for c, _, l in LANGUAGES)[code],
-              "alternates": alternates, "switcher": switcher, "footer_langs": footer}
+              "alternates": alternates, "switcher": switcher, "footer_langs": footer,
+              "mac_dmg": root + MAC_DMG}
 
     def sub(m: re.Match) -> str:
         key = m.group(1)
