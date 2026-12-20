@@ -95,7 +95,37 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 23:44: Website: the Mac download link carries the build number (this commit)
+## 2026-12-20 23:50: tools/video: the promo video tooling (this commit)
+
+- **`tools/video/`**, the scripts behind the 15-second promo video (English;
+  web, YouTube and social; 16:9 and 9:16). The people shots come from an AI
+  video tool (anex.sh), the app shots are recorded here:
+  - `record_server.py`: the demo network (`LUNETKA_DEMO=1`) with an outage on
+    demand (`touch DATA/nas-down`, backdated so the bell and the change log
+    already show it) and a scripted AI assistant (a fake client that calls the
+    real `get_status` tool and streams a plain-text answer; no API key, no
+    network call). Flaky demo devices are removed so only the NAS goes red.
+  - `record.mjs`: drives Chrome over CDP and records frames with
+    `captureScreenshot` at device scale (wide 1280×720 / 960×540, tall
+    432×768), drags the map away from the left edge (it opens the AI peek)
+    and hides the demo bar, the caret and the selection.
+  - `overlays.mjs`: transparent caption PNGs, slates and the end card,
+    rendered in headless Chrome.
+  - `edit.py`: the ffmpeg timeline (people 3×1.5 s, map, outage and AI 2.5 s
+    each, end card 3 s), with `--people-wide/--people-tall/--music`.
+- Why in git: the scripts were the only work of the day that existed only on
+  this Mac; the recordings and videos in `build/video/` can be made again from
+  them and stay ignored.
+- CHANGELOG: the entry below gets its hash `72a8832`.
+
+**Verified:** the Python scripts compile and the `.mjs` files pass
+`node --check`; they produced the draft videos earlier today. pytest is
+unaffected (no tests import them).
+
+**Limitations:** the people clips are not made yet; two caption overlaps in
+the tall format and the dropped clip audio are still open in the video work.
+
+## 2026-12-20 23:44: Website: the Mac download link carries the build number (`72a8832`)
 
 - The "Download for Mac" button now links to `download/LuNetka.dmg?b=145`
   (`MAC_DMG` in `tools/website/build.py`, used by `page.html`). The file name
