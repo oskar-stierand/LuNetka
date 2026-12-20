@@ -393,6 +393,8 @@ was removed afterwards, so the next start is a clean first run.
 - [x] Closing the window: the Dock icon goes away and LuNetka stays in the
       menu bar.
 - [x] External links open in the default browser.
+- [x] Installed from the `.dmg` into Applications; Launch at Login starts
+      the installed app after a login.
 - [x] Found by it: devices at the cottage (a Tailscale subnet route) were
       unreachable because Tailscale on the Mac was switched off, yet the map
       showed this Mac's Tailscale as running. Fixed: `TailscaleCache` reads

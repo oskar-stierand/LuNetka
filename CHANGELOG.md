@@ -94,7 +94,26 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 09:11: macOS app: the backup upload, external links and closing the window are verified (this commit)
+## 2026-12-20 09:23: macOS app: installation from the .dmg and launch at login are verified (this commit)
+
+**What changed**
+- `docs/ROADMAP.md`, `docs/macos-app.md`: ticked as verified:
+  - the installation from the `.dmg` into Applications;
+  - Launch at Login.
+
+**Why**
+- The user deleted the first `.dmg`, so a new one was built from `a5b40aa`
+  (the build check passed and the signature is valid).
+- The user then installed the app from it into Applications, switched
+  Launch at Login on for the installed copy and confirmed that it starts
+  after a login.
+- Still open: confirm dialogs in the window, and that a start at login does
+  not open the window.
+
+**Verified**
+- Documentation only.
+
+## 2026-12-20 09:11: macOS app: the backup upload, external links and closing the window are verified (`a5b40aa`)
 
 **What changed**
 - `docs/ROADMAP.md`, `docs/macos-app.md`: ticked as verified:

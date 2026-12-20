@@ -229,6 +229,8 @@ nainstalované. Po zavření okna běží dál v menu baru jako Tailscale.
 - [x] Import dat přes menu, stažení a nahrání zálohy v okně, externí odkazy
       do prohlížeče a zavření okna (ikona z Docku zmizí, LuNetka zůstane
       v menu baru) ověřené s uživatelem (20. 12. 2026)
+- [x] Instalace z `.dmg` do Aplikací a spouštění po přihlášení ověřené
+      s uživatelem (20. 12. 2026)
 - [ ] Ověřit s uživatelem: potvrzovací dialogy v okně, start po přihlášení
       neotevře okno
 - [ ] Ověřit na starším macOS (13–26)
