@@ -472,9 +472,10 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [ ] Ověřit ochranné známky (ÚPV, EUIPO). Pozor: `lunetka.cz` patří někomu
       jinému (registrovaná od února 2025)
 - [x] **Web projektu [`lunetka.com`](https://lunetka.com)** (`website/`,
-      angličtina a čeština): statická stránka bez sledování a bez načítání
-      čehokoli z internetu, screenshoty a animace toku z ukázkové sítě,
-      instalace (Docker, TrueNAS, ze zdrojového kódu, Mac „brzy“),
+      původně angličtina a čeština, teď 12 jazyků, viz níže): statická
+      stránka bez sledování a bez načítání čehokoli z internetu,
+      screenshoty a animace toku, instalace (Docker, TrueNAS, ze zdrojového
+      kódu, Mac ke stažení),
       bezpečnost a podpora. Běží na Endoře od 20. 12. 2026: DNS s IPv4
       i IPv6 (i pro `www`), certifikát Let's Encrypt Wildcard
       (`lunetka.com` + `*.lunetka.com`, prodlužuje se sám), vynucené

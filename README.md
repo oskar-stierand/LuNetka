@@ -9,6 +9,8 @@ down / unknown) on a schedule.
 
 ![status: MVP](https://img.shields.io/badge/status-MVP-blue) ![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-green)
 
+Website: **[lunetka.com](https://lunetka.com)** (screenshots, install guide, Mac download).
+
 Built for the homelab / self-hoster who wants something nicer than a flat list
 of "up/down" hosts — a real topology (routers, switches, APs, the internet
 uplink) with link types and speeds, that also understands a **Tailscale
@@ -501,7 +503,8 @@ Tests: `.venv/bin/pytest` and `npm test`; translations:
 
 A native app for Apple silicon Macs with macOS 13 or newer: the map in its own
 window, the network state in the menu bar, Python and everything else inside
-the app. It is not signed yet, so there is no download; build it yourself:
+the app. A preview `.dmg` (not signed by Apple yet) can be downloaded from
+[lunetka.com](https://lunetka.com), or build it yourself:
 
 ```bash
 macos/build.sh        # → build/LuNetka.app and build/LuNetka-<version>.dmg
@@ -636,7 +639,7 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 See [docs/ROADMAP.md](docs/ROADMAP.md) (in Czech). Done: setup in the browser, device
 discovery, TrueNAS app, alerts, history, link speeds, open ports, the
 read-only AI assistant, the network review and Prometheus metrics. In
-progress: the macOS app (an unsigned preview builds from source). Next: the AI
+progress: the macOS app (an unsigned preview, downloadable from the website). Next: the AI
 assistant proposing config changes and publishing (a TrueNAS catalog app).
 
 ## Contributing

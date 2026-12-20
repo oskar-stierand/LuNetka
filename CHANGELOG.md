@@ -95,7 +95,20 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 17:53: Roadmap: what is left of the macOS updates (this commit)
+## 2026-12-20 20:57: Docs: the README links the website, stale hash placeholders (this commit)
+
+- README: a link to https://lunetka.com under the badges; the macOS section and
+  the roadmap summary now say the unsigned preview `.dmg` is downloadable from
+  the website (they still said "no download").
+- ROADMAP: the website item no longer says "English and Czech" and Mac "soon".
+- CHANGELOG: filled in the hashes left as `(this commit)` in the entries for
+  `2f1f669` and for versions 0.9.7 (`6e32739`), 0.9.4 (`8769701`) and 0.9.3
+  (`a9ac5d4`).
+- Why: an end-of-day check that everything is pushed and the docs match the
+  state. Everything was already pushed; the live website matches `website/`.
+- Verified: pytest. Docs only, no code changed.
+
+## 2026-12-20 17:53: Roadmap: what is left of the macOS updates (`2f1f669`)
 
 **What changed**
 - `docs/ROADMAP.md`, Phase 7: the leftovers of the update work.
@@ -1284,7 +1297,7 @@ run)
 **Known limitations**
 - If the user saw an empty panel rather than a bell without a number, that
   was not reproduced here and is not covered by this change.
-## 2026-12-19 15:39: Version 0.9.7 (this commit, tag `v0.9.7`)
+## 2026-12-19 15:39: Version 0.9.7 (`6e32739`, tag `v0.9.7`)
 ## 2026-12-19 16:13: Weekly summary and repeated outages; phase 6 complete (`bf3079b`)
 
 The last item of phase 6: "tracking over time: a weekly summary and an
@@ -2525,7 +2538,7 @@ brand stays "LuNetka".
 - pytest and the frontend checks, see the commit.
 - The release build of `v0.9.4` was still running when this was written.
 
-## 2026-12-18 23:17: Version 0.9.4 (this commit, tag `v0.9.4`)
+## 2026-12-18 23:17: Version 0.9.4 (`8769701`, tag `v0.9.4`)
 
 **What changed**
 - Version 0.9.4 in `frontend/package.json` and the lock. The examples in
@@ -2862,7 +2875,7 @@ brand stays "LuNetka".
 - The review is computed on request, not stored or alerted on; a weekly
   summary is the later "Sledování v čase" item.
 
-## 2026-12-18 21:54: Version 0.9.3 (this commit, tag `v0.9.3`)
+## 2026-12-18 21:54: Version 0.9.3 (`a9ac5d4`, tag `v0.9.3`)
 
 **What changed**
 - Version 0.9.3 in `frontend/package.json` and the lock. The examples in
