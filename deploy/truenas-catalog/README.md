@@ -10,6 +10,7 @@ to be copied into the fork for the pull request (`LuNetka/apps`, see below).
 | `assets/icon.svg`, `assets/icon.png` | The icon: the LuNetka mark on the app's dark background (the light nodes of `frontend/public/favicon.svg` vanish on a light page) |
 | `assets/screenshot1-3.png` | Screenshots of the demo network (`LUNETKA_DEMO=1`): the map, a device's details, the network review |
 | `APP-REQUEST.md` | Drafts of the *App Request* issue and the PR description, ready to paste |
+| `POSTUP-ZALISTOVANI.md` | The step-by-step procedure from the fork to the listing (Czech, for the author) |
 | `truenas-test-app.yaml` | The rendered app as a Custom App YAML, for a trial on your own NAS ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)) |
 
 ## The app
@@ -34,9 +35,9 @@ to be copied into the fork for the pull request (`LuNetka/apps`, see below).
   "down".
 - **Network**: *Host Network* on by default, because device discovery, UPnP
   and the NIC speed need it; the README of the app shows the
-  *Host Networking* risk. Port **30684** (from `port_validation.py`, unique
-  in the catalog); with host network it is the port LuNetka listens on
-  (`LUNETKA_PORT`).
+  *Host Networking* risk. Port **30688** (from `port_validation.py`, unique
+  in the catalog; 30684 was taken by `cleanuparr` on 2026-12-21); with host
+  network it is the port LuNetka listens on (`LUNETKA_PORT`).
 - **Storage**: `data` (ixVolume by default, or a host path) at `/data`; an
   optional read-only mount of the Tailscale app's socket directory at
   `/var/run/tailscale` (like the `docktail` app does).
@@ -70,8 +71,11 @@ passed there, the app was healthy.
 
 ## Before the pull request
 
+The whole procedure, step by step: [POSTUP-ZALISTOVANI.md](POSTUP-ZALISTOVANI.md).
+
 1. A release with the non-root image (0.9.8 or newer) exists; pin
-   `tag: "<version>@sha256:<digest>"` and set `app_version` to it.
+   `tag: "<version>@sha256:<digest>"` and set `app_version` to it. Done for
+   0.9.9 on 2026-12-21.
 2. The test on your own TrueNAS passed ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)).
 3. Open an *App Request* issue in `truenas/apps` first (the PR template asks
    for it; the text is drafted in [APP-REQUEST.md](APP-REQUEST.md)), then the PR
@@ -82,7 +86,7 @@ passed there, the app was healthy.
    branch themselves: they ask, and the changes are pushed to the fork. In
    the fork: copy `lunetka/` to
    `ix-dev/community/lunetka/`, run the checks above, rebase on `master`,
-   check `port_validation.py` again (30684 must still be free), and add
+   check `port_validation.py` again (30688 must still be free), and add
    `lunetka`, `netka`, `oskar` and `stierand` (the image path) to
    `cspell.config.yaml`.
 4. PR description: the template `.github/PULL_REQUEST_TEMPLATE/app_addition.md`,

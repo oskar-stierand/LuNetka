@@ -96,7 +96,41 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 20:48: TrueNAS catalog app pinned to 0.9.9, Home Assistant app status (this commit)
+## 2026-12-21 21:05: TrueNAS catalog: port 30688, the listing procedure (this commit)
+
+- **Port 30684 → 30688.** `truenas/apps` merged a change to `cleanuparr`
+  (#7021, 2026-12-21) whose HTTPS port defaults to 30684, so the catalog's
+  `port_validation.py` would now fail the LuNetka PR as a duplicate. 30688 is
+  the lowest free port in 30000–40000 (30685–30687 went to `hydra-torrent`,
+  `lithium` and `thingport` the same day). Changed in `questions.yaml`,
+  `host-network-values.yaml`, the rendered test app, the test guide, the
+  drafts, the catalog README and the roadmap. Docker and the Custom App stay
+  on 8467.
+- **`POSTUP-ZALISTOVANI.md`**: the procedure from the fork (`LuNetka/apps`)
+  through the checks, the App Request issue and the draft PR to the review
+  and the switch of the author's NAS from the Custom App to the catalog app
+  (Host Path to the existing data, the new port). Czech, like
+  `TEST-NA-TRUENASU.md`, because it is the author's checklist. The catalog
+  README links it.
+
+**Why:** the user asked how ready the catalog listing is and for the
+procedure. Checking the live `truenas/apps` found the port clash and that the
+library 2.3.24 now has another hash (`e7d267a3…`, the app still says
+`db4ec788…`); `ci.py` in the fork rewrites it, so it is a step of the
+procedure, not a change here.
+
+**Verified:** a shallow clone of `truenas/apps` at its 2026-12-21 18:27 UTC
+commit, read as data: the default ports of every `questions.yaml` (30684 only
+in `cleanuparr`, 30688 free), the library hashes, the newest community apps'
+`app.yaml` keys (same as ours), the issue and PR templates (unchanged since
+our drafts), no "lunetka" issue or app yet. pytest (see the commit).
+
+**Not run:** `port_validation.py`, `ci.py` and `check_metadata.py` from the
+clone: auto mode blocks running downloaded scripts without the user's
+consent; the procedure has them as step 3.
+
+
+## 2026-12-21 20:48: TrueNAS catalog app pinned to 0.9.9, Home Assistant app status (`2ce951e`)
 
 - `deploy/truenas-catalog/lunetka/`: `app_version: 0.9.9` and the image
   `tag: "0.9.9@sha256:4589b443…"` (the multi-arch index digest of

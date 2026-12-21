@@ -5,7 +5,7 @@ z katalogu před schválením nejde nainstalovat „z katalogu“. Dá se ale
 spustit přesně tak, jak by ji spustil katalog: soubor
 [`truenas-test-app.yaml`](truenas-test-app.yaml) je výstup katalogového
 rendereru (start jako root jen s `NET_RAW`, `SETUID` a `SETGID`, hned
-přepnutí na uživatele 568, `no-new-privileges`, síť hostitele, port 30684)
+přepnutí na uživatele 568, `no-new-privileges`, síť hostitele, port 30688)
 a vloží se jako Custom App vedle stávající instalace. Ta zůstane netknutá.
 
 Test má smysl až po sloučení změny „image bez roota“ do `main`, protože
@@ -41,7 +41,7 @@ Tailscale). *Save*.
 ## 3. Co ověřit
 
 - Aplikace je *Running* a po chvíli *Healthy*.
-- `http://<nas>:30684/` ukáže průvodce. Projít ho se zkušebním heslem:
+- `http://<nas>:30688/` ukáže průvodce. Projít ho se zkušebním heslem:
   - najít zařízení v síti (*Najít zařízení*);
   - zařízení s kontrolou ping jsou dostupná (ne „ping na tomto hostiteli
     není povolený“);

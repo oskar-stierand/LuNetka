@@ -76,7 +76,7 @@ LuNetka is a self-hosted network map for homelabs. After installation the user o
 Why it fits TrueNAS: it is meant to run 24/7 on the NAS. Today it is installed as a Custom App from YAML (documented in the README), which has no icon and never shows "Update"; a catalog app fixes both.
 
 Prepared for the catalog (I would open the PR myself):
-- the app directory is ready in https://github.com/oskar-stierand/LuNetka/tree/main/deploy/truenas-catalog (library 2.3.24, port 30684 free in `port_validation.py`, `ci.py` passes with `basic-values.yaml` and `host-network-values.yaml`);
+- the app directory is ready in https://github.com/oskar-stierand/LuNetka/tree/main/deploy/truenas-catalog (library 2.3.24, port 30688 free in `port_validation.py`, `ci.py` passes with `basic-values.yaml` and `host-network-values.yaml`);
 - the server runs as `run_as` (568:568 by default). The container starts as root with only NET_RAW, SETUID and SETGID, `no-new-privileges`, and the entrypoint drops to 568 at once keeping NET_RAW, because TrueNAS's `net.ipv4.ping_group_range` is `1 0` and ping is the main check;
 - host networking is on by default (device discovery, UPnP and the NIC speed need it) and can be turned off.
 
@@ -148,7 +148,7 @@ The screenshots show LuNetka's built-in demo network, not a real one.
 ## Special Notes
 
 - **Why the container starts as root.** Ping is LuNetka's main check. TrueNAS 25.10 has `net.ipv4.ping_group_range = 1 0`, so unprivileged ICMP is not allowed, and with `no-new-privileges` a non-root `user:` gets no capabilities. The container therefore starts as root with only `NET_RAW`, `SETUID` and `SETGID` (everything else dropped, `no-new-privileges`), and the image's entrypoint switches at once to `run_as` (568:568 by default) keeping `NET_RAW` as an ambient capability. The server process never runs as root. The entrypoint changes no owners here (no `CHOWN`); the permissions container makes the ixVolume writable for `run_as`.
-- **Host network on by default.** Device discovery (ARP, UPnP/SSDP broadcasts) and the NIC speed need the host's network; with host network the app listens on 30684 (`LUNETKA_PORT`). It can be turned off; discovery then sees only the container's network.
+- **Host network on by default.** Device discovery (ARP, UPnP/SSDP broadcasts) and the NIC speed need the host's network; with host network the app listens on 30688 (`LUNETKA_PORT`). It can be turned off; discovery then sees only the container's network.
 - **Optional Tailscale socket.** A read-only mount of the Tailscale app's socket directory at `/var/run/tailscale` (like `docktail`), for Tailscale device status.
 - **First-time setup**: open the web UI, the wizard asks for the network's name and an admin password, then scans the LAN.
 - `cspell.config.yaml`: added `lunetka`, `netka`, `oskar` and `stierand` (the image path).

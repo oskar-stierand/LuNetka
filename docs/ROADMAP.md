@@ -587,7 +587,7 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       povolený“ místo „nedostupné“
 - [x] Katalogová aplikace připravená v `deploy/truenas-catalog/lunetka/`
       (struktura `ix-dev/community/` z `truenas/apps`, knihovna 2.3.24):
-      síť hostitele zapnutá, port 30684, ixVolume, volitelný socket
+      síť hostitele zapnutá, port 30688, ixVolume, volitelný socket
       Tailscale. Startuje jako root jen s `NET_RAW`, `SETUID` a `SETGID`
       a hned se přepne na 568, protože TrueNAS nepovoluje ping bez roota
       (`ping_group_range` = `1 0`). Lokálně prošla CI katalogu (`ci.py`, obě testovací

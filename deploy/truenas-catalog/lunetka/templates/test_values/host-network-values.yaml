@@ -12,7 +12,7 @@ network:
   host_network: true
   web_port:
     bind_mode: published
-    port_number: 30684
+    port_number: 30688
 
 run_as:
   user: 1000
