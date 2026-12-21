@@ -94,11 +94,12 @@ jobs:
         if: steps.ch.outputs.publish == '1' && steps.ch.outputs.channel == 'stable'
         run: |
           tag="$GITHUB_REF_NAME"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          # the image workflow (release.yml) may create the same release at the same
+          # time: if our create loses that race, upload to theirs
+          python3 tools/release_notes.py "$tag" > "$RUNNER_TEMP/notes.md"
+          if gh release view "$tag" >/dev/null 2>&1 || \
+             ! gh release create "$tag" build/update/* --verify-tag --title "LuNetka ${tag#v}" --notes-file "$RUNNER_TEMP/notes.md"; then
             gh release upload "$tag" build/update/* --clobber
-          else
-            gh release create "$tag" build/update/* --verify-tag --title "LuNetka ${tag#v}" \
-              --notes "LuNetka ${tag#v}. What changed: CHANGELOG.md. macOS: open the .dmg and drag LuNetka to Applications; installed apps update themselves."
           fi
 
       - name: Publish the development build

@@ -412,6 +412,14 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       celá mapa na obrazovce (je-li větší), pohled si prohlížeč pamatuje
       a po větší změně rozložení (nová lokalita, o čtvrtinu víc zařízení)
       mapu znovu přizpůsobí. Rozložení zůstává automatické.
+- [x] **Stránka Zařízení (`#/devices`)**, hotovo 20. 12. 2026 (`59c4f07`,
+      sloučeno `7a75a22`): všechna sledovaná zařízení pod sebou podle
+      lokalit, u každého živý stav, graf historie (odezva + pruh stavů),
+      dostupnost za zvolené období (24 h / 7 d / 30 d, jedno pro celou
+      stránku) a odezva teď; hledání podle názvu, adresy a MAC. Název otevře
+      mapu s detailem zařízení (`#/?node=<id>`, funguje i jako odkaz zvenku).
+      Veřejná jako mapa, i v ukázce. V Mac aplikaci menu „Devices“ (⌘D)
+      a nedostupná zařízení pod stavovým řádkem (`ddddb48`)
 - [ ] Později možná: volné rozmístění karet tažením (uložené pozice).
 - [ ] Později: shrnutí karet i na mapě (třeba v záhlaví lokality).
 - [ ] Později: MAC adresa i pro zařízení přidaná průvodcem (teď jen z hledání
@@ -460,17 +468,38 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (půlměsíc se sítí). Mezikrok „Hlaska“ (0.8.x) byl vrácen (0.9.0)
 - [x] Organizace [`LuNetka`](https://github.com/LuNetka) na GitHubu
       založená (19. 12. 2026), zatím prázdná, jen aby jméno nikdo nezabral
-- [ ] Přesunout repo do organizace `LuNetka`: až GitHub Support vyřeší
-      úklid staré historie a před pull requestem do katalogu TrueNAS.
-      Git a web GitHub přesměruje sám, Docker image ne: workflow publikuje
-      podle vlastníka repa, takže nové verze půjdou na
-      `ghcr.io/lunetka/lunetka`. Přechodně publikovat i na starou adresu
-      a opravit odkazy v README, `docker-compose.yml` a
-      `deploy/truenas-custom-app.yaml`
+- [x] **Repo zůstává pod autorem** (`oskar-stierand/LuNetka`), rozhodnuto
+      21. 12. 2026. Přesun do organizace se nedělá: hvězdičky by se
+      přenesly, ale image na GHCR ne (starý balíček i s počtem stažení by
+      zůstal u osobního účtu, nový by začínal od nuly) a stávající instalace
+      by musely přejít na novou adresu. Katalog TrueNAS organizaci
+      nevyžaduje. Organizace `LuNetka` zůstává jen rezervovaná. Kdyby se
+      přesun hodil později (víc správců), postup a seznam míst se starým
+      vlastníkem jsou v [`docs/move-to-organization.md`](move-to-organization.md)
 - [x] Doména `lunetka.com` zaregistrovaná (19. 12. 2026, Webglobe), DNS
       přepnuté na Endoru
-- [ ] Ověřit ochranné známky (ÚPV, EUIPO). Pozor: `lunetka.cz` patří někomu
-      jinému (registrovaná od února 2025)
+- [x] Ověřit ochranné známky (rešerše 21. 12. 2026, jen podle názvu, ne
+      podle obrázku; **není to právní posouzení**, jistotu dá jen rešerše
+      advokáta nebo ÚPV):
+      - **„LUNETKA“: žádná zapsaná ani přihlášená známka** v
+        [TMview](https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=lunetka)
+        (pokrývá ÚPV, EUIPO, WIPO a ~75 dalších úřadů) ani ve
+        [WIPO Global Brand Database](https://branddb.wipo.int/en/similarname).
+        Přímé hledání v [databázi ÚPV](https://isdv.upv.gov.cz/webapp/!resdb.oza.frm)
+        nešlo spolehlivě ověřit automaticky (vrátilo 0 i tam, kde TMview
+        známku má); české známky jsou ale v TMview. EUIPO eSearch zvlášť
+        neprohledán, unijní známky (EM) jsou v TMview.
+      - Podobné: LUNETKY (Nestlé, CZ 93582 a WO 634747, třída 30) **zaniklé**;
+        LUNETA / LUNETTA v CZ/EU jen v nesouvisejících třídách (6, 11, 19,
+        29, 32, 33); ve třídách 9/42 LUNETA v USA (US 86912316, Luneta LLC,
+        9 a 35) a ve Velké Británii (UK00003520726, 14 a 42). Česky
+        „-netka“ ve třídách 9/42: MONETKA (CZ 568760, MONETA Money Bank)
+        a Avonetka (CZ 562142); obojí je jiné slovo.
+      - Weby a firmy s názvem LuNetka vyhledávání nenašlo. `lunetka.cz`
+        (registrovaná 27. 2. 2025 přes FORPSI, vlastník anonymní, platí do
+        27. 2. 2027) ukazuje jen parkovací stránku FORPSI, bez obsahu.
+      - Pokud by šlo o vlastní známku: přihláška u ÚPV (ČR) nebo EUIPO (EU)
+        ve třídách 9 a 42
 - [x] **Web projektu [`lunetka.com`](https://lunetka.com)** (`website/`,
       původně angličtina a čeština, teď 12 jazyků, viz níže): statická
       stránka bez sledování a bez načítání čehokoli z internetu,
@@ -489,7 +518,10 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       skriptem `tools/website/shots.mjs`; klik na screenshot ho zvětší.
       Mac aplikace ke stažení (`download/LuNetka.dmg`, zatím nepodepsaná)
 - [ ] Doplnit na web odkazy na podporu (GitHub Sponsors, Ko-fi, Bitcoin,
-      Lightning) v `tools/website/page.html` a pak `tools/website/build.py`
+      Lightning) v `tools/website/page.html` + `strings/*.json` (12 jazyků)
+      a pak `tools/website/build.py` a `check.py`. **Blokuje:** skutečné
+      účty a adresy autora (Sponsors profil, Ko-fi jméno, BTC adresa,
+      Lightning adresa); dokud nejsou, nic se nevymýšlí
 - [x] **Ukázková síť (demo):** vymyšlená síť (domov, chata za Tailscale
       subnet routerem, skupina Tailscale) se simulovanými živými daty
       a historií. V aplikaci tlačítko „Prohlédnout ukázku“ v průvodci
@@ -504,6 +536,20 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       dosažitelné podle starého SHA a přes uzavřený pull request #1).
       Žádost odeslaná 19. 12. 2026, čeká se na odpověď
 - [ ] Screenshoty, dokumentace, číslovaná vydání
+      - [x] Screenshoty: README (`docs/map-ports.webp`), web (12 jazyků,
+            `shots.mjs`), katalog TrueNAS (`deploy/truenas-catalog/assets/`)
+      - [x] Dokumentace: README odpovídá aplikaci (stránka Zařízení,
+            zapomenuté heslo, Mac aplikace); souhrn v sekci Roadmap
+            aktualizovaný 21. 12. 2026
+      - [x] GitHub Releases (21. 12. 2026): každý tag `v*.*.*` dostane
+            vydání s poznámkami z CHANGELOGu (`tools/release_notes.py`: shrnutí
+            z položky „Version X“ + názvy všech položek od minulého tagu),
+            job `github-release` v `release.yml` po publikaci image; Mac
+            workflow přiloží `.dmg` ke stejnému vydání
+      - [ ] Zatím žádné vydání na GitHubu neexistuje: buď nechat začít
+            příští verzí, nebo doplnit starší tagy ručně
+            (`python3 tools/release_notes.py v0.9.8 > notes.md` a
+            `gh release create v0.9.8 --verify-tag --notes-file notes.md`)
 - [x] Přepnout repo zpět na veřejné
 - [x] Ikona aplikace v TrueNASu: logo LuNetky na tmavém zaobleném čtverci
       (`deploy/truenas-catalog/assets/icon.svg` + PNG 512 px), aby byly
@@ -530,12 +576,16 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       `ping_group_range` = `1 0`, najde zařízení, čte UPnP a Tailscale,
       zapisuje jako 568
 - [x] Vydání 0.9.8 (image bez roota, první pod AGPL). Digest do
-      `ix_values.yaml` až při přípravě PR (po přesunu image do organizace)
+      `ix_values.yaml` až při přípravě PR (podle verze, která se do katalogu
+      pošle)
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
-      Request“, potom PR z forku. Test na NASu je hotový; čeká se na
-      přesun repa do organizace `LuNetka` (a ten na GitHub Support). Postup
-      v `deploy/truenas-catalog/README.md`
+      Request“, potom PR z forku `LuNetka/apps` (fork pod organizací, aby
+      u PR byla LuNetka; recenzenti pak nemůžou do větve pushovat sami,
+      úpravy se pushují do forku). Test na NASu je hotový a na přesun repa
+      se už nečeká (repo zůstává pod autorem), zbývá připnout digest image
+      a odeslat. Postup v `deploy/truenas-catalog/README.md`, texty issue
+      a PR připravené (21. 12. 2026) v `deploy/truenas-catalog/APP-REQUEST.md`
 
 ## Nice to have (nápady bez termínu)
 

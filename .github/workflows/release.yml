@@ -7,6 +7,9 @@
 #   Actions → Release image → Run workflow
 #     → rebuilds :edge from the chosen branch
 #
+# A tag also gets its GitHub release, with notes made from CHANGELOG.md by
+# tools/release_notes.py (the macOS workflow attaches the .dmg to the same release).
+#
 # Built for linux/amd64 (TrueNAS, most NAS and PCs) and linux/arm64
 # (Raspberry Pi 4/5, ARM NAS). Tests run first; nothing is pushed if they fail.
 name: Release image
@@ -85,3 +88,28 @@ jobs:
             LUNETKA_VERSION=${{ steps.meta.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  github-release:
+    # after the image, so the release never points at an image that is not there
+    needs: image
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the previous tag's CHANGELOG
+      - name: Release notes from CHANGELOG.md
+        run: python3 tools/release_notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+      - name: Create or update the release
+        run: |
+          tag="$GITHUB_REF_NAME"
+          notes="$RUNNER_TEMP/notes.md"
+          # the macOS workflow may have created it already (it attaches the .dmg)
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "LuNetka ${tag#v}" --notes-file "$notes" && exit 0
+          fi
+          gh release edit "$tag" --title "LuNetka ${tag#v}" --notes-file "$notes"

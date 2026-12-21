@@ -2,20 +2,22 @@
 
 This folder holds LuNetka as an app of the official TrueNAS catalog
 ([truenas/apps](https://github.com/truenas/apps), `community` train), ready
-to be copied into a fork for the pull request.
+to be copied into the fork for the pull request (`LuNetka/apps`, see below).
 
 | Path | What it is |
 |---|---|
 | `lunetka/` | The app, exactly as `ix-dev/community/lunetka/` in `truenas/apps` |
 | `assets/icon.svg`, `assets/icon.png` | The icon: the LuNetka mark on the app's dark background (the light nodes of `frontend/public/favicon.svg` vanish on a light page) |
 | `assets/screenshot1-3.png` | Screenshots of the demo network (`LUNETKA_DEMO=1`): the map, a device's details, the network review |
+| `APP-REQUEST.md` | Drafts of the *App Request* issue and the PR description, ready to paste |
 | `truenas-test-app.yaml` | The rendered app as a Custom App YAML, for a trial on your own NAS ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)) |
 
 ## The app
 
 - **Image**: `ix_values.yaml` → `images.image` (`repository` + `tag`). It is
-  the only place with the image path: `ghcr.io/oskar-stierand/lunetka` today,
-  `ghcr.io/lunetka/lunetka` after the move to the `LuNetka` organization. The
+  the only place with the image path: `ghcr.io/oskar-stierand/lunetka` (the
+  repository stays under the author's account, see
+  [docs/move-to-organization.md](../../docs/move-to-organization.md)). The
   catalog wants the tag pinned by digest (`"0.9.8@sha256:…"`); Renovate then
   bumps it with every release.
 - **Runs as** `run_as` (default 568:568, TrueNAS's `apps`): the container
@@ -68,24 +70,27 @@ passed there, the app was healthy.
 
 ## Before the pull request
 
-1. The repository is in the `LuNetka` organization and the image is
-   published as `ghcr.io/lunetka/lunetka`; change `ix_values.yaml`,
-   `app.yaml` (`sources`, `changelog_url`, `home`) and `README.md`.
-2. A release with the non-root image (0.9.8 or newer) exists; pin
+1. A release with the non-root image (0.9.8 or newer) exists; pin
    `tag: "<version>@sha256:<digest>"` and set `app_version` to it.
-3. The test on your own TrueNAS passed ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)).
-4. Open an *App Request* issue in `truenas/apps` first (the PR template asks
-   for it), then the PR from a fork: copy `lunetka/` to
+2. The test on your own TrueNAS passed ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)).
+3. Open an *App Request* issue in `truenas/apps` first (the PR template asks
+   for it; the text is drafted in [APP-REQUEST.md](APP-REQUEST.md)), then the PR
+   from the fork **`LuNetka/apps`**: on `truenas/apps` click *Fork* and pick the
+   owner `LuNetka` (the reserved organization; the PR then shows LuNetka, not
+   a personal account). A fork owned by an organization cannot offer *Allow
+   edits by maintainers*, so TrueNAS reviewers cannot push fixes to the
+   branch themselves: they ask, and the changes are pushed to the fork. In
+   the fork: copy `lunetka/` to
    `ix-dev/community/lunetka/`, run the checks above, rebase on `master`,
    check `port_validation.py` again (30684 must still be free), and add
-   `lunetka`, `netka` (and `oskar`, `stierand` while the image is under the
-   personal account) to `cspell.config.yaml`.
-5. PR description: the template `.github/PULL_REQUEST_TEMPLATE/app_addition.md`,
+   `lunetka`, `netka`, `oskar` and `stierand` (the image path) to
+   `cspell.config.yaml`.
+4. PR description: the template `.github/PULL_REQUEST_TEMPLATE/app_addition.md`,
    tick that an LLM wrote part of it, link the icon and screenshots as raw
    GitHub URLs of `assets/` (the reviewer uploads them to the TrueNAS CDN,
    the URLs in `app.yaml` follow their pattern), and note: why it starts as
    root (ping on TrueNAS's host network, `ping_group_range` is `1 0`) and
    that the server itself runs as `run_as` with `NET_RAW` only; host network
    on by default and why.
-6. Updates afterwards are automatic (Renovate); no PRs just to bump the
+5. Updates afterwards are automatic (Renovate); no PRs just to bump the
    version.
