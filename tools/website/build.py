@@ -44,7 +44,7 @@ CODES = [c for c, _, _ in LANGUAGES]
 IMAGES = ["flow", "flow-static", "wizard", "detail", "review", "summary", "bell", "log"]
 # strings that go into attributes or <title>: plain text, escaped here
 PLAIN = {"title", "description", "og_title", "og_description", "language", "close", "lightbox_label",
-         "logo_alt", "copied"} | {k for k in json.load(open(HERE / "strings" / "en.json", encoding="utf-8")) if k.startswith("alt_")}
+         "logo_alt", "copied", "ha_invalid", "ha_opens"} | {k for k in json.load(open(HERE / "strings" / "en.json", encoding="utf-8")) if k.startswith("alt_")}
 
 
 def page_path(code: str) -> Path:

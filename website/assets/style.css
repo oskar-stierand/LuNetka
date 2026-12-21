@@ -169,3 +169,13 @@ a.zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lb-close:hover, .lb-close:focus-visible { border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a.shot.zoom { transition: none; } }
+/* Home Assistant card: the address field opens LuNetka in the user's own Home Assistant */
+.card .small { font-size: 13.5px; }
+.ha-direct { display: flex; flex-direction: column; gap: 6px; }
+.ha-direct label { color: var(--muted); font-size: 15px; }
+.ha-direct input { flex: 1; min-width: 0; border: 0; padding: 9px 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
+.ha-direct input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ha-direct .addr:focus-within { border-color: var(--accent); }
+.ha-target { min-height: 1.4em; overflow-wrap: anywhere; }
+.ha-target.bad { color: var(--red, #f87171); }
+

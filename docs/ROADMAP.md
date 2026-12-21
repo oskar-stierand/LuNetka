@@ -133,7 +133,11 @@ Repo je veřejné, licence AGPL-3.0-or-later.
       `URL#větev`). Do výchozího obchodu s aplikacemi se aplikace třetích
       stran dostat nemůže (5 pevných zdrojů), proto tlačítko My Home Assistant
       v README: přidá repo a otevře LuNetku v obchodě jedním klikem
-- [ ] Tlačítko i na webu lunetka.com (12 jazyků)
+- [x] Instalace na webu lunetka.com (12 jazyků, 21. 12. 2026), označená
+      „experimentální“: tlačítko přes My Home Assistant, pole na vlastní
+      adresu Home Assistantu (otevře `/_my_redirect/…` přímo v něm, adresa
+      zůstane jen v prohlížeči) a ruční adresa repozitáře; Container/Core
+      odkazuje na Docker. Na web nahrává uživatel
 - [ ] Volitelně: zápis do neoficiálního katalogu
       [Gluxur/ha-community-apps](https://github.com/Gluxur/ha-community-apps)
       a příspěvek na fóru Home Assistantu („Share your Projects“)

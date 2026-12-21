@@ -75,6 +75,27 @@ The app is not signed with a Developer ID yet, so the page explains
 Open trick no longer works on macOS 15 and newer, so it is not mentioned. Once
 the app is signed and notarized, drop that paragraph and the "beta" badges.
 
+## Home Assistant
+
+The Home Assistant card has three ways in, so it works wherever someone's
+Home Assistant runs:
+
+- **Add to Home Assistant**: a plain link to My Home Assistant
+  (`my.home-assistant.io/redirect/supervisor_app`), which asks once for the
+  address of the visitor's Home Assistant and remembers it. The official badge
+  image is not used (it would be an external request); the button is our own.
+- **The address field** (needs JavaScript; hidden without it): the visitor
+  types the address they open Home Assistant at, `site.js` turns it into an
+  origin (`homeassistant.local` or an IP → `http://…:8123`, a domain name →
+  `https://`, a pasted URL keeps its scheme and port, a path is dropped) and
+  opens `<origin>/_my_redirect/supervisor_app?app=…&repository_url=…` in a new
+  tab: the same redirect, straight in their Home Assistant, without My Home
+  Assistant. The address is kept in `localStorage` only.
+- **By hand**: the repository URL with a copy button.
+
+The app id (`83230b16_lunetka`) and the repository URL are in `page.html`;
+`tests/test_packaging.py` checks them against the branch.
+
 ## Support links
 
 The support section has cards for GitHub Sponsors, Ko-fi, a Bitcoin address and

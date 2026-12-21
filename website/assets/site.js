@@ -1,5 +1,6 @@
-// LuNetka website: copy buttons, support options that are not filled in yet stay hidden,
-// the language menu closes when you click elsewhere, and screenshots open enlarged.
+// LuNetka website: copy buttons, the Home Assistant address field, support options that
+// are not filled in yet stay hidden, the language menu closes when you click elsewhere,
+// and screenshots open enlarged.
 // Everything works without this file too: the links then open the image itself.
 (() => {
   const done = document.body.dataset.copyDone || 'Copied';
@@ -17,6 +18,36 @@
       } catch { /* clipboard blocked: the text can still be selected by hand */ }
     });
   });
+
+  // Home Assistant: open the app's page straight in the visitor's own Home Assistant
+  // (<address>/_my_redirect/supervisor_app?…, the same redirect My Home Assistant uses).
+  // The address stays in this browser (localStorage) and is never sent to lunetka.com.
+  const ha = document.getElementById('ha-direct');
+  if (ha) {
+    const input = ha.querySelector('input');
+    const target = ha.querySelector('.ha-target');
+    const KEY = 'lunetka.ha-url';
+    const link = (origin) => `${origin}/_my_redirect/supervisor_app?app=${encodeURIComponent(ha.dataset.app)}`
+      + `&repository_url=${encodeURIComponent(ha.dataset.repo)}`;
+    const show = () => {
+      const raw = input.value.trim();
+      const origin = haOrigin(raw);
+      target.classList.toggle('bad', Boolean(raw) && !origin);
+      target.textContent = !raw ? '' : origin ? `${ha.dataset.opens} ${origin}` : ha.dataset.invalid;
+      return origin;
+    };
+    try { input.value = localStorage.getItem(KEY) || ''; } catch { /* storage blocked */ }
+    show();
+    input.addEventListener('input', show);
+    ha.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const origin = show();
+      if (!origin) { input.focus(); return; }
+      try { localStorage.setItem(KEY, origin); } catch { /* storage blocked */ }
+      window.open(link(origin), '_blank', 'noopener');
+    });
+    ha.hidden = false;
+  }
 
   // A support card shows only when its link or address is set in the HTML.
   document.querySelectorAll('[data-hide-empty]').forEach((card) => {
@@ -61,3 +92,28 @@
     if (opener) opener.focus();
   });
 })();
+
+// The address of a Home Assistant as people type it → its origin, or null.
+// "homeassistant.local", "192.168.1.5" or "homeassistant" → http://…:8123 (the default
+// port); a domain name without a scheme → https:// (a Nabu Casa or reverse-proxy address);
+// a full URL keeps its scheme and port; a path (/lovelace/0) is dropped.
+function haOrigin(raw) {
+  let s = raw.trim();
+  if (!s || /\s/.test(s)) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+    let host;
+    try { host = new URL(`http://${s}`).hostname; } catch { return null; }
+    if (!/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/i.test(host)) return null;
+    const local = /^\[?[0-9a-f:.]+\]?$/i.test(host) || host.endsWith('.local') || !host.includes('.');
+    s = `${local ? 'http' : 'https'}://${s}`;
+    try {
+      const u = new URL(s);
+      if (local && !u.port) u.port = '8123';
+      return u.origin;
+    } catch { return null; }
+  }
+  try {
+    const u = new URL(s);
+    return /^https?:$/.test(u.protocol) && /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/i.test(u.hostname) ? u.origin : null;
+  } catch { return null; }
+}

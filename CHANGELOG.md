@@ -96,7 +96,57 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 22:07: Home Assistant app: the first run on a real Home Assistant OS (this commit)
+## 2026-12-21 22:16: Website: install on Home Assistant, for any Home Assistant address (this commit)
+
+- A **Home Assistant** card in the install section of lunetka.com (all 12
+  languages), marked "experimental", and a "Home Assistant app" button in the
+  hero. Three ways in, so it works wherever the visitor's Home Assistant runs:
+  1. **Add to Home Assistant**: a link to My Home Assistant
+     (`supervisor_app`, the app id `83230b16_lunetka` and the branch URL). My
+     Home Assistant asks once for the address of the visitor's Home Assistant
+     and remembers it. Our own button, not the official badge image: the site
+     makes no external requests.
+  2. **The address field**: the visitor types the address they open Home
+     Assistant at; `website/assets/site.js` (`haOrigin`) makes an origin of it
+     and opens `<origin>/_my_redirect/supervisor_app?app=…&repository_url=…`
+     in a new tab, the same redirect without My Home Assistant (it worked on
+     the user's Home Assistant earlier today). Rules: an IP, `*.local` or a
+     single name → `http://…:8123`; a domain name without a scheme →
+     `https://` (Nabu Casa, a reverse proxy); a full URL keeps its scheme and
+     port; a path is dropped; spaces or odd characters are refused with a
+     message. A line under the field shows where it will open. The address is
+     kept in `localStorage` only, never sent to lunetka.com. Hidden without
+     JavaScript.
+  3. **By hand**: the menu path and the repository URL with a copy button.
+  Plus a line for Home Assistant Container / Core (no apps): Docker and the
+  Home Assistant integration in LuNetka.
+- `tests/test_packaging.py` checks the website's link and the field's
+  `data-app` / `data-repo` against the branch too. `website/README.md`
+  explains the card.
+
+**Why:** the user wants the button to work "always", whatever the address of
+someone's Home Assistant. My Home Assistant already handles any address but
+depends on its own site and asks first; the field reaches the visitor's Home
+Assistant directly; the manual URL works when neither does (a Home Assistant
+reachable only from another device, a blocked pop-up).
+
+**Verified:** `build.py` and `check.py` (12 pages OK, the brand name never
+declined: the Czech line was rephrased); pytest 569. In the built-in browser
+on a local preview (port 8473, stopped afterwards): the card in Czech on
+desktop and Japanese on a 375 px phone, the hero button in German; the field
+turns `100.124.1.59:8123` into the right `_my_redirect` link (window.open
+stubbed, nothing opened), remembers it after a reload, refuses
+`nesmysl tady`; `haOrigin` run in Node on 21 inputs (IPv4, IPv6, `.local`,
+Nabu Casa, pasted URLs with paths, other schemes). The German strings use
+"du" like the rest of that page.
+
+**Limitations:** the site is uploaded by hand (FTP), so lunetka.com changes
+only after the upload. The translations of Home Assistant's own menu path
+(Settings → Apps → …) follow Home Assistant's wording as far as known; a
+Home Assistant in another language may name a step slightly differently.
+
+
+## 2026-12-21 22:07: Home Assistant app: the first run on a real Home Assistant OS (`10e0598`)
 
 - Roadmap and `docs/home-assistant-app.md`: the first test on the user's
   Home Assistant OS (Chmelnice). The My Home Assistant link opened on that

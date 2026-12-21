@@ -64,6 +64,7 @@
     <div class="buttons">
       <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
       <a class="btn" href="#install-truenas">TrueNAS 应用</a>
+      <a class="btn" href="#install-ha">Home Assistant 应用 <span class="soon">实验性</span></a>
       <a class="btn" href="#install-mac">Mac 应用 <span class="soon">测试版</span></a>
     </div>
 
@@ -205,6 +206,22 @@
           <p>通过一个简短的 YAML 文件作为自定义应用安装：Apps → Discover Apps → ⋮ → Install via YAML。如果同一台 NAS 上装有 Tailscale 应用，LuNetka 也能看到你的 tailnet。</p>
           <p>TrueNAS 社区目录中的应用正在准备中。</p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">TrueNAS 指南和 YAML →</a>
+        </div>
+
+        <div class="card" id="install-ha">
+          <h3>Home Assistant <span class="badge soon">实验性</span></h3>
+          <p>适用于 Home Assistant OS 和 Supervised 安装。LuNetka 在侧边栏中打开，直接用 Home Assistant 账户登录，告警以 Home Assistant 通知发送，无需创建令牌。</p>
+          <a class="btn primary" href="https://my.home-assistant.io/redirect/supervisor_app/?app=83230b16_lunetka&amp;repository_url=https%3A%2F%2Fgithub.com%2Foskar-stierand%2FLuNetka%23home-assistant"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 1 7.4l1 1.1.9-.8V14.5h10.2V7.7l.9.8 1-1.1L8 1.2zm3.6 11.8H4.4V6.4L8 3.2l3.6 3.2V13z"/></svg>添加到 Home Assistant</a>
+          <p class="small">按钮经由 My Home Assistant：第一次会询问你的 Home Assistant 地址，并记在浏览器中。</p>
+          <form class="ha-direct" id="ha-direct" hidden data-app="83230b16_lunetka" data-repo="https://github.com/oskar-stierand/LuNetka#home-assistant" data-invalid="这看起来不像网址。" data-opens="将打开：">
+            <label for="ha-url">或输入你打开 Home Assistant 时用的地址（仅保存在此浏览器）：</label>
+            <div class="addr"><input id="ha-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="http://homeassistant.local:8123"><button class="copy" type="submit">打开</button></div>
+            <p class="small ha-target" aria-live="polite"></p>
+          </form>
+          <p>手动：<b>设置 → 应用 → 安装应用 → ⋮ → 仓库</b>，添加：</p>
+          <div class="addr"><code id="ha-repo">https://github.com/oskar-stierand/LuNetka#home-assistant</code><button class="copy" data-copy="ha-repo" type="button">复制</button></div>
+          <p>Home Assistant Container 或 Core 没有应用：用 Docker 运行 LuNetka，并在 <b>设置 → 集成</b> 中连接 Home Assistant。</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-home-assistant-preview">Home Assistant 指南 →</a>
         </div>
 
         <div class="card" id="install-mac">

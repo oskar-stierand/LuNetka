@@ -64,6 +64,7 @@
     <div class="buttons">
       <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
       <a class="btn" href="#install-truenas">Aplikace pro TrueNAS</a>
+      <a class="btn" href="#install-ha">Aplikace pro Home Assistant <span class="soon">experimentální</span></a>
       <a class="btn" href="#install-mac">Aplikace pro Mac <span class="soon">beta</span></a>
     </div>
 
@@ -205,6 +206,22 @@
           <p>Nainstalujete ji jako Custom App z krátkého YAML: Apps → Discover Apps → ⋮ → Install via YAML. S aplikací Tailscale na stejném NASu vidí LuNetka i váš tailnet.</p>
           <p>Aplikace v komunitním katalogu TrueNAS je na cestě.</p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">Návod a YAML pro TrueNAS (anglicky) →</a>
+        </div>
+
+        <div class="card" id="install-ha">
+          <h3>Home Assistant <span class="badge soon">experimentální</span></h3>
+          <p>Pro Home Assistant OS a instalace se Supervisorem. LuNetka se otevře v postranním panelu, přihlásí vás účtem Home Assistantu a upozornění posílá jako jeho notifikace, bez zakládání tokenu.</p>
+          <a class="btn primary" href="https://my.home-assistant.io/redirect/supervisor_app/?app=83230b16_lunetka&amp;repository_url=https%3A%2F%2Fgithub.com%2Foskar-stierand%2FLuNetka%23home-assistant"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 1 7.4l1 1.1.9-.8V14.5h10.2V7.7l.9.8 1-1.1L8 1.2zm3.6 11.8H4.4V6.4L8 3.2l3.6 3.2V13z"/></svg>Přidat do Home Assistantu</a>
+          <p class="small">Tlačítko vede přes My Home Assistant: poprvé se zeptá na adresu vašeho Home Assistantu a zapamatuje si ji v prohlížeči.</p>
+          <form class="ha-direct" id="ha-direct" hidden data-app="83230b16_lunetka" data-repo="https://github.com/oskar-stierand/LuNetka#home-assistant" data-invalid="Tohle nevypadá jako webová adresa." data-opens="Otevře se v">
+            <label for="ha-url">Nebo napište adresu, na které Home Assistant otevíráte (zůstane jen v tomto prohlížeči):</label>
+            <div class="addr"><input id="ha-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="http://homeassistant.local:8123"><button class="copy" type="submit">Otevřít</button></div>
+            <p class="small ha-target" aria-live="polite"></p>
+          </form>
+          <p>Ručně: <b>Nastavení → Aplikace → Instalovat aplikaci → ⋮ → Repozitáře</b>, přidejte:</p>
+          <div class="addr"><code id="ha-repo">https://github.com/oskar-stierand/LuNetka#home-assistant</code><button class="copy" data-copy="ha-repo" type="button">Kopírovat</button></div>
+          <p>Home Assistant Container nebo Core aplikace nemá. Použijte instalaci přes Docker a Home Assistant připojte v <b>Nastavení → Integrace</b>.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-home-assistant-preview">Návod pro Home Assistant →</a>
         </div>
 
         <div class="card" id="install-mac">

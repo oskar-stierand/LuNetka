@@ -158,11 +158,17 @@ def test_home_assistant_add_buttons_match_the_branch():
     from urllib.parse import parse_qs, urlparse
     repo = "https://github.com/oskar-stierand/LuNetka#home-assistant"
     app = hashlib.sha1(repo.lower().encode()).hexdigest()[:8] + "_" + _ha_config()["slug"]
-    for path in ("README.md", "homeassistant/README.md"):
-        links = re.findall(r"https://my\.home-assistant\.io/redirect/supervisor_app/\?[^)\s]+", (ROOT / path).read_text())
+    import html
+    for path in ("README.md", "homeassistant/README.md", "tools/website/page.html"):
+        text = html.unescape((ROOT / path).read_text())
+        links = re.findall(r"https://my\.home-assistant\.io/redirect/supervisor_app/\?[^)\s\"]+", text)
         assert links, path
         for link in links:
             q = parse_qs(urlparse(link).query)
             assert q["app"] == [app] and q["repository_url"] == [repo], (path, link)
+    # the website's own address field (website/assets/site.js) builds the same link
+    page = html.unescape((ROOT / "tools/website/page.html").read_text())
+    assert f'data-app="{app}"' in page and f'data-repo="{repo}"' in page
+    assert f'<code id="ha-repo">{repo}</code>' in page
     lint = (ROOT / "homeassistant/.github/workflows/lint.yaml").read_text()
     assert "frenck/action-app-linter@" in lint and "path: ./lunetka" in lint
