@@ -124,9 +124,12 @@ Repo je veřejné, licence AGPL-3.0-or-later.
 - [x] Ověřeno lokálně (kontejner + falešný Supervisor): Ingress v iframe
       s prefixem, ping, entita přes token Supervisoru, volba přístupu;
       schéma a pravidla linteru
-- [ ] Vydání s touto změnou (0.9.9), repozitář `LuNetka/home-assistant`
-      s linterem v CI, test na skutečném Home Assistant OS, pak bez
-      `stage: experimental`
+- [x] Vydání s touto změnou: 0.9.9 (21. 12. 2026), image `:0.9.9`
+      na GHCR, takže aplikace jde nainstalovat
+- [ ] Repozitář `LuNetka/home-assistant` s linterem v CI (zatím jen
+      složka `homeassistant/` v tomto repu)
+- [ ] Test na skutečném Home Assistant OS (AppArmor, Ingress, aarch64),
+      pak bez `stage: experimental`
 - [ ] Záhlaví mapy pro přihlášeného správce se v úzkém panelu (vedle
       postranní lišty HA) překrývá s názvem
 
@@ -597,9 +600,9 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       zapisuje jako 568
 - [x] Vydání 0.9.9 (21. 12. 2026): stránka Zařízení, zapomenuté heslo,
       aplikace pro Home Assistant, první vydání na GitHubu
-- [x] Vydání 0.9.8 (image bez roota, první pod AGPL). Digest do
-      `ix_values.yaml` až při přípravě PR (podle verze, která se do katalogu
-      pošle)
+- [x] Vydání 0.9.8 (image bez roota, první pod AGPL)
+- [x] Katalogová aplikace připnutá na 0.9.9 s digestem (`ix_values.yaml`,
+      `app_version`, koncept App Request), 21. 12. 2026
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
       Request“, potom PR z forku `LuNetka/apps` (fork pod organizací, aby

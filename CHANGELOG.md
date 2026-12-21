@@ -96,7 +96,35 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 20:41: Version 0.9.9 (this commit, tag `v0.9.9`)
+## 2026-12-21 20:48: TrueNAS catalog app pinned to 0.9.9, Home Assistant app status (this commit)
+
+- `deploy/truenas-catalog/lunetka/`: `app_version: 0.9.9` and the image
+  `tag: "0.9.9@sha256:4589b443…"` (the multi-arch index digest of
+  `ghcr.io/oskar-stierand/lunetka:0.9.9`, same as `:latest`). The catalog
+  wants the tag pinned by digest; it waited for a release since 0.9.8. The
+  catalog's own `version: 1.0.3` stays (the app is not in the catalog yet).
+- `APP-REQUEST.md`: the version and image with the digest filled in; only the
+  issue number is left to fill before posting.
+- Roadmap: the 0.9.9 release item of the Home Assistant app is done (the
+  Supervisor can pull `image:0.9.9` now); the separate repository and the
+  test on a real Home Assistant OS stay open as their own items. The catalog
+  digest item is done.
+
+**Why:** the user asked to bring the state of the TrueNAS and Home Assistant
+apps up to date after the 0.9.9 release.
+
+**Verified:** the digest read from GHCR's registry API for `0.9.9` and
+`latest` (both `sha256:4589b443…`); the `Release image` workflow of `v0.9.9`
+succeeded and the GitHub release `LuNetka 0.9.9` exists. pytest (see the
+commit). The catalog's `ci.py` was not re-run for the new tag (it renders
+the same templates; only the image tag changed).
+
+**Not changed:** the user's own TrueNAS Custom App (`luneta`) runs `:edge`
+with `pull_policy: always`; it reported `version: edge` and TrueNAS shows an
+update. It was left alone (the TrueNAS access here is read-only).
+
+
+## 2026-12-21 20:41: Version 0.9.9 (`f36aa87`, tag `v0.9.9`)
 
 **What changed**
 - Version 0.9.9 in `frontend/package.json` and the lock. The examples in

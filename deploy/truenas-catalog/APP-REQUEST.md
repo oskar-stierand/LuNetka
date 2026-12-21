@@ -119,8 +119,8 @@ LuNetka is a live map of a home network with monitoring. A short wizard in the b
 
 - **Upstream**: https://github.com/oskar-stierand/LuNetka
 - **Documentation**: https://github.com/oskar-stierand/LuNetka#readme (website: https://lunetka.com)
-- **App Version**: <0.9.8 or newer>
-- **Image**: `ghcr.io/oskar-stierand/lunetka:<version>@sha256:<digest>` (linux/amd64, linux/arm64)
+- **App Version**: 0.9.9
+- **Image**: `ghcr.io/oskar-stierand/lunetka:0.9.9@sha256:4589b44320d7bc0afcc26b92535e532345f31586568afdc621cc4a414fa78eb3` (linux/amd64, linux/arm64)
 - **License**: AGPL-3.0-or-later
 
 ## Testing
@@ -165,9 +165,10 @@ The screenshots show LuNetka's built-in demo network, not a real one.
 - [x] I understand that updates are picked up automatically and I won't open PRs just to update the version
 ```
 
-Before posting: replace `<ISSUE>`, `<version>` and `<digest>`
-(`docker buildx imagetools inspect ghcr.io/oskar-stierand/lunetka:<version>` → the
-index digest), tick "All automated CI checks pass" once the PR's CI is green,
+Before posting: replace `<ISSUE>` (version and digest are 0.9.9's, filled
+2026-12-21; for a newer release take the index digest from
+`docker buildx imagetools inspect ghcr.io/oskar-stierand/lunetka:<version>`),
+tick "All automated CI checks pass" once the PR's CI is green,
 and remove the `cspell.config.yaml` line if the words were already there.
 Only modified files under `/ix-dev/` is true only if `cspell.config.yaml`
 needs no change; otherwise untick it and say why in *Special Notes*.
