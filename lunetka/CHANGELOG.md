@@ -4,6 +4,10 @@ The full history of LuNetka is in
 [CHANGELOG.md](https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md)
 in the repository.
 
+## 0.9.11
+
+- A larger arrow for folding and opening the legend.
+
 ## 0.9.10
 
 - The map header fits the panel beside the Home Assistant sidebar: the
