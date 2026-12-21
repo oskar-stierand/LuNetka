@@ -96,7 +96,36 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 23:27: A larger legend arrow (this commit)
+## 2026-12-21 23:27: Version 0.9.11 (this commit, tag `v0.9.11`)
+
+**What changed**
+- Version 0.9.11 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml`, the README and
+  `docs/macos-app.md` say `0.9.11`.
+
+**What 0.9.11 contains since 0.9.10**
+- **A larger legend arrow**: the fold arrow of the legend is a drawn
+  chevron as tall as the text instead of a tiny ▸ (`bb94b72`).
+
+**Why**
+- The user found the arrow too small right after 0.9.10 and asked for
+  0.9.11, so the Docker image, the Home Assistant app and the Mac download
+  all get it. The Mac build 162 (0.9.10) was not uploaded; the website will
+  point to the 0.9.11 build.
+- As with 0.9.10, the Home Assistant app moves to 0.9.11 in a separate
+  commit once the image is published.
+
+**Verified**
+- On the release tree: pytest 569 passed, `npm test` 201 passed,
+  `check:i18n` (12 locales) and the build OK. The release text
+  (`release_notes.notes()` against `v0.9.10`'s CHANGELOG) gives the summary
+  above, the image `:0.9.11` and the entries since 0.9.10 (592 characters).
+
+**Limitations**
+- No `.dmg` on the release (the macOS update key is still not generated).
+
+
+## 2026-12-21 23:27: A larger legend arrow (`bb94b72`)
 
 - The legend's fold arrow was a ▸ glyph at 10 px, hard to see and to hit
   (the user's report). It is now a drawn chevron of 15 px, as tall as the

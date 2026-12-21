@@ -423,7 +423,7 @@ menu then says "Version X needs a new app: Download…" (layer B).
 | **Stable** | tags `v*.*.*` (like the Docker release) | everyone, the default | the GitHub release of the tag: `.dmg`, package, `update.json` |
 | **Development** | every push to `main` (like the Docker `edge` image) | the author, testers | one rolling pre-release `macos-dev`, assets replaced on every build |
 
-- **Versions:** stable is `0.9.10`; development is
+- **Versions:** stable is `0.9.11`; development is
   `0.9.9-dev.<commits>+<short sha>`. Ordering uses the build number (the
   commit count of `main`, also in `CFBundleVersion`), so nothing goes
   backwards.
