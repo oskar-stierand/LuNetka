@@ -96,7 +96,38 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:01: TrueNAS catalog PR from the personal fork `oskar-stierand/apps` (this commit)
+## 2026-12-21 21:11: TrueNAS catalog: the checks pass in the fork, `add-lunetka` pushed (this commit)
+
+- `deploy/truenas-catalog/lunetka/app.yaml`: `lib_version_hash` of library
+  2.3.24 as `truenas/apps` has it now (`e7d267a3…`) and the catalog app's
+  `version` 1.0.3 → 1.0.4, both written by their `ci.py`.
+- The fork `oskar-stierand/apps` (made by the user) has the branch
+  `add-lunetka` (`2bcf6cf`): `ix-dev/community/lunetka/` and the words
+  `lunetka`, `netka`, `oskar`, `stierand` in `cspell.config.yaml`. It is
+  based on `truenas/apps` `master` at `2a91d65`. No issue or PR is open yet.
+
+**Why:** step 3 of `POSTUP-ZALISTOVANI.md`, with the user's consent to run
+the catalog's own scripts.
+
+**Verified:** in a copy of the fork: `port_validation.py` (no duplicate,
+30688 is LuNetka's), `ci.py` with `basic-values.yaml` and
+`host-network-values.yaml` (the app with image `0.9.9@sha256:4589b443…`
+started and was healthy; the basic run failed once with "no attribute
+'render'", as on 2026-12-19, and passed when run again), `check_metadata.py`
+(up to date). The fork's files are the same as the tested copy.
+
+**How it ran on Apple silicon (not in the repositories):** Colima only mounts
+one folder, so the checks ran in a temporary copy of the fork inside it,
+removed afterwards; Colima's settings were not changed. The catalog's
+renderer image is amd64 only and neither QEMU nor Rosetta has `openat2`
+(errno 38), so a local image `lunetka-local/apps_validation:slim` adds a
+`.pth` hook in `/usr/lib/python3/dist-packages` that falls back to `os.open`
+on `ENOSYS`; in the temporary copy `common.py` pointed at it and `ci.py`
+skipped the pull. Neither change is in the fork. The wrapper image stays in
+Colima for the next run.
+
+
+## 2026-12-21 21:01: TrueNAS catalog PR from the personal fork `oskar-stierand/apps` (`72c018a`)
 
 - The catalog PR is to come from a fork under the author's own account,
   `oskar-stierand/apps`, not the organization's `LuNetka/apps`. Changed in

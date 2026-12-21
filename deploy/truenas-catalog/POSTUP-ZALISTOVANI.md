@@ -20,7 +20,7 @@ forku). Nic se na GitHub neposílá bez tvého výslovného pokynu.
 - Ikona, tři screenshoty a texty issue a PR.
 - Port **30688**. Port 30684 si 21. 12. 2026 vzala aplikace `cleanuparr`.
 
-## 1. Fork [ty]
+## 1. Fork [ty] ✅ 21. 12. 2026
 
 Na <https://github.com/truenas/apps> klikni na **Fork**:
 
@@ -32,7 +32,7 @@ Na <https://github.com/truenas/apps> klikni na **Fork**:
 Pod tím musí stát „Contribute back to **truenas/apps**“. Když tam je
 `oskar-stierand/LuNetka`, forkuješ špatné repo.
 
-## 2. Aplikace ve forku [Claude]
+## 2. Aplikace ve forku [Claude] ✅ větev `add-lunetka`
 
 ```bash
 git clone https://github.com/oskar-stierand/apps.git ~/src/truenas-apps
@@ -41,7 +41,7 @@ git switch -c add-lunetka
 cp -R /Users/oskarstierand/LuNeta/deploy/truenas-catalog/lunetka ix-dev/community/
 ```
 
-## 3. Kontroly ve forku [Claude, se svolením]
+## 3. Kontroly ve forku [Claude, se svolením] ✅ všechny prošly
 
 Ke kontrolám je potřeba Docker (Colima) a `uv`. Spouštějí skripty
 z `truenas/apps`. Auto mode to bez tvého svolení blokuje, protože jde
