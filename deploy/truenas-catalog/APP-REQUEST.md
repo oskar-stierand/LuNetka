@@ -87,7 +87,8 @@ Apps already in the catalog such as Uptime Kuma check services; LuNetka adds the
 
 ## 2. Pull request
 
-From the fork `LuNetka/apps` (*Fork* on `truenas/apps`, owner `LuNetka`),
+From the fork `oskar-stierand/apps` (*Fork* on `truenas/apps`, owner
+`oskar-stierand`), with *Allow edits by maintainers* ticked,
 branch e.g. `add-lunetka`, after
 `cp -R deploy/truenas-catalog/lunetka <fork>/ix-dev/community/` and the checks
 in [README.md](README.md#checking-it-locally).
@@ -152,7 +153,7 @@ The screenshots show LuNetka's built-in demo network, not a real one.
 - **Optional Tailscale socket.** A read-only mount of the Tailscale app's socket directory at `/var/run/tailscale` (like `docktail`), for Tailscale device status.
 - **First-time setup**: open the web UI, the wizard asks for the network's name and an admin password, then scans the LAN.
 - `cspell.config.yaml`: added `lunetka`, `netka`, `oskar` and `stierand` (the image path).
-- The PR comes from a fork owned by the `LuNetka` organization, so GitHub cannot offer "Allow edits by maintainers"; I will push any requested changes myself.
+- "Allow edits by maintainers" is on: feel free to push small fixes directly to the branch.
 
 ## Checklist
 

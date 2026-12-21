@@ -605,12 +605,12 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       `app_version`, koncept App Request), 21. 12. 2026
 - [ ] Pull request do community větve katalogu
       [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
-      Request“, potom PR z forku `LuNetka/apps` (fork pod organizací, aby
-      u PR byla LuNetka; recenzenti pak nemůžou do větve pushovat sami,
-      úpravy se pushují do forku). Test na NASu je hotový a na přesun repa
-      se už nečeká (repo zůstává pod autorem), zbývá připnout digest image
-      a odeslat. Postup v `deploy/truenas-catalog/README.md`, texty issue
-      a PR připravené (21. 12. 2026) v `deploy/truenas-catalog/APP-REQUEST.md`
+      Request“, potom PR z forku `oskar-stierand/apps` (osobní fork, stejně
+      jako repo a image; recenzenti můžou drobnosti opravit sami přes „Allow
+      edits by maintainers“). Test na NASu je hotový, digest 0.9.9 připnutý,
+      port 30688. Postup krok za krokem v
+      `deploy/truenas-catalog/POSTUP-ZALISTOVANI.md`, texty issue a PR
+      v `deploy/truenas-catalog/APP-REQUEST.md`
 
 ## Nice to have (nápady bez termínu)
 

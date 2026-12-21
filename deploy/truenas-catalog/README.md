@@ -2,7 +2,7 @@
 
 This folder holds LuNetka as an app of the official TrueNAS catalog
 ([truenas/apps](https://github.com/truenas/apps), `community` train), ready
-to be copied into the fork for the pull request (`LuNetka/apps`, see below).
+to be copied into the fork for the pull request (`oskar-stierand/apps`, see below).
 
 | Path | What it is |
 |---|---|
@@ -79,11 +79,10 @@ The whole procedure, step by step: [POSTUP-ZALISTOVANI.md](POSTUP-ZALISTOVANI.md
 2. The test on your own TrueNAS passed ([TEST-NA-TRUENASU.md](TEST-NA-TRUENASU.md)).
 3. Open an *App Request* issue in `truenas/apps` first (the PR template asks
    for it; the text is drafted in [APP-REQUEST.md](APP-REQUEST.md)), then the PR
-   from the fork **`LuNetka/apps`**: on `truenas/apps` click *Fork* and pick the
-   owner `LuNetka` (the reserved organization; the PR then shows LuNetka, not
-   a personal account). A fork owned by an organization cannot offer *Allow
-   edits by maintainers*, so TrueNAS reviewers cannot push fixes to the
-   branch themselves: they ask, and the changes are pushed to the fork. In
+   from the fork **`oskar-stierand/apps`** (on `truenas/apps` click *Fork*,
+   owner `oskar-stierand`, the same account as the repository and the
+   image), with *Allow edits by maintainers* ticked so that reviewers can push
+   small fixes themselves; copy any change made in the fork back here. In
    the fork: copy `lunetka/` to
    `ix-dev/community/lunetka/`, run the checks above, rebase on `master`,
    check `port_validation.py` again (30688 must still be free), and add

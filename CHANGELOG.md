@@ -96,7 +96,29 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:05: TrueNAS catalog: port 30688, the listing procedure (this commit)
+## 2026-12-21 21:01: TrueNAS catalog PR from the personal fork `oskar-stierand/apps` (this commit)
+
+- The catalog PR is to come from a fork under the author's own account,
+  `oskar-stierand/apps`, not the organization's `LuNetka/apps`. Changed in
+  `POSTUP-ZALISTOVANI.md` (with how to tell the right fork: "Contribute back
+  to truenas/apps", not the LuNetka repository), `APP-REQUEST.md` (the PR
+  says maintainers may push small fixes), the catalog README and the roadmap.
+- The previous entry's time is corrected to 20:55, the time of its commit
+  (it said 21:05, written without checking the clock).
+
+**Why:** the user's decision. The repository and the image already stay
+under `oskar-stierand`, so a personal fork is consistent; and only a
+personal fork can offer *Allow edits by maintainers*, so TrueNAS reviewers
+can fix small things themselves instead of waiting for a round trip. The
+organization's name on the PR was the only gain of the organization fork.
+While forking, the user had the LuNetka repository itself on the fork page;
+the procedure now says how to recognise that.
+
+**Verified:** no `LuNetka/apps` left in `deploy/` or `docs/`; pytest (see
+the commit).
+
+
+## 2026-12-21 20:55: TrueNAS catalog: port 30688, the listing procedure (`129e65d`)
 
 - **Port 30684 → 30688.** `truenas/apps` merged a change to `cleanuparr`
   (#7021, 2026-12-21) whose HTTPS port defaults to 30684, so the catalog's

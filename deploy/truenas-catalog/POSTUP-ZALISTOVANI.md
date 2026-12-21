@@ -22,14 +22,20 @@ forku). Nic se na GitHub neposílá bez tvého výslovného pokynu.
 
 ## 1. Fork [ty]
 
-Na <https://github.com/truenas/apps> klikni na **Fork** a jako vlastníka
-vyber organizaci **`LuNetka`** (jméno `apps`). Zaškrtnuté nech „Copy the
-`master` branch only“.
+Na <https://github.com/truenas/apps> klikni na **Fork**:
+
+- **Owner:** tvůj účet **`oskar-stierand`**;
+- **Repository name:** nech `apps`;
+- **Description:** nech původní;
+- „Copy the `master` branch only“ nech zaškrtnuté.
+
+Pod tím musí stát „Contribute back to **truenas/apps**“. Když tam je
+`oskar-stierand/LuNetka`, forkuješ špatné repo.
 
 ## 2. Aplikace ve forku [Claude]
 
 ```bash
-git clone https://github.com/LuNetka/apps.git ~/src/truenas-apps
+git clone https://github.com/oskar-stierand/apps.git ~/src/truenas-apps
 cd ~/src/truenas-apps
 git switch -c add-lunetka
 cp -R /Users/oskarstierand/LuNeta/deploy/truenas-catalog/lunetka ix-dev/community/
@@ -78,8 +84,10 @@ issue.
 
 ## 5. Pull request [ty, nebo Claude na tvůj pokyn]
 
-- Z větve `LuNetka/apps:add-lunetka` do `truenas/apps:master`, nejdřív
-  jako **Draft**. Tak to doporučuje jejich `CONTRIBUTIONS.md`.
+- Z větve `oskar-stierand/apps:add-lunetka` do `truenas/apps:master`,
+  nejdřív jako **Draft**. Tak to doporučuje jejich `CONTRIBUTIONS.md`.
+- Nech zaškrtnuté **Allow edits by maintainers** (u osobního forku je
+  výchozí), aby recenzenti mohli drobnosti opravit rovnou.
 - Název a popis jsou v [APP-REQUEST.md](APP-REQUEST.md) (část 2). Doplň
   číslo issue místo `<ISSUE>`.
 - Pokud se měnil `cspell.config.yaml`, odškrtni „Only modified files under
@@ -90,9 +98,9 @@ issue.
 ## 6. Recenze [ty + Claude]
 
 - PR do `community` se v prosinci 2026 slučovaly za 0 až 3 dny.
-- Fork patří organizaci, takže recenzenti nemohou do větve pushovat sami.
-  Napíšou, co změnit, a úpravy se pushují do `add-lunetka`. Stejnou změnu
-  pak udělat i v `deploy/truenas-catalog/lunetka/`.
+- Recenzenti buď napíšou, co změnit, nebo drobnosti opraví rovnou ve
+  větvi `add-lunetka`. Každou změnu ve forku, i jejich, pak přenést zpět
+  do `deploy/truenas-catalog/lunetka/`; nejdřív `git pull` ve forku.
 - Pravděpodobné otázky a odpovědi (už jsou v *Special Notes*):
   - start jako root: jen kvůli pingu, protože `ping_group_range` je `1 0`;
     server pak běží jako 568;
