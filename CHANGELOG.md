@@ -96,7 +96,44 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:38: Home Assistant app in the `home-assistant` branch, "Add to Home Assistant" button (this commit)
+## 2026-12-21 22:07: Home Assistant app: the first run on a real Home Assistant OS (this commit)
+
+- Roadmap and `docs/home-assistant-app.md`: the first test on the user's
+  Home Assistant OS (Chmelnice). The My Home Assistant link opened on that
+  instance (`/_my_redirect/supervisor_app?app=83230b16_lunetka&repository_url=…`)
+  added the repository and showed LuNetka in the store, so the computed app
+  id is right. The Supervisor's log: clone of the repository, image
+  `ghcr.io/oskar-stierand/lunetka:0.9.9` pulled, `83230b16_lunetka`
+  installed, Ingress panel, started. The store showed the icon, the logo,
+  "Experimental" and the security rating 5 as computed. The user: the panel
+  opened logged in with the Home Assistant account, the wizard ran, a
+  backup of the home network was loaded, "everything works".
+- Still to try (kept as open items): Home Assistant entities and
+  notifications through the Supervisor, `lan_access` off, an update, a
+  backup restore, the other architecture; then `stage: experimental` goes.
+- **Tailscale in Home Assistant**, written up as an open item: the Tailscale
+  app (`hassio-addons/app-tailscale`) maps no socket for other apps, so
+  Tailscale checks show `tailscale_unavailable`; ping on `100.x` works because
+  `userspace_networking` defaults to off (a `tailscale0` on the host). To
+  reach the home LAN from the cottage the host needs subnet routes: the
+  tailnet has only `homeassistant` offering `192.168.254.0/24`, so TrueNAS
+  would advertise `192.168.0.0/24` (approved in the admin console) and the
+  Tailscale app would turn on `accept_routes` (default off). LuNetka needs no
+  change for that: `backend/presence.py` stops calling the site away as soon
+  as a device answers on its home address. Not set up yet (the user's
+  decision). A "Tailscale API" source (read-only OAuth client) stays an idea
+  for tailnet device state without the socket.
+- The empty repository `oskar-stierand/lunetka-home-assistant` was deleted
+  by the user.
+
+**Verified:** the Supervisor's log and app list read through the Home
+Assistant connector (read-only); the Tailscale app's `config.yaml` and
+`DOCS.md` (options, defaults, `map`); the tailnet's routes from the Mac's
+`tailscale status` (read-only); `gh repo view` of the deleted repository.
+pytest (see the commit).
+
+
+## 2026-12-21 21:38: Home Assistant app in the `home-assistant` branch, "Add to Home Assistant" button (`cf188e6`, branch `b80b8b9`)
 
 - **The app repository is a branch of this repository**:
   `https://github.com/oskar-stierand/LuNetka#home-assistant`. The Supervisor

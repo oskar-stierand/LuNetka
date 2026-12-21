@@ -105,7 +105,10 @@ copies this folder to the `home-assistant` branch and pushes it.
 3. Test on a real Home Assistant OS (amd64 and, ideally, a Raspberry Pi):
    install with the button, the panel, ping, the device search, a Home
    Assistant entity check and notification, `lan_access` off, an update and
-   a backup restore. Then remove `stage: experimental`.
+   a backup restore. Then remove `stage: experimental`. First run on
+   2026-12-21 (the author's Home Assistant OS): the button, install, the
+   panel with the Home Assistant login, the wizard, a backup upload and ping
+   work; the rest is still to try.
 4. Optional: list `https://github.com/oskar-stierand/LuNetka#home-assistant` in the unofficial catalog
    [Gluxur/ha-community-apps](https://github.com/Gluxur/ha-community-apps)
    and post in the *Share your Projects* category of the Home Assistant

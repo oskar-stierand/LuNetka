@@ -137,8 +137,23 @@ Repo je veřejné, licence AGPL-3.0-or-later.
 - [ ] Volitelně: zápis do neoficiálního katalogu
       [Gluxur/ha-community-apps](https://github.com/Gluxur/ha-community-apps)
       a příspěvek na fóru Home Assistantu („Share your Projects“)
-- [ ] Test na skutečném Home Assistant OS (AppArmor, Ingress, aarch64),
-      pak bez `stage: experimental`
+- [x] První test na skutečném Home Assistant OS (Chmelnice, 21. 12. 2026):
+      instalace tlačítkem My Home Assistant (repo přidané, id
+      `83230b16_lunetka` sedí), image 0.9.9, hodnocení zabezpečení 5,
+      panel v postranní liště s přihlášením účtem Home Assistantu, průvodce,
+      nahrání zálohy sítě, ping; podle uživatele vše funguje
+- [ ] Zbývá vyzkoušet: notifikace a entity Home Assistantu přes
+      Supervisor, vypnutý „Přístup ze sítě“, aktualizace a obnova ze zálohy,
+      druhá architektura (amd64 / Raspberry Pi); pak bez
+      `stage: experimental`
+- [ ] Tailscale v Home Assistantu: aplikace Tailscale nesdílí socket, takže
+      kontroly typu Tailscale ukazují „Tailscale není pro aplikaci LuNetka
+      dostupný“ (ping na `100.x` funguje, `userspace_networking` je ve
+      výchozím stavu vypnutý). Na domácí zařízení z chalupy: TrueNAS nabídne
+      `192.168.0.0/24` (Advertise Routes), schválit v administraci
+      Tailscale, v aplikaci Tailscale v HA zapnout `accept_routes` (výchozí
+      vypnuto); zatím nenastaveno. Později možná zdroj „Tailscale API“
+      (OAuth klient jen pro čtení) pro stav zařízení v tailnetu bez socketu
 - [ ] Záhlaví mapy pro přihlášeného správce se v úzkém panelu (vedle
       postranní lišty HA) překrývá s názvem
 
