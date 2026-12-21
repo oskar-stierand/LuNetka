@@ -608,7 +608,9 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       Request“, potom PR z forku `oskar-stierand/apps` (osobní fork, stejně
       jako repo a image; recenzenti můžou drobnosti opravit sami přes „Allow
       edits by maintainers“). Test na NASu je hotový, digest 0.9.9 připnutý,
-      port 30688. Postup krok za krokem v
+      port 30688. Issue [#7050](https://github.com/truenas/apps/issues/7050)
+      a draft PR [#7051](https://github.com/truenas/apps/pull/7051) otevřené
+      21. 12. 2026, čeká se na CI a recenzi. Postup krok za krokem v
       `deploy/truenas-catalog/POSTUP-ZALISTOVANI.md`, texty issue a PR
       v `deploy/truenas-catalog/APP-REQUEST.md`
 

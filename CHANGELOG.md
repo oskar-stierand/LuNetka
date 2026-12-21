@@ -96,7 +96,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:11: TrueNAS catalog: the checks pass in the fork, `add-lunetka` pushed (this commit)
+## 2026-12-21 21:18: TrueNAS catalog: App Request #7050 and draft PR #7051 (this commit)
+
+- Opened in `truenas/apps` from the user's account, at the user's request:
+  the issue [#7050](https://github.com/truenas/apps/issues/7050)
+  "[App Request]: LuNetka" (the form's fields as headings, the text of
+  `APP-REQUEST.md` part 1, linking the `add-lunetka` branch) and the draft PR
+  [#7051](https://github.com/truenas/apps/pull/7051) "Add LuNetka to the
+  community train" from `oskar-stierand/apps:add-lunetka` (part 2, issue
+  number filled in; "Only modified files under /ix-dev/" unticked because
+  of `cspell.config.yaml`). Maintainers can modify the branch.
+- `APP-REQUEST.md` has the issue number; `POSTUP-ZALISTOVANI.md` marks step
+  4 done and step 5 as a draft waiting for CI; the roadmap links both.
+
+**Limitations:** the issue has no labels: `gh` cannot set them (`triage`
+does not exist, and only maintainers label issues; the web form adds
+`app-request` itself). The PR shows no checks yet; workflows from a first-time
+contributor's fork wait for a maintainer's approval. Next: when CI is green,
+tick "All automated CI checks pass" and mark the PR ready for review.
+
+
+## 2026-12-21 21:11: TrueNAS catalog: the checks pass in the fork, `add-lunetka` pushed (`e729389`, fork `2bcf6cf`)
 
 - `deploy/truenas-catalog/lunetka/app.yaml`: `lib_version_hash` of library
   2.3.24 as `truenas/apps` has it now (`e7d267a3…`) and the catalog app's

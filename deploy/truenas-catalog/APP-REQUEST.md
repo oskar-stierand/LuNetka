@@ -104,7 +104,7 @@ Add LuNetka to the community train
 ```markdown
 # App Addition
 
-- [x] I have opened an [issue](https://github.com/truenas/apps/issues/<ISSUE>) to discuss this app addition before submitting this pull request.
+- [x] I have opened an [issue](https://github.com/truenas/apps/issues/7050) to discuss this app addition before submitting this pull request.
 
 # AI
 

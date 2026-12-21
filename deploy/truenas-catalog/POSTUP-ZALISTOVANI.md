@@ -76,13 +76,13 @@ git commit -m "Add LuNetka to the community train"
 git push -u origin add-lunetka
 ```
 
-## 4. Issue „App Request“ [ty, nebo Claude na tvůj pokyn]
+## 4. Issue „App Request“ ✅ [#7050](https://github.com/truenas/apps/issues/7050)
 
 Na <https://github.com/truenas/apps/issues/new/choose> vyber **App Request**
 a vyplň pole podle [APP-REQUEST.md](APP-REQUEST.md) (část 1). Zapiš si číslo
 issue.
 
-## 5. Pull request [ty, nebo Claude na tvůj pokyn]
+## 5. Pull request ⏳ draft [#7051](https://github.com/truenas/apps/pull/7051), čeká na CI
 
 - Z větve `oskar-stierand/apps:add-lunetka` do `truenas/apps:master`,
   nejdřív jako **Draft**. Tak to doporučuje jejich `CONTRIBUTIONS.md`.
