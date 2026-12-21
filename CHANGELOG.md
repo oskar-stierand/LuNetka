@@ -96,7 +96,23 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 23:24: Home Assistant app 0.9.10 (this commit)
+## 2026-12-21 23:27: A larger legend arrow (this commit)
+
+- The legend's fold arrow was a ▸ glyph at 10 px, hard to see and to hit
+  (the user's report). It is now a drawn chevron of 15 px, as tall as the
+  text, turning down when the legend is open and taking the accent colour on
+  hover and focus like the word "Legend". The other disclosure arrows were
+  checked: the site cards in Settings use a 16 px ›, the `<details>` lists
+  keep the browser's own marker; neither needed a change.
+
+**Verified:** on a read-only demo copy (port 8495, stopped afterwards) on a
+375 px phone, folded and open. pytest 569, npm test 201, check:i18n.
+
+**Limitations:** 0.9.10 (the image, the Home Assistant app, the Mac build
+162 made from `ae75480`) still has the small arrow; 0.9.11 brings it.
+
+
+## 2026-12-21 23:24: Home Assistant app 0.9.10 (`1f7ca9f`)
 
 - `homeassistant/lunetka/config.yaml` asks for version 0.9.10 and the app's
   own `CHANGELOG.md` (shown by Home Assistant before an update) has a 0.9.10

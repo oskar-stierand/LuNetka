@@ -27,7 +27,7 @@
 <div class="legend" class:closed={!open}>
   <button class="toggle" type="button" aria-expanded={open} aria-controls="legend-body" onclick={toggle}
     title={open ? t('legend.hide') : t('legend.show')}>
-    <span class="chev" aria-hidden="true">▸</span><b>{t('legend.title')}</b>
+    <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg><b>{t('legend.title')}</b>
     {#if !open}
       <!-- folded: the same swatches without words, on one line -->
       <span class="mini" aria-hidden="true">
@@ -59,12 +59,15 @@
     font-size: 12px; color: var(--muted); background: var(--panel);
   }
   .toggle {
-    display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 22px;
+    display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 22px;
     background: none; border: 0; padding: 0; color: var(--muted); font: inherit; cursor: pointer;
   }
   .toggle:hover b, .toggle:focus-visible b { color: var(--accent); }
   .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-  .chev { display: inline-block; transition: transform .15s; font-size: 10px; }
+  /* the disclosure arrow: as large as the text, drawn (a ▸ glyph is tiny in many fonts) */
+  .chev { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+  .toggle:hover .chev, .toggle:focus-visible .chev { color: var(--accent); }
   .legend:not(.closed) .chev { transform: rotate(90deg); }
   .toggle b { color: var(--text); font-weight: 600; }
   /* folded: the whole line is the button; the swatches never wrap */
