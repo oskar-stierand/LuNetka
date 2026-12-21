@@ -320,6 +320,10 @@ pulled at install and a restart changes nothing: add the line in *Edit*, or
 write a fixed version instead of `latest` (e.g. `:0.9.8`) and change it in
 *Edit* to upgrade.
 
+**What changed.** Every release tag has a GitHub release with its notes
+(made from [CHANGELOG.md](CHANGELOG.md)) on the [Releases](../../releases)
+page.
+
 **Which version is running?** `/api/healthz` answers with the running version
 and state:
 
@@ -696,10 +700,12 @@ of text; the UI translates it (`frontend/src/locales/*.json`).
 ## Roadmap
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) (in Czech). Done: setup in the browser, device
-discovery, TrueNAS app, alerts, history, link speeds, open ports, the
-read-only AI assistant, the network review and Prometheus metrics. In
-progress: the macOS app (an unsigned preview, downloadable from the website). Next: the AI
-assistant proposing config changes and publishing (a TrueNAS catalog app).
+discovery and device search from client lists, TrueNAS app, alerts, history,
+link speeds, open ports, the network change log, the Devices page, the AI
+assistant (read-only, with config change proposals you confirm), the network
+review, repeated outages, the weekly summary, Prometheus metrics and the demo
+network. In progress: the macOS app (an unsigned preview, downloadable from
+the website) and publishing (the TrueNAS catalog app).
 
 ## Contributing
 

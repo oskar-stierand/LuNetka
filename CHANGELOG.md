@@ -78,6 +78,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
 | `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `access.js` login / reset-code helpers, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes, `devices.js` the device list's groups, deep link and request queue) tested with `node --test` |
 | `website/`, `tools/website/` | The site `lunetka.com` in 12 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
+| `tools/release_notes.py` | GitHub release text of a `v*` tag from `CHANGELOG.md` (the version entry's summary + every entry title since the previous tag), used by `release.yml` and `macos.yml` |
 | `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
 | `tests/` | pytest: config, store, pollers, API, auth, admin API, discovery, history, i18n coverage |
 
@@ -95,7 +96,82 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 20:24: LuNetka as a Home Assistant app (this commit)
+## 2026-12-21 20:37: Merge phase 9 (GitHub Releases, catalog drafts) into main (this commit)
+
+- Merges `claude/faze9-zverejneni-eb6b35` (`93e24d3`) into main, which had
+  the Home Assistant app (`2fa64f7`) since the branch started.
+- The only conflict was the top of this file: both branches added an entry
+  and both filled in `4c9bb30`. Kept both entries (newest first) and gave
+  each its hash.
+
+**Verified:** after the merge pytest 568 passed, `npm test` 196 passed,
+`npm run check:i18n` OK, `npm run build` OK.
+
+## 2026-12-21 20:36: Phase 9: GitHub Releases, the repo stays under the author, catalog drafts, trademark check (`93e24d3`)
+
+- **GitHub Releases from the CHANGELOG.** `tools/release_notes.py <tag>`
+  writes the release text: the "What X contains since Y" section of the tag's
+  "Version X" entry, how to get it (image name from the owner, macOS from
+  lunetka.com) and the titles of every entry added since the previous
+  `v*.*.*` tag. "Added" means the entry's date and time is not in the previous
+  tag's CHANGELOG (not the whole heading: the hash is filled in a commit
+  later). `release.yml` has a new job `github-release` (tags only, after the
+  image is pushed) that creates the release or updates its notes; `macos.yml`
+  uses the same notes and, if its create loses the race with that job,
+  uploads to the existing release. Why: there were no GitHub releases at all
+  (the macOS workflow only publishes with an update key, which is not set
+  yet); release notes written by hand would drift from the CHANGELOG, which
+  already has a curated summary in every version entry since 0.9.7.
+  `tests/test_release_notes.py`.
+- **The repository stays at `oskar-stierand/LuNetka`** (the user's decision
+  after weighing the move to the `LuNetka` organization). A transfer moves
+  stars, issues and watchers, but not the GHCR image: the old package keeps
+  its download count under the personal account, a new
+  `ghcr.io/lunetka/lunetka` would start at zero, the repository's Actions
+  lose access to the old package, and every install would have to switch
+  image names. The TrueNAS catalog does not need an organization, so the
+  catalog PR no longer waits for anything but the pinned digest. The
+  organization stays empty, only reserved. `docs/move-to-organization.md`
+  keeps what a later move would need: what GitHub redirects and what not, a
+  checklist, every file that hard-codes `oskar-stierand`, and a `skopeo` step
+  that would copy each tag to the old image name (not added to
+  `release.yml`, since no move is planned).
+- **TrueNAS catalog drafts** in `deploy/truenas-catalog/APP-REQUEST.md`:
+  the *App Request* issue (the fields of `truenas/apps`'s form) and the PR
+  description (its `app_addition.md` template), with placeholders for the
+  issue number, version and digest. Nothing posted. The catalog README's
+  pre-PR list no longer has the move step; `cspell` gets `oskar` and
+  `stierand` for the image path. The PR is to come from a fork owned by the
+  organization (`LuNetka/apps`), so it shows LuNetka rather than a personal
+  account; the drafts note that an organization's fork cannot allow edits
+  by maintainers. A separate repository for the TrueNAS app (as for the Home
+  Assistant add-on) was considered and rejected: TrueNAS 24.10+ cannot add
+  third-party catalogs, so nobody could install from it; the app lives in
+  `truenas/apps` once merged.
+- **Trademark check** (TMview, WIPO Global Brand Database; ÚPV direct not
+  reliably searchable by a tool) written into the roadmap with links: no
+  "LUNETKA" mark found; similar marks are expired or in other classes. Not
+  legal advice. `lunetka.cz` is a FORPSI parking page.
+- **Roadmap**: the Devices page (done 2026-12-20) added to phase 13; phase 9
+  items marked done / prepared / blocked with what unblocks them (support
+  links wait for the author's real accounts; the org move item is replaced by
+  the decision to stay). README: the Roadmap summary is current again (it
+  still called AI change proposals "next") and *Updating* points to the
+  Releases page.
+- CHANGELOG: the entry below gets its hash `4c9bb30`.
+
+**Verified:** `release_notes.py` on the real tags v0.9.7, v0.9.8 and v0.8.1
+gives the expected text; the workflows parse as YAML. pytest 557 passed
+(none skipped), `npm test` 195 passed, `check:i18n` (12 locales) and the build OK.
+
+**Limitations:** the workflow changes are not run yet (they run on the next
+tag); `actionlint` was not available. The move facts come from GitHub's docs
+of 2026-12-21; they do not say whether package download counts could ever be
+carried over.
+No release exists for the old tags; the roadmap has the two commands to add
+them by hand.
+
+## 2026-12-21 20:24: LuNetka as a Home Assistant app (`2fa64f7`)
 
 - **`homeassistant/`**: LuNetka as a Home Assistant **app** (called "add-on"
   until 2025), the whole content of a future separate repository
@@ -175,7 +251,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
   `config.yaml` is personal and ignored).
 - CHANGELOG: the entry below gets its hash `4c9bb30`.
 
-## 2026-12-20 23:50: tools/video: the promo video tooling (4c9bb30)
+## 2026-12-20 23:50: tools/video: the promo video tooling (`4c9bb30`)
 
 - **`tools/video/`**, the scripts behind the 15-second promo video (English;
   web, YouTube and social; 16:9 and 9:16). The people shots come from an AI
