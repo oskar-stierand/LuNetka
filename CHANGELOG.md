@@ -96,7 +96,27 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 23:19: Version 0.9.10 (this commit, tag `v0.9.10`)
+## 2026-12-21 23:24: Home Assistant app 0.9.10 (this commit)
+
+- `homeassistant/lunetka/config.yaml` asks for version 0.9.10 and the app's
+  own `CHANGELOG.md` (shown by Home Assistant before an update) has a 0.9.10
+  section: the header that fits the panel, the ☰ menu and the folding
+  legend. `docs/home-assistant-app.md` lists the version.
+- Then `tools/ha_branch_sync.sh` copies `homeassistant/` to the
+  `home-assistant` branch; the Supervisor offers the update when it next
+  reloads the repository.
+
+**Why:** the Publishing steps say to raise the app's version only after the
+image of that tag is out, so the Supervisor never offers a version it cannot
+pull. The release workflow for `v0.9.10` finished (tests, the multi-arch
+image, the GitHub release) and `ghcr.io/oskar-stierand/lunetka:0.9.10`
+resolves.
+
+**Verified:** `tests/test_packaging.py` (the version has its changelog
+section, the buttons match the branch); pytest (see the commit).
+
+
+## 2026-12-21 23:19: Version 0.9.10 (`ae75480`, tag `v0.9.10`)
 
 **What changed**
 - Version 0.9.10 in `frontend/package.json` and the lock. The examples in
