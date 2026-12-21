@@ -96,7 +96,51 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 22:47: Map header that fits any width, a ☰ menu, a legend that folds (this commit)
+## 2026-12-21 23:19: Version 0.9.10 (this commit, tag `v0.9.10`)
+
+**What changed**
+- Version 0.9.10 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml`, the README and
+  `docs/macos-app.md` say `0.9.10`.
+
+**What 0.9.10 contains since 0.9.9**
+- **The map header fits any width**: it measures what fits and shows the
+  buttons with text, as icons only, or the AI assistant and the bell with a
+  ☰ menu holding the rest and the language. The network name no longer runs
+  over the brand (it did between about 760 and 1,350 px, beside the Home
+  Assistant sidebar too) and moves to a second row only when it must
+  (`398ecdc`).
+- **The legend folds into one line** and opens again on a click; it starts
+  folded on a phone and remembers the choice (`398ecdc`).
+- **Home Assistant**: the app installs from the `home-assistant` branch of
+  this repository with an "Add to Home Assistant" button, first run on a
+  real Home Assistant OS (`cf188e6`, `10e0598`); lunetka.com has an install
+  card for it that works with any Home Assistant address (`f223ef8`).
+- **TrueNAS**: the community catalog request truenas/apps#7050 and PR
+  truenas/apps#7051, waiting for review (`2ce951e` … `fde963f`).
+
+**Why**
+- The user asked for the 0.9.10 release: the new header and legend should
+  reach Docker, TrueNAS and Home Assistant installs. A patch bump; the
+  configuration format is unchanged.
+- The Home Assistant app moves to 0.9.10 in a separate commit once the image
+  `:0.9.10` is published (`docs/home-assistant-app.md`, Publishing), so the
+  Supervisor never offers a version it cannot pull.
+- The TrueNAS catalog app stays at 0.9.9 with its digest while PR #7051 is
+  in review; it can follow in the PR later.
+
+**Verified**
+- On the release tree: pytest 569 passed, `npm test` 201 passed,
+  `check:i18n` (12 locales) and the build OK. The release text
+  (`release_notes.notes()` on this CHANGELOG against `v0.9.9`'s) gives the
+  summary above, the image `:0.9.10` and every entry since 0.9.9 (2 081
+  characters).
+
+**Limitations**
+- No `.dmg` on the release (the macOS update key is still not generated).
+
+
+## 2026-12-21 22:47: Map header that fits any width, a ☰ menu, a legend that folds (`398ecdc`)
 
 - **The problem** (measured on a demo copy with the admin buttons added, and
   the user's screenshot from a phone): the logged-in header holds the live

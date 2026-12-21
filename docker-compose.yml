@@ -1,6 +1,6 @@
 services:
   lunetka:
-    image: ghcr.io/oskar-stierand/lunetka:latest   # published image; or a fixed version, e.g. :0.9.9
+    image: ghcr.io/oskar-stierand/lunetka:latest   # published image; or a fixed version, e.g. :0.9.10
     build: .                  # used by `docker compose up --build` in a clone of the repo
     container_name: lunetka
     ports:

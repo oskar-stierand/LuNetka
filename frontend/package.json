@@ -2,7 +2,7 @@
   "name": "lunetka-frontend",
   "private": true,
   "license": "AGPL-3.0-or-later",
-  "version": "0.9.9",
+  "version": "0.9.10",
   "type": "module",
   "scripts": {
     "dev": "vite",

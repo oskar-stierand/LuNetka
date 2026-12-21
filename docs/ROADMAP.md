@@ -629,6 +629,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (data předána 568); zkušební katalogová aplikace pinguje i při
       `ping_group_range` = `1 0`, najde zařízení, čte UPnP a Tailscale,
       zapisuje jako 568
+- [x] Vydání 0.9.10 (21. 12. 2026): záhlaví mapy pro každou šířku s menu ☰,
+      sbalitelná legenda; aplikace pro Home Assistant 0.9.10
 - [x] Vydání 0.9.9 (21. 12. 2026): stránka Zařízení, zapomenuté heslo,
       aplikace pro Home Assistant, první vydání na GitHubu
 - [x] Vydání 0.9.8 (image bez roota, první pod AGPL)
