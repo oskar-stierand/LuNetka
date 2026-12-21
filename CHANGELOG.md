@@ -96,7 +96,22 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:18: TrueNAS catalog: App Request #7050 and draft PR #7051 (this commit)
+## 2026-12-21 21:23: TrueNAS catalog: PR #7051 ready for review (this commit)
+
+- PR [#7051](https://github.com/truenas/apps/pull/7051) moved from draft to
+  ready for review at the user's request; `POSTUP-ZALISTOVANI.md` step 5 says
+  so.
+
+**Why:** its three workflows (lint, Apps Test Suite, dev_catalog_validation)
+stood at `action_required`: a first-time contributor's fork needs a
+maintainer to approve the runs, and maintainers may only look at PRs that are
+not drafts. The checks passed locally (`e729389`).
+
+**Left:** "All automated CI checks pass" stays unticked until their CI is
+green; the issue #7050 has no response yet.
+
+
+## 2026-12-21 21:18: TrueNAS catalog: App Request #7050 and draft PR #7051 (`1c123a3`)
 
 - Opened in `truenas/apps` from the user's account, at the user's request:
   the issue [#7050](https://github.com/truenas/apps/issues/7050)

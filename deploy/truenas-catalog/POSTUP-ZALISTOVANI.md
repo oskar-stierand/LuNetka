@@ -82,7 +82,7 @@ Na <https://github.com/truenas/apps/issues/new/choose> vyber **App Request**
 a vyplň pole podle [APP-REQUEST.md](APP-REQUEST.md) (část 1). Zapiš si číslo
 issue.
 
-## 5. Pull request ⏳ draft [#7051](https://github.com/truenas/apps/pull/7051), čeká na CI
+## 5. Pull request ⏳ [#7051](https://github.com/truenas/apps/pull/7051) ready for review, čeká na schválení CI a recenzi
 
 - Z větve `oskar-stierand/apps:add-lunetka` do `truenas/apps:master`,
   nejdřív jako **Draft**. Tak to doporučuje jejich `CONTRIBUTIONS.md`.
