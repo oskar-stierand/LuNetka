@@ -96,7 +96,58 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 21:23: TrueNAS catalog: PR #7051 ready for review (this commit)
+## 2026-12-21 21:38: Home Assistant app in the `home-assistant` branch, "Add to Home Assistant" button (this commit)
+
+- **The app repository is a branch of this repository**:
+  `https://github.com/oskar-stierand/LuNetka#home-assistant`. The Supervisor
+  accepts `URL#branch` (`RE_REPOSITORY` in its `validate.py`), clones only
+  that branch and reads `repository.yaml` from its root. The branch holds
+  exactly the folder `homeassistant/`; `tools/ha_branch_sync.sh` copies the
+  committed folder there (an orphan branch, one commit per sync naming the
+  main commit; `--dry-run` shows the change). Change the app on `main`, never
+  in the branch.
+- **"Add to Home Assistant" button** (My Home Assistant `supervisor_app`)
+  in the README's Home Assistant section and on the branch's front page:
+  it adds the repository and opens LuNetka in the app store in one click.
+  `83230b16_lunetka` is the Supervisor's id of the app (SHA-1 of the
+  lowercased repository URL with `#home-assistant`, first 8 characters,
+  checked against the Tailscale app's `a0d7b954`); `tests/test_packaging.py`
+  recomputes it, so renaming the branch without the buttons fails.
+- `homeassistant/` is now the branch's content: a user-facing `README.md`
+  with the button, `LICENSE` (copy of the AGPL text) and
+  `.github/workflows/lint.yaml` (the app linter `frenck/action-app-linter`
+  `v2.21.3`; its README says `v3.0.0`, which is not tagged). The former
+  `homeassistant/README.md` (developer notes) moved to
+  `docs/home-assistant-app.md`, updated: why not in the default store, the
+  branch, publishing steps (raise `version` after each image release, then
+  sync).
+- `DOCS.md`, the main README and the roadmap use the branch URL; the roadmap
+  has the website button and the optional unofficial catalog and forum post
+  as open items.
+
+**Why:** the user wants LuNetka in the Home Assistant app store without
+pasting a URL. That is not possible for a third-party app: the store shows
+five fixed repositories (Official apps, Home Assistant Community Apps,
+ESPHome, Music Assistant, local apps), Community Apps does not accept
+third-party apps, and the new Marketplace (2026.11) does not install apps.
+The My Home Assistant button is the closest: one click and a confirmation.
+A separate repository `oskar-stierand/lunetka-home-assistant` was created
+first (empty); the user then chose a branch, to keep one repository. A git
+submodule would not work: the Supervisor reads the root of what it clones.
+
+**Verified:** pytest 569 passed (the new button test included). The sync
+script against a local bare origin: the first run made an orphan branch with
+the 12 files, a second run changed nothing, a changed and a deleted file were
+carried over, no helper branch or worktree was left. The badge and the
+redirect URL answer 200.
+
+**Limitations:** the empty repository `oskar-stierand/lunetka-home-assistant`
+still exists: the user asked to delete it, but `gh` lacks the `delete_repo`
+scope, so the user deletes it (web: *Settings → Danger Zone*). Not yet tried in a real
+Home Assistant; the website has no button yet.
+
+
+## 2026-12-21 21:23: TrueNAS catalog: PR #7051 ready for review (`fde963f`)
 
 - PR [#7051](https://github.com/truenas/apps/pull/7051) moved from draft to
   ready for review at the user's request; `POSTUP-ZALISTOVANI.md` step 5 says

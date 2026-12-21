@@ -5,9 +5,11 @@ This app runs it next to Home Assistant and puts it in the sidebar.
 
 ## Installation
 
-1. Add the repository: **Settings → Apps → Install app** → the **⋮** menu
-   (top right) → **Repositories**, and add
-   `https://github.com/LuNetka/home-assistant`.
+1. Add the repository: the **Add to Home Assistant** button in
+   [LuNetka's Home Assistant page](https://github.com/oskar-stierand/LuNetka/tree/home-assistant)
+   does it in one click; or **Settings → Apps → Install app** → the **⋮**
+   menu (top right) → **Repositories**, and add
+   `https://github.com/oskar-stierand/LuNetka#home-assistant`.
 2. Find **LuNetka** in the store, **Install**, then **Start**. Turn on
    **Show in sidebar**.
 3. Open **LuNetka** from the sidebar. The setup wizard starts: pick the

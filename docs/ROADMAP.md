@@ -112,8 +112,8 @@ Repo je veřejné, licence AGPL-3.0-or-later.
 
 ## Home Assistant aplikace (dříve add-on)
 
-- [x] Aplikace připravená v `homeassistant/` (obsah budoucího samostatného
-      repozitáře `LuNetka/home-assistant`, 21. 12. 2026): stejný multi-arch
+- [x] Aplikace připravená v `homeassistant/` (obsah větve `home-assistant`
+      v repu LuNetky, 21. 12. 2026): stejný multi-arch
       image z GHCR, síť hostitele, `NET_RAW`, Ingress (panel v postranní
       liště) na portu 8467, `homeassistant_api`, volba „Přístup ze sítě“,
       dokumentace, ikona, logo, překlady voleb en + cs
@@ -126,8 +126,17 @@ Repo je veřejné, licence AGPL-3.0-or-later.
       schéma a pravidla linteru
 - [x] Vydání s touto změnou: 0.9.9 (21. 12. 2026), image `:0.9.9`
       na GHCR, takže aplikace jde nainstalovat
-- [ ] Repozitář `LuNetka/home-assistant` s linterem v CI (zatím jen
-      složka `homeassistant/` v tomto repu)
+- [x] Větev `home-assistant` v repu LuNetky (21. 12. 2026), kterou si
+      Home Assistant přidá jako `https://github.com/oskar-stierand/LuNetka#home-assistant`,
+      s linterem v CI; generuje ji `tools/ha_branch_sync.sh` ze složky
+      `homeassistant/`. Samostatné repo nebylo potřeba (Supervisor umí
+      `URL#větev`). Do výchozího obchodu s aplikacemi se aplikace třetích
+      stran dostat nemůže (5 pevných zdrojů), proto tlačítko My Home Assistant
+      v README: přidá repo a otevře LuNetku v obchodě jedním klikem
+- [ ] Tlačítko i na webu lunetka.com (12 jazyků)
+- [ ] Volitelně: zápis do neoficiálního katalogu
+      [Gluxur/ha-community-apps](https://github.com/Gluxur/ha-community-apps)
+      a příspěvek na fóru Home Assistantu („Share your Projects“)
 - [ ] Test na skutečném Home Assistant OS (AppArmor, Ingress, aarch64),
       pak bez `stage: experimental`
 - [ ] Záhlaví mapy pro přihlášeného správce se v úzkém panelu (vedle

@@ -268,9 +268,14 @@ show the bridge alternative with a port mapping if you prefer it.
 For Home Assistant OS and Supervised installs (amd64 and aarch64). LuNetka
 runs as a Home Assistant **app** (formerly "add-on") with a sidebar panel.
 
-1. *Settings → Apps → Install app* → the **⋮** menu → *Repositories* → add
-   `https://github.com/LuNetka/home-assistant` (the app repository; until it
-   exists, the app is prepared in [`homeassistant/`](homeassistant/)).
+[![Open your Home Assistant instance and show LuNetka in the app store.](https://my.home-assistant.io/badges/supervisor_app.svg)](https://my.home-assistant.io/redirect/supervisor_app/?app=83230b16_lunetka&repository_url=https%3A%2F%2Fgithub.com%2Foskar-stierand%2FLuNetka%23home-assistant)
+
+1. Click the button: Home Assistant asks to add the repository and opens
+   LuNetka in the app store. Without the button: *Settings → Apps → Install
+   app* → the **⋮** menu → *Repositories* → add
+   `https://github.com/oskar-stierand/LuNetka#home-assistant` (the
+   `home-assistant` branch of this repository, generated from
+   [`homeassistant/`](homeassistant/)).
 2. Install **LuNetka**, *Start*, turn on *Show in sidebar*.
 3. Open **LuNetka** in the sidebar. You are logged in with your Home
    Assistant account (only HA administrators see the panel), so the wizard

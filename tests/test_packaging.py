@@ -149,3 +149,20 @@ def test_home_assistant_app_files():
     for lang in ("en", "cs"):
         tr = yaml.safe_load((HA_APP / "translations" / f"{lang}.yaml").read_text())
         assert set(tr["configuration"]) == set(cfg["schema"]), lang
+
+
+def test_home_assistant_add_buttons_match_the_branch():
+    """The My Home Assistant buttons name the app as the Supervisor will: the first
+    8 characters of the SHA-1 of the lowercased repository URL, then the slug."""
+    import hashlib
+    from urllib.parse import parse_qs, urlparse
+    repo = "https://github.com/oskar-stierand/LuNetka#home-assistant"
+    app = hashlib.sha1(repo.lower().encode()).hexdigest()[:8] + "_" + _ha_config()["slug"]
+    for path in ("README.md", "homeassistant/README.md"):
+        links = re.findall(r"https://my\.home-assistant\.io/redirect/supervisor_app/\?[^)\s]+", (ROOT / path).read_text())
+        assert links, path
+        for link in links:
+            q = parse_qs(urlparse(link).query)
+            assert q["app"] == [app] and q["repository_url"] == [repo], (path, link)
+    lint = (ROOT / "homeassistant/.github/workflows/lint.yaml").read_text()
+    assert "frenck/action-app-linter@" in lint and "path: ./lunetka" in lint
