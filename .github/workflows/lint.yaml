@@ -1,0 +1,22 @@
+# Checks the app with the Home Assistant app linter on every push and pull request.
+# This repository is generated from the homeassistant/ folder of
+# https://github.com/oskar-stierand/LuNetka; change the app there.
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Home Assistant app linter
+        uses: frenck/action-app-linter@v2.21.3
+        with:
+          path: ./lunetka

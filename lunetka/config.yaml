@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/frenck/action-app-linter/main/src/applinter/schemas/config.schema.json
+# LuNetka as a Home Assistant app. The image is the same multi-arch image as for
+# Docker and TrueNAS; the Supervisor pulls image:version. Change `image` and
+# `url` here when the project moves to the LuNetka organization.
+name: LuNetka
+version: "0.9.9"
+slug: lunetka
+description: Live map of your home network with monitoring and outage alerts
+url: https://github.com/oskar-stierand/LuNetka
+image: ghcr.io/oskar-stierand/lunetka
+arch:
+  - aarch64
+  - amd64
+stage: experimental
+# The host network: the LAN scan (ARP, ping sweep), UPnP/SSDP, UniFi and TP-Link
+# discovery and the NIC speed only work there. LuNetka listens on 8467.
+host_network: true
+# ICMP ping checks.
+privileged:
+  - NET_RAW
+# Home Assistant checks and alerts through the Supervisor (no long-lived token).
+homeassistant_api: true
+# The sidebar panel; the server is the same one that listens on 8467.
+ingress: true
+ingress_port: 8467
+panel_icon: mdi:lan
+environment:
+  LUNETKA_INSTALL: homeassistant
+  # uvicorn must not take X-Forwarded-For from anyone: Ingress login trusts the
+  # TCP peer 172.30.32.2 (the Supervisor), see backend/hassio.py
+  FORWARDED_ALLOW_IPS: ""
+options:
+  lan_access: true
+schema:
+  lan_access: bool
