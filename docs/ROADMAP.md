@@ -110,6 +110,26 @@ Repo je veřejné, licence AGPL-3.0-or-later.
       `--accept-routes`), aby LuNetka viděla zařízení tam přímo (ping, sken
       sítě i portů) a ne jen přes entity HA
 
+## Home Assistant aplikace (dříve add-on)
+
+- [x] Aplikace připravená v `homeassistant/` (obsah budoucího samostatného
+      repozitáře `LuNetka/home-assistant`, 21. 12. 2026): stejný multi-arch
+      image z GHCR, síť hostitele, `NET_RAW`, Ingress (panel v postranní
+      liště) na portu 8467, `homeassistant_api`, volba „Přístup ze sítě“,
+      dokumentace, ikona, logo, překlady voleb en + cs
+- [x] Přihlášení v panelu přes účet Home Assistantu (Ingress, jen ze
+      Supervisoru `172.30.32.2` s `X-Remote-User-Id`); první heslo pro
+      síťovou adresu jen z panelu; Home Assistant API přes Supervisor bez
+      tokenu; nápověda k obnově hesla ve 12 jazycích
+- [x] Ověřeno lokálně (kontejner + falešný Supervisor): Ingress v iframe
+      s prefixem, ping, entita přes token Supervisoru, volba přístupu;
+      schéma a pravidla linteru
+- [ ] Vydání s touto změnou (0.9.9), repozitář `LuNetka/home-assistant`
+      s linterem v CI, test na skutečném Home Assistant OS, pak bez
+      `stage: experimental`
+- [ ] Záhlaví mapy pro přihlášeného správce se v úzkém panelu (vedle
+      postranní lišty HA) překrývá s názvem
+
 ## Fáze 4: Upozornění ✅
 
 - [x] Hlídání změny stavu s tolerancí (výpadek až po N neúspěšných měřeních

@@ -95,7 +95,87 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-20 23:50: tools/video: the promo video tooling (this commit)
+## 2026-12-21 20:24: LuNetka as a Home Assistant app (this commit)
+
+- **`homeassistant/`**: LuNetka as a Home Assistant **app** (called "add-on"
+  until 2025), the whole content of a future separate repository
+  `LuNetka/home-assistant`: `repository.yaml`, `lunetka/config.yaml`,
+  `DOCS.md`, `README.md`, `CHANGELOG.md`, a 128 px icon and a 250×100 logo
+  (from `deploy/truenas-catalog/assets/icon.svg`), option translations en + cs.
+  - **The published multi-arch image** (`image: ghcr.io/oskar-stierand/lunetka`,
+    `version` = its tag), not an HA base image: amd64 + arm64 already exist,
+    the entrypoint already drops to uid 568 keeping `NET_RAW`, and a second
+    build would only add upkeep. `stage: experimental` until a real HA OS test.
+  - **Host network + `NET_RAW`** (the LAN scan, UPnP, UniFi/TP-Link discovery,
+    the NIC speed, ping), **Ingress** on the same port 8467
+    (`ingress_port: 8467`, `panel_icon: mdi:lan`), `homeassistant_api: true`.
+    Security rating 5 (5 + 2 Ingress − 1 host network − 1 `NET_RAW`).
+  - **A separate repository** (the user's choice) instead of `repository.yaml`
+    in this repository: the Supervisor clones the whole repository and treats
+    every `config.yaml` as an app, so `backend/demo/config.yaml` would log a
+    warning in every Home Assistant, and the clone would be ~19 MB.
+- **`backend/hassio.py`**, on with `LUNETKA_INSTALL=homeassistant` (set by the
+  app) or, without `LUNETKA_INSTALL`, a `SUPERVISOR_TOKEN`:
+  - **Ingress login** (the user's choice: trust Home Assistant): a request
+    whose TCP peer is the Supervisor (`172.30.32.2`) and that carries
+    `X-Remote-User-Id` is LuNetka's admin with no password; `/api/auth` says
+    `ingress: true` (no `session_expires`). The panel is admin-only
+    (`panel_admin` default). The app sets `FORWARDED_ALLOW_IPS=""`, so uvicorn
+    never rewrites the peer from `X-Forwarded-For` and a local process cannot
+    pose as the Supervisor. Alternative rejected: the LuNetka password in the
+    panel too (a second login for someone HA already authenticated).
+  - **The first password only from the panel**: `/api/setup/password` from
+    the LAN is 403 `set_password_in_home_assistant`, so whoever reaches port
+    8467 first cannot claim the admin of an install that never needed a
+    password. In the panel `/api/admin/password` needs no current password
+    (it may not exist yet, or be the forgotten one).
+  - **Home Assistant API without a token**: `Store.load_secrets()` uses
+    `http://supervisor/core` + `SUPERVISOR_TOKEN` when there is no HA token
+    and the URL is empty or that same address (so saving the Integrations
+    form, which sends the URL it shows, keeps working). An own URL + token win.
+  - **`lan_access` option** (the user's choice: an option, on by default):
+    off → only the Supervisor and loopback (the image's `HEALTHCHECK`) are
+    answered, everything else 403 `lan_access_disabled`. Read once from
+    `/data/options.json`; HA restarts the app when options change.
+  - `install_kind()` knows `homeassistant`.
+- **Frontend**: the wizard skips the password step in the panel; Settings →
+  Access in the panel hides the current password and the session/logout part
+  and explains what the password is for; on the LAN, before a password exists,
+  the wizard and the "create password" page are replaced by a pointer to the
+  HA panel (`needsHaPanel` in `lib/access.js`). New keys in all 12 locales:
+  `login.reset.where_homeassistant`, `login.ha_panel_title`, `login.ha_panel`,
+  `settings.ingress_hint`, `settings.ingress_no_password` (Czech, Polish and
+  Hungarian rephrased so "LuNetka" is never declined).
+- **Docs**: README "Install on Home Assistant (preview)" and the reset-code
+  table, a website draft in `homeassistant/README.md`, the Tailscale notes
+  (the community Tailscale app keeps its socket; Tailscale checks are
+  "unknown", ping on `100.x` works with its default kernel networking, remote
+  sites need *Accept routes*), ROADMAP section.
+- **Verified**: `tests/test_hassio.py` (9) and HA checks in
+  `tests/test_packaging.py`; pytest, `npm test`, `npm run check:i18n`,
+  `npm run build`. The config against the linter's JSON schema
+  (`frenck/action-app-linter`, formerly `action-addon-linter`: 0 errors) and
+  its rules read from the source; the linter itself was not run (running
+  code straight from GitHub was not allowed here). A local run of the image
+  built from this tree on a Docker network like `hassio` with an nginx fake
+  Supervisor at `172.30.32.2`: healthy, data owned by 568 with ambient
+  `NET_RAW`; Ingress `/api/auth` → admin, the same headers from the LAN (also
+  with a forged `X-Forwarded-For`) → not; the UI in an iframe under
+  `/api/hassio_ingress/<token>/` (relative assets, no X-Frame-Options); ping
+  of the Supervisor online; a `home_assistant` check and the entity list
+  through `http://supervisor/core` with the Supervisor token; LAN first
+  password 403, panel password → LAN login works; `lan_access: false` → LAN
+  403, Ingress 200, still healthy.
+- **Not verified / limits**: no real Home Assistant OS (AppArmor profile,
+  host-network Ingress, Supervisor capabilities, aarch64 hardware); the port
+  is fixed at 8467; the logged-in map header overlaps the title in a narrow
+  panel (pre-existing, more visible beside the HA sidebar); `version: 0.9.9`
+  must be released before the app installs.
+- `.gitignore`: `homeassistant/lunetka/config.yaml` is kept (every other
+  `config.yaml` is personal and ignored).
+- CHANGELOG: the entry below gets its hash `4c9bb30`.
+
+## 2026-12-20 23:50: tools/video: the promo video tooling (4c9bb30)
 
 - **`tools/video/`**, the scripts behind the 15-second promo video (English;
   web, YouTube and social; 16:9 and 9:16). The people shots come from an AI

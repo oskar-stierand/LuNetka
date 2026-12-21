@@ -1,0 +1,5 @@
+# A Home Assistant app repository (apps were called "add-ons" until 2025).
+# This folder is the root of the repository users add in Home Assistant, see README.md.
+name: LuNetka
+url: https://github.com/oskar-stierand/LuNetka
+maintainer: Oskar Stierand

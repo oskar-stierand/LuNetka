@@ -99,3 +99,53 @@ def test_release_workflow_publishes_multiarch_after_tests():
     assert {"linux/amd64", "linux/arm64"} <= set(push["with"]["platforms"].split(","))
     ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text())
     assert "workflow_call" in ci[True]  # YAML reads the key `on` as True
+
+
+# ------------------------------------------------------------------ Home Assistant app
+HA_APP = ROOT / "homeassistant" / "lunetka"
+
+
+def _ha_config() -> dict:
+    import yaml
+    return yaml.safe_load((HA_APP / "config.yaml").read_text())
+
+
+def test_home_assistant_app_matches_the_image_and_backend():
+    import yaml
+    from backend import hassio
+    cfg = _ha_config()
+    for key in ("name", "version", "slug", "description", "arch"):  # required by the Supervisor
+        assert cfg.get(key), key
+    assert set(cfg["arch"]) == {"amd64", "aarch64"}
+    # the same image as TrueNAS, without a tag (the Supervisor adds `version`)
+    ix = yaml.safe_load((ROOT / "deploy/truenas-catalog/lunetka/ix_values.yaml").read_text())
+    assert cfg["image"] == ix["images"]["image"]["repository"] and ":" not in cfg["image"].split("/")[-1]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", cfg["version"])
+    # Ingress reaches the port the image listens on
+    assert cfg["ingress"] is True and str(cfg["ingress_port"]) == DEFAULT_PORT
+    assert cfg["host_network"] is True and cfg["privileged"] == ["NET_RAW"]
+    assert cfg["homeassistant_api"] is True and "webui" not in cfg and "ports" not in cfg
+    env = cfg["environment"]
+    assert env["LUNETKA_INSTALL"] == "homeassistant"
+    assert env["FORWARDED_ALLOW_IPS"] == "", "Ingress login trusts the TCP peer"
+    from backend.main import INSTALLS
+    assert "homeassistant" in INSTALLS
+    # every option has a schema entry and the backend reads it
+    assert set(cfg["options"]) == set(cfg["schema"]) == {"lan_access"}
+    assert hassio.INGRESS_PEER == "172.30.32.2"
+
+
+def test_home_assistant_app_files():
+    import struct
+    import yaml
+    cfg = _ha_config()
+    for name in ("README.md", "DOCS.md", "CHANGELOG.md"):
+        assert (HA_APP / name).is_file(), name
+    for name, size in (("icon.png", (128, 128)), ("logo.png", (250, 100))):  # the sizes HA recommends
+        head = (HA_APP / name).read_bytes()[:24]
+        assert head[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", head[16:24]) == size, name
+    assert f"## {cfg['version']}" in (HA_APP / "CHANGELOG.md").read_text()
+    assert yaml.safe_load((ROOT / "homeassistant" / "repository.yaml").read_text())["name"]
+    for lang in ("en", "cs"):
+        tr = yaml.safe_load((HA_APP / "translations" / f"{lang}.yaml").read_text())
+        assert set(tr["configuration"]) == set(cfg["schema"]), lang

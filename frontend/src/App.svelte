@@ -23,6 +23,7 @@
   import ChangeLog from './components/ChangeLog.svelte';
   import Devices from './components/Devices.svelte';
   import { linkedNode } from './lib/devices.js';
+  import { needsHaPanel } from './lib/access.js';
   import { DEMO_UNREAD, badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
 
   initLanguage(null); // browser / saved language until the config is known
@@ -289,6 +290,7 @@
     if (route === '#/devices' && data.state === 'ready') return 'devices'; // the device list: public like the map
     if (can.on) return data.state === 'ready' ? 'ready' : data.state; // the demo is always the map
     if (route === '#/log') return auth.password_set ? 'login' : data.state;
+    if (needsHaPanel(auth) && (data.state === 'setup' || route === '#/settings' || intent)) return 'ha_panel';
     if (data.state === 'setup') return auth.password_set && !auth.logged_in ? 'login' : 'wizard';
     if (route === '#/settings' || intent) return auth.logged_in ? 'settings' : auth.password_set ? 'login' : 'create_password';
     if (route === '#/login') return auth.logged_in ? data.state : 'login';
@@ -503,6 +505,11 @@
   <Wizard {auth} ondone={afterSetup} ondemo={() => enterDemo('wizard')} />
 {:else if screen === 'login'}
   <Login min={auth.min_password} install={auth.install} ondone={afterLogin} oncancel={data.state === 'setup' ? null : () => go('#/')} />
+{:else if screen === 'ha_panel'}
+  <div class="center ha-panel">
+    <h2>{t('login.ha_panel_title')}</h2>
+    <p>{t('login.ha_panel')}</p>
+  </div>
 {:else if screen === 'create_password'}
   <Login mode="create" min={auth.min_password} install={auth.install} ondone={refreshAuth} oncancel={() => go('#/')} />
 {:else if screen === 'settings'}
@@ -599,6 +606,7 @@
 
 <style>
   .center { text-align: center; margin: 64px auto; }
+  .ha-panel { max-width: 560px; padding: 0 16px; }
   .muted { color: var(--muted); }
   .hbtn {
     background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;

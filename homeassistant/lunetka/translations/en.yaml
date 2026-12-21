@@ -1,0 +1,8 @@
+configuration:
+  lan_access:
+    name: Access from the network
+    description: >-
+      Also open LuNetka at http://<home-assistant>:8467 in your network (for
+      example a tablet on the wall). The map is read-only there; changing
+      settings needs LuNetka's admin password. Off: only the Home Assistant
+      sidebar.

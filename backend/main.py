@@ -57,9 +57,13 @@ Environment:
                   off, nothing is polled, discovered, alerted or written to DATA_DIR
     LUNETKA_DEMO_AI_KEY  with LUNETKA_DEMO: an Anthropic API key that turns the AI
                   assistant on for every visitor (its tools only see demo data)
-    LUNETKA_INSTALL  truenas | docker | macos | manual: where the "Forgot password?"
-                  page says the server log is (set by the image, the TrueNAS app and
-                  the Mac launcher; unset → docker inside a container, else manual)
+    LUNETKA_INSTALL  truenas | docker | macos | homeassistant | manual: where the
+                  "Forgot password?" page says the server log is (set by the image, the
+                  TrueNAS app, the Home Assistant app and the Mac launcher; unset →
+                  homeassistant with a SUPERVISOR_TOKEN, docker inside a container,
+                  else manual). homeassistant also turns on Ingress login, the
+                  Supervisor's Home Assistant API and the lan_access option
+                  (backend/hassio.py)
 """
 from __future__ import annotations
 
@@ -83,7 +87,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, clients, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
+from . import alerts, assistant, clients, hassio, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
 from .demo import DemoRuntime
 from .auth import (COOKIE, MIN_PASSWORD, RESET_FILE, SESSION_SECONDS, SHORT_SESSION_SECONDS, Auth,
                    LoginThrottle, format_code)
@@ -378,7 +382,7 @@ def assistant_settings(s: Secrets) -> assistant.Settings:
     return assistant.Settings(enabled=s.assistant_enabled, model=model, api_key=s.assistant_key)
 
 
-INSTALLS = ("truenas", "docker", "macos", "manual")
+INSTALLS = ("truenas", "docker", "macos", "homeassistant", "manual")
 
 
 def install_kind() -> str:
@@ -388,6 +392,8 @@ def install_kind() -> str:
     kind = os.environ.get("LUNETKA_INSTALL", "").strip().lower()
     if kind in INSTALLS:
         return kind
+    if hassio.active():
+        return "homeassistant"
     return "docker" if Path("/.dockerenv").exists() else "manual"
 
 
@@ -483,9 +489,26 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     app.state.summaries = summaries
     app.state.auth = auth
 
+    # The Home Assistant app with "Access from the network" off: only the Supervisor
+    # (Ingress) and loopback (the healthcheck) are answered. The app restarts when
+    # its options change, so they are read once.
+    if not demo_only and hassio.active() and not hassio.lan_access(store.data_dir):
+        @app.middleware("http")
+        async def ingress_only(request: Request, call_next):
+            if not hassio.allowed_without_lan(request.client.host if request.client else None):
+                return JSONResponse({"error": "lan_access_disabled"}, status_code=403)
+            return await call_next(request)
+
     # ------------------------------------------------------------ helpers
+    def peer(request: Request) -> str | None:
+        return request.client.host if request.client else None
+
+    def ingress(request: Request) -> bool:
+        """Opened from Home Assistant's sidebar: HA already logged this admin in."""
+        return not demo_only and hassio.from_ingress(peer(request), request.headers)
+
     def logged_in(request: Request) -> bool:
-        return auth.verify_token(request.cookies.get(COOKIE))
+        return ingress(request) or auth.verify_token(request.cookies.get(COOKIE))
 
     def start_session(request: Request, response: Response, remember: bool = True,
                       expires: int | None = None) -> None:
@@ -711,13 +734,16 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                     "assistant": demo_assistant_settings(store.load_secrets()).ready, "demo": True,
                     "install": install_kind()}
         expires = auth.token_expires(request.cookies.get(COOKIE))
-        out = {"password_set": auth.password_set(), "logged_in": expires is not None,
+        via_ha = ingress(request)
+        out = {"password_set": auth.password_set(), "logged_in": via_ha or expires is not None,
                "min_password": MIN_PASSWORD,
                # the map shows the "AI" button only when this is true (and the user is logged in)
                "assistant": assistant_settings(store.load_secrets()).ready, "demo": False,
                # where the server log is (the "Forgot password?" page explains how to read it)
                "install": install_kind()}
-        if expires is not None:
+        if via_ha:  # no LuNetka session to show or end: Home Assistant owns it
+            out["ingress"] = True
+        elif expires is not None:
             out["session_expires"] = expires
         return out
 
@@ -726,6 +752,10 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def setup_password(request: Request, response: Response, password: str = Body(..., embed=True)):
         if auth.password_set():
             raise HTTPException(409, "password already set")
+        if hassio.active() and not ingress(request):
+            # the Home Assistant app: whoever reaches port 8467 first must not claim the
+            # admin; the first password is set from the HA panel (Settings → Access)
+            raise HTTPException(403, "set_password_in_home_assistant")
         try:
             auth.set_password(password)
         except ValueError as e:
@@ -1310,8 +1340,10 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     @app.post("/api/admin/password", dependencies=[Depends(admin)])
     def admin_password(request: Request, response: Response,
-                       current: str = Body(...), new: str = Body(...)):
-        if not auth.verify_password(current):
+                       current: str = Body(""), new: str = Body(...)):
+        # from the HA panel the user is a Home Assistant admin already: no current
+        # password needed (it may not exist yet, or be the one that was forgotten)
+        if not ingress(request) and not auth.verify_password(current):
             return JSONResponse({"error": "wrong_password"}, status_code=401)
         expires = auth.token_expires(request.cookies.get(COOKIE))
         try:

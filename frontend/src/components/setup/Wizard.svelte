@@ -14,8 +14,10 @@
   /** auth: /api/auth response at the time the wizard opened; ondemo: show the demo network */
   let { auth, ondone, ondemo = null } = $props();
 
-  // decided once when the wizard opens (setting the password must not remove the step)
-  const needsPassword = untrack(() => !auth.password_set);
+  // decided once when the wizard opens (setting the password must not remove the step);
+  // in the Home Assistant panel HA has logged the admin in: the password (only for
+  // the network address) can be set later in Settings → Access
+  const needsPassword = untrack(() => !auth.password_set && !auth.ingress);
   const min = untrack(() => auth.min_password || 8);
 
   let answers = $state(newAnswers({ language: i18n.lang, siteName: '' }));

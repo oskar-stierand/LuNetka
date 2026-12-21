@@ -20,6 +20,7 @@ from typing import Literal
 
 import yaml
 
+from . import hassio
 from .migrate import migrate
 from .schema import Config, ConfigError, Issue, parse_config
 
@@ -161,9 +162,15 @@ class Store:
         """Effective credentials: file values win; environment variables (HA_URL, …) fill the gaps."""
         f = self.load_secrets_file()
         env = os.environ.get
+        ha_url = f.ha_url or env("HA_URL") or None
+        ha_token = f.ha_token or env("HA_TOKEN") or None
+        # the Home Assistant app: Core through the Supervisor, no long-lived token needed
+        core = hassio.core_api()
+        if core and not ha_token and (not ha_url or ha_url.rstrip("/") == core[0]):
+            ha_url, ha_token = core
         return Secrets(
-            ha_url=f.ha_url or env("HA_URL") or None,
-            ha_token=f.ha_token or env("HA_TOKEN") or None,
+            ha_url=ha_url,
+            ha_token=ha_token,
             truenas_url=f.truenas_url or env("TRUENAS_URL") or None,
             truenas_key=f.truenas_key or env("TRUENAS_KEY") or None,
             alerts=f.alerts,

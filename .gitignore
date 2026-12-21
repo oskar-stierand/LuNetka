@@ -3,6 +3,8 @@
 config.yaml
 # ...except the fictional demo network, which ships with the app
 !backend/demo/config.yaml
+# ...and the Home Assistant app's definition
+!homeassistant/lunetka/config.yaml
 data/
 
 # Python

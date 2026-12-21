@@ -1,0 +1,7 @@
+configuration:
+  lan_access:
+    name: Přístup ze sítě
+    description: >-
+      LuNetka bude dostupná i na http://<home-assistant>:8467 ve vaší síti
+      (třeba pro tablet na zdi). Mapa je tam jen ke čtení; změny nastavení
+      chtějí heslo správce LuNetky. Vypnuto: jen postranní panel Home Assistantu.

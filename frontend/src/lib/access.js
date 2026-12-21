@@ -1,7 +1,7 @@
 // Admin access helpers (login page, forgotten password, Settings → Access):
 // pure functions, tested by tests/access.test.js.
 
-export const INSTALLS = ['truenas', 'docker', 'macos', 'manual'];
+export const INSTALLS = ['truenas', 'docker', 'macos', 'homeassistant', 'manual'];
 
 /** The reset code as the backend compares it: 'abcd efgh' → 'ABCDEFGH'. */
 export function normalizeCode(text) {
@@ -22,6 +22,13 @@ export function newPasswordProblems(password, confirm, min = 8) {
   if ((password || '').length < min) out.push('wizard.password.too_short');
   else if (password !== confirm) out.push('wizard.password.mismatch');
   return out;
+}
+
+/** The Home Assistant app opened from the network (not the HA panel) before any
+ *  password exists: the first password is set in the panel, so the wizard and
+ *  the "create password" page are replaced by a pointer there. */
+export function needsHaPanel(auth) {
+  return auth?.install === 'homeassistant' && !auth.ingress && !auth.password_set;
 }
 
 /** Where the reset code is for this kind of install: 'login.reset.where_<kind>'. */

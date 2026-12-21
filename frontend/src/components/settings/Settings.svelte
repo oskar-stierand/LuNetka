@@ -61,6 +61,10 @@
   let pwOk = $state(false);
   // this browser's session (Settings → Access)
   let sessionExpires = $state(null);
+  // opened from Home Assistant's sidebar (Ingress): HA owns the session, and the
+  // password (for the network address only) is set without the current one
+  let viaHa = $state(false);
+  let hasPassword = $state(true);
   let othersMsg = $state('');
   let othersOk = $state(false);
   $effect(() => {
@@ -68,7 +72,10 @@
   });
   async function loadSession() {
     try {
-      sessionExpires = (await api.auth()).session_expires || null;
+      const a = await api.auth();
+      sessionExpires = a.session_expires || null;
+      viaHa = !!a.ingress;
+      hasPassword = !!a.password_set;
     } catch {
       sessionExpires = null;
     }
@@ -466,8 +473,9 @@
     const p = newPasswordProblems(pw.next, pw.confirm, 8);
     if (p.length) return (pwMsg = t(p[0], { min: 8 }));
     try {
-      await api.changePassword(pw.current, pw.next);
+      await api.changePassword(viaHa ? '' : pw.current, pw.next);
       pw = { current: '', next: '', confirm: '' };
+      hasPassword = true;
       pwOk = true;
       pwMsg = t('settings.password_changed');
     } catch (e) {
@@ -734,14 +742,16 @@
     {:else if tab === 'security'}
       <h3>{t('settings.change_password')}</h3>
       <div class="narrow">
-        <PasswordInput bind:value={pw.current} label={t('settings.current_password')} autocomplete="current-password" />
+        {#if viaHa}<p class="hint">{t(hasPassword ? 'settings.ingress_hint' : 'settings.ingress_no_password')}</p>{/if}
+        {#if !viaHa}<PasswordInput bind:value={pw.current} label={t('settings.current_password')} autocomplete="current-password" />{/if}
         <PasswordInput bind:value={pw.next} label={t('settings.new_password')} autocomplete="new-password" />
         <PasswordInput bind:value={pw.confirm} label={t('wizard.password.confirm')} autocomplete="new-password" />
         <SavePasswordNotice />
         {#if pwMsg}<p class={pwOk ? 'ok-msg' : 'problems'}>{pwMsg}</p>{/if}
-        <button class="btn" type="button" onclick={changePassword} disabled={!pw.current || !pw.next}>{t('settings.change_password')}</button>
-        <p class="hint">{t('settings.forgot_hint')}</p>
+        <button class="btn" type="button" onclick={changePassword} disabled={(!viaHa && !pw.current) || !pw.next}>{t('settings.change_password')}</button>
+        {#if !viaHa}<p class="hint">{t('settings.forgot_hint')}</p>{/if}
       </div>
+      {#if !viaHa}
       <h3>{t('settings.session')}</h3>
       <div class="narrow">
         {#if expiresText}<p class="hint">{t('settings.session_until', { date: expiresText })}</p>{/if}
@@ -752,6 +762,7 @@
         <p class="hint">{t('settings.logout_others_hint')}</p>
         {#if othersMsg}<p class={othersOk ? 'ok-msg' : 'problems'}>{othersMsg}</p>{/if}
       </div>
+      {/if}
     {/if}
   {/if}
 </main>

@@ -178,6 +178,7 @@ never to the browser. Where to find it (the page says the same for your install)
 | TrueNAS app | Apps → LuNetka → Workloads → the container's logs (View Logs), or the file in the app's data dataset |
 | Docker | `docker logs lunetka` (or `docker compose logs`), or the file in the data volume |
 | Mac app | menu **Show Data in Finder** → `password-reset-code.txt` |
+| Home Assistant app | easier: open LuNetka from the sidebar and set a new password in **Settings → Access** (no code needed); or the app's **Log** tab |
 | Run by hand | the terminal where LuNetka runs, or `./data/password-reset-code.txt` |
 
 Enter the code and a new password: you are logged in, every other browser is
@@ -261,6 +262,34 @@ turns *Unhealthy*. Logs: *Apps* → `lunetka` → *Logs*.
 the device search, the router's speed over UPnP, the NAS's real network card
 speed, and knowing which network it is in all need it. The YAML's comments
 show the bridge alternative with a port mapping if you prefer it.
+
+### Install on Home Assistant (preview)
+
+For Home Assistant OS and Supervised installs (amd64 and aarch64). LuNetka
+runs as a Home Assistant **app** (formerly "add-on") with a sidebar panel.
+
+1. *Settings → Apps → Install app* → the **⋮** menu → *Repositories* → add
+   `https://github.com/LuNetka/home-assistant` (the app repository; until it
+   exists, the app is prepared in [`homeassistant/`](homeassistant/)).
+2. Install **LuNetka**, *Start*, turn on *Show in sidebar*.
+3. Open **LuNetka** in the sidebar. You are logged in with your Home
+   Assistant account (only HA administrators see the panel), so the wizard
+   asks for no LuNetka password.
+
+What is different from the other installs:
+
+- **Home Assistant entities and notifications need no token**: LuNetka talks
+  to Home Assistant through the Supervisor (`http://supervisor/core`).
+- **The map is also at `http://<home-assistant>:8467`** in your network. A
+  LuNetka password for that address is set in the panel under *Settings →
+  Access*; until then nobody can set it from the network. The app's option
+  *Access from the network* turns the address off.
+- **Tailscale**: the Tailscale app keeps its socket to itself, so Tailscale
+  checks show "unknown". Use ping checks on the `100.x` addresses, and
+  *Accept routes* in the Tailscale app for [remote
+  sites](#remote-sites-over-tailscale-subnet-router).
+
+More in the app's documentation, [`homeassistant/lunetka/DOCS.md`](homeassistant/lunetka/DOCS.md).
 
 ### Updating
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  capsLockOn, codeComplete, formatCodeInput, newPasswordProblems, normalizeCode, secondsLeft, whereKey,
+  capsLockOn, codeComplete, formatCodeInput, needsHaPanel, newPasswordProblems, normalizeCode, secondsLeft, whereKey,
 } from '../src/lib/access.js';
 
 test('reset codes are typed loosely and compared strictly', () => {
@@ -26,6 +26,7 @@ test('new password problems', () => {
 test('where the code is depends on the install', () => {
   assert.equal(whereKey('truenas'), 'login.reset.where_truenas');
   assert.equal(whereKey('macos'), 'login.reset.where_macos');
+  assert.equal(whereKey('homeassistant'), 'login.reset.where_homeassistant');
   assert.equal(whereKey(undefined), 'login.reset.where_manual');
   assert.equal(whereKey('weird'), 'login.reset.where_manual');
 });
@@ -37,4 +38,12 @@ test('lock countdown and caps lock', () => {
   assert.equal(capsLockOn({ getModifierState: (k) => k === 'CapsLock' }), true);
   assert.equal(capsLockOn({}), false);
   assert.equal(capsLockOn(null), false);
+});
+
+test('the Home Assistant app sets its first password in the HA panel', () => {
+  assert.ok(needsHaPanel({ install: 'homeassistant', password_set: false }));
+  assert.ok(!needsHaPanel({ install: 'homeassistant', password_set: false, ingress: true }));
+  assert.ok(!needsHaPanel({ install: 'homeassistant', password_set: true }));
+  assert.ok(!needsHaPanel({ install: 'docker', password_set: false }));
+  assert.ok(!needsHaPanel(null));
 });
