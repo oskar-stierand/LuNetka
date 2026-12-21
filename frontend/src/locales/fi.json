@@ -7,14 +7,18 @@
     "footer": "Tilat päivittyvät {seconds} sekunnin välein. Vie hiiri laitteen päälle korostaaksesi sen yhteydet, napsauta nähdäksesi tiedot.",
     "api_error": "LuNetka-palvelimeen ei saada yhteyttä.",
     "retry": "Yritä uudelleen",
-    "claim": "verkon topologia ja valvonta reaaliajassa"
+    "claim": "verkon topologia ja valvonta reaaliajassa",
+    "menu": "Valikko"
   },
   "language": {
     "label": "Kieli"
   },
   "legend": {
+    "title": "Selite",
     "links": "Yhteydet",
-    "status": "Tila"
+    "status": "Tila",
+    "show": "Näytä selite",
+    "hide": "Piilota selite"
   },
   "link": {
     "cable": "kaapeli (RJ45)",

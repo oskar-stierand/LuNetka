@@ -7,14 +7,18 @@
     "footer": "Gli stati si aggiornano ogni {seconds} s. Passa sopra un dispositivo per evidenziarne le connessioni, fai clic per i dettagli.",
     "api_error": "Impossibile raggiungere il server LuNetka.",
     "retry": "Riprova",
-    "claim": "topologia di rete in tempo reale e monitoraggio"
+    "claim": "topologia di rete in tempo reale e monitoraggio",
+    "menu": "Menu"
   },
   "language": {
     "label": "Lingua"
   },
   "legend": {
+    "title": "Legenda",
     "links": "Collegamenti",
-    "status": "Stato"
+    "status": "Stato",
+    "show": "Mostra la legenda",
+    "hide": "Nascondi la legenda"
   },
   "link": {
     "cable": "cavo (RJ45)",

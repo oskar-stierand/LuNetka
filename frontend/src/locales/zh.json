@@ -7,14 +7,18 @@
     "footer": "状态每 {seconds} 秒更新一次。将鼠标悬停在设备上可突出显示其连接，点击查看详情。",
     "api_error": "无法连接到 LuNetka 服务器。",
     "retry": "重试",
-    "claim": "实时网络拓扑与监控"
+    "claim": "实时网络拓扑与监控",
+    "menu": "菜单"
   },
   "language": {
     "label": "语言"
   },
   "legend": {
+    "title": "图例",
     "links": "连接",
-    "status": "状态"
+    "status": "状态",
+    "show": "显示图例",
+    "hide": "隐藏图例"
   },
   "link": {
     "cable": "有线 (RJ45)",

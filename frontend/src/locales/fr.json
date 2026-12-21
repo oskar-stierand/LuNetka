@@ -7,14 +7,18 @@
     "footer": "Les états se mettent à jour toutes les {seconds} s. Survolez un appareil pour mettre en évidence ses connexions, cliquez pour les détails.",
     "api_error": "Impossible de joindre le serveur LuNetka.",
     "retry": "Réessayer",
-    "claim": "topologie réseau en direct et supervision"
+    "claim": "topologie réseau en direct et supervision",
+    "menu": "Menu"
   },
   "language": {
     "label": "Langue"
   },
   "legend": {
+    "title": "Légende",
     "links": "Liaisons",
-    "status": "État"
+    "status": "État",
+    "show": "Afficher la légende",
+    "hide": "Masquer la légende"
   },
   "link": {
     "cable": "câble (RJ45)",

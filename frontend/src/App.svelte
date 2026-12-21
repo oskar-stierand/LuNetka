@@ -172,6 +172,28 @@
   let logRepeats = $state({}); // {device: outages in 7 days} with repeated outages (backend/outages.py)
   const logUnread = $derived(unreadCount(logEntries, logSeen));
 
+  // The header's buttons (Header.svelte lays them out: text, icons only or a ☰ menu
+  // with only the `primary` ones left in the row, whatever fits).
+  const headerActions = $derived.by(() => {
+    const map = phase === 'ready' && screen === 'ready';
+    const a = [];
+    if (map && aiMode) a.push({ id: 'ai', icon: '✦', label: t('assistant.open'), primary: true, expanded: aiOpen,
+      onclick: () => (aiOpen ? closeLeft() : openAssistant(null)) });
+    if (map && can.review) a.push({ id: 'review', icon: '◎', label: t('review.open'), expanded: reviewOpen, onclick: toggleReview });
+    if (map && can.review) a.push({ id: 'summary', icon: '▤', label: t('summary.open'), expanded: summaryOpen, onclick: toggleSummary });
+    if (map) a.push({ id: 'devices', icon: '▦', label: t('devices.open'), onclick: () => go('#/devices') });
+    if (map && can.speedtest) a.push({ id: 'speed', icon: '⏱', label: t('speedtest.run'), expanded: speedOpen,
+      onclick: () => (speedOpen = !speedOpen) });
+    if (phase === 'ready' && (screen === 'ready' || screen === 'log') && can.log) a.push({
+      id: 'log', icon: '🔔', label: t('log.title'), iconOnly: true, primary: true, expanded: logOpen && !selected,
+      badge: logUnread ? badge(logUnread) : null, onclick: openLog,
+      aria: logUnread ? `${t('log.title')}: ${t('log.unread', { count: badge(logUnread) })}` : t('log.title') });
+    if (phase === 'ready' && (screen === 'ready' || screen === 'error') && can.settings) a.push(auth.logged_in
+      ? { id: 'settings', icon: '⚙', label: t('settings.title'), onclick: () => go('#/settings') }
+      : { id: 'login', icon: null, label: t('login.open'), onclick: () => go('#/settings') });
+    return a;
+  });
+
   async function loadLog() {
     logLoading = true;
     logError = false;
@@ -461,38 +483,8 @@
 
 <svelte:window onpointermove={onpeekmove} />
 
-<Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log' || screen === 'devices'} {live} {time}>
-  {#if phase === 'ready' && screen === 'ready' && aiMode}
-    <button class="hbtn" type="button" aria-expanded={aiOpen}
-      onclick={() => (aiOpen ? closeLeft() : openAssistant(null))}>✦ {t('assistant.open')}</button>
-  {/if}
-  {#if phase === 'ready' && screen === 'ready' && can.review}
-    <button class="hbtn" type="button" aria-expanded={reviewOpen}
-      onclick={toggleReview}>◎ {t('review.open')}</button>
-  {/if}
-  {#if phase === 'ready' && screen === 'ready' && can.review}
-    <button class="hbtn" type="button" aria-expanded={summaryOpen}
-      onclick={toggleSummary}>▤ {t('summary.open')}</button>
-  {/if}
-  {#if phase === 'ready' && screen === 'ready'}
-    <button class="hbtn" type="button" onclick={() => go('#/devices')}>▦ {t('devices.open')}</button>
-  {/if}
-  {#if phase === 'ready' && screen === 'ready' && can.speedtest}
-    <button class="hbtn" type="button" aria-expanded={speedOpen} onclick={() => (speedOpen = !speedOpen)}>⏱ {t('speedtest.run')}</button>
-  {/if}
-  {#if phase === 'ready' && (screen === 'ready' || screen === 'log') && can.log}
-    <button class="hbtn bell" type="button" aria-expanded={logOpen && !selected} onclick={openLog}
-      aria-label={logUnread ? `${t('log.title')}: ${t('log.unread', { count: badge(logUnread) })}` : t('log.title')}
-      title={t('log.title')}>🔔{#if logUnread}<span class="badge" aria-hidden="true">{badge(logUnread)}</span>{/if}</button>
-  {/if}
-  {#if phase === 'ready' && (screen === 'ready' || screen === 'error') && can.settings}
-    {#if auth.logged_in}
-      <button class="hbtn" type="button" onclick={() => go('#/settings')}>⚙ {t('settings.title')}</button>
-    {:else}
-      <button class="hbtn" type="button" onclick={() => go('#/settings')}>{t('login.open')}</button>
-    {/if}
-  {/if}
-</Header>
+<Header title={data?.config?.title || ''} polling={screen === 'ready' || screen === 'log' || screen === 'devices'} {live} {time}
+  actions={headerActions} />
 
 {#if screen === 'loading'}
   <p class="center muted">{t('app.loading')}</p>
@@ -613,12 +605,6 @@
     padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap;
   }
   .hbtn:hover { border-color: var(--accent); }
-  /* the change log's bell: the unread count as a small badge */
-  .bell { position: relative; }
-  .bell .badge {
-    position: absolute; top: -7px; right: -8px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
-    background: var(--red); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
-  }
   /* lets the AI chat peek out: a thin strip at the left edge, under the panel (z 50) */
   .peekedge { position: fixed; left: 0; top: 0; bottom: 0; width: 8px; z-index: 40; }
   .peekedge:hover { background: linear-gradient(to right, color-mix(in srgb, var(--accent) 35%, transparent), transparent); }

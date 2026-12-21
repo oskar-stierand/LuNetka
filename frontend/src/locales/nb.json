@@ -7,14 +7,18 @@
     "footer": "Statusene oppdateres hvert {seconds}. sekund. Hold musen over en enhet for å fremheve tilkoblingene, klikk for detaljer.",
     "api_error": "Får ikke kontakt med LuNetka-serveren.",
     "retry": "Prøv igjen",
-    "claim": "nettverkstopologi og overvåking i sanntid"
+    "claim": "nettverkstopologi og overvåking i sanntid",
+    "menu": "Meny"
   },
   "language": {
     "label": "Språk"
   },
   "legend": {
+    "title": "Tegnforklaring",
     "links": "Tilkoblinger",
-    "status": "Status"
+    "status": "Status",
+    "show": "Vis tegnforklaringen",
+    "hide": "Skjul tegnforklaringen"
   },
   "link": {
     "cable": "kabel (RJ45)",

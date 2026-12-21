@@ -96,7 +96,77 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 22:16: Website: install on Home Assistant, for any Home Assistant address (this commit)
+## 2026-12-21 22:47: Map header that fits any width, a ☰ menu, a legend that folds (this commit)
+
+- **The problem** (measured on a demo copy with the admin buttons added, and
+  the user's screenshot from a phone): the logged-in header holds the live
+  time, AI, Review, Summary, Devices, Measure connection, the bell, Settings
+  and the language, about 890 px in Czech and up to about 1,000 px in Polish
+  or Norwegian, and none of it wrapped above the 760 px phone layout. Below
+  about 1,350 px the network name was drawn over the brand, below about
+  1,000 px it disappeared, between 760 and 950 px the header was wider than
+  the window (the bell, Settings and the language off screen), and on a
+  phone the buttons wrapped onto three rows above the name. Beside the Home
+  Assistant sidebar a 1,440 px laptop leaves about 1,180 px: right in the
+  overlap range.
+- **The header now measures what fits** instead of fixed breakpoints
+  (`Header.svelte` measures hidden copies of each variant with a
+  `ResizeObserver`; `lib/header.js` `headerLayout` decides, tested in
+  `tests/header.test.js`). It takes the richest variant that fits, in order:
+  1. every button with its text;
+  2. every button as an icon only (the text in the tooltip and `aria-label`);
+  3. the **primary** buttons (the AI assistant and the bell) as icons plus a
+     **☰ menu** with the rest and the language switcher.
+  The network name stays on the first row while at least 160 px of it fits
+  (shortened with "…" beyond that), otherwise it moves to a second row and
+  the richest variant that fits beside the brand is taken; the brand's claim
+  goes last. So a visitor with four buttons keeps their text where an admin
+  gets icons, and every language and name length is handled without
+  thresholds to tune. The menu closes on a click outside, on Esc (focus back
+  to ☰) and after a choice; it opens with the focus on its first item; it
+  sits above the map and under the side panels (z 48 < 50).
+- **The buttons are data now**: `App.svelte` passes `headerActions` (id,
+  icon, label, onclick, `primary`, `expanded`, `badge`, `aria`, `iconOnly`)
+  instead of markup, so the header can render them as text, icons or menu
+  items. The bell stays icon-only with its badge; "Log in" has no icon and
+  always shows its text.
+- **The legend folds into one line**: a "▸ Legend" button with the line
+  swatches and the status dots without words; a click opens the full legend
+  and "▾ Legend" folds it again. The choice is kept per browser
+  (`lunetka.legend`); until one is made it starts folded on a phone
+  (≤ 760 px) and open elsewhere. The map's height follows (TopologyMap
+  already watches the page).
+- New strings in all 12 locales: `legend.title`, `legend.show`,
+  `legend.hide`, `app.menu`.
+
+**Why:** the user asked for a classic mobile menu with the most important
+icons (the AI assistant) always visible, and for a legend that folds to one
+line. Measuring rather than breakpoints: a first version with fixed
+container-query steps (1,600 / 980 / 760 px) worked for the worst case but
+hid the text of a visitor's few buttons at 940 px for no reason, which the
+user noticed on a local run. The primary set (AI, bell) is what is used most
+and what signals news; everything else is one tap away in the menu.
+
+**Verified:** pytest 569; npm test 201 (5 new for `headerLayout` and the
+menu split), check:i18n (12 locales), build. In the built-in browser on a
+local server with the user's config (a scratch `DATA_DIR` with a copy of
+it, port 8496, a random throwaway admin password set through
+`/api/setup/password` and never shown; stopped and deleted afterwards):
+940 px → ● ✦ 🔔 ☰ with the name beside the brand; the menu lists Review,
+Summary, Devices, Measure connection, Settings and the language, takes the
+focus, closes on Esc, and "Devices" from it opens `#/devices` and closes it;
+600 px and a 375 px phone → the same row, the name below on the phone, the
+legend folded to one line and opened by a click (saved as `open`); 1,180 px →
+all icons; 1,400 px and 1,500 px → all with text, also after switching to
+Polish.
+
+**Limitations:** not yet seen inside the real Home Assistant panel (the next
+app release brings it there). The measuring copies are hidden (`inert`,
+`aria-hidden`), but some tools that read the DOM rather than the
+accessibility tree can list them.
+
+
+## 2026-12-21 22:16: Website: install on Home Assistant, for any Home Assistant address (`f223ef8`)
 
 - A **Home Assistant** card in the install section of lunetka.com (all 12
   languages), marked "experimental", and a "Home Assistant app" button in the

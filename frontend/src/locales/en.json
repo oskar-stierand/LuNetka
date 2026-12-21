@@ -7,14 +7,18 @@
     "footer": "Statuses refresh every {seconds} s. Hover a device to highlight its connections, click it for details.",
     "api_error": "Cannot reach the LuNetka server.",
     "retry": "Try again",
-    "claim": "live network topology and monitoring"
+    "claim": "live network topology and monitoring",
+    "menu": "Menu"
   },
   "language": {
     "label": "Language"
   },
   "legend": {
+    "title": "Legend",
     "links": "Links",
-    "status": "Status"
+    "status": "Status",
+    "show": "Show the legend",
+    "hide": "Hide the legend"
   },
   "link": {
     "cable": "cable (RJ45)",

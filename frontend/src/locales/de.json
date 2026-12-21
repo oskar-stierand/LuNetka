@@ -7,14 +7,18 @@
     "footer": "Status wird alle {seconds} s aktualisiert. Fahre über ein Gerät, um seine Verbindungen hervorzuheben, klicke für Details.",
     "api_error": "Der LuNetka-Server ist nicht erreichbar.",
     "retry": "Erneut versuchen",
-    "claim": "Live-Netzwerktopologie und Monitoring"
+    "claim": "Live-Netzwerktopologie und Monitoring",
+    "menu": "Menü"
   },
   "language": {
     "label": "Sprache"
   },
   "legend": {
+    "title": "Legende",
     "links": "Verbindungen",
-    "status": "Status"
+    "status": "Status",
+    "show": "Legende anzeigen",
+    "hide": "Legende ausblenden"
   },
   "link": {
     "cable": "Kabel (RJ45)",

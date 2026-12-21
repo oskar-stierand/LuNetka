@@ -7,14 +7,18 @@
     "footer": "Stavy se obnovují každých {seconds} s. Najetím myší na zařízení zvýrazníte jeho spojení, kliknutím otevřete detail.",
     "api_error": "Nedaří se spojit se serverem LuNetka.",
     "retry": "Zkusit znovu",
-    "claim": "živá mapa a monitoring sítě"
+    "claim": "živá mapa a monitoring sítě",
+    "menu": "Menu"
   },
   "language": {
     "label": "Jazyk"
   },
   "legend": {
+    "title": "Legenda",
     "links": "Spoje",
-    "status": "Stav"
+    "status": "Stav",
+    "show": "Zobrazit legendu",
+    "hide": "Skrýt legendu"
   },
   "link": {
     "cable": "kabel (RJ45)",

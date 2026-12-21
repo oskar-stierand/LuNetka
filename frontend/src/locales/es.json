@@ -7,14 +7,18 @@
     "footer": "Los estados se actualizan cada {seconds} s. Pasa el ratón sobre un dispositivo para resaltar sus conexiones; haz clic para ver detalles.",
     "api_error": "No se puede conectar con el servidor de LuNetka.",
     "retry": "Reintentar",
-    "claim": "topología de red en vivo y monitorización"
+    "claim": "topología de red en vivo y monitorización",
+    "menu": "Menú"
   },
   "language": {
     "label": "Idioma"
   },
   "legend": {
+    "title": "Leyenda",
     "links": "Conexiones",
-    "status": "Estado"
+    "status": "Estado",
+    "show": "Mostrar la leyenda",
+    "hide": "Ocultar la leyenda"
   },
   "link": {
     "cable": "cable (RJ45)",

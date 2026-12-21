@@ -7,14 +7,18 @@
     "footer": "Stany odświeżają się co {seconds} s. Najedź na urządzenie, aby podświetlić jego połączenia, kliknij, aby zobaczyć szczegóły.",
     "api_error": "Nie można połączyć się z serwerem LuNetka.",
     "retry": "Spróbuj ponownie",
-    "claim": "topologia sieci na żywo i monitoring"
+    "claim": "topologia sieci na żywo i monitoring",
+    "menu": "Menu"
   },
   "language": {
     "label": "Język"
   },
   "legend": {
+    "title": "Legenda",
     "links": "Połączenia",
-    "status": "Stan"
+    "status": "Stan",
+    "show": "Pokaż legendę",
+    "hide": "Ukryj legendę"
   },
   "link": {
     "cable": "kabel (RJ45)",

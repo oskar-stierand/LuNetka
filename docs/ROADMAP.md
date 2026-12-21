@@ -158,8 +158,11 @@ Repo je veřejné, licence AGPL-3.0-or-later.
       Tailscale, v aplikaci Tailscale v HA zapnout `accept_routes` (výchozí
       vypnuto); zatím nenastaveno. Později možná zdroj „Tailscale API“
       (OAuth klient jen pro čtení) pro stav zařízení v tailnetu bez socketu
-- [ ] Záhlaví mapy pro přihlášeného správce se v úzkém panelu (vedle
-      postranní lišty HA) překrývá s názvem
+- [x] Záhlaví mapy pro každou šířku (21. 12. 2026): měří, co se vejde (žádné pevné
+      hranice): tlačítka s textem → jen ikony → hlavní ikony (AI, zvonek)
+      a menu ☰ se zbytkem a jazykem; název sítě na druhém řádku, až když se
+      vedle nevejde. Legenda se sbalí do jednoho řádku a klikem rozbalí
+      (na telefonu začíná sbalená, volba se pamatuje)
 
 ## Fáze 4: Upozornění ✅
 

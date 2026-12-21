@@ -7,14 +7,18 @@
     "footer": "Az állapotok {seconds} másodpercenként frissülnek. Vidd az egeret egy eszközre a kapcsolatai kiemeléséhez, kattints a részletekért.",
     "api_error": "A LuNetka szerver nem érhető el.",
     "retry": "Újra",
-    "claim": "élő hálózati topológia és monitorozás"
+    "claim": "élő hálózati topológia és monitorozás",
+    "menu": "Menü"
   },
   "language": {
     "label": "Nyelv"
   },
   "legend": {
+    "title": "Jelmagyarázat",
     "links": "Kapcsolatok",
-    "status": "Állapot"
+    "status": "Állapot",
+    "show": "Jelmagyarázat megjelenítése",
+    "hide": "Jelmagyarázat elrejtése"
   },
   "link": {
     "cable": "kábel (RJ45)",
