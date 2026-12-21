@@ -566,8 +566,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
             z položky „Version X“ + názvy všech položek od minulého tagu),
             job `github-release` v `release.yml` po publikaci image; Mac
             workflow přiloží `.dmg` ke stejnému vydání
-      - [ ] Zatím žádné vydání na GitHubu neexistuje: buď nechat začít
-            příští verzí, nebo doplnit starší tagy ručně
+      - [x] První vydání na GitHubu je 0.9.9 (21. 12. 2026). Starší tagy
+            jdou doplnit ručně, když bude potřeba
             (`python3 tools/release_notes.py v0.9.8 > notes.md` a
             `gh release create v0.9.8 --verify-tag --notes-file notes.md`)
 - [x] Přepnout repo zpět na veřejné
@@ -595,6 +595,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (data předána 568); zkušební katalogová aplikace pinguje i při
       `ping_group_range` = `1 0`, najde zařízení, čte UPnP a Tailscale,
       zapisuje jako 568
+- [x] Vydání 0.9.9 (21. 12. 2026): stránka Zařízení, zapomenuté heslo,
+      aplikace pro Home Assistant, první vydání na GitHubu
 - [x] Vydání 0.9.8 (image bez roota, první pod AGPL). Digest do
       `ix_values.yaml` až při přípravě PR (podle verze, která se do katalogu
       pošle)

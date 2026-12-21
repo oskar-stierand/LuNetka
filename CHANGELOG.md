@@ -96,7 +96,61 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 20:37: Merge phase 9 (GitHub Releases, catalog drafts) into main (this commit)
+## 2026-12-21 20:41: Version 0.9.9 (this commit, tag `v0.9.9`)
+
+**What changed**
+- Version 0.9.9 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml` and the README say
+  `:0.9.9`. The Home Assistant app (`homeassistant/lunetka/config.yaml`)
+  already asked for 0.9.9, so this tag is what makes it installable.
+
+**What 0.9.9 contains since 0.9.8**
+- **LuNetka as a Home Assistant app** (experimental): a sidebar panel
+  (Ingress) that signs you in with your Home Assistant login, Home Assistant
+  entities and notifications through the Supervisor without a token, and the
+  option "Access from the network" (`2fa64f7`).
+- **Devices page** (`#/devices`): every device with its availability chart,
+  linked from the map and the macOS menu (`59c4f07`, `7a75a22`, `ddddb48`).
+- **Access**: "Forgot password?" with a one-time code in the server log and
+  the data folder, a better login page (show password, Caps Lock, lockout
+  countdown, "Remember me") and Settings → Access (`842c57e`, PR #2).
+- **LuNetka for macOS** (unsigned, Apple silicon, macOS 13+): the map in its
+  own window, the menu-bar icon with the network state, offline devices and
+  the password reset code; signed self-updates are built but not switched on
+  yet (`c5b9f3f` … `ddddb48`).
+- Tailscale switched off on the LuNetka host is shown as such (`58f0327`);
+  new devices from the client lists appear on the bell (`52c605c`).
+- The project website lunetka.com in 12 languages (`ea5cf45`, `e09ebba`,
+  `72a8832`), GitHub Releases made from this file (`93e24d3`), the TrueNAS
+  catalog drafts and the trademark check (`93e24d3`), the promo video
+  tooling (`4c9bb30`).
+
+**Why**
+- The user asked for the 0.9.9 release: the Home Assistant app installs
+  `image:version`, so it needs a published 0.9.9 image, and the Devices page
+  and the password reset should reach Docker and TrueNAS installs. A patch
+  bump keeps the 0.9.x line; the configuration format is unchanged.
+- The TrueNAS catalog app (`deploy/truenas-catalog/lunetka/`) stays at
+  `0.9.8` for now: its tag is pinned with a digest when the catalog PR is
+  prepared.
+- This is the first tag with the `github-release` job, so 0.9.9 is the first
+  release on the GitHub Releases page.
+
+**Verified**
+- On the release tree: pytest 568 passed, `npm test` 196 passed,
+  `check:i18n` (12 locales) and the build OK. The release text
+  (`release_notes.notes()` on this CHANGELOG against `v0.9.8`'s) gives the
+  summary above, the image `:0.9.9` and every entry since 0.9.8 (3 344
+  characters).
+
+**Limitations**
+- No `.dmg` is attached to the release: the macOS workflow publishes only with
+  the update key, which is not generated yet. The Mac download stays on
+  lunetka.com.
+- The Home Assistant app is not yet tried on a real Home Assistant OS.
+
+
+## 2026-12-21 20:37: Merge phase 9 (GitHub Releases, catalog drafts) into main (`fc444f2`)
 
 - Merges `claude/faze9-zverejneni-eb6b35` (`93e24d3`) into main, which had
   the Home Assistant app (`2fa64f7`) since the branch started.
