@@ -30,7 +30,7 @@ BASE = "https://lunetka.com/"
 # The Mac .dmg on the web (download/LuNetka.dmg, see website/README.md). The link
 # carries its build so browsers fetch a new upload instead of a cached old one:
 # change it with every new .dmg (build/build-info.json, "build").
-MAC_DMG = "download/LuNetka.dmg?b=165"
+MAC_DMG = "download/LuNetka.dmg?b=168"
 
 # the same codes, names and order as the app (frontend/src/lib/i18n.svelte.js)
 LANGUAGES = [

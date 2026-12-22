@@ -96,7 +96,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-22 08:41: Version 0.9.12 (this commit, tag `v0.9.12`)
+## 2026-12-22 08:45: Home Assistant app 0.9.12, the Mac download is 0.9.12 (this commit)
+
+- `homeassistant/lunetka/config.yaml` asks for 0.9.12 and the app's own
+  changelog has a 0.9.12 section (the review fixes a user would notice);
+  then `tools/ha_branch_sync.sh` copies it to the `home-assistant` branch.
+- lunetka.com's "Download for Mac" points to build 168
+  (`download/LuNetka.dmg?b=168`, the 12 pages rebuilt): LuNetka 0.9.12 for
+  macOS, stable channel, made with `CHANNEL=stable macos/build.sh` from
+  `7841aee`.
+
+**Why:** part of the 0.9.12 release. The Home Assistant app moves only after
+the release workflow for `v0.9.12` finished (tests, the multi-arch image,
+the GitHub release) and `:0.9.12` resolves.
+
+**Verified:** the Mac bundle holds the fixed backend (`speedtest.py` with
+the finite check) and a `frontend/dist` identical to the tested build; its
+build checks passed and `codesign --verify --deep` is OK; the website's
+`check.py` (12 pages); `tests/test_packaging.py`; pytest (see the commit).
+
+**Limitations:** the website goes live only after the user uploads the
+`.dmg`, the pages and `assets/site.js` (changed in `af6965b`) over FTP.
+
+
+## 2026-12-22 08:41: Version 0.9.12 (`7841aee`, tag `v0.9.12`)
 
 **What changed**
 - Version 0.9.12 in `frontend/package.json` and the lock. The examples in

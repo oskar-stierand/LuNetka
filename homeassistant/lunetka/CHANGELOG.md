@@ -4,6 +4,15 @@ The full history of LuNetka is in
 [CHANGELOG.md](https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md)
 in the repository.
 
+## 0.9.12
+
+- Fixes from a review of the whole code: the map can no longer be broken by
+  a speed-test result or by two links between the same devices; a device
+  with a failing HTTP check is not shown online just because it answers over
+  Tailscale; the port scan does not write to print ports; "also send the
+  weekly summary" survives a save; leaving Settings with unsaved changes by
+  a reload asks first.
+
 ## 0.9.11
 
 - A larger arrow for folding and opening the legend.
