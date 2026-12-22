@@ -270,7 +270,7 @@ def test_poll_cycle_logs_state_changes(tmp_path, monkeypatch):
     async def poll_node(n, ctx):
         return dict(current["router"]) if n.id == "router" else (dict(ON) if n.monitor else {"state": "static"})
 
-    async def no_presence(cfg, status, nets):
+    async def no_presence(cfg, status, nets, **_):
         return None
 
     async def no_networks():

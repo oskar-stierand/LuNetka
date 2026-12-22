@@ -50,7 +50,7 @@ Admin (session cookie + `X-LuNetka: 1` header):
     DELETE  /api/admin/ports/{node_id}   stop the running scan
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json and summaries.json live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json, reached.json and summaries.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
     LUNETKA_DEMO  1 = serve only the demo network, read-only (a public demo): every
                   /api/* path answers from backend/demo, admin login and saving are
@@ -145,6 +145,7 @@ class Runtime:
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
         self.log_tracker = alerts.Tracker(log_all=True)  # the change log's down / up / reboot (netlog.py)
+        self.reached = presence.Reached(store.data_dir)  # where this machine was when a site last answered
         self.reboots = reboots.RebootWatch()   # `unifi` checks: uptime that dropped
         self.linkspeed = linkspeed.LinkSpeed(store.data_dir, enabled=linkspeed_enabled)
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
@@ -192,7 +193,8 @@ class Runtime:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
         # a laptop away from home: this machine, Tailscale fallback, sites it is not in
-        await presence.apply(cfg, status, await presence.local_networks())
+        await presence.apply(cfg, status, await presence.local_networks(), memory=self.reached,
+                             vpn=self.tailscale.available and self.tailscale.running if use_ts else None)
         # hardware addresses: the config's, else what the ARP cache saw after the pings
         try:
             self.macs.update(cfg, await self.read_arp())

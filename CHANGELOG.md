@@ -69,6 +69,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/clients.py` | Client lists for the device search, read only: SNMP (switch MAC → port table, LLDP, router ARP), UniFi Controller (classic API with an account, official API with a key), Home Assistant router trackers; `ClientLists` cache refreshed every 15 min |
 | `backend/parents.py` | Suggested parent of each found device from the client lists, the map and the scan: confidence (strong / medium / weak / guess) + reason code + port / socket |
 | `frontend/src/components/Logo.svelte` | The LuNetka mark (same drawing as `frontend/public/favicon.svg`) |
+| `backend/presence.py` | Corrections for where LuNetka runs: this machine is online, ping over Tailscale as a fallback, a site this machine has left is "unknown"; remembers in `<DATA_DIR>/reached.json` from which networks each site was last reached |
 | `backend/tailnet.py` | Tailscale layer: which physical devices are in the tailnet (`overlay` → `status[id].tailscale`), pairing devices with tailnet devices (`pair`: Settings' `matches`, the wizard's `wizard_pairs`) |
 | `backend/demo/` | Demo mode: the fictional network (`config.yaml`, also the example config the README points to) and `DemoRuntime`, a deterministic simulation of statuses, links and history served under `/api/demo/*` or, with `LUNETKA_DEMO=1`, as the whole server |
 | `backend/main.py` | FastAPI app: public `/api/config`, `/api/status`, `/api/history/{id}`, `/api/healthz`, `/api/auth`; setup/login; `/api/admin/*`; poll loop (`Runtime`); serves the built frontend |
@@ -96,7 +97,59 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-22 08:45: Home Assistant app 0.9.12, the Mac download is 0.9.12 (this commit)
+## 2026-12-22 11:59: An outage of a whole remote site is reported (this commit)
+
+**Why.** Point 2 of `docs/NAPADY.md`. When LuNetka was not in a site's network
+and nothing there answered, every "down" became "unknown" (`away_from_site`).
+Right for a laptop on the road, wrong for a server that watches a cottage over
+Tailscale: an outage of the whole site raised no alert. The same applied to a
+Docker container on a bridge network, which is never in the home subnet. The
+user asked whether VPN and public addresses were taken into account, and trying
+it showed two more faults: a public address or a Tailscale check that answered
+counted as "the site's LAN is reachable" (false alerts for a laptop), and one
+that failed was hidden as "unknown".
+
+**What** (`backend/presence.py`)
+- `Reached`, stored in `<DATA_DIR>/reached.json`: the networks this machine was
+  in when a local address of the site last answered, plus whether Tailscale was
+  running here. A site is "away" only if one of those is gone. A new network
+  next to the old ones (another Docker app) is not a move. Written only on a
+  change; a missing or broken file just means "never reached".
+- `route(node)`: which way a check goes. Only a private address or a local name
+  (`.local`, `.lan`, `.home.arpa`, `.internal`) proves that the site's LAN is
+  reachable. Public and Tailscale addresses, the Tailscale state, Home Assistant
+  and TrueNAS checks keep their own result.
+- Faults on this side stay "unknown": Tailscale stopped here, or no network at
+  all (then not even a public address says anything).
+- README: the subnet router going off is now "down", not "unknown".
+
+**Decisions**
+- Networks, not the machine's address: a new DHCP address is not a move.
+- "One of the old networks is gone", not "the list differs": Docker bridges
+  come and go on a server. The opposite rule ("any old network is still here")
+  would let a VPN or VM interface on a laptop pass for not having moved.
+- Other names (`nas`, `home.example.com`) prove nothing when they answer, since
+  they may lead over the VPN or the internet; when they fail they are treated
+  like local addresses, as before.
+- The Mac app's data import does not copy `reached.json`: it describes the old
+  machine, and the new one learns it at the first answer.
+
+**Verified:** 30 new tests (`tests/test_presence_remote.py`), including the poll
+loop with a restart during the outage; pytest 608 passed, npm test,
+check:i18n (12 locales) and the frontend build OK. Not tried on a real remote
+site or a real laptop.
+
+**Known limitations**
+- After the update a site must answer once before its outage is reported.
+- One alert per device; a single alert per site is a separate idea.
+- A subnet router that fails, or the internet at LuNetka's own end, looks like
+  an outage of the site.
+- A laptop that reached home over the VPN from a foreign network and then loses
+  the connection there reports the home devices as down.
+- Removing a Docker network on the server during an outage counts as a move:
+  "unknown" until the site answers again.
+
+## 2026-12-22 08:45: Home Assistant app 0.9.12, the Mac download is 0.9.12 (`9d9d4fd`)
 
 - `homeassistant/lunetka/config.yaml` asks for 0.9.12 and the app's own
   changelog has a 0.9.12 section (the review fixes a user would notice);

@@ -227,8 +227,8 @@ def port_overflow(cfg: Config, **_) -> list[Finding]:
 
 
 def sites_away(cfg: Config, status: dict[str, dict], **_) -> list[Finding]:
-    """A site whose devices are "unknown" because LuNetka is not in its network
-    and cannot reach it (`away_from_site`, backend/presence.py)."""
+    """A site whose devices are "unknown" because LuNetka is not in its network,
+    cannot reach it and has moved since it last could (`away_from_site`, backend/presence.py)."""
     by_site: dict[str, list[str]] = {}
     for n in cfg.nodes:
         if (status.get(n.id) or {}).get("reason") == "away_from_site":

@@ -413,8 +413,12 @@ Good to know:
   across), the open-port scan, link speed estimates. MAC addresses and vendor
   names are only seen on the local LAN, so remote devices found by the search
   have none.
-- The subnet router must be on for the route to work; when it is off, the
-  remote site goes back to "unknown" (not "down") and raises no alerts.
+- The subnet router must be on for the route to work. When it goes off after
+  LuNetka has reached the site, the site's devices are reported as down and
+  raise alerts: from home, that looks the same as an outage of the whole site.
+- The site is "unknown" (no alerts) when LuNetka has never reached it, when
+  Tailscale is stopped on LuNetka's own machine, or when that machine has moved
+  to another network (a laptop on the road).
 - The add-on by default translates addresses (SNAT): the cottage devices see
   the traffic coming from Home Assistant, which is fine for monitoring.
 

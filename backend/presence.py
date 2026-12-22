@@ -10,10 +10,22 @@ overlay (`apply`):
 2. Tailscale fallback: a device whose own check failed but that is online in
    the tailnet is pinged on its Tailscale IP; if it answers it is online
    (`via_tailscale`), with that latency.
-3. Away from a site: when this machine is in none of a site's subnets and no
-   device of the site answered on its home address, failed checks there say
-   nothing about the devices. They become "unknown" (`away_from_site`), which
-   neither raises alerts nor counts as downtime in the history.
+3. Away from a site: when this machine is in none of a site's subnets, no
+   device of the site answered on a local address, and this machine has moved
+   since the site was last reached (or never reached it), failed checks there
+   say nothing about the devices. They become "unknown" (`away_from_site`),
+   which neither raises alerts nor counts as downtime in the history.
+
+Two things keep (3) from hiding a real outage:
+
+- **Memory** (`Reached`, `<DATA_DIR>/reached.json`): the networks this machine
+  was in when the site last answered. A server that watches a remote site over a
+  VPN is never in its subnet; as long as its own networks are still there, a
+  silent site is an outage. A laptop that left has lost its home network.
+- **The way a check goes** (`route`): a public or Tailscale address, the
+  Tailscale state, Home Assistant and TrueNAS work from anywhere. Such a check
+  proves nothing about the site's local network when it succeeds, and its
+  failure is a real finding wherever this machine is.
 
 Pure decisions live in small functions (`networks_from_*`, `away_sites`) so
 they are easy to test; `apply` only wires them together.
@@ -22,11 +34,18 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import json
+import logging
 import sys
 from collections.abc import Awaitable, Callable
+from pathlib import Path
+from urllib.parse import urlsplit
 
 from . import pollers, tailnet
-from .schema import Config
+from .schema import Config, Node
+from .store import _atomic_write
+
+log = logging.getLogger("lunetka.presence")
 
 Net = ipaddress.IPv4Network
 FALLBACK_TIMEOUT = 2.0  # s for the ping to a Tailscale IP
@@ -34,6 +53,8 @@ FALLBACK_TIMEOUT = 2.0  # s for the ping to a Tailscale IP
 # got no answer; an HTTP 503 or an entity in a down state is a real finding
 FALLBACK_REASONS = ("unreachable", "unifi_no_reply")
 LOOPBACK = ipaddress.IPv4Interface("127.0.0.1/8")
+LOCAL_SUFFIXES = (".local", ".lan", ".home.arpa", ".internal")  # names that only resolve inside a network
+VPN = "tailscale"  # in `Reached`: Tailscale was running on this machine
 
 
 # ------------------------------------------------------------ local networks
@@ -118,30 +139,132 @@ def host_node(cfg: Config, status: dict[str, dict], nets: list[ipaddress.IPv4Int
     return None
 
 
+def _check_host(node: Node) -> str | None:
+    """The host a ping / unifi / http check talks to; None for the other checks,
+    which ask a service (Tailscale, Home Assistant, TrueNAS)."""
+    m = node.monitor
+    if m is None or m.type not in ("ping", "unifi", "http"):
+        return None
+    if m.type != "http":
+        return m.target or node.address
+    try:
+        return urlsplit(m.url).hostname
+    except ValueError:
+        return None
+
+
+def route(node: Node) -> str:
+    """Which way the node's check goes:
+      local    a private address, or a name that only a local network knows
+      tailnet  a Tailscale address
+      service  no address of the device is contacted (Tailscale state, HA, TrueNAS)
+      public   a public IP address
+      name     any other name; it may lead anywhere, so it proves nothing"""
+    host = _check_host(node)
+    if host is None:
+        return "service"
+    if tailnet.looks_tailscale(host):
+        return "tailnet"
+    host = host.strip().rstrip(".").lower()
+    try:
+        ip = ipaddress.ip_address(host.split("%")[0])
+    except ValueError:
+        return "local" if host.endswith(LOCAL_SUFFIXES) else "name"
+    return "local" if ip.is_private or ip.is_link_local else "public"
+
+
+def _networks(nets: list[ipaddress.IPv4Interface] | None) -> set[str]:
+    """The networks that say where this machine is (no loopback, no self-assigned address)."""
+    return {str(i.network) for i in nets or [] if not i.ip.is_loopback and not i.ip.is_link_local}
+
+
+def _connected(nets: list[ipaddress.IPv4Interface]) -> bool:
+    """Is this machine in any network besides its own Tailscale interface?"""
+    return any(ipaddress.IPv4Network(n).network_address not in tailnet.TS_V4 for n in _networks(nets))
+
+
+class Reached:
+    """reached.json: {"version": 1, "sites": {site_id: [network, …]}}, the networks
+    this machine was in when a local address of the site last answered (plus
+    "tailscale" when Tailscale was running here). Kept on disk so that a restart
+    during an outage does not forget it."""
+
+    def __init__(self, data_dir: Path | None = None):
+        self.path = Path(data_dir) / "reached.json" if data_dir else None
+        self.sites: dict[str, list[str]] = {}
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8")) if self.path else {}
+        except (OSError, ValueError):
+            data = {}
+        sites = data.get("sites") if isinstance(data, dict) else None
+        for site, nets in (sites.items() if isinstance(sites, dict) else ()):
+            if isinstance(nets, list) and all(isinstance(n, str) for n in nets):
+                self.sites[site] = nets
+
+    def update(self, cfg: Config, reached: set[str], nets: list[ipaddress.IPv4Interface],
+               vpn: bool | None) -> None:
+        """Remember where this machine is for the sites reached in this cycle.
+        The file is written only when something changed."""
+        here = sorted(_networks(nets) | ({VPN} if vpn else set()))
+        known = {s.id for s in cfg.sites}
+        new = {site: v for site, v in self.sites.items() if site in known}
+        if here:
+            new.update({site: here for site in reached})
+        if new == self.sites:
+            return
+        self.sites = new
+        if self.path:
+            try:
+                _atomic_write(self.path, json.dumps({"version": 1, "sites": new}, indent=1))
+            except OSError:
+                log.exception("could not write %s", self.path)
+
+    def moved(self, site: str, nets: list[ipaddress.IPv4Interface], vpn: bool | None) -> bool:
+        """Has this machine left a network it was in when the site last answered?
+        A new network next to the old ones (another Docker app, a cable besides
+        Wi-Fi) is not a move. True for a site never reached: nothing is known.
+        `vpn` None = Tailscale was not asked, so its absence means nothing."""
+        before = set(self.sites.get(site) or ())
+        if vpn is None:
+            before.discard(VPN)
+        if not before:
+            return True
+        return bool(before - _networks(nets) - ({VPN} if vpn else set()))
+
+
+def reached_sites(cfg: Config, status: dict[str, dict], skip: set[str] = frozenset()) -> set[str]:
+    """Sites where a check of a local address succeeded in this cycle."""
+    group = tailnet.tailnet_group(cfg)
+    return {site for n in cfg.nodes
+            if n.id not in group and n.id not in skip and route(n) == "local"
+            and (status.get(n.id) or {}).get("state") == "online"
+            and (site := cfg.site_of(n.id)) is not None}
+
+
 def away_sites(cfg: Config, status: dict[str, dict], nets: list[ipaddress.IPv4Interface] | None,
-               skip: set[str] = frozenset()) -> set[str]:
+               skip: set[str] = frozenset(), memory: Reached | None = None,
+               vpn: bool | None = None) -> set[str]:
     """Sites this machine is not in: it has no address in any of the site's
-    subnets, and no device of the site answered on its own (non-Tailscale)
-    address in this cycle. A site with no private IPv4 address in its config
-    cannot be judged and is never away; nor is anything when `nets` is None."""
+    subnets, no local address of the site answered in this cycle, and it has
+    moved since the site last answered (`Reached.moved`). A site with no private
+    IPv4 address in its config cannot be judged and is never away; nor is
+    anything when `nets` is None."""
     if nets is None:
         return set()
     group = tailnet.tailnet_group(cfg)
     addrs: dict[str, list[ipaddress.IPv4Address]] = {}
-    reached: set[str] = set()
     for n in cfg.nodes:
-        if n.id in group or n.id in skip:
-            continue
         site = cfg.site_of(n.id)
-        ip = _ip(n.address)
-        if site is None or n.address is None or tailnet.looks_tailscale(n.address):
+        if n.id in group or n.id in skip or site is None:
             continue
-        if ip is not None and ip.is_private:
-            addrs.setdefault(site, []).append(ip)
-        if n.monitor is not None and (status.get(n.id) or {}).get("state") == "online":
-            reached.add(site)
+        for ip in {_ip(n.address), _ip(_check_host(n))} - {None}:
+            if ip.is_private:
+                addrs.setdefault(site, []).append(ip)
+    memory = memory or Reached()
+    reached = reached_sites(cfg, status, skip)
     return {site for site, ips in addrs.items()
-            if site not in reached and not any(ip in i.network for ip in ips for i in nets)}
+            if site not in reached and not any(ip in i.network for ip in ips for i in nets)
+            and memory.moved(site, nets, vpn)}
 
 
 # ------------------------------------------------------------ wiring
@@ -149,16 +272,22 @@ Ping = Callable[[str, float], Awaitable[tuple[bool, float | None]]]
 
 
 async def apply(cfg: Config, status: dict[str, dict], nets: list[ipaddress.IPv4Interface] | None,
-                ping: Ping = pollers._icmp_ping) -> None:
-    """Correct `status` in place (see the module docstring)."""
+                ping: Ping = pollers._icmp_ping, memory: Reached | None = None,
+                vpn: bool | None = None) -> None:
+    """Correct `status` in place (see the module docstring). `vpn`: is Tailscale
+    running on this machine (None = not asked)."""
     me = host_node(cfg, status, nets)
     if me and me in status and status[me].get("state") in ("down", "unknown"):
         cfg_node = cfg.node_map()[me]
         if cfg_node.monitor is not None:
             status[me].update(state="online", reason="this_host", params={}, latency_ms=None)
 
-    # sites are judged on what answered on home addresses, before any fallback
-    away = away_sites(cfg, status, nets, skip={me} if me else set())
+    # sites are judged on what answered on local addresses, before any fallback
+    skip = {me} if me else set()
+    memory = memory or Reached()
+    if nets is not None:
+        memory.update(cfg, reached_sites(cfg, status, skip), nets, vpn)
+    away = away_sites(cfg, status, nets, skip, memory, vpn)
 
     group = tailnet.tailnet_group(cfg)
     todo = [(nid, st["tailscale"]["ip"]) for nid, st in status.items()
@@ -172,9 +301,15 @@ async def apply(cfg: Config, status: dict[str, dict], nets: list[ipaddress.IPv4I
 
     if away:
         names = {s.id: s.name for s in cfg.sites}
+        # checks that work from anywhere keep their result, unless the fault is here:
+        # no network at all, or Tailscale not running on this machine
+        conclusive = {"service"}
+        if _connected(nets):
+            conclusive |= {"public"} | (set() if vpn is False else {"tailnet"})
         for n in cfg.nodes:
             st = status.get(n.id)
             site = cfg.site_of(n.id)
-            if st and st.get("state") == "down" and site in away and n.id not in group:
+            if st and st.get("state") == "down" and site in away and n.id not in group \
+                    and route(n) not in conclusive:
                 st.update(state="unknown", reason="away_from_site", params={"site": names.get(site, site)},
                           latency_ms=None)

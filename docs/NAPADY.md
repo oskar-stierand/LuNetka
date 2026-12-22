@@ -14,18 +14,17 @@ Tohle nejsou nové funkce, ale místa, kde LuNetka dnes může mlčet nebo pusti
 dál někoho, koho nemá. Každé potřebuje rozhodnutí o chování, proto nebylo
 opraveno rovnou.
 
-1. **Home Assistant: kdo je správce LuNetky** (S–M). Přes panel (Ingress) je
-   správcem každý, koho Home Assistant pustí. `panel_admin: true` nejspíš jen
-   skrývá položku v postranním panelu, takže běžný uživatel HA (člen rodiny)
-   by přes přímou adresu panelu dostal plná práva bez hesla. Ověřit na
-   skutečném HA; pokud to tak je, ptát se Supervisoru, zda je uživatel správce.
-2. **Výpadek celé vzdálené lokality se nehlásí** (M). Když LuNetka není
-   v síti lokality a neodpoví z ní nic, stav se přepíše z „nedostupné“ na
-   „neznámé“ (`away_from_site`). To je správně pro notebook na cestách, ale
-   na serveru 24/7 to znamená, že výpadek chaty za Tailscale routerem nebo
-   výpadek celé sítě při Dockeru v režimu bridge nepřijde jako upozornění.
-   Návrh: pamatovat si, z jakých sítí byla lokalita naposledy dosažena;
-   „pryč“ jen tehdy, když se sítě tohoto počítače od té doby změnily.
+1. **Home Assistant: kdo je správce LuNetky** (S). Ověřeno ve zdrojovém kódu
+   HA (22. 12. 2026): od Supervisoru 2026.10.2 HA běžného uživatele do panelu
+   jen pro správce nepustí (403), starší verze položku jen skrývaly. Riziko
+   zůstává u starších Supervisorů. Návrh pojistky: od 2026.10.4 posílá HA
+   i skupiny uživatele, za správce brát jen skupinu správců; bez skupin chtít
+   heslo LuNetky; `panel_admin: true` zapsat do `config.yaml` výslovně (dnes
+   platí jen jako výchozí hodnota).
+2. ~~**Výpadek celé vzdálené lokality se nehlásí**~~ **Hotovo 22. 12. 2026**
+   (viz `CHANGELOG.md`): LuNetka si pamatuje, z jakých sítí lokalitu naposledy
+   dosáhla, a kontroly fungující odkudkoli nepřepisuje na „neznámé“. Jedno
+   souhrnné upozornění místo jednoho na každé zařízení je samostatný bod níže.
 3. **Chyba integrace není výpadek zařízení** (S, nové texty ve 12 jazycích).
    Odvolaný token Home Assistantu (401) nebo restart HA za proxy (502/503)
    dnes označí všechna zařízení hlídaná přes HA jako nedostupná a pošle
