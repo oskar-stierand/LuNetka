@@ -96,7 +96,49 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-22 08:35: Fixes from a review of the whole code (this commit)
+## 2026-12-22 08:41: Version 0.9.12 (this commit, tag `v0.9.12`)
+
+**What changed**
+- Version 0.9.12 in `frontend/package.json` and the lock. The examples in
+  `docker-compose.yml`, `deploy/truenas-custom-app.yaml`, the README and
+  `docs/macos-app.md` say `0.9.12`.
+
+**What 0.9.12 contains since 0.9.11**
+- **Fixes from a review of the whole code** (`af6965b`). The ones that
+  matter most:
+  - the public speed test could store a result that broke the map for
+    everyone, and so could two links between the same pair of devices;
+  - a device with a failing HTTP check was shown online when it answered a
+    ping over Tailscale; an outage without an end hid later outages behind
+    that device; the port scan no longer writes to print ports;
+  - a damaged `config.yaml` no longer stops the server from starting, and a
+    damaged `secrets.yaml` no longer stops the monitoring;
+  - "also send the weekly summary" is no longer dropped by every save; a
+    reload with unsaved Settings asks first; the Test button uses the
+    device's Tailscale address;
+  - the assistant recovers from a failed turn, and the week's summary is
+    not made twice.
+- The Home Assistant app and the Mac download moved to 0.9.11 (`aba1e88`).
+
+**Why**
+- The user asked for the 0.9.12 release so that the fixes reach Docker,
+  TrueNAS, Home Assistant and the Mac app. A patch bump; the configuration
+  format is unchanged. As before, the Home Assistant app follows in a
+  separate commit once the image is published.
+
+**Verified**
+- CI and the `edge` image build of `af6965b` passed with the changed
+  workflows (read-only CI permissions, the `latest` / `edge` tag rules).
+- On the release tree: pytest 578 passed, `npm test` 201 passed,
+  `check:i18n` (12 locales) and the build OK. The release text
+  (`release_notes.notes()` against `v0.9.11`'s CHANGELOG) gives the summary
+  above, the image `:0.9.12` and the entries since 0.9.11 (1 423 characters).
+
+**Limitations**
+- No `.dmg` on the release (the macOS update key is still not generated).
+
+
+## 2026-12-22 08:35: Fixes from a review of the whole code (`af6965b`)
 
 The user asked for a review of all of LuNetka: fix the defects at once, and
 put improvements and feature ideas into a separate list ranked by value. Five

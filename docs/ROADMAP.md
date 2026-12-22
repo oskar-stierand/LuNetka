@@ -631,6 +631,8 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
       (data předána 568); zkušební katalogová aplikace pinguje i při
       `ping_group_range` = `1 0`, najde zařízení, čte UPnP a Tailscale,
       zapisuje jako 568
+- [x] Vydání 0.9.12 (22. 12. 2026): opravy z prohlídky celého kódu (viz
+      `docs/NAPADY.md` pro to, co zbývá rozhodnout)
 - [x] Vydání 0.9.11 (21. 12. 2026): větší šipka legendy; Mac aplikace 0.9.11
       na webu
 - [x] Vydání 0.9.10 (21. 12. 2026): záhlaví mapy pro každou šířku s menu ☰,
