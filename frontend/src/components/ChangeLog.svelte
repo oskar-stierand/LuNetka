@@ -66,8 +66,8 @@
     return t(key, params);
   }
   const isNew = (id) => seenBefore != null && id > seenBefore;
-  const tone = (kind) => (kind === 'down' || kind === 'ports_opened' ? 'bad' : kind === 'up' ? 'good'
-    : kind === 'reboot' || groupOf(kind) === 'clients' ? 'warn' : 'info');
+  const tone = (kind) => (['down', 'integration_down', 'ports_opened'].includes(kind) ? 'bad'
+    : kind === 'up' || kind === 'integration_up' ? 'good' : kind === 'reboot' || kind === 'unwatched' || groupOf(kind) === 'clients' ? 'warn' : 'info');
   const repeat = (e) => repeatOf(e, repeats, now);
 
   // Escape closes the panel (the drawer, when open, hides it and handles Escape itself)

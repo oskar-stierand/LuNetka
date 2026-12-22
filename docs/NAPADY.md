@@ -25,11 +25,10 @@ opraveno rovnou.
    (viz `CHANGELOG.md`): LuNetka si pamatuje, z jakých sítí lokalitu naposledy
    dosáhla, a kontroly fungující odkudkoli nepřepisuje na „neznámé“. Jedno
    souhrnné upozornění místo jednoho na každé zařízení je samostatný bod níže.
-3. **Chyba integrace není výpadek zařízení** (S, nové texty ve 12 jazycích).
-   Odvolaný token Home Assistantu (401) nebo restart HA za proxy (502/503)
-   dnes označí všechna zařízení hlídaná přes HA jako nedostupná a pošle
-   upozornění. Stejně špatný klíč TrueNAS. Návrh: 401/403 a 5xx → „neznámé“
-   s důvodem „integrace neodpovídá / odmítla přihlášení“.
+3. ~~**Chyba integrace není výpadek zařízení**~~ **Hotovo 22. 12. 2026**
+   (viz `CHANGELOG.md`): zařízení za Home Assistantem jsou při jeho chybě
+   „neznámá“ a přijde jedno upozornění za integraci. TrueNAS, který vůbec
+   neodpoví, je nově nedostupný (dřív „neznámý“, bez upozornění).
 4. **Veřejné demo s AI klíčem nemá limit útraty** (S). Na serveru
    `LUNETKA_DEMO=1` stačí k dotazu na asistenta hlavička, bez limitu na
    návštěvníka i celkově. Návrh: počet dotazů na návštěvníka za hodinu,

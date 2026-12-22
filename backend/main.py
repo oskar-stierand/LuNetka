@@ -193,8 +193,13 @@ class Runtime:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
         # a laptop away from home: this machine, Tailscale fallback, sites it is not in
-        await presence.apply(cfg, status, await presence.local_networks(), memory=self.reached,
-                             vpn=self.tailscale.available and self.tailscale.running if use_ts else None)
+        nets = await presence.local_networks()
+        vpn = self.tailscale.available and self.tailscale.running if use_ts else None
+        urls = {"home_assistant": ctx.secrets.ha_url, "truenas": ctx.secrets.truenas_url}
+        await presence.apply(cfg, status, nets, memory=self.reached, vpn=vpn, urls=urls)
+        # an integration that is silent: is it an outage, and is its device on the map?
+        services = {"away": presence.services_away(urls, nets, self.reached, vpn),
+                    "hosts": presence.service_hosts(cfg, urls)}
         # hardware addresses: the config's, else what the ARP cache saw after the pings
         try:
             self.macs.update(cfg, await self.read_arp())
@@ -207,11 +212,11 @@ class Runtime:
         # reboots: marks status[id]["reboot"] for this cycle; alerts and history read it
         self.reboots.update(cfg, status)
         self.status = status
-        await self.alerts.observe(cfg, status)
+        await self.alerts.observe(cfg, status, **services)
         self.last_poll = time.time()
         self.history.record(status, self.last_poll)
         try:
-            self.history.log(netlog.state_entries(self.log_tracker.update(cfg, status, self.last_poll)),
+            self.history.log(netlog.state_entries(self.log_tracker.update(cfg, status, self.last_poll, **services)),
                              self.last_poll)
         except Exception:  # the change log must never break the poll loop
             log.exception("change log evaluation failed")

@@ -150,6 +150,8 @@ async def poll_http(node: Node, m, ctx: PollContext) -> dict:
 
 
 # ---------- Home Assistant entity state ----------
+# An error of Home Assistant itself says nothing about the device behind the entity, so it
+# is "unknown"; that the devices are not watched is reported once per integration (alerts.py).
 async def poll_home_assistant(node: Node, m, ctx: PollContext) -> dict:
     base, token = ctx.secrets.ha_url, ctx.secrets.ha_token
     if not base or not token:
@@ -161,9 +163,17 @@ async def poll_home_assistant(node: Node, m, ctx: PollContext) -> dict:
             headers={"Authorization": f"Bearer {token}"}, timeout=6)
     except Exception:
         return result("unknown", "integration_unreachable", integration="home_assistant")
-    if r.status_code != 200:
-        return result("down", "http_status", status=r.status_code)
-    value = r.json().get("state")
+    if r.status_code in (401, 403):
+        return result("unknown", "integration_unauthorized", integration="home_assistant")
+    if r.status_code == 404:  # renamed or removed in Home Assistant
+        return result("unknown", "entity_not_found", entity=m.entity)
+    try:
+        value = r.json().get("state") if r.status_code == 200 else None
+        answered = r.status_code == 200
+    except (ValueError, AttributeError):  # another page than Home Assistant's API
+        answered = False
+    if not answered:  # 502 / 503 from a proxy while Home Assistant restarts, a redirect, …
+        return result("unknown", "integration_unreachable", integration="home_assistant")
     state = "down" if (value is None or str(value).lower() in down) else "online"
     return result(state, "entity_state", entity=m.entity, value=str(value))
 
@@ -178,7 +188,10 @@ async def poll_truenas(node: Node, m, ctx: PollContext) -> dict:
             f"{base.rstrip('/')}/api/v2.0/system/info",
             headers={"Authorization": f"Bearer {key}"}, timeout=8)
     except Exception:
-        return result("unknown", "integration_unreachable", integration="truenas")
+        # unlike an entity behind Home Assistant, this device is the service itself
+        return result("down", "integration_unreachable", integration="truenas")
+    if r.status_code in (401, 403):  # it runs, only the key is wrong
+        return result("unknown", "integration_unauthorized", integration="truenas")
     if r.status_code != 200:
         return result("down", "http_status", status=r.status_code)
     version = str(r.json().get("version", ""))[:40]

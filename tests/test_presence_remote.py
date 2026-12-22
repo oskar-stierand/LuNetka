@@ -148,7 +148,7 @@ def test_poll_loop_alerts_on_a_silent_site_after_a_restart(tmp_path, monkeypatch
         rt.reload()
         seen = []
 
-        async def observe(c, status):
+        async def observe(c, status, **_):
             seen.append({k: v["state"] for k, v in status.items()})
 
         rt.alerts.observe = observe

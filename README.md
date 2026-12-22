@@ -76,6 +76,10 @@ screenshot shows the built-in demo network (see [Demo](#demo)).
   restarted is reported too (can be turned off). Channels: **ntfy**, **Telegram**,
   **Home Assistant** notifications and a generic **webhook** (JSON). Set up
   in *Settings → Alerts*, with a test message; single devices can be left out.
+  When **Home Assistant** itself stops answering or refuses the token (or
+  TrueNAS its key), the devices checked through it become "unknown" and you get
+  one message saying how many are not being watched. Use another channel than
+  Home Assistant for this: it cannot deliver the news of its own outage.
 - **History** — every check's state and latency go to `data/history.sqlite`
   (raw for 7 days, hourly for 90); the device detail shows a sparkline and
   availability for 24 h / 7 d / 30 d. The **Devices** page (`#/devices`, a

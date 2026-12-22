@@ -97,7 +97,60 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-22 11:59: An outage of a whole remote site is reported (this commit)
+## 2026-12-22 12:12: A failing integration is reported once, not as an outage of every device (this commit)
+
+**Why.** Point 3 of `docs/NAPADY.md`. A revoked Home Assistant token (401) or a
+proxy's 502 during a restart marked every device checked through Home Assistant
+as down and sent an alert for each. Turning those into "unknown" alone would have
+swapped false alarms for silence, and that silence already existed: when Home
+Assistant did not answer at all, its devices were "unknown" and nobody was told.
+The user pointed that out ("KDyž HA neodpovídá vůbec … Mě ne"). A TrueNAS that was
+off was also only "unknown", with no alert.
+
+**What**
+- `pollers.py`: Home Assistant 401/403 → unknown `integration_unauthorized`; 404 →
+  unknown `entity_not_found` (new code); any other error, or a reply that is not
+  its API → unknown `integration_unreachable`. TrueNAS: no answer → **down** (the
+  device is the service), 401/403 → unknown, other statuses down as before.
+- `alerts.py`: `integration_down` / `integration_up` once per integration, after
+  `alerts.failures` cycles without a single answer, with the number and names of
+  the devices not watched; `unwatched` for a device whose entity is gone. Texts in
+  12 languages. Webhooks get the new events, the devices in `nodes` and
+  `integration: {id, reason, duration_s}`.
+- `presence.py`: `services_away` applies the rules of the previous entry to an
+  integration (`@home_assistant` in `reached.json`), so a laptop on the road stays
+  quiet; `service_hosts` finds the device Home Assistant runs on. A TrueNAS check
+  now counts as a check of the integration's address (`route`), and may fall back
+  to a ping over Tailscale like a ping check.
+- The change log (bell) shows the same three events.
+
+**Decisions**
+- The devices stay "unknown", not "down": nothing is known about them, and twelve
+  messages for one cause are noise.
+- No silent baseline for integrations, unlike devices: a token that expired while
+  LuNetka was off would never be noticed. The price is one more message when
+  LuNetka restarts during such an outage.
+- One answer from any device ends the outage, so a few timeouts are not one.
+- When the device Home Assistant runs on is itself reported down, that message is
+  enough. Once it is back and Home Assistant is not, the count starts again.
+- A missing entity keeps the silent baseline, else every restart would repeat it;
+  its return is not announced.
+
+**Verified:** `tests/test_integration_alerts.py` (25 tests, including the poll loop
+with a webhook), which found a wrong key in the new memory before the commit; full
+pytest (633), npm test (202), check:i18n (12 locales) and the frontend build OK. Not tried
+against a real Home Assistant or TrueNAS; the texts other than Czech and English
+were not read by native speakers.
+
+**Known limitations**
+- An alert through Home Assistant's own notify service cannot be delivered while
+  Home Assistant is down (README says so); undelivered alerts are not queued yet.
+- Home Assistant must have answered once since this update before its silence is
+  reported when it is in another network than LuNetka, or addressed by name.
+- The Home Assistant app talks to Core through the Supervisor, so the device
+  Home Assistant runs on is not recognised there and both messages may come.
+
+## 2026-12-22 11:59: An outage of a whole remote site is reported (`fd84690`)
 
 **Why.** Point 2 of `docs/NAPADY.md`. When LuNetka was not in a site's network
 and nothing there answered, every "down" became "unknown" (`away_from_site`).

@@ -13,6 +13,9 @@ Where they come from (each has exactly one source, so nothing is logged twice):
   `alerts.failures` failed checks in a row, `unknown` carries no information, the
   first sight of a device is a silent baseline), but for every monitored device,
   also those excluded from alerts and when no channel is set up.
+* **Watching** (`integration_down`, `integration_up`, `unwatched`): the same state
+  machine; an integration stopped answering or refused the key (`params.integration`,
+  `reason`, `count` of devices behind it), or a device's entity is gone.
 * **Config** (`node_*`, `site_*`, `config_created`): `config_entries` compares the
   config before and after a save. `source` says which part of the UI saved it
   (`SOURCES`); there is one admin, so "who" is "from where". Cosmetic fields (a
@@ -40,7 +43,7 @@ from .schema import Config, Node
 
 # where a config save came from (PUT /api/admin/config?source=…; import has its own endpoint)
 SOURCES = ("settings", "assistant", "wizard", "rename", "import")
-STATE_KINDS = ("down", "up", "reboot")
+STATE_KINDS = ("down", "up", "reboot", "integration_down", "integration_up", "unwatched")
 CONFIG_KINDS = ("config_created", "site_added", "site_removed", "site_renamed",
                 "node_added", "node_removed", "node_renamed", "node_moved", "node_type_changed",
                 "link_changed", "socket_changed", "monitor_changed")
@@ -71,6 +74,14 @@ def state_entries(events: list[Event]) -> list[dict]:
         elif e.kind == "reboot":
             out.append(entry("reboot", e.node, e.site, name=e.name,
                              previous_uptime_s=round(e.previous_uptime_s) if e.previous_uptime_s is not None else None))
+        elif e.kind == "integration_down":
+            out.append(entry(e.kind, integration=e.integration, reason=e.status.get("reason"), count=len(e.devices)))
+        elif e.kind == "integration_up":
+            out.append(entry(e.kind, integration=e.integration,
+                             duration_s=round(e.duration_s) if e.duration_s is not None else None))
+        elif e.kind == "unwatched":
+            out.append(entry(e.kind, e.node, e.site, name=e.name, reason=e.status.get("reason"),
+                             entity=(e.status.get("params") or {}).get("entity")))
         else:
             out.append(entry("down", e.node, e.site, name=e.name, reason=e.status.get("reason")))
     return out

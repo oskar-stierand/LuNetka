@@ -163,3 +163,18 @@ test('a new device from the client lists: name, vendor or MAC, with or without a
   assert.equal(groupOf('client_new'), 'clients');
   assert.equal(groupOf('clients_new_many'), 'clients');
 });
+
+test('an integration that stopped answering, came back, and a missing entity', () => {
+  const t = (k, p) => `${k}${p ? JSON.stringify(p) : ''}`;
+  const down = entryText({ kind: 'integration_down', node: null, params: { integration: 'home_assistant', reason: 'integration_unreachable', count: 3 } }, { t });
+  assert.equal(down.key, 'log.kind.integration_down');
+  assert.equal(down.params.count, 3);
+  assert.equal(down.params.reason, 'reason.integration_unreachable{"integration":"integration.home_assistant"}');
+  assert.equal(entryText({ kind: 'integration_up', params: { integration: 'truenas' } }, { t }).key, 'log.kind.integration_up');
+  const up = entryText({ kind: 'integration_up', params: { integration: 'truenas', duration_s: 120 } }, { t });
+  assert.equal(up.key, 'log.kind.integration_up_after');
+  assert.equal(up.params.duration, '2 minutes');
+  const gone = entryText({ kind: 'unwatched', node: 'pc', params: { name: 'Plug', reason: 'entity_not_found', entity: 'switch.a' } }, { t });
+  assert.equal(gone.params.reason, 'reason.entity_not_found{"entity":"switch.a"}');
+  assert.equal(groupOf('integration_down'), 'state');
+});
