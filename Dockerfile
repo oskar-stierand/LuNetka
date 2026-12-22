@@ -49,7 +49,8 @@ ENV DATA_DIR=/data \
 VOLUME /data
 EXPOSE 8467
 HEALTHCHECK --interval=30s --timeout=4s --start-period=10s \
-  CMD curl -fsS "http://127.0.0.1:${LUNETKA_PORT}/api/healthz" || exit 1
+  CMD h="${LUNETKA_HOST:-0.0.0.0}"; case "$h" in 0.0.0.0|::|"") h=127.0.0.1 ;; *:*) h="[$h]" ;; esac; \
+      curl -fsS "http://$h:${LUNETKA_PORT}/api/healthz" || exit 1
 
 # The entrypoint execs the command, and the shell form of CMD execs uvicorn,
 # so uvicorn ends up as PID 1 (it gets SIGTERM directly and shuts down cleanly).

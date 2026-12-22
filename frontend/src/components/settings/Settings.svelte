@@ -54,6 +54,7 @@
   let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false },
     snmp: { community: '' }, unifi: { url: '', site: '', api_key: '', username: '', password: '', verify_tls: false } });
   let secretsMsg = $state('');
+  let secretsFailed = $state(false);
 
   // password
   let pw = $state({ current: '', next: '', confirm: '' });
@@ -211,6 +212,15 @@
   }
   onDestroy(() => clearTimeout(statusTimer));
 
+  // a reload, a closed tab or the Mac app restarting its page: the browser asks
+  // before unsaved changes are lost (leaving by "To map" asks in `close()`)
+  $effect(() => {
+    if (!dirty && !editing) return;
+    const ask = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', ask);
+    return () => window.removeEventListener('beforeunload', ask);
+  });
+
   const genericInternet = $derived([t('wizard.defaults.internet'), 'Internet']);
   const summaries = $derived(draft ? Object.fromEntries(draft.sites.map((s) =>
     [s.id, siteSummary(s.id, $state.snapshot(draft.nodes), status, genericInternet)])) : {});
@@ -276,7 +286,8 @@
     localStorage.setItem(IGNORED_KEY, JSON.stringify([...ignored]));
   }
 
-  const changed = () => { dirty = true; saved = false; };
+  let edits = 0; // counts changes, so a save knows whether the draft moved while it ran
+  const changed = () => { dirty = true; saved = false; edits += 1; };
   const nodeName = (id) => draft.nodes.find((n) => n.id === id)?.name || id;
   const nodesInSite = (siteId) => draft.nodes.filter((n) => siteOf(draft.nodes, n.id) === siteId);
 
@@ -379,6 +390,7 @@
     problems = [];
     try {
       const payload = $state.snapshot(draft);
+      const at = edits;
       payload.links = payload.links.map((l) => (l.label ? l : { a: l.a, b: l.b, kind: l.kind }));
       payload.alerts = cleanAlerts(payload.alerts, payload.nodes);
       // saved elsewhere since this draft was loaded (a rename from the map, another tab)?
@@ -386,8 +398,8 @@
       if (now?.config && loadedJson && JSON.stringify(now.config) !== loadedJson && !confirm(t('settings.changed_elsewhere'))) return;
       await api.saveConfig(payload, proposal ? 'assistant' : 'settings');
       loadedJson = JSON.stringify((await api.adminConfig().catch(() => null))?.config ?? payload);
-      dirty = false;
-      saved = true;
+      dirty = edits !== at; // edited while the save ran: that part is not saved yet
+      saved = !dirty;
       if (proposal) markProposalSaved(sessionStorage, proposal.id);
       proposal = null;
       onsaved?.();
@@ -455,8 +467,10 @@
       secrets.unifi.api_key = '';
       secrets.unifi.password = '';
       secretsMsg = t('settings.saved');
+      secretsFailed = false;
     } catch {
       secretsMsg = t('app.api_error');
+      secretsFailed = true;
     }
   }
 
@@ -671,7 +685,7 @@
             {#each ['cable', 'wifi', 'internet', 'tailscale'] as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
           </select>
           <input class="input" bind:value={l.label} oninput={changed} placeholder={t('settings.link_label')} />
-          <button class="btn link" type="button" onclick={() => { draft.links.splice(i, 1); changed(); }}>×</button>
+          <button class="btn link" type="button" aria-label={t('common.remove')} title={t('common.remove')} onclick={() => { draft.links.splice(i, 1); changed(); }}>×</button>
         </div>
       {/each}
       <button class="btn secondary small" type="button" onclick={addLink} disabled={draft.nodes.length < 2}>+ {t('settings.add_link')}</button>
@@ -731,7 +745,7 @@
           {#if stored?.unifi?.password_set}<button class="btn link" type="button" onclick={() => clearSecret('unifi_password')}>{t('settings.clear_unifi_password')}</button>{/if}
         </span>
         <span class="spacer"></span>
-        {#if secretsMsg}<span class="ok-msg">{secretsMsg}</span>{/if}
+        {#if secretsMsg}<span class={secretsFailed ? 'err-msg' : 'ok-msg'} role="status">{secretsMsg}</span>{/if}
         <button class="btn" type="button" onclick={saveSecrets}>{t('settings.save_integrations')}</button>
       </div>
       <div id="ai-settings"><AssistantForm bind:stored {onsaved} /></div>

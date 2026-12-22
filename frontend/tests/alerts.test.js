@@ -20,8 +20,10 @@ test('which devices alert', () => {
 
 test('cleanAlerts drops empty values and unknown devices', () => {
   assert.deepEqual(cleanAlerts({ channels: ['ntfy'], failures: '4', exclude: ['pc', 'gone'], language: '', ha_service: ' ' }, nodes),
-    { channels: ['ntfy'], failures: 4, recovery: true, reboot: true, exclude: ['pc'], verify_tls: true });
+    { channels: ['ntfy'], failures: 4, recovery: true, reboot: true, exclude: ['pc'], verify_tls: true, weekly_summary: false });
   assert.equal(cleanAlerts({ reboot: false }, nodes).reboot, false); // reboot alerts turned off
+  // "also send the weekly summary" survives a save (it used to be dropped on every one)
+  assert.equal(cleanAlerts({ weekly_summary: true }, nodes).weekly_summary, true);
   assert.equal(cleanAlerts({ ha_service: ' notify.x ', language: 'cs' }, nodes).ha_service, 'notify.x');
 });
 

@@ -21,6 +21,7 @@ import re
 import shutil
 import sys
 import time
+import weakref
 from dataclasses import dataclass, field
 
 import httpx
@@ -75,19 +76,49 @@ def icmp_denied(returncode: int | None, stderr: str) -> bool:
                                 or "permission denied" in text)
 
 
+PING_PARALLEL = 48   # one `ping` process (and two pipes) each: a macOS app may open only 256 files
+_ping_slots: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore]" = weakref.WeakKeyDictionary()
+
+
+def _ping_slot() -> asyncio.Semaphore:
+    loop = asyncio.get_running_loop()
+    sem = _ping_slots.get(loop)
+    if sem is None:
+        sem = _ping_slots[loop] = asyncio.Semaphore(PING_PARALLEL)
+    return sem
+
+
 async def _icmp_ping_detail(host: str, timeout: float) -> tuple[bool, float | None, bool]:
-    """(answered, latency_ms, denied): `denied` = ICMP is not allowed here."""
+    """(answered, latency_ms, denied): `denied` = this machine cannot ping at all
+    (ICMP not allowed, no `ping` program, no free file descriptors), which says
+    nothing about the device."""
     cmd = _ping_cmd(host, timeout)
-    try:
-        proc = await asyncio.create_subprocess_exec(
-            *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-        out, err = await proc.communicate()
+    async with _ping_slot():
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                env={**os.environ, "LC_ALL": "C"})  # "time=" is translated in other locales
+        except OSError:
+            return False, None, True
+        try:
+            # a name that resolves slowly must not hold the whole poll cycle
+            out, err = await asyncio.wait_for(proc.communicate(), timeout + 5)
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:  # leave no process behind
+            try:
+                proc.kill()
+            except ProcessLookupError:
+                pass
+            if isinstance(e, asyncio.CancelledError):
+                raise
+            try:
+                await asyncio.wait_for(proc.wait(), 2)
+            except Exception:
+                pass
+            return False, None, False
         if proc.returncode == 0:
             m = re.search(r"time[=<]([\d.]+)", out.decode(errors="ignore"))
             return True, (round(float(m.group(1)), 1) if m else None), False
         return False, None, icmp_denied(proc.returncode, err.decode(errors="ignore"))
-    except Exception:
-        return False, None, False
 
 
 async def _icmp_ping(host: str, timeout: float):
@@ -307,7 +338,8 @@ class TailscaleCache:
 
         def put(info, *keys):
             for k in keys:
-                if k:
+                # "localhost" is what phones report as their host name: it names no one device
+                if k and str(k).rstrip(".").lower() != "localhost":
                     self.peers[str(k).rstrip(".").lower()] = info
 
         # `Relay` is the peer's home DERP region and is always set. The connection

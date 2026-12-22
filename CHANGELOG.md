@@ -96,7 +96,126 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-21 23:32: Home Assistant app 0.9.11, the Mac download is 0.9.11 (this commit)
+## 2026-12-22 08:35: Fixes from a review of the whole code (this commit)
+
+The user asked for a review of all of LuNetka: fix the defects at once, and
+put improvements and feature ideas into a separate list ranked by value. Five
+read-only reviews ran in parallel (backend core; monitoring and network code;
+assistant, summaries, demo and packaging; frontend; the Mac app and the
+website). Every finding below was then checked in the code before it was
+changed. The list is `docs/NAPADY.md` (64 items, with the seven decisions
+that were deliberately not "fixed" at the top).
+
+**Could break the map for everyone**
+- A visitor could send `down_seconds: "nan"` to the public speed test; NaN was
+  stored in `links.json` and every `/api/status` then failed, also after a
+  restart. `download_mbit` now accepts only finite numbers (and `1e999`), and
+  `links.json` is read with NaN/Infinity turned into nothing, so a file that
+  already holds one heals.
+- Two links between the same pair of devices ("+ Add link" defaults to
+  internet → router, which the tree already draws) gave a duplicate key in
+  the map's `{#each}`, which Svelte 5 throws on in production too. The keys
+  carry the index now. The same in the summary panel (a device added, removed
+  and added again in one week) and the Tailscale list.
+
+**Monitoring said the wrong thing**
+- The Tailscale fallback marked a device online whenever it answered a ping
+  in the tailnet, whatever had failed: an HTTP 503, a Home Assistant entity
+  in a down state. It now applies only when the check got no answer
+  (`unreachable`, `unifi_no_reply`).
+- A `down` in the change log that never got its `up` (LuNetka restarted
+  meanwhile) counted as "down until now", so every later outage behind that
+  device was blamed on it and dropped from "repeated outages". Only a
+  device's newest episode can still be open.
+- `ping`: at most 48 at once (a macOS app may open 256 files, and each ping
+  is a process with two pipes), a time limit with the process killed, and
+  `LC_ALL=C` (iputils translates `time=`). When `ping` cannot be started at
+  all the result is "unknown", not "N devices are down".
+- A reboot was missed when the failures before it were split by an answer
+  without an uptime. The Mac's own addresses are read again on each host
+  refresh, not once at start (a network that came up later). `localhost`
+  (what phones report as their host name) no longer names a tailnet device.
+- The port scan wrote an HTTP request to raw print ports (9100–9107, 515):
+  many printers print it. They are listed by name only. `::ffff:8.8.8.8` and
+  `2002::/16` no longer pass as private addresses.
+
+**Damaged files and bad input**
+- `config.yaml` that is not UTF-8, is unreadable or is a v1 file `migrate()`
+  cannot read stopped the server from starting; it is the "error" state now.
+  The same inputs through Save and Import returned 500 instead of an issue.
+- A damaged `secrets.yaml` made every poll cycle fail silently; it is now
+  read as empty with a warning in the log. (`auth.yaml` still fails closed on
+  purpose: reading it as empty would reopen first-run setup.)
+- A cookie with non-ASCII text gave 500 on every route (`compare_digest` on
+  text). "Log out other browsers" without a password (Home Assistant Ingress)
+  gave 500, now 409. Home Assistant entities from a URL that returns a web
+  page gave 500.
+- The webhook hint showed `user:password@` from the URL; it shows the host.
+- `reload()` woke the poll loop from threadpool threads with a plain
+  `Event.set()`; it goes through `call_soon_threadsafe`.
+- `auto_vacuum` was set after WAL had written the first page, so it never
+  took effect and `history.sqlite` never shrank. New files get it; existing
+  ones are left alone (a `VACUUM` of a large file at start-up is in the list).
+
+**Settings and panels**
+- "Also send the weekly summary" was dropped by every save (`cleanAlerts`).
+- The Test button ignored the device's Tailscale address, so a device that
+  polls fine failed its test.
+- Edits made while a save was in flight looked saved. A reload or a closed
+  tab with unsaved changes now asks (`beforeunload`).
+- A failed poll left the port scan "running" for good; a LAN scan kept
+  polling after its component was gone and a double click started two; a slow
+  summary could replace a newer choice; paging the change log past 2,000
+  entries lost the older pages again; the "failures in a row" field fought
+  the typing; an integrations error was shown in green; the assistant's
+  stream was not aborted when the panel went away; two "×" buttons had no
+  label.
+
+**Assistant and weekly summary**
+- A failed turn (rate limit, refusal, a language change that never got an
+  answer) left messages that made every later request of the conversation
+  invalid; the turn is now undone. A conversation in the middle of a turn is
+  never the one evicted. Device names cannot close the `<config>` / `<facts>`
+  block of the prompt (`<` and `>` are escaped). The Test button's client is
+  closed.
+- Twelve manual summaries pushed the week's scheduled one out of the file,
+  so it was made and sent again. A summary is stored before the paid call,
+  so a data folder that cannot be written no longer buys a text every five
+  minutes. The week before LuNetka had any history gets no text, bell entry
+  or message.
+- A proposal's "unmonitored" warning counted every such device, not the ones
+  it adds.
+
+**Packaging, Mac, website**
+- `latest` is not moved by a pre-release tag; a manual run on a tag does not
+  move `edge`; `ci.yml` has read-only permissions; the container healthcheck
+  follows `LUNETKA_HOST` as the README says.
+- `tools/ha_branch_sync.sh` refuses to publish anything but the pushed main
+  (`ALLOW_BRANCH=1` to override).
+- Mac: a backend that hangs while starting is killed after SIGTERM, so the
+  window does not say "Starting…" for good; a restart asked for during an
+  alert is not lost. `build.sh` removes the old `build-info.json` first and
+  reads a last line without a newline.
+- lunetka.com `haOrigin`: a trailing dot, a typed `:80`, domains made of hex
+  letters (`cafe.de` is not an IP), names with `_`; `name@host` is refused.
+
+**Why not everything:** seven findings change what LuNetka says or whom it
+lets in (Home Assistant users as admins, a whole remote site going quiet as
+"unknown", an integration error shown as devices down, a public demo's AI
+budget, two Mac copies on one data folder, import without rollback, leaving
+Settings by Back). Each needs a decision, so they open `docs/NAPADY.md`.
+
+**Verified:** pytest 578 (9 new in `tests/test_review_fixes.py`; all 9 fail
+on the code before this commit), npm test 201, check:i18n (12 locales), the
+frontend build, `swift build` of the Mac app, the website's build check and
+`check.py`, `haOrigin` on 18 inputs in Node, `ha_branch_sync.sh --dry-run`.
+
+**Limitations:** nothing here was run against a live server, a real printer,
+a real Home Assistant or the built Mac app; the workflow changes run for the
+first time on the next push and tag. No new UI strings.
+
+
+## 2026-12-21 23:32: Home Assistant app 0.9.11, the Mac download is 0.9.11 (`aba1e88`)
 
 - `homeassistant/lunetka/config.yaml` asks for 0.9.11 and the app's own
   changelog has a 0.9.11 section (the larger legend arrow); then

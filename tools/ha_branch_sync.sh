@@ -22,6 +22,16 @@ if [[ -n "$(git status --porcelain -- homeassistant)" ]]; then
   echo "homeassistant/ has uncommitted changes: commit them first." >&2
   exit 1
 fi
+# what is published is the pushed main: a feature branch or an unpushed commit
+# would give users an app folder that main does not have
+if [[ "$(git rev-parse --abbrev-ref HEAD)" != "main" && "${ALLOW_BRANCH:-}" != "1" ]]; then
+  echo "not on main (ALLOW_BRANCH=1 to publish this branch's homeassistant/ anyway)." >&2
+  exit 1
+fi
+if [[ "${ALLOW_BRANCH:-}" != "1" && "$(git rev-parse HEAD)" != "$(git rev-parse origin/main 2>/dev/null)" ]]; then
+  echo "HEAD is not origin/main: push main first." >&2
+  exit 1
+fi
 src=$(git rev-parse --short HEAD)
 
 tmp=$(mktemp -d)

@@ -156,6 +156,7 @@ class Runtime:
         self.tz = None                        # the server's local time zone (TZ)
         self._outages: tuple[float, dict] | None = None   # (when, the 7-day report), cached briefly
         self._wake: asyncio.Event | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     def reload(self, source: str | None = None) -> None:
         """Load the config from disk. `source` (a netlog.SOURCES code): the UI just saved
@@ -171,8 +172,9 @@ class Runtime:
             log.warning("config error in %s: %s", self.loaded.source, self.loaded.issues)
         ids = {n.id for n in self.loaded.config.nodes} if self.loaded.config else set()
         self.status = {k: v for k, v in self.status.items() if k in ids}
-        if self._wake:
-            self._wake.set()  # poll the new topology right away
+        if self._wake and self._loop:
+            # reload() also runs in the threadpool (sync handlers); an asyncio.Event is not thread-safe
+            self._loop.call_soon_threadsafe(self._wake.set)  # poll the new topology right away
 
     async def poll_once(self, ctx: pollers.PollContext) -> None:
         cfg = self.loaded.config
@@ -213,6 +215,7 @@ class Runtime:
             log.exception("change log evaluation failed")
 
     async def run(self) -> None:
+        self._loop = asyncio.get_running_loop()
         self._wake = asyncio.Event()
         client, insecure = _clients()
         async with client, insecure:
@@ -291,7 +294,7 @@ class Runtime:
 
     async def check_node(self, node: dict) -> dict:
         """Run a single node's monitor once, outside the loop (the UI's Test button)."""
-        spec = {k: node.get(k) for k in ("type", "name", "address", "monitor") if node.get(k) is not None}
+        spec = {k: node.get(k) for k in ("type", "name", "address", "tailscale", "monitor") if node.get(k) is not None}
         spec.update(id="check", site="check", name=spec.get("name") or "check")
         cfg = parse_config({"version": 2, "sites": [{"id": "check", "name": "check"}], "nodes": [spec]})
         n = cfg.nodes[0]
@@ -840,6 +843,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             store.save(cfg)
         except ConfigError as e:
             return _issues_response(e.issues)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:  # a file migrate() cannot read
+            return _issues_response([Issue("migration_failed", message=str(e)[:200])])
         runtime.reload(source if source in netlog.SOURCES else "settings")
         return {"ok": True, "yaml": dump_config(cfg)}
 
@@ -899,6 +904,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             cfg = parse_config(migrated_data)
         except ConfigError as e:
             return _issues_response(e.issues)
+        except (KeyError, TypeError, ValueError, AttributeError) as e:  # a file migrate() cannot read
+            return _issues_response([Issue("migration_failed", message=str(e)[:200])])
         summary = {"title": cfg.title, "sites": len(cfg.sites), "nodes": len(cfg.nodes),
                    "links": len(cfg.links), "migrated": migrated}
         if data.get("apply"):
@@ -1026,7 +1033,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                 "alerts": {"ntfy": {"url": ntfy.get("url"), "token_set": bool(ntfy.get("token"))},
                            "telegram": {"chat_id": tg.get("chat_id"), "bot_token_set": bool(tg.get("bot_token"))},
                            "webhook": {"url_set": bool(wh.get("url")),
-                                       "url_hint": f"{hook.scheme}://{hook.netloc}/…" if hook.netloc else None}}}
+                                       # host only: netloc would show a "user:password@" part
+                                       "url_hint": f"{hook.scheme}://{hook.hostname}/…" if hook.hostname else None}}}
 
     ALERT_SECRET_FIELDS = {"ntfy": ("url", "token"), "telegram": ("bot_token", "chat_id"), "webhook": ("url",)}
 
@@ -1054,7 +1062,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def admin_put_secrets(data: dict = Body(...)):
         """Fields left out (or null) keep their value; an empty string clears it."""
         cur = store.load_secrets_file()
-        ha, tn = data.get("home_assistant") or {}, data.get("truenas") or {}
+        ha = data.get("home_assistant") if isinstance(data.get("home_assistant"), dict) else {}
+        tn = data.get("truenas") if isinstance(data.get("truenas"), dict) else {}
         for attr, value in (("ha_url", ha.get("url")), ("ha_token", ha.get("token")),
                             ("truenas_url", tn.get("url")), ("truenas_key", tn.get("api_key"))):
             if value is not None:
@@ -1146,8 +1155,14 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             return {"available": False, "reason": "integration_unauthorized", "entities": []}
         if r.status_code != 200:
             return {"available": False, "reason": "http_status", "status": r.status_code, "entities": []}
+        try:
+            states = r.json()
+        except ValueError:  # a web page instead of the API (wrong URL, a captive portal)
+            return {"available": False, "reason": "integration_unreachable", "entities": []}
         out = []
-        for e in r.json() if isinstance(r.json(), list) else []:
+        for e in states if isinstance(states, list) else []:
+            if not isinstance(e, dict):
+                continue
             eid = e.get("entity_id")
             if not eid:
                 continue
@@ -1357,6 +1372,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
     def admin_logout_others(request: Request, response: Response):
         """Every other browser has to log in again; this one stays (same expiry)."""
         expires = auth.token_expires(request.cookies.get(COOKIE))
+        if not auth.password_set():  # Home Assistant Ingress without a LuNetka password: no sessions to end
+            raise HTTPException(409, "no_password")
         auth.rotate_sessions()
         start_session(request, response, expires=expires)
         return {"ok": True}

@@ -61,7 +61,7 @@
     <p class="hint">{t('discover.ts_none')}</p>
   {:else}
     <div class="list">
-      {#each rows as r (r.hostname || r.name)}
+      {#each rows as r, i (i)}
         {@const known = isRowKnown(r)}
         <div class="row" class:known>
           <input type="checkbox" checked={r.pick && !known} onchange={(e) => (r.pick = e.currentTarget.checked)}

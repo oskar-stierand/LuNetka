@@ -17,6 +17,7 @@ the slowest link on that path.
 """
 from __future__ import annotations
 
+import math
 import os
 import secrets
 import time
@@ -145,8 +146,9 @@ def download_mbit(t: Test, reported_bytes: int, seconds: float) -> float | None:
     try:
         got = min(int(reported_bytes), t.sent)
         secs = float(seconds)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # int(inf) overflows
         return None
-    if got <= 0 or secs < 0.05:
+    # NaN passes every comparison as False: it would be stored and then break the JSON of /api/status
+    if got <= 0 or not math.isfinite(secs) or secs < 0.05:
         return None
     return round(got * 8 / secs / 1e6, 1)

@@ -1,5 +1,7 @@
 # LuNetka — cíl a roadmapa
 
+> Nápady z prohlídky kódu (22. 12. 2026), seřazené podle hodnoty: [`docs/NAPADY.md`](NAPADY.md).
+
 ## Cíl
 
 Spustím kontejner a otevřu prohlížeč. **Průvodce mě provede nastavením sítě**:

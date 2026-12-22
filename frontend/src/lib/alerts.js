@@ -37,7 +37,8 @@ export function cleanAlerts(alerts, nodes) {
   const a = withDefaults(alerts);
   const ids = new Set((nodes || []).map((n) => n.id));
   const out = { channels: a.channels, failures: Number(a.failures) || 3, recovery: !!a.recovery, reboot: a.reboot !== false,
-    exclude: (a.exclude || []).filter((x) => ids.has(x)), verify_tls: !!a.verify_tls };
+    exclude: (a.exclude || []).filter((x) => ids.has(x)), verify_tls: !!a.verify_tls,
+    weekly_summary: !!a.weekly_summary };
   if (a.language) out.language = a.language;
   const svc = (a.ha_service || '').trim();
   if (svc) out.ha_service = svc;

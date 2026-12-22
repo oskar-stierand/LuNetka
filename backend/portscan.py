@@ -44,6 +44,7 @@ HTTP_TIMEOUT = 4.0
 HTTP_MAX_BYTES = 64 * 1024
 MAX_OPEN = 300          # more open ports than this: something answers everything (stop identifying)
 TAILNET = ipaddress.ip_network("100.64.0.0/10")
+SIX_TO_FOUR = ipaddress.ip_network("2002::/16")
 
 # port → service name (also the list scanned in "common" mode)
 SERVICES = {
@@ -66,6 +67,8 @@ SERVICES = {
 }
 COMMON_PORTS = tuple(sorted(SERVICES))
 # ports where we send no-wait probes right away (a web server never greets first)
+# raw print ports: whatever is written to them comes out on paper (nmap skips them too)
+NO_PROBE_PORTS = {515, *range(9100, 9108)}
 WEB_PORTS = {p for p, s in SERVICES.items() if s in ("http", "https", "http-proxy")}
 # a port alone is a strong hint when nothing else identified the application
 PORT_APPS = {8123: "home_assistant", 8006: "proxmox", 8007: "proxmox_backup", 32400: "plex", 8096: "jellyfin",
@@ -143,6 +146,9 @@ def allowed_ip(ip: str) -> bool:
     try:
         a = ipaddress.ip_address(ip)
     except ValueError:
+        return False
+    a = getattr(a, "ipv4_mapped", None) or a   # ::ffff:8.8.8.8 is 8.8.8.8
+    if a.version == 6 and a in SIX_TO_FOUR:    # 2002::/16 wraps a public IPv4 address
         return False
     if a.is_multicast or a.is_unspecified or str(a) == "255.255.255.255":
         return False
@@ -370,6 +376,8 @@ def wants_tls(res: tuple[dict, str, str]) -> bool:
 async def identify(ip: str, port: int, client: httpx.AsyncClient) -> dict:
     out: dict = {"port": port, "service": service_name(port)}
     text, body = "", ""
+    if port in NO_PROBE_PORTS:
+        return out
     banner = None if port in WEB_PORTS else await read_banner(ip, port)
     if banner and not banner.startswith("HTTP/"):
         out["banner"] = banner

@@ -82,6 +82,8 @@ class RebootWatch:
                 continue
             uptime = (st.get("params") or {}).get("uptime")
             if state != "online" or not isinstance(uptime, (int, float)) or isinstance(uptime, bool):
+                if state == "online" and prev is not None:
+                    prev.misses = 0  # it answered: the failures before it were not one outage
                 continue  # unknown, or a reply without an uptime: no information
             if prev is not None:
                 elapsed = max(0.0, clock - prev.clock)

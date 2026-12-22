@@ -124,8 +124,13 @@ def _ancestors(cfg: Config) -> dict[str, list[str]]:
 
 
 def _down_at(eps: list[dict], t: float, now: float) -> bool:
-    return any(ep["start"] - GROUP_GAP_S <= t <= (ep["end"] if ep["end"] is not None else now) + GROUP_GAP_S
-               for ep in eps)
+    """Only the newest episode can still be going on. An older one without an end
+    (LuNetka restarted while the device was down) has an unknown end: it counts
+    at its start only, or it would swallow every later outage behind the device."""
+    last = len(eps) - 1
+    return any(ep["start"] - GROUP_GAP_S
+               <= t <= (ep["end"] if ep["end"] is not None else now if i == last else ep["start"]) + GROUP_GAP_S
+               for i, ep in enumerate(eps))
 
 
 def _minute_of_day(ts: float, tz: tzinfo | None) -> tuple[int, int]:

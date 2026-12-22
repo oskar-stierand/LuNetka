@@ -138,7 +138,8 @@ class Auth:
             expires, nonce, sig = token.split(".")
         except ValueError:
             return None
-        if not hmac.compare_digest(sig, self._sign(key, f"{expires}.{nonce}")):
+        # bytes: compare_digest raises on non-ASCII text, which a cookie can carry
+        if not hmac.compare_digest(sig.encode(), self._sign(key, f"{expires}.{nonce}").encode()):
             return None
         try:
             until = int(expires)

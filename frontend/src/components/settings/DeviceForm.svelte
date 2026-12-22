@@ -44,7 +44,7 @@
     const cur = Number(node.link?.socket);
     if (node.link && node.link.socket !== '' && node.link.socket != null && !sockets.some((c) => c.n === cur)) node.link.socket = '';
   });
-  const testNode = $derived({ name: node.name || node.id, address: node.address, monitor: cleanMonitor($state.snapshot(node.monitor)) });
+  const testNode = $derived({ name: node.name || node.id, address: node.address, tailscale: node.tailscale || undefined, monitor: cleanMonitor($state.snapshot(node.monitor)) });
 </script>
 
 <div class="box form">
@@ -146,7 +146,7 @@
     <div class="frow">
       <input class="input" bind:value={row[0]} placeholder={t('settings.field_key')} aria-label={t('settings.field_key')} />
       <input class="input" bind:value={row[1]} placeholder={t('settings.field_value')} aria-label={t('settings.field_value')} />
-      <button class="btn link" type="button" onclick={() => node.fieldRows.splice(i, 1)}>×</button>
+      <button class="btn link" type="button" aria-label={t('common.remove')} title={t('common.remove')} onclick={() => node.fieldRows.splice(i, 1)}>×</button>
     </div>
   {/each}
   <button class="btn secondary small" type="button" onclick={() => node.fieldRows.push(['', ''])}>+ {t('settings.add_field')}</button>

@@ -30,6 +30,9 @@ from .schema import Config
 
 Net = ipaddress.IPv4Network
 FALLBACK_TIMEOUT = 2.0  # s for the ping to a Tailscale IP
+# the fallback answers "is the device there?", so it applies only when the check
+# got no answer; an HTTP 503 or an entity in a down state is a real finding
+FALLBACK_REASONS = ("unreachable", "unifi_no_reply")
 LOOPBACK = ipaddress.IPv4Interface("127.0.0.1/8")
 
 
@@ -159,7 +162,7 @@ async def apply(cfg: Config, status: dict[str, dict], nets: list[ipaddress.IPv4I
 
     group = tailnet.tailnet_group(cfg)
     todo = [(nid, st["tailscale"]["ip"]) for nid, st in status.items()
-            if st.get("state") == "down" and nid not in group
+            if st.get("state") == "down" and st.get("reason") in FALLBACK_REASONS and nid not in group
             and (st.get("tailscale") or {}).get("state") == "online" and st["tailscale"].get("ip")]
     if todo:
         answers = await asyncio.gather(*(ping(ip, FALLBACK_TIMEOUT) for _, ip in todo), return_exceptions=True)

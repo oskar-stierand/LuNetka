@@ -116,7 +116,11 @@ class History:
     # ------------------------------------------------------------ connections
     def _connect(self) -> sqlite3.Connection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        fresh = not self.path.exists() or self.path.stat().st_size == 0
         conn = sqlite3.connect(self.path, timeout=10)
+        if fresh:
+            # only takes effect on a new file, and before WAL writes the first page
+            conn.execute("PRAGMA auto_vacuum=INCREMENTAL")
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA synchronous=NORMAL")
         return conn
@@ -124,8 +128,6 @@ class History:
     def _writer(self) -> sqlite3.Connection:
         if self._conn is None:
             conn = self._connect()
-            if conn.execute("PRAGMA page_count").fetchone()[0] == 0:
-                conn.execute("PRAGMA auto_vacuum=INCREMENTAL")  # only takes effect on a new file
             conn.executescript(SCHEMA)
             self._conn = conn
         return self._conn
@@ -359,7 +361,7 @@ class History:
             conn.execute("DELETE FROM nodes WHERE id NOT IN (SELECT node FROM hourly) "
                          "AND id NOT IN (SELECT node FROM samples) AND id NOT IN (SELECT node FROM events)")
         self._node_ids.clear()
-        conn.execute("PRAGMA incremental_vacuum")
+        conn.execute("PRAGMA incremental_vacuum").fetchall()  # runs only when stepped to the end
         self._last_prune = now
 
     # ------------------------------------------------------------ reading

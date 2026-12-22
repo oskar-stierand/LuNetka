@@ -4,7 +4,7 @@
   // on a phone it covers the screen and App keeps only one panel open at a time.
   // The chat is kept in sessionStorage (this tab only); the server keeps the
   // conversation in memory and answers `assistant_expired` after a restart.
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { api, ApiError } from '../lib/api.js';
   import { i18n, t } from '../lib/i18n.svelte.js';
   import { MODEL_NAMES, SUGGESTIONS, formatCost, renderMarkdown, toolLabel } from '../lib/assistant.js';
@@ -38,8 +38,15 @@
   let field = $state();
 
   $effect(() => {
-    sessionStorage.setItem(STORE, JSON.stringify({ conversation, model, messages: $state.snapshot(messages) }));
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify({ conversation, model, messages: $state.snapshot(messages) }));
+    } catch {
+      /* storage full or blocked: the chat just does not survive a reload */
+    }
   });
+
+  // leaving the map (Settings, the device list) must not leave a reply streaming and billed
+  onDestroy(() => controller?.abort());
 
   // keep the newest text in view while it streams
   $effect(() => {

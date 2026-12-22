@@ -251,7 +251,7 @@ async def write_text(client: Any, facts: dict, language: str) -> tuple[str, dict
         model=MODEL, max_tokens=MAX_TOKENS, system=SYSTEM_PROMPT,
         output_config={"effort": "low"},
         messages=[{"role": "user", "content": [
-            {"type": "text", "text": "<facts>\n" + json.dumps(facts, ensure_ascii=False, sort_keys=True)
+            {"type": "text", "text": "<facts>\n" + assistant.data_json(facts)
                                      + "\n</facts>"},
             {"type": "text", "text": f"Write this week's summary in {lang}."}]}])
     if response.stop_reason == "refusal":
@@ -319,7 +319,14 @@ class SummaryStore:
     def put(self, summary: dict) -> None:
         with self._lock:
             items = [s for s in self._read() if s["id"] != summary["id"]] + [summary]
-            items = sorted(items, key=lambda s: -s.get("created", 0))[:MAX_KEPT]
+            items = sorted(items, key=lambda s: -s.get("created", 0))
+            kept = items[:MAX_KEPT]
+            # the newest scheduled one always stays: `due()` reads it, and a dozen manual
+            # summaries pushing it out would make (and send) the week's summary again
+            weekly = next((s for s in items if s.get("kind") == "weekly"), None)
+            if weekly is not None and weekly not in kept:
+                kept[-1] = weekly
+            items = kept
             _atomic_write(self.path, json.dumps({"version": 1, "summaries": items}, ensure_ascii=False))
 
 
@@ -363,6 +370,13 @@ class Weekly:
             summary = {"id": pysecrets.token_urlsafe(8), "kind": kind, "created": now, "start": start, "end": end,
                        "tz": tz_name(self.tz), "language": alerts.message_language(cfg), "facts": facts,
                        "text": None, "ai_error": None, "sent": {}}
+            # stored before the paid call: if the file cannot be written, the scheduler's
+            # retry every few minutes must not buy a new text each time
+            self.store.put(summary)
+            if kind == "weekly" and not facts.get("has_data"):
+                # the week before LuNetka was installed (or had history): kept only so that
+                # `due()` is satisfied; no text, no bell entry, nothing sent
+                return summary
             await self._write(summary)
             self.store.put(summary)
         t = facts["totals"]

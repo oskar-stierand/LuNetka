@@ -32,7 +32,11 @@
       stopPolling();
       if (res.state === 'running') timer = setTimeout(() => load(id), 1000);
     } catch (e) {
+      if (id !== node.id) return;
       error = e instanceof ApiError && e.issues.length ? issueText(e.issues[0]) : t('app.api_error');
+      // one failed poll must not leave the scan "running" for good
+      stopPolling();
+      if (job?.state === 'running') timer = setTimeout(() => load(id), 3000);
     }
   }
 

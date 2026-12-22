@@ -729,12 +729,12 @@
   <div class="map" class:ready class:moving class:smooth bind:this={mapEl}
     style:transform="translate({Math.round(cam.x)}px, {Math.round(cam.y)}px) scale({cam.k})">
     <svg class="edges" width={size.w} height={size.h} viewBox="0 0 {size.w} {size.h}" aria-hidden="true">
-      {#each lines as e (e.a + '|' + e.b)}
+      {#each lines as e, i (e.a + '|' + e.b + '|' + i)}
         <path class="edge {e.kind} {edgeClass(e)}" class:off={isOff(e)} d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
       {/each}
       <!-- data flowing inside active links: downlink (parent → device) yellow,
            uplink ochre; faster links flow faster -->
-      {#each lines.filter((e) => isActive(e, status)) as e (e.a + '|' + e.b)}
+      {#each lines.filter((e) => isActive(e, status)) as e, i (e.a + '|' + e.b + '|' + i)}
         <g class="flow {edgeClass(e)}" style="--dur:{flowSeconds(liveEdge.get(`${e.a}|${e.b}`) || e)}s">
           <path class="down" d="M{e.x1} {e.y1} L{e.x2} {e.y2}" />
           <path class="up" d="M{e.x2} {e.y2} L{e.x1} {e.y1}" />
@@ -742,7 +742,7 @@
       {/each}
     </svg>
     <div class="labels" aria-hidden="true">
-      {#each lines.filter((e) => e.label) as e (e.a + '|' + e.b)}
+      {#each lines.filter((e) => e.label) as e, i (e.a + '|' + e.b + '|' + i)}
         <span class="elabel {edgeClass(e)}" style="left:{e.lx}px; top:{e.ly}px">
           <span class="licon k-{e.kind}">{@html LINK_ICONS[e.kind] || ''}</span>{e.label}
         </span>

@@ -99,7 +99,8 @@ fetch() {
 
 step "LuNetka $FULL_VERSION ($CHANNEL, build $BUILD_NO), macOS $MIN_MACOS+, arm64"
 [[ -n "$UPDATE_KEY" ]] || echo "note: no update public key (macos/update-public-key): this build does not update itself"
-rm -rf "$APP"
+# the old info goes first: after a failed build, package.sh must not pair it with a half-built app
+rm -rf "$APP" "$BUILD/build-info.json"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 RES="$APP/Contents/Resources"
 
@@ -153,7 +154,7 @@ if [[ $RELOCK == 1 || ! -f "$LOCK" ]]; then
 else
   # every package of requirements.txt must be in the lock
   norm() { tr 'A-Z_.' 'a-z--'; }
-  while read -r req; do
+  while read -r req || [[ -n "$req" ]]; do   # (also a last line without a newline)
     name=$(echo "$req" | sed -E 's/[[<>=!~; ].*//' | norm)
     [[ -z "$name" || "$name" == \#* ]] && continue
     grep -qi "^$name==" <(sed -E 's/==/ == /; s/ == /==/' "$LOCK" | norm) || die "$name (requirements.txt) is not in macos/requirements.lock: run macos/build.sh --relock"

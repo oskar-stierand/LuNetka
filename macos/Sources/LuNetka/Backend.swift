@@ -130,7 +130,14 @@ final class Backend {
             }
             guard let self, self.process === p, !Task.isCancelled else { return }
             self.writeLog("backend did not answer /api/healthz in time\n")
+            let pid = p.processIdentifier
             p.terminate()
+            // a server stuck while starting ignores SIGTERM: without this the window
+            // would say "Starting…" for good, and an update on trial is never rolled back
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            guard self.process === p, p.isRunning else { return }
+            self.writeLog("backend did not stop in 5 s: killing it\n")
+            kill(pid, SIGKILL)
         }
     }
 
@@ -168,8 +175,11 @@ final class Backend {
         log = nil
         if stopping {
             state = .stopped
-            stopWaiters.forEach { $0() }
+            // emptied first: a waiter may show an alert, and a restart asked for
+            // while it is up adds a new waiter that must not be thrown away
+            let waiters = stopWaiters
             stopWaiters.removeAll()
+            waiters.forEach { $0() }
             return
         }
         if source.isTrial, Date().timeIntervalSince(startedAt) < Self.trialSeconds {

@@ -63,21 +63,28 @@
       if (!reachWarning) start(); // never start on its own into a network LuNetka cannot see
     }
   });
+  let gone = false; // a reply that arrives after the component is gone must not start a new timer
   onDestroy(() => {
+    gone = true;
     clearTimeout(timer);
     clearTimeout(reachTimer);
   });
 
   const running = $derived(job?.state === 'running');
 
+  let starting = false;
   async function start() {
+    if (starting) return; // a double click would start two scans
+    starting = true;
     error = '';
     results = [];
     try {
       job = await api.scanLan(subnet.trim(), gateway);
-      poll();
+      if (!gone) poll();
     } catch (e) {
       error = e instanceof ApiError && e.issues.length ? issueText(e.issues[0]) : t('app.api_error');
+    } finally {
+      starting = false;
     }
   }
 
@@ -89,6 +96,7 @@
       job = null;
       return;
     }
+    if (gone) return;
     if (job.state === 'running') {
       timer = setTimeout(poll, 700);
     } else if (job.state === 'done') {

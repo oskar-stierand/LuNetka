@@ -359,6 +359,8 @@ def warnings(old: dict, new: dict) -> list[dict]:
         # "unmonitored" lists every such device: only report the ones this proposal adds
         if f["code"] == "unmonitored":
             f = {**f, "nodes": [x for x in f["nodes"] if x in added]}
+            if isinstance(f.get("params"), dict) and "count" in f["params"]:
+                f["params"] = {**f["params"], "count": len(f["nodes"])}
             if not f["nodes"] or ("unmonitored", tuple(f["nodes"])) in before:
                 continue
         out.append(f)

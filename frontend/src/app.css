@@ -61,4 +61,5 @@ body {
 .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.015); }
 .problems { color: var(--red); font-size: 13px; margin: 12px 0 0; padding-left: 18px; }
 .ok-msg { color: var(--green); font-size: 13px; }
+.err-msg { color: var(--red); font-size: 13px; }
 .hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }

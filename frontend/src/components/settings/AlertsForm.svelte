@@ -66,7 +66,7 @@
   <div class="grid2">
     <label class="field"><span>{t('alerts.failures')}</span>
       <input class="input" type="number" min="1" max="20" value={a.failures}
-        oninput={(e) => set('failures', Number(e.currentTarget.value) || 1)} />
+        onchange={(e) => set('failures', Math.min(20, Math.max(1, Math.round(Number(e.currentTarget.value)) || 3)))} />
       <small>{t('alerts.failures_hint', { seconds: draft.refresh_seconds, total: downAfterSeconds(a.failures, draft.refresh_seconds) })}</small></label>
     <label class="field"><span>{t('alerts.language')}</span>
       <select class="input" value={a.language || ''} onchange={(e) => set('language', e.currentTarget.value || null)}>

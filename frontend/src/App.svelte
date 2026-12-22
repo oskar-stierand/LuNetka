@@ -24,7 +24,7 @@
   import Devices from './components/Devices.svelte';
   import { linkedNode } from './lib/devices.js';
   import { needsHaPanel } from './lib/access.js';
-  import { DEMO_UNREAD, badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
+  import { DEMO_UNREAD, MAX_KEEP, badge, latestId, mergeEntries, readSeen, startSeen, unreadCount, writeSeen } from './lib/netlog.js';
 
   initLanguage(null); // browser / saved language until the config is known
 
@@ -216,7 +216,8 @@
     if (logSeen == null) return loadLog(); // the first page never arrived
     try {
       const res = await api.changes({ after: latestId(logEntries) || null });
-      if (res.entries.length) logEntries = mergeEntries(logEntries, res.entries);
+      // (never fewer than are shown: "Show older" pages would be cut off again)
+      if (res.entries.length) logEntries = mergeEntries(logEntries, res.entries, Math.max(MAX_KEEP, logEntries.length));
       logRepeats = res.repeats || logRepeats;
       logError = false;
     } catch {

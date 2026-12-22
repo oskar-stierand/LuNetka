@@ -101,14 +101,20 @@ function haOrigin(raw) {
   let s = raw.trim();
   if (!s || /\s/.test(s)) return null;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+    if (s.includes('@')) return null; // "name@host" would open the host after the @
     let host;
     try { host = new URL(`http://${s}`).hostname; } catch { return null; }
-    if (!/^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)$/i.test(host)) return null;
-    const local = /^\[?[0-9a-f:.]+\]?$/i.test(host) || host.endsWith('.local') || !host.includes('.');
+    if (!/^(\[[0-9a-f:.]+\]|[a-z0-9._-]+)$/i.test(host)) return null;
+    host = host.replace(/\.$/, ''); // "homeassistant.local." is the same host
+    // an address (not "cafe.de", which is hex letters too), a .local name or a bare name
+    const local = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith('[') || host.endsWith('.local') || !host.includes('.');
+    // a port that was typed stays, also :80, which URL drops as the default
+    const typedPort = /:\d+$/.test(s.split(/[/?#]/)[0]);
     s = `${local ? 'http' : 'https'}://${s}`;
     try {
       const u = new URL(s);
-      if (local && !u.port) u.port = '8123';
+      u.hostname = host;
+      if (local && !typedPort) u.port = '8123';
       return u.origin;
     } catch { return null; }
   }

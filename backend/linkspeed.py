@@ -662,7 +662,8 @@ class LinkStore:
     def open(cls, data_dir: Path) -> "LinkStore":
         st = cls(Path(data_dir) / "links.json")
         try:
-            data = json.loads(st.path.read_text(encoding="utf-8"))
+            # NaN / Infinity are not JSON: a file holding one would make every /api/status fail
+            data = json.loads(st.path.read_text(encoding="utf-8"), parse_constant=lambda _c: None)
             if isinstance(data, dict) and isinstance(data.get("nodes"), dict):
                 for nid, entry in data["nodes"].items():
                     if not isinstance(entry, dict):
@@ -848,6 +849,8 @@ class LinkSpeed:
 
     async def _refresh_host(self, cfg: Config, status: dict[str, dict]) -> None:
         try:
+            # read again each time: the network may not have been up at start, or the address changed
+            self.own = host_addresses() or self.own
             node = find_host_node(cfg, status, self.own)
             if not node:
                 # e.g. right after start-up, before Tailscale answered: try again

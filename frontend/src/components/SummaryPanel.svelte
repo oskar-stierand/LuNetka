@@ -44,11 +44,13 @@
   async function show(id) {
     chosen = id;
     failed = null;
+    error = '';
     if (!id) return (current = null);
     try {
-      current = await api.summary(id, lang());
+      const res = await api.summary(id, lang());
+      if (chosen === id) current = res; // a slower reply must not replace a newer choice
     } catch (e) {
-      error = errText(e);
+      if (chosen === id) error = errText(e);
     }
   }
 
@@ -240,9 +242,9 @@
         {#if sec.devices}
           <h4>{t('summary.devices')}</h4>
           <ul class="rows">
-            {#each facts.added as d (d.id)}<li><span class="plus">+</span>{@render dev(d.id)}
+            {#each facts.added as d, i (i)}<li><span class="plus">+</span>{@render dev(d.id)}
               <span class="muted">{t(`node_type.${d.type}`)}</span></li>{/each}
-            {#each facts.removed as d (d.id)}<li><span class="warn">−</span><span class="dev gone">{names(d.id)}</span>
+            {#each facts.removed as d, i (i)}<li><span class="warn">−</span><span class="dev gone">{names(d.id)}</span>
               <span class="muted">{t(`node_type.${d.type}`)}</span></li>{/each}
           </ul>
         {/if}

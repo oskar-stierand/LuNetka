@@ -11,6 +11,7 @@ it is migrated in memory and written to the data directory on the next save.
 """
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import tempfile
@@ -23,6 +24,8 @@ import yaml
 from . import hassio
 from .migrate import migrate
 from .schema import Config, ConfigError, Issue, parse_config
+
+log = logging.getLogger("lunetka.store")
 
 State = Literal["ready", "setup", "error"]
 
@@ -113,6 +116,8 @@ class Store:
             raw = yaml.safe_load(source.read_text(encoding="utf-8"))
         except yaml.YAMLError as e:
             return LoadResult("error", issues=[Issue("yaml_error", message=str(e)[:300])], source=source)
+        except (OSError, UnicodeDecodeError) as e:  # unreadable, a directory, not UTF-8
+            return LoadResult("error", issues=[Issue("yaml_error", message=str(e)[:300])], source=source)
         if raw is None:
             return LoadResult("setup", source=source)
         try:
@@ -120,7 +125,7 @@ class Store:
             cfg = parse_config(data)
         except ConfigError as e:
             return LoadResult("error", issues=e.issues, source=source)
-        except (KeyError, TypeError, ValueError) as e:
+        except (KeyError, TypeError, ValueError, AttributeError) as e:
             return LoadResult("error", issues=[Issue("migration_failed", message=str(e)[:300])], source=source)
         return LoadResult("ready", cfg, source=source, migrated=migrated)
 
@@ -135,9 +140,18 @@ class Store:
         """Only what is stored in secrets.yaml (what the UI edits)."""
         data: dict = {}
         if self.secrets_path.exists():
-            data = yaml.safe_load(self.secrets_path.read_text(encoding="utf-8")) or {}
-        ha = data.get("home_assistant") or {}
-        tn = data.get("truenas") or {}
+            try:
+                data = yaml.safe_load(self.secrets_path.read_text(encoding="utf-8")) or {}
+            except (yaml.YAMLError, UnicodeDecodeError) as e:
+                log.warning("secrets.yaml cannot be read, the integrations are off until it is fixed: %s",
+                            type(e).__name__)
+                data = {}
+            if not isinstance(data, dict):
+                log.warning("secrets.yaml is not a mapping, the integrations are off until it is fixed")
+                data = {}
+        section = lambda k: data.get(k) if isinstance(data.get(k), dict) else {}  # noqa: E731
+        ha = section("home_assistant")
+        tn = section("truenas")
         al = data.get("alerts") or {}
         alerts = {k: {kk: str(vv) for kk, vv in v.items() if vv}
                   for k, v in al.items() if isinstance(v, dict)} if isinstance(al, dict) else {}
