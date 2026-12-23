@@ -6,6 +6,8 @@
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
   import UnifiInfo from './UnifiInfo.svelte';
+  import AbsenceActions from './AbsenceActions.svelte';
+  import { askedAbout, stateOf } from '../lib/absence.js';
   import AddressNotice from './AddressNotice.svelte';
   import { addressNow } from '../lib/address.js';
   import { macRow } from '../lib/mac.js';
@@ -18,7 +20,8 @@
   // onback/backLabel: opened from the change log, which shares the right side: "← back" to it
   let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null,
-    outages = false, onexplainoutages = null, onaddress = null } = $props();
+    outages = false, onexplainoutages = null, onaddress = null, onabsence = null } = $props();
+  // onabsence(id, body): keep or remove a device long out of the network, null when not logged in
   // onaddress(id, body): the answer to a new IP address, null when not logged in
 
   function onkeydown(e) {
@@ -117,10 +120,17 @@
     {/if}
 
     {#if node.meta}<div class="dsub">{node.meta}</div>{/if}
-    {#key node.id}<AddressNotice {node} {status} onanswer={onaddress} />{/key}
+    {#key node.id}<AddressNotice {node} {status} onanswer={onaddress} />
+      {#if onabsence && askedAbout(status)}
+        <section class="ask" role="status">
+          <b>{t('absence.title')}</b>
+          <p>{t('absence.text')}</p>
+          <AbsenceActions nodeId={node.id} onanswer={onabsence} />
+        </section>
+      {/if}{/key}
     <div class="row">
       <span class="k">{t('drawer.status')}</span>
-      <span class="badge"><span class="dot {status?.state || 'pending'}"></span>{statusText(status)}</span>
+      <span class="badge"><span class="dot {stateOf(status) || 'pending'}"></span>{statusText(status)}</span>
     </div>
     <div class="row">
       <span class="k">{t('drawer.monitor')}</span>
@@ -188,6 +198,9 @@
 </aside>
 
 <style>
+  .ask { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--grey);
+    border-radius: 8px; background: var(--bg); font-size: 13px; }
+  .ask p { margin: 4px 0; line-height: 1.5; color: var(--muted); }
   .drawer {
     position: fixed; top: 0; right: 0; height: 100%; width: min(330px, 100%); background: var(--panel2);
     border-left: 1px solid var(--line); transform: translateX(100%); transition: 0.22s; z-index: 50;

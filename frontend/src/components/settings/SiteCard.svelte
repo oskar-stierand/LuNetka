@@ -43,6 +43,7 @@
     {#if c.online}<span class="st"><i class="dot online"></i>{t('sites.online', { count: c.online })}</span>{/if}
     {#if c.down}<span class="st down"><i class="dot down"></i>{t('sites.down', { count: c.down })}</span>{/if}
     {#if c.unknown}<span class="st"><i class="dot unknown"></i>{t('sites.unknown', { count: c.unknown })}</span>{/if}
+    {#if c.absent}<span class="st"><i class="dot absent"></i>{t('sites.absent', { count: c.absent })}</span>{/if}
     {#if c.untracked}<span class="st muted">{t('sites.untracked', { count: c.untracked })}</span>{/if}
     {#if !c.total}<span class="st muted">{t('settings.site_empty')}</span>{/if}
   </div>

@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
+  import { isAbsent, stateOf } from '../lib/absence.js';
   import { offerOf } from '../lib/address.js';
   import { t } from '../lib/i18n.svelte.js';
   import { arcOffsets, edgeAnchors, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
@@ -583,7 +584,8 @@
   });
 
   // a line to an unreachable device is passive, like the device itself
-  const isOff = (e) => status?.[e.a]?.state === 'down' || status?.[e.b]?.state === 'down'
+  const off = (id) => status?.[id]?.state === 'down' || isAbsent(status?.[id]);
+  const isOff = (e) => off(e.a) || off(e.b)
     || (e.vpn && status?.[e.b]?.tailscale?.state === 'down');
   const edgeClass = (e) =>
     !lit ? '' : lit.edges.has(`${e.a}|${e.b}`) ? 'hl' : 'dim';
@@ -656,7 +658,7 @@
             class:ts-node={n.type === 'tailscale'}
             class:dim={neighbours && !neighbours.has(id)}
             class:hl={hovered === id}
-            class:off={s?.state === 'down'}
+            class:off={off(id)}
             class:ported={!!pl}
             style:--prows={pl ? Math.max(1, rows.length) : null}
             bind:this={cardEls[id]}
@@ -677,7 +679,7 @@
               <span class="pinfo" class:over={pl.over.length > 0}>{t('map.ports_used', { used: pl.used, total: pl.total })}{pl.over.length
                 ? ` · ${t('map.ports_over', { count: pl.over.length })}` : ''}</span>
             {/if}
-            <span class="sdot {s?.state || 'pending'}"></span>
+            <span class="sdot {stateOf(s) || 'pending'}"></span>
             {#if offerOf(s)}
               <span class="alertmark" role="img" title={`${t('address.moved_title')}: ${offerOf(s)}`}
                 aria-label={`${t('address.moved_title')}: ${offerOf(s)}`}>!</span>
@@ -875,6 +877,7 @@
   .sdot { position: absolute; right: 9px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--grey); transition: 0.3s; }
   .sdot.online { background: var(--green); } .sdot.down { background: var(--red); }
   .sdot.unknown { background: var(--amber); } .sdot.static { background: var(--blue); }
+  .sdot.absent { background: none; box-shadow: inset 0 0 0 2px var(--grey); }
   .node.dim { opacity: 0.3; }
 
   /* Port sockets (node.ports): every LAN port along the bottom edge (on a

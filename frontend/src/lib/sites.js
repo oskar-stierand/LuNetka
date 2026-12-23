@@ -1,6 +1,7 @@
 // Settings → Devices as location cards: what each card says about its location
 // (pure functions, tested with `npm test`). Works on the Settings draft (config
 // nodes, unsaved changes included) plus the latest /api/status.
+import { stateOf } from './absence.js';
 import { siteOf } from './editing.js';
 import { linkParts } from './linkspeed.js';
 import { portPlan } from './sockets.js';
@@ -80,14 +81,16 @@ export function siteSubnets(nodes, siteId) {
 }
 
 /** Device counts by state: a device without a check is "untracked", anything
- *  not online or down (pending, unknown, away from the site) is "unknown". */
+ *  not online or down (pending, unknown, away from the site) is "unknown"; a phone that
+ *  left the network is "absent". */
 export function stateCounts(list, status) {
-  const c = { total: list.length, online: 0, down: 0, unknown: 0, untracked: 0 };
+  const c = { total: list.length, online: 0, down: 0, unknown: 0, absent: 0, untracked: 0 };
   for (const n of list) {
     if (!n.monitor) { c.untracked++; continue; }
-    const s = status?.[n.id]?.state;
+    const s = stateOf(status?.[n.id]);
     if (s === 'online') c.online++;
     else if (s === 'down') c.down++;
+    else if (s === 'absent') c.absent++;
     else c.unknown++;
   }
   return c;

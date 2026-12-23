@@ -2,7 +2,7 @@
 
 import { cleanPorts, cleanSocket } from './sockets.js';
 import { cleanMacInput } from './mac.js';
-import { ALWAYS_ON_TYPES, DYNAMIC_IP_TYPES } from './wizard.js';
+import { ALWAYS_ON_TYPES, DYNAMIC_IP_TYPES, LEAVING_TYPES } from './wizard.js';
 
 /** Never checked, so "always on" makes no sense (NO_CHECK_TYPES in backend/review.py). */
 export const NO_CHECK_TYPES = new Set(['internet', 'tailscale']);
@@ -68,6 +68,11 @@ export const isAlwaysOn = (n) => (typeof n.always_on === 'boolean' ? n.always_on
  *  type (the same rule as `follows` in backend/addresses.py). */
 export const isDynamicIp = (n) => (typeof n.dynamic_ip === 'boolean' ? n.dynamic_ip : DYNAMIC_IP_TYPES.includes(n.type));
 
+/** Does the device leave the network (then no answer is not an outage): what the user set,
+ *  else by its type, unless it should run all the time (`leaves` in backend/absence.py). */
+const leavesByDefault = (n) => LEAVING_TYPES.includes(n.type) && n.always_on !== true;
+export const mayLeave = (n) => (typeof n.may_leave === 'boolean' ? n.may_leave : leavesByDefault(n));
+
 /** A node as edited in the form → a clean config node. */
 export function cleanNode(n) {
   const out = { id: n.id, type: n.type || 'other', name: String(n.name || '').trim() || n.id };
@@ -93,6 +98,7 @@ export function cleanNode(n) {
   // stored only when it differs from the type's default, so a later change of the type applies
   if (typeof n.always_on === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.always_on !== ALWAYS_ON_TYPES.includes(out.type)) out.always_on = n.always_on;
   if (typeof n.dynamic_ip === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.dynamic_ip !== DYNAMIC_IP_TYPES.includes(out.type)) out.dynamic_ip = n.dynamic_ip;
+  if (typeof n.may_leave === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.may_leave !== leavesByDefault(out)) out.may_leave = n.may_leave;
   // port count: router / switch / AP only, WAN only on a router (dropped when the type changes)
   const ports = cleanPorts(out.type, n.ports?.lan, n.ports?.wan);
   if (ports) out.ports = ports;

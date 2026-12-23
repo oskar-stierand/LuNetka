@@ -10,6 +10,8 @@
   import { untrack } from 'svelte';
   import { locale, t } from '../lib/i18n.svelte.js';
   import { badge, dayGroups, duration, entryText, filterEntries, foldFlaps, GROUPS, groupOf, iconOf, relTime } from '../lib/netlog.js';
+  import AbsenceActions from './AbsenceActions.svelte';
+  import { pendingAbsence } from '../lib/absence.js';
   import { pendingOffer } from '../lib/address.js';
   import { repeatOf } from '../lib/summary.js';
 
@@ -22,7 +24,7 @@
   let { mode = 'panel', open = true, entries = [], more = false, loading = false, error = false, unread = 0,
     seenBefore = null, sites = [], nameOf = (id) => id, exists = () => false, onselect, onmarkread, onloadmore,
     onclose, onpage = null, onretry = null, repeats = {}, onsummary = null, onclients = null,
-    status = {}, onaddress = null } = $props();
+    status = {}, onaddress = null, onabsence = null } = $props();
   // status + onaddress(id, body): a found new address can be answered right in its entry
   let answering = $state(null); // entry id
   let answerError = $state(null); // {id, key}
@@ -135,6 +137,9 @@
         <button class="btn secondary small" type="button" disabled={answering === e.id} onclick={() => answer(e, 'dismiss', offer)}>{t('address.dismiss')}</button>
       </div>
     {/if}
+    {#if onabsence && pendingAbsence(e, status)}
+      <div class="absence"><AbsenceActions nodeId={e.node} onanswer={onabsence} /></div>
+    {/if}
     {#if answerError?.id === e.id}<p class="err" role="alert">{t(answerError.key)}</p>{/if}
   {:else}
     <div class="item {tone(e.kind)}" class:new={isNew(e.id)}>
@@ -225,6 +230,7 @@
 </svelte:element>
 
 <style>
+  .absence { padding: 0 10px 8px 34px; }
   .acts { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 10px 8px 34px; }
   /* the right side panel: the device drawer's place and look (Drawer.svelte) */
   .log {

@@ -51,6 +51,7 @@
     "online": "online",
     "down": "non raggiungibile",
     "unknown": "sconosciuto",
+    "absent": "non è in rete",
     "static": "elemento di rete"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "risposta inattesa",
     "summary_no_config": "Non c'è ancora una configurazione di rete.",
     "other_device": "a questo indirizzo risponde un altro dispositivo",
-    "address_moved": "ha un nuovo indirizzo: {address}"
+    "address_moved": "ha un nuovo indirizzo: {address}",
+    "absent": "non è in rete",
+    "absent_long": "non visto da tempo",
+    "not_answering": "non risponde, ricerca in corso",
+    "in_client_list": "connesso secondo un elenco client, non risponde",
+    "parent_down": "sconosciuto: {name} non risponde"
   },
   "setup": {
     "title": "Benvenuto in LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Tutti gli altri browser sono stati disconnessi.",
     "logout_others_hint": "Utile se hai effettuato l'accesso su un dispositivo non tuo o ne hai perso uno.",
     "dynamic_ip": "L’indirizzo cambia (DHCP)",
-    "dynamic_ip_hint": "LuNetka riconosce il dispositivo dall’indirizzo MAC e adotta da sola il nuovo indirizzo IP. Se disattivato, chiede prima. Attivo per impostazione predefinita per telefoni e portatili."
+    "dynamic_ip_hint": "LuNetka riconosce il dispositivo dall’indirizzo MAC e adotta da sola il nuovo indirizzo IP. Se disattivato, chiede prima. Attivo per impostazione predefinita per telefoni e portatili.",
+    "may_leave": "Lascia la rete",
+    "may_leave_hint": "Quando non risponde, LuNetka mostra «non è in rete» invece di un’interruzione e non invia avvisi. Attivo per impostazione predefinita per telefoni e portatili.",
+    "absent_days": "Chiedi di un dispositivo assente dopo (giorni)",
+    "absent_days_hint": "Per i dispositivi che lasciano la rete. La domanda appare nel registro delle modifiche, senza avviso."
   },
   "discover": {
     "find": "Trova dispositivi nella rete",
@@ -977,7 +987,8 @@
     "checked": "Ultimo controllo",
     "remove": "Rimuovi sede",
     "find_title": "Trova dispositivi in {site}",
-    "no_match": "Nessun dispositivo corrisponde a «{query}»."
+    "no_match": "Nessun dispositivo corrisponde a «{query}».",
+    "absent": "{count} non in rete"
   },
   "proposal": {
     "title": "Modifica proposta",
@@ -1032,7 +1043,8 @@
       "link_port": "Porta dello switch",
       "position": "Collocazione",
       "width": "Larghezza",
-      "dynamic_ip": "L’indirizzo cambia (DHCP)"
+      "dynamic_ip": "L’indirizzo cambia (DHCP)",
+      "may_leave": "Lascia la rete"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Nuovi dispositivi in rete: {count}",
       "address_followed": "{name}: nuovo indirizzo {from} → {to}",
       "address_found": "{name}: nuovo indirizzo {from} → {to}. Aggiornarlo sulla mappa?",
-      "address_updated": "{name}: indirizzo aggiornato da {from} a {to}"
+      "address_updated": "{name}: indirizzo aggiornato da {from} a {to}",
+      "absent_long": "{name}: fuori dalla rete da {duration}. Mantenerlo sulla mappa?"
     },
     "repeats": "si ripete: {count}× in 7 giorni",
     "repeats_hint": "Interruzioni ripetute di questo dispositivo (trovate dalle regole). Aprilo per i dettagli."
@@ -1191,5 +1204,14 @@
     "failed": "Impossibile salvare la modifica. Riprova.",
     "gone": "Nel frattempo la situazione è cambiata. I dati sono stati ricaricati.",
     "login": "Accedi per modificarlo."
+  },
+  "absence": {
+    "title": "Non visto da tempo",
+    "text": "Questo dispositivo non è in rete da molto tempo. Vuoi mantenerlo sulla mappa?",
+    "keep": "Mantieni",
+    "remove": "Rimuovi",
+    "sure": "Rimuoverlo davvero dalla mappa? I dispositivi collegati salgono di un livello.",
+    "last": "visto l’ultima volta: {time}",
+    "failed": "Impossibile salvare la risposta. Riprova."
   }
 }

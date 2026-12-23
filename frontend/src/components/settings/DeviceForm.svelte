@@ -2,7 +2,7 @@
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, socketChoices } from '../../lib/sockets.js';
-  import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
+  import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, mayLeave, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
   import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -138,6 +138,11 @@
       <label class="check"><input type="checkbox" checked={isDynamicIp(node)}
         onchange={(e) => { node.dynamic_ip = e.currentTarget.checked; }} />{t('settings.dynamic_ip')}</label>
       <p class="hint">{t('settings.dynamic_ip_hint')}</p>
+    </div>
+    <div class="opt">
+      <label class="check"><input type="checkbox" checked={mayLeave(node)}
+        onchange={(e) => { node.may_leave = e.currentTarget.checked; }} />{t('settings.may_leave')}</label>
+      <p class="hint">{t('settings.may_leave_hint')}</p>
     </div>
   {/if}
   <div class="opt">

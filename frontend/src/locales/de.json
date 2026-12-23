@@ -51,6 +51,7 @@
     "online": "online",
     "down": "nicht erreichbar",
     "unknown": "unbekannt",
+    "absent": "nicht im Netzwerk",
     "static": "Netzwerkelement"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "unerwartete Antwort",
     "summary_no_config": "Es gibt noch keine Netzwerkkonfiguration.",
     "other_device": "unter dieser Adresse antwortet ein anderes Gerät",
-    "address_moved": "hat eine neue Adresse: {address}"
+    "address_moved": "hat eine neue Adresse: {address}",
+    "absent": "nicht im Netzwerk",
+    "absent_long": "lange nicht gesehen",
+    "not_answering": "antwortet nicht, wird gesucht",
+    "in_client_list": "laut Client-Liste verbunden, antwortet nicht",
+    "parent_down": "unbekannt: {name} antwortet nicht"
   },
   "setup": {
     "title": "Willkommen bei LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Alle anderen Browser wurden abgemeldet.",
     "logout_others_hint": "Nützlich, wenn du dich auf einem fremden Gerät angemeldet oder eines verloren hast.",
     "dynamic_ip": "Die Adresse ändert sich (DHCP)",
-    "dynamic_ip_hint": "LuNetka erkennt das Gerät an der MAC-Adresse und übernimmt die neue IP-Adresse selbst. Ausgeschaltet wird zuerst gefragt. Bei Telefonen und Laptops standardmäßig an."
+    "dynamic_ip_hint": "LuNetka erkennt das Gerät an der MAC-Adresse und übernimmt die neue IP-Adresse selbst. Ausgeschaltet wird zuerst gefragt. Bei Telefonen und Laptops standardmäßig an.",
+    "may_leave": "Verlässt das Netzwerk",
+    "may_leave_hint": "Wenn es nicht antwortet, zeigt LuNetka „nicht im Netzwerk“ statt eines Ausfalls und sendet keine Meldung. Bei Telefonen und Laptops standardmäßig an.",
+    "absent_days": "Nach einem abwesenden Gerät fragen nach (Tagen)",
+    "absent_days_hint": "Für Geräte, die das Netzwerk verlassen. Die Frage erscheint im Änderungsprotokoll, ohne Meldung."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
@@ -977,7 +987,8 @@
     "checked": "Letzte Prüfung",
     "remove": "Standort entfernen",
     "find_title": "Geräte in {site} finden",
-    "no_match": "Kein Gerät passt zu „{query}“."
+    "no_match": "Kein Gerät passt zu „{query}“.",
+    "absent": "{count} nicht im Netzwerk"
   },
   "proposal": {
     "title": "Vorgeschlagene Änderung",
@@ -1032,7 +1043,8 @@
       "link_port": "Switch-Port",
       "position": "Position",
       "width": "Breite",
-      "dynamic_ip": "Die Adresse ändert sich (DHCP)"
+      "dynamic_ip": "Die Adresse ändert sich (DHCP)",
+      "may_leave": "Verlässt das Netzwerk"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Neue Geräte im Netzwerk: {count}",
       "address_followed": "{name}: neue Adresse {from} → {to}",
       "address_found": "{name}: neue Adresse {from} → {to}. Auf der Karte aktualisieren?",
-      "address_updated": "{name}: Adresse von {from} auf {to} aktualisiert"
+      "address_updated": "{name}: Adresse von {from} auf {to} aktualisiert",
+      "absent_long": "{name}: seit {duration} nicht im Netzwerk. Auf der Karte behalten?"
     },
     "repeats": "wiederholt sich: {count}× in 7 Tagen",
     "repeats_hint": "Wiederholte Ausfälle dieses Geräts (von den Regeln gefunden). Öffnen für Details."
@@ -1191,5 +1204,14 @@
     "failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "gone": "Die Lage hat sich inzwischen geändert. Die Daten wurden neu geladen.",
     "login": "Zum Ändern anmelden."
+  },
+  "absence": {
+    "title": "Lange nicht gesehen",
+    "text": "Dieses Gerät ist schon lange nicht mehr im Netzwerk. Möchten Sie es auf der Karte behalten?",
+    "keep": "Behalten",
+    "remove": "Entfernen",
+    "sure": "Wirklich von der Karte entfernen? Daran angeschlossene Geräte rücken eine Ebene nach oben.",
+    "last": "zuletzt gesehen: {time}",
+    "failed": "Die Antwort konnte nicht gespeichert werden. Versuchen Sie es erneut."
   }
 }

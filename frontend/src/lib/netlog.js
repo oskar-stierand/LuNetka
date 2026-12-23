@@ -12,7 +12,7 @@ export const SEEN_KEY = 'lunetka.log.seen';
 export const MAX_KEEP = 2000; // entries kept in memory (older ones: "Show older" pages again)
 
 export const GROUPS = {
-  state: ['down', 'up', 'reboot', 'integration_down', 'integration_up', 'unwatched', 'address_followed', 'address_found'],
+  state: ['down', 'up', 'reboot', 'integration_down', 'integration_up', 'unwatched', 'address_followed', 'address_found', 'absent_long'],
   config: ['config_created', 'site_added', 'site_removed', 'site_renamed', 'node_added', 'node_removed',
     'node_renamed', 'node_moved', 'node_type_changed', 'link_changed', 'socket_changed', 'monitor_changed', 'address_updated'],
   ports: ['ports_opened', 'ports_closed'],
@@ -24,7 +24,7 @@ export const groupOf = (kind) => GROUP_OF[kind] || 'config';
 
 const ICON = { down: '●', up: '●', reboot: '↻', integration_down: '●', integration_up: '●', unwatched: '○', ports_opened: '⊕', ports_closed: '⊖', node_added: '+',
   node_removed: '−', site_added: '+', site_removed: '−', weekly_summary: '▤', client_new: '◎',
-  clients_new_many: '◎', address_followed: '⇄', address_found: '!', address_updated: '⇄' };
+  clients_new_many: '◎', address_followed: '⇄', address_found: '!', address_updated: '⇄', absent_long: '◌' };
 export const iconOf = (kind) => ICON[kind] || '✎';
 
 // ---------------------------------------------------------------- read / unread
@@ -169,6 +169,9 @@ export function entryText(e, { t = (k) => k, locale = 'en', nameOf = (id) => id 
       break;
     case 'reboot':
       if (Number.isFinite(p.previous_uptime_s)) { k = 'reboot_after'; p.duration = duration(p.previous_uptime_s, locale); }
+      break;
+    case 'absent_long':
+      p.duration = duration((p.days || 0) * 86400, locale);
       break;
     case 'integration_down':
     case 'integration_up':

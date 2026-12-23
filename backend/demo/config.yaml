@@ -43,6 +43,8 @@
 #                                     NAS, server, pi, hub: yes; PCs, TVs, appliances, other: no)
 # dynamic_ip: true | false           follow the device to a new IP address (DHCP) by its MAC address?
 #                                     Omitted = by the type (phone, laptop: yes; the others: ask)
+# may_leave: true | false            does it leave the network? Then no answer is not an outage.
+#                                     Omitted = by the type (phone, laptop: yes; the others: no)
 #
 # link.kind: cable | wifi | internet | tailscale
 

@@ -51,6 +51,7 @@
     "online": "online",
     "down": "down",
     "unknown": "unknown",
+    "absent": "not in the network",
     "static": "network element"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "unexpected reply",
     "summary_no_config": "There is no network configuration yet.",
     "other_device": "another device answers at this address",
-    "address_moved": "has a new address: {address}"
+    "address_moved": "has a new address: {address}",
+    "absent": "not in the network",
+    "absent_long": "not seen for a long time",
+    "not_answering": "not answering, being looked for",
+    "in_client_list": "connected according to a client list, does not answer",
+    "parent_down": "unknown: {name} is not answering"
   },
   "setup": {
     "title": "Welcome to LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "All other browsers have been logged out.",
     "logout_others_hint": "Use this if you logged in on a device that is not yours, or lost one.",
     "dynamic_ip": "The address changes (DHCP)",
-    "dynamic_ip_hint": "LuNetka recognizes the device by its MAC address and follows it to the new IP address by itself. When off, you are asked first. On by default for phones and laptops."
+    "dynamic_ip_hint": "LuNetka recognizes the device by its MAC address and follows it to the new IP address by itself. When off, you are asked first. On by default for phones and laptops.",
+    "may_leave": "Leaves the network",
+    "may_leave_hint": "When it does not answer, LuNetka shows “not in the network” instead of an outage and sends no alert. On by default for phones and laptops.",
+    "absent_days": "Ask about an absent device after (days)",
+    "absent_days_hint": "For devices that leave the network. The question appears in the change log, without an alert."
   },
   "discover": {
     "find": "Find devices on the network",
@@ -977,7 +987,8 @@
     "checked": "Last check",
     "remove": "Remove location",
     "find_title": "Find devices in {site}",
-    "no_match": "No device matches “{query}”."
+    "no_match": "No device matches “{query}”.",
+    "absent": "{count} not in the network"
   },
   "proposal": {
     "title": "Proposed change",
@@ -1032,7 +1043,8 @@
       "link_port": "Switch port",
       "position": "Position",
       "width": "Width",
-      "dynamic_ip": "The address changes (DHCP)"
+      "dynamic_ip": "The address changes (DHCP)",
+      "may_leave": "Leaves the network"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "New devices on the network: {count}",
       "address_followed": "{name} has a new address: {from} → {to}",
       "address_found": "{name} has a new address: {from} → {to}. Update it on the map?",
-      "address_updated": "{name}: address updated from {from} to {to}"
+      "address_updated": "{name}: address updated from {from} to {to}",
+      "absent_long": "{name} has not been in the network for {duration}. Keep it on the map?"
     },
     "repeats": "repeats {count}× in 7 days",
     "repeats_hint": "Repeated outages of this device (found by the rules). Open it for details."
@@ -1191,5 +1204,14 @@
     "failed": "The change could not be saved. Try again.",
     "gone": "The situation has changed meanwhile. The data was loaded again.",
     "login": "Log in to change it."
+  },
+  "absence": {
+    "title": "Not seen for a long time",
+    "text": "This device has not been in the network for a long time. Do you want to keep it on the map?",
+    "keep": "Keep",
+    "remove": "Remove",
+    "sure": "Really remove it from the map? Devices connected to it move one level up.",
+    "last": "last seen {time}",
+    "failed": "The answer could not be saved. Try again."
   }
 }

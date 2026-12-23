@@ -51,6 +51,7 @@
     "online": "online",
     "down": "nedostupné",
     "unknown": "neznámé",
+    "absent": "není v síti",
     "static": "síťový prvek"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "nečekaná odpověď",
     "summary_no_config": "Zatím neexistuje žádná konfigurace sítě.",
     "other_device": "na této adrese odpovídá jiné zařízení",
-    "address_moved": "má novou adresu {address}"
+    "address_moved": "má novou adresu {address}",
+    "absent": "není v síti",
+    "absent_long": "dlouho neviděno",
+    "not_answering": "neodpovídá, hledá se",
+    "in_client_list": "podle seznamu klientů připojeno, neodpovídá",
+    "parent_down": "neznámé: neodpovídá {name}"
   },
   "setup": {
     "title": "Vítejte v aplikaci LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Všechny ostatní prohlížeče jsou odhlášené.",
     "logout_others_hint": "Hodí se, když jste se přihlásili na cizím zařízení nebo nějaké ztratili.",
     "dynamic_ip": "Adresa se mění (DHCP)",
-    "dynamic_ip_hint": "LuNetka pozná zařízení podle MAC adresy a novou IP adresu převezme sama. Po vypnutí se na změnu nejdřív zeptá. U telefonů a notebooků je zapnuto předem."
+    "dynamic_ip_hint": "LuNetka pozná zařízení podle MAC adresy a novou IP adresu převezme sama. Po vypnutí se na změnu nejdřív zeptá. U telefonů a notebooků je zapnuto předem.",
+    "may_leave": "Odchází ze sítě",
+    "may_leave_hint": "Když neodpovídá, LuNetka místo výpadku ukáže „není v síti“ a neposílá upozornění. U telefonů a notebooků je zapnuto předem.",
+    "absent_days": "Zeptat se na nepřítomné zařízení po (dnech)",
+    "absent_days_hint": "Pro zařízení, která odcházejí ze sítě. Dotaz se objeví v logu změn, bez upozornění."
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -977,7 +987,8 @@
     "checked": "Poslední kontrola",
     "remove": "Odebrat lokalitu",
     "find_title": "Najít zařízení v lokalitě {site}",
-    "no_match": "Hledání „{query}“ neodpovídá žádné zařízení."
+    "no_match": "Hledání „{query}“ neodpovídá žádné zařízení.",
+    "absent": "{count} není v síti"
   },
   "proposal": {
     "title": "Navržená změna",
@@ -1032,7 +1043,8 @@
       "link_port": "Port switche",
       "position": "Umístění",
       "width": "Šířka",
-      "dynamic_ip": "Adresa se mění (DHCP)"
+      "dynamic_ip": "Adresa se mění (DHCP)",
+      "may_leave": "Odchází ze sítě"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Nová zařízení v síti: {count}",
       "address_followed": "{name}: nová adresa {from} → {to}",
       "address_found": "{name}: nová adresa {from} → {to}. Aktualizovat na mapě?",
-      "address_updated": "{name}: adresa aktualizována z {from} na {to}"
+      "address_updated": "{name}: adresa aktualizována z {from} na {to}",
+      "absent_long": "{name}: mimo síť už {duration}. Ponechat na mapě?"
     },
     "repeats": "opakuje se: {count}× za 7 dní",
     "repeats_hint": "Opakované výpadky tohoto zařízení (našla je pravidla). Otevřete ho pro podrobnosti."
@@ -1191,5 +1204,14 @@
     "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "gone": "Situace se mezitím změnila. Údaje jsou načtené znovu.",
     "login": "Pro změnu se přihlaste."
+  },
+  "absence": {
+    "title": "Dlouho neviděno",
+    "text": "Zařízení už dlouho není v síti. Chcete ho na mapě ponechat?",
+    "keep": "Ponechat",
+    "remove": "Odebrat",
+    "sure": "Opravdu odebrat z mapy? Zařízení připojená za ním se přesunou o úroveň výš.",
+    "last": "naposledy {time}",
+    "failed": "Odpověď se nepodařilo uložit. Zkuste to znovu."
   }
 }

@@ -51,6 +51,7 @@
     "online": "online",
     "down": "ei tavoitettavissa",
     "unknown": "tuntematon",
+    "absent": "ei verkossa",
     "static": "verkon osa"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "odottamaton vastaus",
     "summary_no_config": "Verkon asetuksia ei ole vielä.",
     "other_device": "tässä osoitteessa vastaa toinen laite",
-    "address_moved": "uusi osoite: {address}"
+    "address_moved": "uusi osoite: {address}",
+    "absent": "ei verkossa",
+    "absent_long": "ei nähty pitkään aikaan",
+    "not_answering": "ei vastaa, etsitään",
+    "in_client_list": "asiakasluettelon mukaan yhdistetty, ei vastaa",
+    "parent_down": "tuntematon: {name} ei vastaa"
   },
   "setup": {
     "title": "Tervetuloa LuNetka-sovellukseen",
@@ -590,7 +596,11 @@
     "logout_others_done": "Kaikki muut selaimet on kirjattu ulos.",
     "logout_others_hint": "Hyödyllinen, jos kirjauduit vieraalla laitteella tai kadotit laitteen.",
     "dynamic_ip": "Osoite vaihtuu (DHCP)",
-    "dynamic_ip_hint": "LuNetka tunnistaa laitteen MAC-osoitteesta ja ottaa uuden IP-osoitteen käyttöön itse. Kun asetus on pois päältä, muutoksesta kysytään ensin. Oletuksena päällä puhelimissa ja kannettavissa."
+    "dynamic_ip_hint": "LuNetka tunnistaa laitteen MAC-osoitteesta ja ottaa uuden IP-osoitteen käyttöön itse. Kun asetus on pois päältä, muutoksesta kysytään ensin. Oletuksena päällä puhelimissa ja kannettavissa.",
+    "may_leave": "Poistuu verkosta",
+    "may_leave_hint": "Kun laite ei vastaa, LuNetka näyttää ”ei verkossa” katkoksen sijaan eikä lähetä hälytystä. Oletuksena päällä puhelimissa ja kannettavissa.",
+    "absent_days": "Kysy poissa olevasta laitteesta (päivien jälkeen)",
+    "absent_days_hint": "Laitteille, jotka poistuvat verkosta. Kysymys näkyy muutoslokissa ilman hälytystä."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -977,7 +987,8 @@
     "checked": "Viimeisin tarkistus",
     "remove": "Poista sijainti",
     "find_title": "Etsi laitteita: {site}",
-    "no_match": "Mikään laite ei vastaa hakua ”{query}”."
+    "no_match": "Mikään laite ei vastaa hakua ”{query}”.",
+    "absent": "{count} ei verkossa"
   },
   "proposal": {
     "title": "Ehdotettu muutos",
@@ -1032,7 +1043,8 @@
       "link_port": "Kytkimen portti",
       "position": "Paikka",
       "width": "Leveys",
-      "dynamic_ip": "Osoite vaihtuu (DHCP)"
+      "dynamic_ip": "Osoite vaihtuu (DHCP)",
+      "may_leave": "Poistuu verkosta"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Uusia laitteita verkossa: {count}",
       "address_followed": "{name}: uusi osoite {from} → {to}",
       "address_found": "{name}: uusi osoite {from} → {to}. Päivitetäänkö kartalle?",
-      "address_updated": "{name}: osoite päivitetty, {from} → {to}"
+      "address_updated": "{name}: osoite päivitetty, {from} → {to}",
+      "absent_long": "{name}: poissa verkosta, kesto {duration}. Pidetäänkö kartalla?"
     },
     "repeats": "toistuu: {count}× 7 päivässä",
     "repeats_hint": "Tämän laitteen toistuvat katkot (säännöt löysivät). Avaa se nähdäksesi tiedot."
@@ -1191,5 +1204,14 @@
     "failed": "Muutosta ei voitu tallentaa. Yritä uudelleen.",
     "gone": "Tilanne on muuttunut. Tiedot ladattiin uudelleen.",
     "login": "Kirjaudu sisään muuttaaksesi."
+  },
+  "absence": {
+    "title": "Ei nähty pitkään aikaan",
+    "text": "Tämä laite ei ole ollut verkossa pitkään aikaan. Haluatko pitää sen kartalla?",
+    "keep": "Pidä",
+    "remove": "Poista",
+    "sure": "Poistetaanko varmasti kartalta? Siihen liitetyt laitteet siirtyvät tasoa ylemmäs.",
+    "last": "nähty viimeksi: {time}",
+    "failed": "Vastausta ei voitu tallentaa. Yritä uudelleen."
   }
 }

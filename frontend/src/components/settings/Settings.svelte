@@ -1,4 +1,5 @@
 <script>
+  import { stateOf } from '../../lib/absence.js';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { SvelteSet } from 'svelte/reactivity';
   import { api, ApiError } from '../../lib/api.js';
@@ -655,7 +656,7 @@
                   <DeviceForm bind:node={editing} nodes={draft.nodes} sites={draft.sites}
                     onapply={applyEdit} oncancel={() => (editing = null)} ondelete={deleteNode} />
                 {:else}
-                  {@const st = n.monitor ? status[n.id]?.state : null}
+                  {@const st = n.monitor ? stateOf(status[n.id]) : null}
                   <div class="item dev" style="--depth: {searching ? 0 : Math.min(depth, 6)}">
                     <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
                     <span class="nm"><b>{#if n.monitor}<i class="dot {st || 'pending'}" aria-hidden="true"></i>{/if}{n.name}{#if proposalChanged.has(n.id)}<span class="ai-mark" title={t('proposal.changed_mark')}>✦</span>{/if}</b>
@@ -700,6 +701,10 @@
           <small>{t('settings.default_language_hint')}</small></label>
         <label class="field"><span>{t('settings.refresh')}</span>
           <input class="input" type="number" min="5" max="3600" bind:value={draft.refresh_seconds} oninput={changed} /></label>
+        <label class="field"><span>{t('settings.absent_days')}</span>
+          <input class="input" type="number" min="1" max="365" placeholder="14" value={draft.absent_days ?? ''}
+            oninput={(e) => { draft.absent_days = e.currentTarget.valueAsNumber || null; changed(); }} />
+          <small>{t('settings.absent_days_hint')}</small></label>
       </div>
 
       <h3>{t('backup.title')}</h3>

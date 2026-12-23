@@ -3,7 +3,7 @@
   import { LINK_ICONS } from '../lib/icons.js';
 
   const KINDS = ['cable', 'wifi', 'internet', 'tailscale'];
-  const STATES = ['online', 'down', 'unknown', 'static'];
+  const STATES = ['online', 'down', 'unknown', 'absent', 'static'];
   let { refresh = 30 } = $props();
 
   // Folds into one line and back. The choice is kept per browser; until one is made

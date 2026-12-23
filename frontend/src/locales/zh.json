@@ -51,6 +51,7 @@
     "online": "在线",
     "down": "不可达",
     "unknown": "未知",
+    "absent": "不在网络中",
     "static": "网络元素"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "意外的响应",
     "summary_no_config": "还没有网络配置。",
     "other_device": "此地址由另一台设备响应",
-    "address_moved": "有新地址：{address}"
+    "address_moved": "有新地址：{address}",
+    "absent": "不在网络中",
+    "absent_long": "长时间未见",
+    "not_answering": "无响应，正在查找",
+    "in_client_list": "客户端列表显示已连接，但无响应",
+    "parent_down": "未知：{name} 无响应"
   },
   "setup": {
     "title": "欢迎使用 LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "所有其他浏览器已退出登录。",
     "logout_others_hint": "适用于在别人的设备上登录过，或丢失了设备的情况。",
     "dynamic_ip": "地址会变化 (DHCP)",
-    "dynamic_ip_hint": "LuNetka 通过 MAC 地址识别设备，并自动采用新的 IP 地址。关闭后会先询问。手机和笔记本电脑默认开启。"
+    "dynamic_ip_hint": "LuNetka 通过 MAC 地址识别设备，并自动采用新的 IP 地址。关闭后会先询问。手机和笔记本电脑默认开启。",
+    "may_leave": "会离开网络",
+    "may_leave_hint": "无响应时，LuNetka 显示“不在网络中”而不是故障，也不发送提醒。手机和笔记本电脑默认开启。",
+    "absent_days": "设备离开多少天后询问",
+    "absent_days_hint": "适用于会离开网络的设备。询问显示在变更日志中，不发送提醒。"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -977,7 +987,8 @@
     "checked": "上次检查",
     "remove": "删除位置",
     "find_title": "在 {site} 中查找设备",
-    "no_match": "没有设备匹配“{query}”。"
+    "no_match": "没有设备匹配“{query}”。",
+    "absent": "{count} 台不在网络中"
   },
   "proposal": {
     "title": "提议的更改",
@@ -1032,7 +1043,8 @@
       "link_port": "交换机端口",
       "position": "位置",
       "width": "宽度",
-      "dynamic_ip": "地址会变化 (DHCP)"
+      "dynamic_ip": "地址会变化 (DHCP)",
+      "may_leave": "会离开网络"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "网络中的新设备：{count} 台",
       "address_followed": "{name}：新地址 {from} → {to}",
       "address_found": "{name}：新地址 {from} → {to}。要在地图上更新吗？",
-      "address_updated": "{name}：地址已从 {from} 更新为 {to}"
+      "address_updated": "{name}：地址已从 {from} 更新为 {to}",
+      "absent_long": "{name}：已有 {duration} 不在网络中。要保留在地图上吗？"
     },
     "repeats": "反复：7 天内 {count} 次",
     "repeats_hint": "此设备反复中断（由规则发现）。打开查看详情。"
@@ -1191,5 +1204,14 @@
     "failed": "无法保存更改，请重试。",
     "gone": "情况已发生变化，数据已重新加载。",
     "login": "请登录后更改。"
+  },
+  "absence": {
+    "title": "长时间未见",
+    "text": "此设备已长时间不在网络中。要将它保留在地图上吗？",
+    "keep": "保留",
+    "remove": "移除",
+    "sure": "确定要从地图上移除吗？连接在它后面的设备会上移一级。",
+    "last": "上次出现：{time}",
+    "failed": "无法保存回答，请重试。"
   }
 }

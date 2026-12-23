@@ -51,6 +51,7 @@
     "online": "online",
     "down": "niedostępne",
     "unknown": "nieznany",
+    "absent": "poza siecią",
     "static": "element sieci"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "nieoczekiwana odpowiedź",
     "summary_no_config": "Nie ma jeszcze konfiguracji sieci.",
     "other_device": "pod tym adresem odpowiada inne urządzenie",
-    "address_moved": "ma nowy adres: {address}"
+    "address_moved": "ma nowy adres: {address}",
+    "absent": "poza siecią",
+    "absent_long": "dawno niewidziane",
+    "not_answering": "nie odpowiada, trwa szukanie",
+    "in_client_list": "połączone według listy klientów, nie odpowiada",
+    "parent_down": "nieznane: {name} nie odpowiada"
   },
   "setup": {
     "title": "Witaj w LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Wszystkie inne przeglądarki zostały wylogowane.",
     "logout_others_hint": "Przydaje się po zalogowaniu na cudzym urządzeniu albo po zgubieniu urządzenia.",
     "dynamic_ip": "Adres się zmienia (DHCP)",
-    "dynamic_ip_hint": "LuNetka rozpoznaje urządzenie po adresie MAC i sama przejmuje nowy adres IP. Po wyłączeniu najpierw pyta. Domyślnie włączone dla telefonów i laptopów."
+    "dynamic_ip_hint": "LuNetka rozpoznaje urządzenie po adresie MAC i sama przejmuje nowy adres IP. Po wyłączeniu najpierw pyta. Domyślnie włączone dla telefonów i laptopów.",
+    "may_leave": "Opuszcza sieć",
+    "may_leave_hint": "Gdy nie odpowiada, LuNetka pokazuje „poza siecią” zamiast awarii i nie wysyła alertu. Domyślnie włączone dla telefonów i laptopów.",
+    "absent_days": "Zapytaj o nieobecne urządzenie po (dniach)",
+    "absent_days_hint": "Dla urządzeń, które opuszczają sieć. Pytanie pojawia się w dzienniku zmian, bez alertu."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -977,7 +987,8 @@
     "checked": "Ostatnie sprawdzenie",
     "remove": "Usuń lokalizację",
     "find_title": "Znajdź urządzenia: {site}",
-    "no_match": "Żadne urządzenie nie pasuje do „{query}”."
+    "no_match": "Żadne urządzenie nie pasuje do „{query}”.",
+    "absent": "{count} poza siecią"
   },
   "proposal": {
     "title": "Proponowana zmiana",
@@ -1032,7 +1043,8 @@
       "link_port": "Port switcha",
       "position": "Położenie",
       "width": "Szerokość",
-      "dynamic_ip": "Adres się zmienia (DHCP)"
+      "dynamic_ip": "Adres się zmienia (DHCP)",
+      "may_leave": "Opuszcza sieć"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Nowe urządzenia w sieci: {count}",
       "address_followed": "{name}: nowy adres {from} → {to}",
       "address_found": "{name}: nowy adres {from} → {to}. Zaktualizować na mapie?",
-      "address_updated": "{name}: adres zaktualizowany z {from} na {to}"
+      "address_updated": "{name}: adres zaktualizowany z {from} na {to}",
+      "absent_long": "{name}: poza siecią od {duration}. Zostawić na mapie?"
     },
     "repeats": "powtarza się: {count}× w 7 dni",
     "repeats_hint": "Powtarzające się awarie tego urządzenia (znalezione przez reguły). Otwórz je, aby zobaczyć szczegóły."
@@ -1191,5 +1204,14 @@
     "failed": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
     "gone": "Sytuacja w międzyczasie się zmieniła. Dane wczytano ponownie.",
     "login": "Zaloguj się, aby to zmienić."
+  },
+  "absence": {
+    "title": "Dawno niewidziane",
+    "text": "Tego urządzenia od dawna nie ma w sieci. Czy zostawić je na mapie?",
+    "keep": "Zostaw",
+    "remove": "Usuń",
+    "sure": "Na pewno usunąć z mapy? Podłączone do niego urządzenia przejdą o poziom wyżej.",
+    "last": "ostatnio widziane: {time}",
+    "failed": "Nie udało się zapisać odpowiedzi. Spróbuj ponownie."
   }
 }

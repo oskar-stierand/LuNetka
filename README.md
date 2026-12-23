@@ -636,6 +636,7 @@ version: 2
 title: "My network"
 language: en                 # default UI language: en cs de es fr it hu nb pl fi ja zh
 refresh_seconds: 30
+absent_days: 14              # optional; ask about a device out of the network for so long
 
 sites:                       # one tree each
   - {id: home, name: "🏠 Home"}
@@ -656,6 +657,7 @@ nodes:
     monitor: {type: ping}    # optional; omit = static. Target = address
     always_on: true          # optional; report low availability? Default by type, see below
     dynamic_ip: false        # optional; follow the device to a new address? Default by type, see below
+    may_leave: false         # optional; does it leave the network (a phone)? Default by type, see below
   - id: nas
     type: nas
     name: NAS
@@ -693,6 +695,20 @@ itself is in also with a quick sweep (at most every 10 minutes).
 This needs a known MAC address: from the config, or learned while the device
 answers in LuNetka's own network. In other networks (over a VPN) a new address is
 found only through a client list.
+
+**Devices that leave the network.** A phone that is out is not an outage. Phones
+and laptops that do not answer are shown as "not in the network" after 5 minutes:
+no alert, and the time does not count into the availability. For another device
+tick **Leaves the network** in its settings (`may_leave: true`; `false` turns it
+off).
+
+- A phone that is off, or broken, looks the same from the network.
+- When a client list (UniFi, Home Assistant, a switch) shows the device, it is
+  online. When the access point or router it hangs on is down, the state is unknown.
+- After 14 days (`absent_days`, Settings → General) the change log asks whether to
+  keep the device on the map.
+- When the device was last seen is shown only after login. The history chart is
+  public like the map, so it can still be read from there.
 
 Configs in the original MVP format (`groups` / `levels`, links with `k`/`l`)
 are converted automatically when loaded and saved in the new format next time.

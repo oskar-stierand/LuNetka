@@ -306,6 +306,23 @@
     if (logKey) loadNewerLog();
   }
 
+  // keep or remove a device long out of the network (the drawer and the change log); throws {key}
+  async function answerAbsence(id, body) {
+    try {
+      await api.answerAbsence(id, body);
+    } catch (e) {
+      const stale = e instanceof ApiError && e.status === 409;
+      if (stale) await loadStatus();
+      throw { key: stale ? 'address.gone' : e instanceof ApiError && e.status === 401 ? 'rename.login' : 'absence.failed' };
+    }
+    if (body.action === 'remove') {
+      if (selected === id) selected = null;
+      await load();
+    }
+    await loadStatus();
+    if (logKey) loadNewerLog();
+  }
+
   const nodes = $derived(Object.fromEntries((data?.config?.nodes || []).map((n) => [n.id, n])));
   const refresh = $derived(data?.config?.refresh_seconds || 30);
   // #/settings/<kind>/<id>: open Settings at a given place (from the map):
@@ -534,7 +551,7 @@
     onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog}
     repeats={logRepeats} onsummary={(id) => { markLogRead(); openSummary(id); }}
     onclients={can.settings ? () => { markLogRead(); go(settingsLink('clients')); } : null}
-    {status} onaddress={can.admin ? answerAddress : null}
+    {status} onaddress={can.admin ? answerAddress : null} onabsence={can.admin ? answerAbsence : null}
     onclose={() => { markLogRead(); go('#/'); }} />
 {:else}
   {#if can.on}
@@ -579,12 +596,12 @@
     onmonitor={(id, monitor) => { prefill = monitor; selected = null; go(settingsLink('device', id)); }}
     onask={canAsk ? openAssistant : null} onrename={can.admin ? renameNode : null}
     outages={can.review} onexplainoutages={canAsk ? explainOutages : null}
-    onaddress={can.admin ? answerAddress : null} />
+    onaddress={can.admin ? answerAddress : null} onabsence={can.admin ? answerAbsence : null} />
   {#if can.log}
     <ChangeLog open={logOpen && !selected} entries={logEntries} more={logMore} loading={logLoading} error={logError}
       unread={logUnread} seenBefore={logSeenBefore} sites={data.config.sites || []} {nameOf} exists={(id) => !!nodes[id]}
       onselect={selectFromLog} onmarkread={markLogRead} onloadmore={loadOlderLog} onretry={loadLog} onclose={closeLog}
-      {status} onaddress={can.admin ? answerAddress : null}
+      {status} onaddress={can.admin ? answerAddress : null} onabsence={can.admin ? answerAbsence : null}
       repeats={logRepeats} onsummary={(id) => { closeLog(); openSummary(id); }}
       onclients={can.settings ? () => { closeLog(); go(settingsLink('clients')); } : null}
       onpage={() => { markLogRead(); logOpen = false; logSeenBefore = logSeen; go('#/log'); }} />

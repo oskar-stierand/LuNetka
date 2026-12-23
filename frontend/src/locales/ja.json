@@ -51,6 +51,7 @@
     "online": "オンライン",
     "down": "応答なし",
     "unknown": "不明",
+    "absent": "ネットワーク外",
     "static": "ネットワーク要素"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "想定外の応答",
     "summary_no_config": "ネットワーク設定がまだありません。",
     "other_device": "このアドレスでは別のデバイスが応答しています",
-    "address_moved": "新しいアドレス: {address}"
+    "address_moved": "新しいアドレス: {address}",
+    "absent": "ネットワークにいません",
+    "absent_long": "長期間見つかっていません",
+    "not_answering": "応答なし、検索中",
+    "in_client_list": "クライアント一覧では接続中ですが、応答しません",
+    "parent_down": "不明: {name} が応答していません"
   },
   "setup": {
     "title": "LuNetka へようこそ",
@@ -590,7 +596,11 @@
     "logout_others_done": "他のすべてのブラウザーをログアウトしました。",
     "logout_others_hint": "他人のデバイスでログインした場合や、デバイスを紛失した場合に使います。",
     "dynamic_ip": "アドレスが変わる (DHCP)",
-    "dynamic_ip_hint": "LuNetka は MAC アドレスでデバイスを識別し、新しい IP アドレスを自動で引き継ぎます。オフの場合は先に確認します。スマートフォンとノートパソコンでは初期設定でオンです。"
+    "dynamic_ip_hint": "LuNetka は MAC アドレスでデバイスを識別し、新しい IP アドレスを自動で引き継ぎます。オフの場合は先に確認します。スマートフォンとノートパソコンでは初期設定でオンです。",
+    "may_leave": "ネットワークから離れることがある",
+    "may_leave_hint": "応答しないとき、LuNetka は障害ではなく「ネットワークにいません」と表示し、通知を送りません。スマートフォンとノートパソコンでは初期設定でオンです。",
+    "absent_days": "不在のデバイスについて確認するまでの日数",
+    "absent_days_hint": "ネットワークから離れるデバイス用です。確認は通知なしで変更ログに表示されます。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -977,7 +987,8 @@
     "checked": "最終チェック",
     "remove": "拠点を削除",
     "find_title": "{site} でデバイスを探す",
-    "no_match": "「{query}」に一致するデバイスはありません。"
+    "no_match": "「{query}」に一致するデバイスはありません。",
+    "absent": "ネットワーク外 {count}"
   },
   "proposal": {
     "title": "変更の提案",
@@ -1032,7 +1043,8 @@
       "link_port": "スイッチのポート",
       "position": "位置",
       "width": "幅",
-      "dynamic_ip": "アドレスが変わる (DHCP)"
+      "dynamic_ip": "アドレスが変わる (DHCP)",
+      "may_leave": "ネットワークから離れることがある"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "ネットワーク上の新しいデバイス: {count} 台",
       "address_followed": "{name}: 新しいアドレス {from} → {to}",
       "address_found": "{name}: 新しいアドレス {from} → {to}。マップを更新しますか？",
-      "address_updated": "{name}: アドレスを {from} から {to} に更新しました"
+      "address_updated": "{name}: アドレスを {from} から {to} に更新しました",
+      "absent_long": "{name}: {duration}ネットワークにいません。マップに残しますか？"
     },
     "repeats": "繰り返し: 7 日間に {count} 回",
     "repeats_hint": "この機器は停止を繰り返しています（ルールが検出）。開いて詳細を確認してください。"
@@ -1191,5 +1204,14 @@
     "failed": "変更を保存できませんでした。もう一度お試しください。",
     "gone": "状況が変わりました。データを再読み込みしました。",
     "login": "変更するにはログインしてください。"
+  },
+  "absence": {
+    "title": "長期間見つかっていません",
+    "text": "このデバイスは長い間ネットワークにいません。マップに残しますか？",
+    "keep": "残す",
+    "remove": "削除",
+    "sure": "本当にマップから削除しますか？接続されているデバイスは 1 つ上の階層に移動します。",
+    "last": "最終確認: {time}",
+    "failed": "回答を保存できませんでした。もう一度お試しください。"
   }
 }

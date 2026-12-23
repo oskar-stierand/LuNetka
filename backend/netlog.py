@@ -23,6 +23,8 @@ Where they come from (each has exactly one source, so nothing is logged twice):
 * **Addresses** (`address_followed`, `address_found`, `address_updated`): a device was
   found at another IP address by its MAC (backend/addresses.py): LuNetka follows it there,
   offers the change, or the user accepted the offer. `params`: `from`, `to`.
+* **Absence** (`absent_long`): a device that may leave the network has been out of it for
+  `days` days (backend/absence.py): keep it on the map? `asked` identifies the question.
 * **Ports** (`ports_opened`, `ports_closed`): a finished manual port scan with new or
   closed ports against the previous scan of the same address (a device's first
   scan is the baseline and logs nothing).
@@ -51,13 +53,14 @@ CONFIG_KINDS = ("config_created", "site_added", "site_removed", "site_renamed",
                 "node_added", "node_removed", "node_renamed", "node_moved", "node_type_changed",
                 "link_changed", "socket_changed", "monitor_changed")
 # a device's new address (backend/addresses.py): taken over by itself, offered, confirmed by the user
+ABSENCE_KINDS = ("absent_long",)  # out of the network for days (backend/absence.py)
 ADDRESS_KINDS = ("address_followed", "address_found", "address_updated")
 PORT_KINDS = ("ports_opened", "ports_closed")
 # a new weekly summary (backend/weekly.py): source = "weekly" | "manual"
 SUMMARY_KINDS = ("weekly_summary",)
 # a device the client lists know but LuNetka has never seen (not on the map)
 CLIENT_KINDS = ("client_new", "clients_new_many")
-KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS + CLIENT_KINDS + ADDRESS_KINDS
+KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS + CLIENT_KINDS + ADDRESS_KINDS + ABSENCE_KINDS
 CLIENTS_MAX = 10  # new devices in one read that still get an entry each
 
 

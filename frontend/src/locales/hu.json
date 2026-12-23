@@ -51,6 +51,7 @@
     "online": "online",
     "down": "nem elérhető",
     "unknown": "ismeretlen",
+    "absent": "nincs a hálózaton",
     "static": "hálózati elem"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "váratlan válasz",
     "summary_no_config": "Még nincs hálózati konfiguráció.",
     "other_device": "ezen a címen egy másik eszköz válaszol",
-    "address_moved": "új címe van: {address}"
+    "address_moved": "új címe van: {address}",
+    "absent": "nincs a hálózaton",
+    "absent_long": "régóta nem látható",
+    "not_answering": "nem válaszol, keresés folyamatban",
+    "in_client_list": "a klienslista szerint csatlakozik, nem válaszol",
+    "parent_down": "ismeretlen: {name} nem válaszol"
   },
   "setup": {
     "title": "Üdvözöl a LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Minden más böngésző ki lett jelentkeztetve.",
     "logout_others_hint": "Hasznos, ha idegen eszközön jelentkeztél be, vagy elvesztettél egyet.",
     "dynamic_ip": "A cím változik (DHCP)",
-    "dynamic_ip_hint": "LuNetka a MAC-cím alapján ismeri fel az eszközt, és magától átveszi az új IP-címet. Kikapcsolva előbb kérdez. Telefonoknál és laptopoknál alapból be van kapcsolva."
+    "dynamic_ip_hint": "LuNetka a MAC-cím alapján ismeri fel az eszközt, és magától átveszi az új IP-címet. Kikapcsolva előbb kérdez. Telefonoknál és laptopoknál alapból be van kapcsolva.",
+    "may_leave": "Elhagyja a hálózatot",
+    "may_leave_hint": "Ha nem válaszol, LuNetka kiesés helyett azt mutatja, hogy „nincs a hálózaton”, és nem küld riasztást. Telefonoknál és laptopoknál alapból be van kapcsolva.",
+    "absent_days": "Kérdezzen a távol lévő eszközről ennyi nap után",
+    "absent_days_hint": "A hálózatot elhagyó eszközökhöz. A kérdés a változásnaplóban jelenik meg, riasztás nélkül."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -977,7 +987,8 @@
     "checked": "Utolsó ellenőrzés",
     "remove": "Helyszín eltávolítása",
     "find_title": "Eszközök keresése itt: {site}",
-    "no_match": "Egy eszköz sem felel meg ennek: „{query}”."
+    "no_match": "Egy eszköz sem felel meg ennek: „{query}”.",
+    "absent": "{count} nincs a hálózaton"
   },
   "proposal": {
     "title": "Javasolt módosítás",
@@ -1032,7 +1043,8 @@
       "link_port": "Switch-port",
       "position": "Elhelyezés",
       "width": "Szélesség",
-      "dynamic_ip": "A cím változik (DHCP)"
+      "dynamic_ip": "A cím változik (DHCP)",
+      "may_leave": "Elhagyja a hálózatot"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Új eszközök a hálózaton: {count}",
       "address_followed": "{name}: új cím, {from} → {to}",
       "address_found": "{name}: új cím, {from} → {to}. Frissíti a térképen?",
-      "address_updated": "{name}: cím frissítve, {from} → {to}"
+      "address_updated": "{name}: cím frissítve, {from} → {to}",
+      "absent_long": "{name}: ennyi ideje nincs a hálózaton: {duration}. Maradjon a térképen?"
     },
     "repeats": "ismétlődik: {count}× 7 nap alatt",
     "repeats_hint": "Ennek az eszköznek ismétlődő kiesései vannak (a szabályok találták). Nyissa meg a részletekért."
@@ -1191,5 +1204,14 @@
     "failed": "A módosítást nem sikerült menteni. Próbálja újra.",
     "gone": "A helyzet időközben megváltozott. Az adatok újra betöltve.",
     "login": "A módosításhoz jelentkezzen be."
+  },
+  "absence": {
+    "title": "Régóta nem látható",
+    "text": "Ez az eszköz régóta nincs a hálózaton. Szeretné megtartani a térképen?",
+    "keep": "Megtartás",
+    "remove": "Eltávolítás",
+    "sure": "Biztosan eltávolítja a térképről? A hozzá csatlakozó eszközök egy szinttel feljebb kerülnek.",
+    "last": "utoljára látva: {time}",
+    "failed": "A választ nem sikerült menteni. Próbálja újra."
   }
 }

@@ -65,6 +65,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
+| `backend/absence.py` | Phones and laptops that leave the network: "not in the network" instead of an outage, a question after 14 days; keeps `<DATA_DIR>/absence.json` |
 | `backend/addresses.py` | Devices whose IP address changes: recognized by MAC, looked for when they stop answering, followed (phones, laptops) or offered to the user; keeps `<DATA_DIR>/addresses.json` |
 | `backend/names.py` | Names of found devices: the order of the sources, made-up names last; mDNS, LLMNR, NetBIOS and SNMP sysName probes |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
@@ -99,7 +100,46 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 13:28: Devices whose IP address changes are recognized by their MAC (this commit)
+## 2026-12-23 14:24: A phone that left is "not in the network", not an outage (this commit)
+
+**Why.** Every phone that left home was reported as an outage: a red card, an alert, a
+worse availability. From the network "out", "switched off" and "broken" look the same, so
+LuNetka now goes by what is expected of the device.
+
+**What** (`backend/absence.py`, new)
+- Phones and laptops (`may_leave: true | false` changes it for one device, "Leaves the
+  network" in Settings; a device that should run all the time does not leave): no answer
+  is first "not answering" and after 5 minutes "not in the network", in grey.
+- The state is "unknown" for the backend, so alerts, the change log, the repeated outages
+  and the weekly summary ignore it. The history gets a gap instead of samples.
+- After 14 days (`absent_days`, Settings → General) one change log entry asks: Keep or
+  Remove, also in the device detail. No alert. "Keep" is valid until the device comes back.
+  Remove asks for a confirmation; devices behind it move one level up.
+- Something else explains the silence: a client list read at least 5 minutes after the last
+  answer shows the MAC (online, "connected according to a client list"); a device above it
+  is down and nothing else behind that one answers ("unknown: AP is not answering").
+- Only time that LuNetka watched counts, so a server that was off does not ask.
+- API: `POST /api/admin/absent/{id}`; new log kind `absent_long`.
+
+**Decisions.** "Not in the network" instead of "Not at home": it is always true, and the map
+is readable without a login. For the same reason `/api/status` tells when a device was last
+seen only to the logged-in admin. An HTTP error or a new address of a device that is not
+followed stay an outage: those are real findings. A router's ARP table is not a proof of
+presence, it remembers for hours.
+
+**Verified.** pytest (new `tests/test_absence.py`), npm test, check:i18n, the build. In a
+browser over a made-up network with shortened times: the grey card, the question under the
+bell, Remove with the confirmation in the detail, the settings on a phone width.
+
+**Known limitations.**
+- Not tested in a real network yet.
+- A phone that is off at home is "not in the network" too.
+- The public history chart still shows when a device answered.
+- Client lists are read every 15 minutes, so a phone they show may stay online that long
+  after it left.
+- Version 0.9.12 and older cannot read a config with `may_leave` or `absent_days`.
+
+## 2026-12-23 13:28: Devices whose IP address changes are recognized by their MAC (`21cc8a6`)
 
 **Why.** A phone or a laptop gets its address from DHCP and it changes. LuNetka then
 reported an outage, or worse: another device got the old address and the phone was
@@ -141,7 +181,7 @@ the address, and the row in the search with made-up results.
 - Not tested in a real network yet.
 - Another network (over a VPN) has no ARP: a new address is found only in a client list.
 - A phone that changes its random MAC cannot be recognized until confirmed.
-- A phone that left home is still reported as an outage.
+- A phone that left home is still reported as an outage (solved in the next entry).
 - Version 0.9.12 and older cannot read a config with `dynamic_ip`.
 
 ## 2026-12-23 10:54: The device search shows new devices apart from those on the map (`37a44e2`)

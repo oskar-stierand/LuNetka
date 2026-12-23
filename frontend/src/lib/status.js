@@ -1,4 +1,5 @@
-import { t, has } from './i18n.svelte.js';
+import { t, has, locale } from './i18n.svelte.js';
+import { lastSeen } from './absence.js';
 
 /** Human text for a status from /api/status, in the current language. */
 export function statusText(s) {
@@ -7,6 +8,8 @@ export function statusText(s) {
   if (params.integration) params.integration = t(`integration.${params.integration}`);
   if (params.monitor) params.monitor = t(`monitor.${params.monitor}`);
   let text = has(`reason.${s.reason}`) ? t(`reason.${s.reason}`, params) : s.reason || '';
+  const seen = lastSeen(s, locale());
+  if (seen) text += ` · ${t('absence.last', { time: seen })}`;
   if (s.latency_ms != null) text += ` · ${s.latency_ms} ms`;
   return text;
 }

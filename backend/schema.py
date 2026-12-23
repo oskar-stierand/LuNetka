@@ -36,6 +36,9 @@ ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", 
 # device types that usually get a changing address from DHCP, unless `Node.dynamic_ip` says otherwise:
 # LuNetka follows them to a new address by itself (backend/addresses.py). Mirrored in wizard.js.
 DYNAMIC_IP_TYPES = ("phone", "laptop")
+# device types that leave the network, unless `Node.may_leave` (or `always_on: true`) says otherwise:
+# no answer = "not in the network", not an outage (backend/absence.py). Mirrored in wizard.js.
+LEAVING_TYPES = ("phone", "laptop")
 MAX_LAN_PORTS = 52
 
 MAC_PATTERN = r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
@@ -168,6 +171,9 @@ class Node(_Model):
     # the address changes (DHCP): follow the device to a new one by its MAC instead of asking
     # (backend/addresses.py); None = by the type (DYNAMIC_IP_TYPES)
     dynamic_ip: bool | None = None
+    # normally leaves the network: no answer is not an outage (backend/absence.py);
+    # None = by the type (LEAVING_TYPES)
+    may_leave: bool | None = None
     ports: Ports | None = None      # router / switch / AP: port count, drawn as sockets on the card
     # hardware address, usually filled by the device search (ARP, UniFi / TP-Link discovery);
     # stored as aa:bb:cc:dd:ee:ff, any common spelling is accepted (see normalize_mac)
@@ -205,6 +211,8 @@ class Config(_Model):
     title: str = "My network"
     language: Language = "en"
     refresh_seconds: int = Field(default=30, ge=5, le=3600)
+    # ask about a device that has been out of the network for so long; None = 14 (backend/absence.py)
+    absent_days: int | None = Field(default=None, ge=1, le=365)
     sites: list[Site] = Field(default_factory=list)
     nodes: list[Node] = Field(default_factory=list)
     links: list[ExtraLink] = Field(default_factory=list)

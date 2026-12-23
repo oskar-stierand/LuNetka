@@ -36,7 +36,7 @@ test('siteSubnets: private /24 networks, not the Tailscale group', () => {
 
 test('stateCounts sorts devices by state', () => {
   const st = { router: { state: 'online' }, nas: { state: 'down' }, pc: { state: 'unknown', reason: 'away_from_site' } };
-  assert.deepEqual(stateCounts(nodes.slice(0, 5), st), { total: 5, online: 1, down: 1, unknown: 1, untracked: 2 });
+  assert.deepEqual(stateCounts(nodes.slice(0, 5), st), { total: 5, online: 1, down: 1, unknown: 1, absent: 0, untracked: 2 });
 });
 
 test('siteSummary: internet speed, provider, ports, last check', () => {

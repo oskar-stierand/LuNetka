@@ -51,6 +51,7 @@
     "online": "tilkoblet",
     "down": "utilgjengelig",
     "unknown": "ukjent",
+    "absent": "ikke i nettverket",
     "static": "nettverkselement"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "uventet svar",
     "summary_no_config": "Det finnes ingen nettverkskonfigurasjon ennå.",
     "other_device": "en annen enhet svarer på denne adressen",
-    "address_moved": "har ny adresse: {address}"
+    "address_moved": "har ny adresse: {address}",
+    "absent": "ikke i nettverket",
+    "absent_long": "ikke sett på lenge",
+    "not_answering": "svarer ikke, det letes",
+    "in_client_list": "tilkoblet ifølge en klientliste, svarer ikke",
+    "parent_down": "ukjent: {name} svarer ikke"
   },
   "setup": {
     "title": "Velkommen til LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Alle andre nettlesere er logget ut.",
     "logout_others_hint": "Nyttig hvis du logget inn på en enhet som ikke er din, eller mistet en.",
     "dynamic_ip": "Adressen endrer seg (DHCP)",
-    "dynamic_ip_hint": "LuNetka kjenner igjen enheten på MAC-adressen og tar selv i bruk den nye IP-adressen. Når dette er av, blir du spurt først. På som standard for telefoner og bærbare."
+    "dynamic_ip_hint": "LuNetka kjenner igjen enheten på MAC-adressen og tar selv i bruk den nye IP-adressen. Når dette er av, blir du spurt først. På som standard for telefoner og bærbare.",
+    "may_leave": "Forlater nettverket",
+    "may_leave_hint": "Når den ikke svarer, viser LuNetka «ikke i nettverket» i stedet for et utfall og sender ikke varsel. På som standard for telefoner og bærbare.",
+    "absent_days": "Spør om en fraværende enhet etter (dager)",
+    "absent_days_hint": "For enheter som forlater nettverket. Spørsmålet vises i endringsloggen, uten varsel."
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -977,7 +987,8 @@
     "checked": "Siste sjekk",
     "remove": "Fjern stedet",
     "find_title": "Finn enheter i {site}",
-    "no_match": "Ingen enhet passer til «{query}»."
+    "no_match": "Ingen enhet passer til «{query}».",
+    "absent": "{count} ikke i nettverket"
   },
   "proposal": {
     "title": "Foreslått endring",
@@ -1032,7 +1043,8 @@
       "link_port": "Svitsjport",
       "position": "Posisjon",
       "width": "Bredde",
-      "dynamic_ip": "Adressen endrer seg (DHCP)"
+      "dynamic_ip": "Adressen endrer seg (DHCP)",
+      "may_leave": "Forlater nettverket"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Nye enheter i nettverket: {count}",
       "address_followed": "{name}: ny adresse {from} → {to}",
       "address_found": "{name}: ny adresse {from} → {to}. Oppdatere på kartet?",
-      "address_updated": "{name}: adressen er oppdatert fra {from} til {to}"
+      "address_updated": "{name}: adressen er oppdatert fra {from} til {to}",
+      "absent_long": "{name}: ikke i nettverket på {duration}. Beholde på kartet?"
     },
     "repeats": "gjentar seg: {count}× på 7 dager",
     "repeats_hint": "Gjentatte utfall for denne enheten (funnet av reglene). Åpne den for detaljer."
@@ -1191,5 +1204,14 @@
     "failed": "Endringen kunne ikke lagres. Prøv igjen.",
     "gone": "Situasjonen har endret seg i mellomtiden. Dataene er lastet inn på nytt.",
     "login": "Logg inn for å endre den."
+  },
+  "absence": {
+    "title": "Ikke sett på lenge",
+    "text": "Denne enheten har ikke vært i nettverket på lenge. Vil du beholde den på kartet?",
+    "keep": "Behold",
+    "remove": "Fjern",
+    "sure": "Vil du virkelig fjerne den fra kartet? Enheter som er koblet til den, flyttes ett nivå opp.",
+    "last": "sist sett: {time}",
+    "failed": "Svaret kunne ikke lagres. Prøv igjen."
   }
 }

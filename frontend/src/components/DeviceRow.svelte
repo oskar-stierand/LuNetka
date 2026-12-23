@@ -7,6 +7,7 @@
   import { t, locale } from '../lib/i18n.svelte.js';
   import { formatPct } from '../lib/history.js';
   import { NODE_ICONS } from '../lib/icons.js';
+  import { stateOf } from '../lib/absence.js';
   import { addressNow } from '../lib/address.js';
   import { statusText } from '../lib/status.js';
   import HistoryChart from './HistoryChart.svelte';
@@ -53,7 +54,7 @@
     return () => { alive = false; clearTimeout(first); clearInterval(timer); };
   });
 
-  const state = $derived(status?.state || 'unknown');
+  const state = $derived(stateOf(status) || 'unknown');
   const ms = (v) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 }).format(v);
 </script>
 
@@ -77,7 +78,7 @@
   <span class="pct" title={t('history.availability_hint')}>
     <small>{t('history.availability')}</small>{formatPct(data?.uptime?.[range], locale())}</span>
   <span class="now" class:down={state === 'down'} title={statusText(status)}>
-    <small>{t('devices.col_now')}</small>{#if state === 'down'}{t('state.down')}{:else if status?.latency_ms != null}{ms(status.latency_ms)} ms{:else}–{/if}</span>
+    <small>{t('devices.col_now')}</small>{#if state === 'down'}{t('state.down')}{:else if state === 'absent'}{t('state.absent')}{:else if status?.latency_ms != null}{ms(status.latency_ms)} ms{:else}–{/if}</span>
 </li>
 
 <style>

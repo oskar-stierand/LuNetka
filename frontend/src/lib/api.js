@@ -101,6 +101,7 @@ export const api = {
   tailscalePair: (devices) => request('POST', '/api/admin/tailscale/pair', { devices }),
   reach: (subnet) => request('GET', `/api/admin/discover/reach?subnet=${encodeURIComponent(subnet)}`),
   // a device's new address (backend/addresses.py): {action: accept|dismiss, address} | {action: adopt, mac}
+  answerAbsence: (id, body) => request('POST', `/api/admin/absent/${encodeURIComponent(id)}`, body), // {action: keep|remove}
   answerAddress: (id, body) => request('POST', `/api/admin/address/${encodeURIComponent(id)}`, body),
   siteWidth: (id, width) => request('PUT', `/api/admin/sites/${encodeURIComponent(id)}/width`, { width }),
   haEntities: (verifyTls = true) => request('GET', `/api/admin/integrations/home_assistant/entities?verify_tls=${verifyTls}`),

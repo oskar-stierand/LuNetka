@@ -50,9 +50,11 @@ Admin (session cookie + `X-LuNetka: 1` header):
     DELETE  /api/admin/ports/{node_id}   stop the running scan
     POST    /api/admin/address/{node_id}  answer to a device's new address {action: accept|dismiss, address}
                                    or to another MAC at it {action: adopt, mac} (backend/addresses.py)
+    POST    /api/admin/absent/{node_id}   keep a device that is long out of the network, or remove it
+                                   {action: keep|remove} (backend/absence.py)
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json, addresses.json, reached.json and summaries.json live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json, addresses.json, absence.json, reached.json and summaries.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
     LUNETKA_DEMO  1 = serve only the demo network, read-only (a public demo): every
                   /api/* path answers from backend/demo, admin login and saving are
@@ -89,7 +91,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import addresses, alerts, assistant, clients, hassio, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
+from . import absence, addresses, alerts, assistant, clients, hassio, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, proposals, reboots, review, tailnet, weekly
 from .demo import DemoRuntime
 from .auth import (COOKIE, MIN_PASSWORD, RESET_FILE, SESSION_SECONDS, SHORT_SESSION_SECONDS, Auth,
                    LoginThrottle, format_code)
@@ -156,6 +158,7 @@ class Runtime:
         self.addresses = addresses.AddressBook(store.data_dir, enabled=linkspeed_enabled)  # devices whose IP changes
         self.addresses.on_log = self.log_entries
         self.addresses.on_change = self.wake
+        self.absence = absence.AbsenceBook(store.data_dir)  # phones and laptops that leave the network
         self.clients = clients.ClientLists()  # client lists for the device search (memory only)
         self._known_clients: tuple[set[str], set[str]] | None = None  # (MACs, sources), see note_clients
         self._clients_touched = 0.0
@@ -240,6 +243,9 @@ class Runtime:
         missing = self.addresses.conclude(cfg, status)
         self.addresses.save()
         self.addresses.start(cfg, missing, self.read_arp, self.fresh_sightings(), nets)
+        # a phone that is out is not an outage
+        self.log_entries(self.absence.update(cfg, status, {k: r.mac for k, r in self.addresses.records.items() if r.mac},
+                                             self.fresh_lists()))
         # link speeds: background work is only started here, never awaited
         await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)
@@ -249,7 +255,7 @@ class Runtime:
         self.status = status
         await self.alerts.observe(saved, status, **services)
         self.last_poll = time.time()
-        self.history.record(status, self.last_poll)
+        self.history.record(absence.recorded(status), self.last_poll)
         try:
             self.history.log(netlog.state_entries(self.log_tracker.update(saved, status, self.last_poll, **services)),
                              self.last_poll)
@@ -279,9 +285,13 @@ class Runtime:
 
     def fresh_sightings(self) -> list[dict]:
         """Client list rows recent enough to say where a device is now."""
+        return [s for _, rows in self.fresh_lists() for s in rows]
+
+    def fresh_lists(self) -> list[tuple[float, list[dict]]]:
+        """The client lists read lately: [(when, rows)]."""
         oldest = time.time() - addresses.LISTS_MAX_AGE
-        return [s for e in self.clients.cache.values() if e.get("at", 0) >= oldest
-                and e.get("reason") in ("clients_ok", "clients_partial") for s in e.get("sightings", [])]
+        return [(e["at"], e.get("sightings", [])) for e in self.clients.cache.values() if e.get("at", 0) >= oldest
+                and e.get("reason") in ("clients_ok", "clients_partial")]
 
     async def read_clients(self) -> tuple[list[dict], list[dict]]:
         """Read every configured client list now → (sightings, source statuses)."""
@@ -534,6 +544,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             t.cancel()
         await runtime.linkspeed.close()
         await runtime.addresses.close()
+        runtime.absence.save()   # "last seen" up to now
         runtime.history.close()
 
     app = FastAPI(title="LuNetka", lifespan=lifespan)
@@ -621,8 +632,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return config_view(runtime)
 
     @app.get("/api/status")
-    def api_status():
-        return JSONResponse(runtime.status)
+    def api_status(request: Request):
+        return JSONResponse(runtime.status if logged_in(request) else absence.public_status(runtime.status))
 
     @app.get("/api/history/{node_id}")
     def api_history(node_id: str, range: str = "24h"):
@@ -1238,6 +1249,30 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         if node_id in runtime.status:
             runtime.status[node_id]["link"] = runtime.linkspeed.view(node_id)
         return res
+
+    # ------------------------------------------------------------ a device long out of the network
+    @app.post("/api/admin/absent/{node_id}", dependencies=[Depends(admin)])
+    def admin_absent(node_id: str, body: dict = Body(...)):
+        """The answer to "keep it on the map?" {action: keep|remove}. Only while the question
+        waits (409): a device that came back meanwhile is not removed. What is plugged into a
+        removed device moves up to its parent."""
+        cfg, action = runtime.loaded.config, body.get("action")
+        if cfg is None or node_id not in cfg.node_map():
+            raise HTTPException(404, "node not found")
+        if action not in ("keep", "remove"):
+            raise HTTPException(400, "unknown action")
+        if not runtime.absence.waiting(node_id):
+            return JSONResponse({"error": "absence_answered"}, status_code=409)
+        if action == "keep":
+            runtime.absence.keep(node_id, runtime.status.get(node_id))
+            return {"ok": True}
+        try:
+            store.save(parse_config(proposals.apply_operations(
+                cfg.model_dump(mode="json", exclude_none=True), [{"op": "remove_node", "id": node_id}])))
+        except ConfigError as e:
+            return _issues_response(e.issues)
+        runtime.reload("settings")
+        return {"ok": True}
 
     # ------------------------------------------------------------ a device's new address
     @app.post("/api/admin/address/{node_id}", dependencies=[Depends(admin)])

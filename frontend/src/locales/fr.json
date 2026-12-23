@@ -51,6 +51,7 @@
     "online": "en ligne",
     "down": "injoignable",
     "unknown": "inconnu",
+    "absent": "absent du réseau",
     "static": "élément réseau"
   },
   "drawer": {
@@ -193,7 +194,12 @@
     "clients_bad_reply": "réponse inattendue",
     "summary_no_config": "Il n'y a pas encore de configuration réseau.",
     "other_device": "un autre appareil répond à cette adresse",
-    "address_moved": "a une nouvelle adresse : {address}"
+    "address_moved": "a une nouvelle adresse : {address}",
+    "absent": "absent du réseau",
+    "absent_long": "pas vu depuis longtemps",
+    "not_answering": "ne répond pas, recherche en cours",
+    "in_client_list": "connecté selon une liste de clients, ne répond pas",
+    "parent_down": "inconnu : {name} ne répond pas"
   },
   "setup": {
     "title": "Bienvenue dans LuNetka",
@@ -590,7 +596,11 @@
     "logout_others_done": "Tous les autres navigateurs ont été déconnectés.",
     "logout_others_hint": "Utile si vous vous êtes connecté sur un appareil qui n'est pas le vôtre, ou en avez perdu un.",
     "dynamic_ip": "L’adresse change (DHCP)",
-    "dynamic_ip_hint": "LuNetka reconnaît l’appareil à son adresse MAC et adopte d’elle-même la nouvelle adresse IP. Si l’option est désactivée, elle demande d’abord. Activé par défaut pour les téléphones et les portables."
+    "dynamic_ip_hint": "LuNetka reconnaît l’appareil à son adresse MAC et adopte d’elle-même la nouvelle adresse IP. Si l’option est désactivée, elle demande d’abord. Activé par défaut pour les téléphones et les portables.",
+    "may_leave": "Quitte le réseau",
+    "may_leave_hint": "Quand il ne répond pas, LuNetka affiche « absent du réseau » au lieu d’une panne et n’envoie pas d’alerte. Activé par défaut pour les téléphones et les portables.",
+    "absent_days": "Demander pour un appareil absent après (jours)",
+    "absent_days_hint": "Pour les appareils qui quittent le réseau. La question apparaît dans le journal des changements, sans alerte."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -977,7 +987,8 @@
     "checked": "Dernière vérification",
     "remove": "Retirer le site",
     "find_title": "Trouver des appareils dans {site}",
-    "no_match": "Aucun appareil ne correspond à « {query} »."
+    "no_match": "Aucun appareil ne correspond à « {query} ».",
+    "absent": "{count} hors du réseau"
   },
   "proposal": {
     "title": "Modification proposée",
@@ -1032,7 +1043,8 @@
       "link_port": "Port du switch",
       "position": "Position",
       "width": "Largeur",
-      "dynamic_ip": "L’adresse change (DHCP)"
+      "dynamic_ip": "L’adresse change (DHCP)",
+      "may_leave": "Quitte le réseau"
     }
   },
   "log": {
@@ -1105,7 +1117,8 @@
       "clients_new_many": "Nouveaux appareils sur le réseau : {count}",
       "address_followed": "{name} : nouvelle adresse {from} → {to}",
       "address_found": "{name} : nouvelle adresse {from} → {to}. La mettre à jour sur la carte ?",
-      "address_updated": "{name} : adresse mise à jour de {from} à {to}"
+      "address_updated": "{name} : adresse mise à jour de {from} à {to}",
+      "absent_long": "{name} : absent du réseau depuis {duration}. Le garder sur la carte ?"
     },
     "repeats": "se répète : {count}× en 7 jours",
     "repeats_hint": "Pannes répétées de cet appareil (trouvées par les règles). Ouvrez-le pour les détails."
@@ -1191,5 +1204,14 @@
     "failed": "La modification n’a pas pu être enregistrée. Réessayez.",
     "gone": "La situation a changé entre-temps. Les données ont été rechargées.",
     "login": "Connectez-vous pour la modifier."
+  },
+  "absence": {
+    "title": "Pas vu depuis longtemps",
+    "text": "Cet appareil est absent du réseau depuis longtemps. Voulez-vous le garder sur la carte ?",
+    "keep": "Garder",
+    "remove": "Retirer",
+    "sure": "Vraiment le retirer de la carte ? Les appareils qui y sont connectés remontent d’un niveau.",
+    "last": "vu pour la dernière fois : {time}",
+    "failed": "La réponse n’a pas pu être enregistrée. Réessayez."
   }
 }

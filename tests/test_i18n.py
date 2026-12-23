@@ -19,6 +19,8 @@ def test_reason_and_issue_codes_are_translated():
     reasons |= emitted(r'\("(tailscale_\w+)", \{', "pollers.py")
     reasons |= emitted(r'reason="(\w+)"', "presence.py")
     reasons |= emitted(r'reason="(\w+)"', "addresses.py")
+    reasons |= emitted(r'reason(?:="|"\] = ")(\w+)"', "absence.py")
+    assert {"absent", "absent_long", "not_answering", "in_client_list", "parent_down"} <= reasons
     issues = emitted(r'Issue\("(\w+)"', "schema.py", "store.py", "main.py")
     issues |= emitted(r'SubnetError\("(\w+)"\)', "discovery.py")
     issues |= emitted(r'job\.error(?:, job\.detail)? = "error", "(\w+)"', "discovery.py")
