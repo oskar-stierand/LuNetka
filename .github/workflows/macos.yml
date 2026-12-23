@@ -1,9 +1,14 @@
 # Builds LuNetka for macOS and publishes it together with its update
 # (docs/macos-app.md, "Updates").
 #
-#   push to main → the rolling pre-release "macos-dev" (development channel)
+#   push to main that touches the Mac app or its dependencies (`paths` below)
+#                → the rolling pre-release "macos-dev" (development channel)
 #   tag v*.*.*   → the GitHub release of the tag (stable channel)
 #   Actions → macOS app → Run workflow → a development build of the chosen branch
+#
+# Not on every push: the build takes 4-5 minutes, plus a wait for a Mac runner, and
+# without the key nobody gets the result. When the development channel goes live,
+# remove `paths` so that it follows main like the Docker `edge` image.
 #
 # Publishing needs the repository secret LUNETKA_UPDATE_KEY (the Ed25519 private
 # key from `swift macos/updatesign.swift keygen`) and macos/update-public-key in
@@ -15,6 +20,10 @@ on:
   push:
     tags: ["v*.*.*"]
     branches: [main]
+    paths:   # GitHub ignores these for tags: a release always builds
+      - "macos/**"
+      - "requirements.txt"
+      - ".github/workflows/macos.yml"
   workflow_dispatch:
 
 permissions:

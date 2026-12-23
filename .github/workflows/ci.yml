@@ -1,10 +1,11 @@
+# The tests. On their own for pull requests; a push to main and a tag run them once,
+# as the first job of release.yml (macos.yml runs them too when it builds).
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
   workflow_call:   # the release workflow runs these tests before publishing
+  workflow_dispatch:
 
 permissions:
   contents: read

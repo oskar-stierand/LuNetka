@@ -619,7 +619,7 @@ System Settings → Privacy & Security → **Open Anyway**. Details:
 The app updates itself (menu bar → **Check for Updates…**). Everyday updates
 replace only LuNetka's own code, about 1 MB, signed and checked. A version
 that does not start is rolled back. Two channels: **Stable** (release tags)
-and **Development** (every push to `main`).
+and **Development** (builds of `main`).
 
 ## Configuration
 

@@ -97,7 +97,35 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 09:12: Low availability only for devices that should run all the time (this commit)
+## 2026-12-23 09:22: GitHub checks: the Mac app is not built on every push (this commit)
+
+**Why.** The checks of one push took 5 to 11 minutes, sometimes 20. The tests and the
+Docker image are done in 2 to 3; the rest was the Mac app: 4 to 5 minutes of building
+and in 3 of 8 recent runs another 5 minutes of waiting before the job started. Nobody
+got the result: without the update key the workflow publishes nothing. The same tests
+also ran three times per push (CI, Release image, macOS app).
+
+**What**
+- `macos.yml`: tags as before; a push to `main` only when it changes `macos/`,
+  `requirements.txt` or the workflow; by hand from the Actions page.
+- `ci.yml`: no longer on push to `main`, where `release.yml` runs it as its first job
+  before the image. Pull requests run it as before; it can also be started by hand.
+- `docs/macos-app.md`, README and `tests/test_packaging.py` follow.
+
+**Alternatives.** A separate branch for the Mac app, like `home-assistant`: that one
+exists because the Home Assistant store needs its own repository layout. The Mac app
+shares the backend and the frontend, so a branch would have to be kept in step and
+would build just as slowly. The `.dmg` was never in git (`.gitignore`).
+
+**Known limitations.** A backend or frontend change that breaks the Mac build shows up
+at the release or in a build by hand, not at the push. Remove `paths` when the
+development update channel goes live.
+
+**Verified.** pytest, npm test, check:i18n and the build pass; the triggers are checked
+by a test. The new behaviour on GitHub shows with the pushes after this one (this one
+changes `macos.yml`, so it still builds the Mac app).
+
+## 2026-12-23 09:12: Low availability only for devices that should run all the time (`c7c0dd3`)
 
 **Why.** A tester did not understand where "BSH Hausgeräte .157 should be on all the
 time, but was reachable only 95.7 % of the last 7 days" came from. "Should be on all

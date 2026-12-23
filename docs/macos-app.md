@@ -421,7 +421,7 @@ menu then says "Version X needs a new app: Download…" (layer B).
 | Channel | Built from | Who | Hosted as |
 |---|---|---|---|
 | **Stable** | tags `v*.*.*` (like the Docker release) | everyone, the default | the GitHub release of the tag: `.dmg`, package, `update.json` |
-| **Development** | every push to `main` (like the Docker `edge` image) | the author, testers | one rolling pre-release `macos-dev`, assets replaced on every build |
+| **Development** | pushes to `main` that touch the Mac app or its dependencies, or a run by hand (every push once the channel is live) | the author, testers | one rolling pre-release `macos-dev`, assets replaced on every build |
 
 - **Versions:** stable is `0.9.12`; development is
   `0.9.9-dev.<commits>+<short sha>`. Ordering uses the build number (the
@@ -531,8 +531,11 @@ A build without an update key shows "Updates are off in this build" instead.
 Native strings in en and cs.
 
 ### CI: `.github/workflows/macos.yml` *(built, not run yet)*
-- **Triggers:** push to `main` (development) and tags `v*.*.*` (stable),
-  plus `workflow_dispatch`.
+- **Triggers:** tags `v*.*.*` (stable), pushes to `main` that change `macos/`,
+  `requirements.txt` or the workflow (development), and by hand: Actions →
+  macOS app → Run workflow. Other pushes do not build it (since 23 December
+  2026): it takes 4–5 minutes plus a wait for a runner, and without the update
+  key the result is not published. Remove `paths` when the channel goes live.
 - **Runner:** `macos-15`, Apple silicon. It is free for public repos. Runs
   take a few minutes; the Python and iperf3 downloads are cached with
   `actions/cache` by the `deps.lock` hash.

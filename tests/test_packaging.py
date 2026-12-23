@@ -99,6 +99,20 @@ def test_release_workflow_publishes_multiarch_after_tests():
     assert {"linux/amd64", "linux/arm64"} <= set(push["with"]["platforms"].split(","))
     ci = yaml.safe_load((ROOT / ".github" / "workflows" / "ci.yml").read_text())
     assert "workflow_call" in ci[True]  # YAML reads the key `on` as True
+    # every push to main is tested: by release.yml (ci.yml itself runs for pull requests)
+    assert wf["jobs"]["test"]["uses"] == "./.github/workflows/ci.yml"
+    assert wf[True]["push"]["branches"] == ["main"] and "paths" not in wf[True]["push"]
+    assert "pull_request" in ci[True] and "push" not in ci[True]
+
+
+def test_mac_workflow_builds_releases_and_mac_changes():
+    import yaml
+
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "macos.yml").read_text())
+    push = wf[True]["push"]
+    assert push["tags"] == ["v*.*.*"] and push["branches"] == ["main"]
+    assert {"macos/**", "requirements.txt"} <= set(push["paths"])
+    assert "workflow_dispatch" in wf[True] and wf["jobs"]["app"]["needs"] == "test"
 
 
 # ------------------------------------------------------------------ Home Assistant app
