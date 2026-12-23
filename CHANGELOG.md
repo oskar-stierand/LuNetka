@@ -98,7 +98,28 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 09:41: Better names and types for found devices, and where a name comes from (this commit)
+## 2026-12-23 10:54: The device search shows new devices apart from those on the map (this commit)
+
+**Why.** A search that found nothing new looked as if it wanted something: every known
+device was a greyed-out form with a dead "Confirm" button, under a guessed name that
+differed from the one on the map, and the router was listed under itself.
+
+**What** (`FoundReview.svelte`, so the LAN search, the client lists and the wizard)
+- The result comes first: "Nothing new: every device found is already on the map", or
+  the number of new and known devices.
+- Only new devices are in the review. Without any, the instructions, the SNMP tip and
+  the buttons are gone.
+- Known devices are folded into "Already on the map (5)": the name from the map, the
+  address, the maker and what the device calls itself with the source. They are not
+  hidden completely, since they show that the search works and sees the network.
+- Devices just added move to that list, under a message that they were added.
+
+**Decision.** The list only informs: it does not offer to rename a device on the map.
+
+**Verified.** pytest, npm test, check:i18n, the build, and in a browser with made-up
+results: nothing new, a mix, after adding, and a phone width.
+
+## 2026-12-23 09:41: Better names and types for found devices, and where a name comes from (`2310233`)
 
 **Why.** A user's feedback: the search should try more sources for a name, in a clear
 order. Until now one name was picked from UPnP / UniFi / TP-Link, DNS or a client list,

@@ -6,7 +6,7 @@
   import { api, ApiError } from '../../lib/api.js';
   import { t, locale } from '../../lib/i18n.svelte.js';
   import { issueText, statusText } from '../../lib/status.js';
-  import { pickRouter } from '../../lib/discover.js';
+  import { isKnown, pickRouter } from '../../lib/discover.js';
   import FoundReview from './FoundReview.svelte';
 
   // autostart: scan the first suggested range right away; addLabel: i18n key of the add button
@@ -109,6 +109,7 @@
 
   // a finished scan of a network LuNetka cannot see that found nothing: say why
   const emptyUnreachable = $derived(job?.state === 'done' && !results.length && !!job.warning);
+  const anyNew = $derived(results.some((r) => !isKnown(known, r.ip, r.hostname, r.mac)));
   // devices with no evidence go to the chosen parent, else under the network's router
   const fallbackKey = $derived.by(() => {
     if (fallback) return fallback;
@@ -168,7 +169,7 @@
         {#each job.sources as s (s.source)}
           <span class="src" class:bad={!['clients_ok', 'clients_partial'].includes(s.reason)}>{t(`discover.src_${s.source}`)}: {statusText({ ...s, params: { integration: s.source, ...s.params } })}</span>
         {/each}</p>
-    {:else if results.length}
+    {:else if anyNew}
       <p class="hint">{t('discover.sources_none')}</p>
     {/if}
     {#if results.length}

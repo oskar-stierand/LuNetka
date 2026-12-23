@@ -197,6 +197,19 @@ export function tailscaleAdditions(devices, config, labels) {
 // unsaved changes, saved from Settings).
 
 /** 'node:<id>' | 'ip:<ip>' | '' — a parent as a select value and group key. */
+/** The node on the map that a found device is: by address, else by name or MAC. */
+export function mapNode(r, nodes) {
+  for (const a of [r.ip, r.hostname, r.mac]) {
+    const hit = norm(a) && nodes.find((n) => isKnown(knownAddresses([n]), a));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** What a found device calls itself: {name, source}, or null when only its model or
+ * maker is known. */
+export const networkName = (r) => (r.names || []).find((n) => n.source !== 'model' && n.source !== 'vendor') || null;
+
 export const parentKey = (ref) => (ref?.node ? `node:${ref.node}` : ref?.ip ? `ip:${ref.ip}` : '');
 
 export const CONFIDENCE = ['strong', 'medium', 'weak', 'guess'];
@@ -247,11 +260,11 @@ export function parentName(key, rows, nodes) {
  * without a parent (key ''). Inside a group: devices with evidence first, then by
  * address.
  */
-export function groupByParent(rows, nodes) {
+export function groupByParent(rows, nodes, all = rows) {
   const groups = new Map();
   for (const r of rows) {
     const key = r.parentKey || '';
-    if (!groups.has(key)) groups.set(key, { key, name: parentName(key, rows, nodes), found: key.startsWith('ip:'), rows: [] });
+    if (!groups.has(key)) groups.set(key, { key, name: parentName(key, all, nodes), found: key.startsWith('ip:'), rows: [] });
     groups.get(key).rows.push(r);
   }
   const order = new Map(nodes.map((n, i) => [`node:${n.id}`, i]));

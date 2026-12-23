@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyScanToSite, checkFor, isTransient, knownAddresses, isKnown, lanNodes, linkFor, linkForFound, mappedRouter, nameForFound, nameOrigin, nameSourceLabel, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
+import { applyScanToSite, checkFor, isTransient, knownAddresses, isKnown, lanNodes, mapNode, networkName, linkFor, linkForFound, mappedRouter, nameForFound, nameOrigin, nameSourceLabel, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
 import { buildConfig, newDevice, newSite } from '../src/lib/wizard.js';
 
 test('knownAddresses collects addresses and monitor targets', () => {
@@ -265,6 +265,23 @@ test('groupByParent: map parents first, then found ones; strongest first inside'
   rows.find((r) => r.ip === '192.168.1.3').parentKey = 'node:router';
   // (its router_client alternative is medium evidence: before the row with none)
   assert.deepEqual(groupByParent(rows, mapNodes)[0].rows.map((r) => r.ip), ['192.168.1.3', '192.168.1.30', '192.168.1.1']);
+});
+
+test('groupByParent: only new rows, a parent among the known ones keeps its name', () => {
+  const rows = reviewRows(results(), { known: knownAddresses(mapNodes), fallback: 'ip:192.168.1.1' });
+  const groups = groupByParent(rows.filter((r) => !r.known), mapNodes, rows);
+  assert.ok(groups.every((g) => g.rows.every((r) => !r.known)));
+  assert.equal(groups.find((g) => g.key === 'ip:192.168.1.1').name, rows.find((r) => r.ip === '192.168.1.1').name);
+});
+
+test('mapNode finds the device on the map, networkName what it calls itself', () => {
+  assert.equal(mapNode({ ip: '192.168.1.1' }, mapNodes).name, 'Archer');
+  assert.equal(mapNode({ ip: '192.168.1.99', mac: 'AA:00:00:00:00:01' }, mapNodes).name, 'Archer'); // new address
+  assert.equal(mapNode({ ip: '192.168.1.77', hostname: null, mac: null }, mapNodes), null);
+  const vendor = { name: 'Earda .228', source: 'vendor' };
+  assert.equal(networkName({ names: [vendor] }), null);
+  assert.equal(networkName({}), null);
+  assert.equal(networkName({ names: [{ name: 'tv', source: 'mdns' }, vendor] }).name, 'tv');
 });
 
 test('parentChoices: hubs on the map and found hubs, never the row itself', () => {
