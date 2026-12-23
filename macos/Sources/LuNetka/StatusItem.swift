@@ -76,13 +76,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         case .unknown: return L("Starting…")
         case .notSetUp: return L("Not set up yet: open the map to start")
         case .configError: return L("The configuration has errors")
-        case .allOnline(let total):
-            return total == 0 ? L("No devices are monitored yet") : L("All devices online (%d)", total)
-        case .offline(let devices, let total):
+        case .allOnline(let total, let away):
+            if total == 0 { return away == 0 ? L("No devices are monitored yet") : L("Not in the network: %d", away) }
+            return L("All devices online (%d)", total) + awayText(away)
+        case .offline(let devices, let total, let away):
             let names = devices.map(\.name)
             let shown = names.prefix(3).joined(separator: ", ") + (names.count > 3 ? "…" : "")
-            return L("%d of %d devices offline: %@", names.count, total, shown)
+            return L("%d of %d devices offline: %@", names.count, total, shown) + awayText(away)
         }
+    }
+
+    private func awayText(_ away: Int) -> String {
+        away == 0 ? "" : " · " + L("Not in the network: %d", away)
     }
 
     private func add(_ title: String, _ action: Selector?, key: String = "", target: AnyObject? = nil) -> NSMenuItem {
@@ -114,7 +119,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         status.image = Self.dot(dot)
         // the offline devices, each opening the map with its detail
-        if app.backend.state == .running, case .offline(let devices, _) = app.poller.summary {
+        if app.backend.state == .running, case .offline(let devices, _, _) = app.poller.summary {
             for d in devices.prefix(Self.offlineShown) {
                 let i = add(d.name, #selector(AppDelegate.showDevice(_:)))
                 i.representedObject = d.id

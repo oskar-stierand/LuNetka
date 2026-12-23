@@ -100,7 +100,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 14:24: A phone that left is "not in the network", not an outage (this commit)
+## 2026-12-24 00:31: Mac app: the menu knows "not in the network" (this commit)
+
+**Why.** The menu-bar menu counts devices itself from `/api/status` and knew only "down".
+With a phone out of the network it still said "All devices online (10)".
+
+**What.** `StatusPoller` counts absent devices apart: "All devices online (9) · Not in the
+network: 1", also next to an outage. They are not in the total. The dot stays green. New
+string in both languages of the native app.
+
+**Verified.** `macos/build.sh` (dev channel). The app was started as a
+separate test copy (own bundle id and data) with one online and one absent device:
+`/api/status` gave "absent", and `StatusPoller` compiled into a small test program counted
+1 online, 1 away. The text in the open menu was not seen (no accessibility permission).
+
+**Known limitations.** The published Mac download stays 0.9.12; it changes with the next
+release.
+
+## 2026-12-23 14:24: A phone that left is "not in the network", not an outage (`ade85b5`)
 
 **Why.** Every phone that left home was reported as an outage: a red card, an alert, a
 worse availability. From the network "out", "switched off" and "broken" look the same, so

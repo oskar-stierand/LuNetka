@@ -9,6 +9,7 @@
 "No devices are monitored yet" = "Zatím se nehlídá žádné zařízení";
 "All devices online (%d)" = "Všechna zařízení online (%d)";
 "%d of %d devices offline: %@" = "Offline %d z %d: %@";
+"Not in the network: %d" = "Není v síti: %d";
 "Open Map" = "Otevřít mapu";
 "Allow from Local Network" = "Povolit z místní sítě";
 "Others open: %@" = "Ostatní otevřou: %@";

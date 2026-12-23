@@ -8,8 +8,9 @@ final class StatusPoller {
         case unknown                       // no answer yet
         case notSetUp                      // the setup wizard has not been finished
         case configError                   // config.yaml has errors (the map shows them)
-        case allOnline(total: Int)         // every monitored device is up
-        case offline(devices: [Device], total: Int)
+        // `away`: devices that left the network (backend/absence.py), not counted in `total`
+        case allOnline(total: Int, away: Int)  // no monitored device is down
+        case offline(devices: [Device], total: Int, away: Int)
     }
 
     /// An offline device: its id (for the map's #/?node=<id> link) and name.
@@ -64,14 +65,19 @@ final class StatusPoller {
         let status = await json(base.appendingPathComponent("api/status")) as? [String: Any] ?? [:]
         let nodes = (cfg["config"] as? [String: Any])?["nodes"] as? [[String: Any]] ?? []
         var total = 0
+        var away = 0
         var down: [Device] = []
         for n in nodes where n["monitor"] != nil {
+            let id = n["id"] as? String ?? ""
+            let st = status[id] as? [String: Any]
+            if ["absent", "absent_long"].contains(st?["reason"] as? String ?? "") {
+                away += 1
+                continue
+            }
             total += 1
-            guard let id = n["id"] as? String,
-                  let st = status[id] as? [String: Any],
-                  st["state"] as? String == "down" else { continue }
+            guard st?["state"] as? String == "down" else { continue }
             down.append(Device(id: id, name: n["name"] as? String ?? id))
         }
-        return down.isEmpty ? .allOnline(total: total) : .offline(devices: down, total: total)
+        return down.isEmpty ? .allOnline(total: total, away: away) : .offline(devices: down, total: total, away: away)
     }
 }

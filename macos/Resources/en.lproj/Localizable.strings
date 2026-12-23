@@ -9,6 +9,7 @@
 "No devices are monitored yet" = "No devices are monitored yet";
 "All devices online (%d)" = "All devices online (%d)";
 "%d of %d devices offline: %@" = "%d of %d devices offline: %@";
+"Not in the network: %d" = "Not in the network: %d";
 "Open Map" = "Open Map";
 "Allow from Local Network" = "Allow from Local Network";
 "Others open: %@" = "Others open: %@";
