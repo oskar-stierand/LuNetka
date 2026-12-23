@@ -3,7 +3,8 @@
 Krok za krokem od forku po zalistování v katalogu
 [truenas/apps](https://github.com/truenas/apps) (větev `community`). Texty
 issue a PR jsou v [APP-REQUEST.md](APP-REQUEST.md), technické podrobnosti
-v [README.md](README.md). Stav ověřený 21. 12. 2026.
+v [README.md](README.md). **Hotovo: LuNetka je v katalogu od 22. 12. 2026**
+(<https://apps.truenas.com/catalog/lunetka/>).
 
 Kdo co dělá: **[ty]** jsou kroky na webu GitHubu nebo s tvým účtem,
 **[Claude]** jsou příkazy, které může udělat Claude (v tomto repu nebo ve
@@ -82,7 +83,7 @@ Na <https://github.com/truenas/apps/issues/new/choose> vyber **App Request**
 a vyplň pole podle [APP-REQUEST.md](APP-REQUEST.md) (část 1). Zapiš si číslo
 issue.
 
-## 5. Pull request ⏳ [#7051](https://github.com/truenas/apps/pull/7051) ready for review, čeká na schválení CI a recenzi
+## 5. Pull request ✅ [#7051](https://github.com/truenas/apps/pull/7051) sloučený 22. 12. 2026
 
 - Z větve `oskar-stierand/apps:add-lunetka` do `truenas/apps:master`,
   nejdřív jako **Draft**. Tak to doporučuje jejich `CONTRIBUTIONS.md`.
@@ -95,7 +96,12 @@ issue.
 - Až CI projde, zaškrtni „All automated CI checks pass“ a klikni na
   **Ready for review**.
 
-## 6. Recenze [ty + Claude]
+## 6. Recenze [ty + Claude] ✅ bez připomínek
+
+Správce stavros-k upravil aplikaci dvěma commity přímo ve větvi: verze 0.9.12
+(verze aplikace v katalogu 1.0.0), `changelog_url` na Releases a volba
+**Enable Tailscale Socket** místo zaškrtávátka uvnitř *Tailscale Socket
+Storage*. Přenesené zpět do `lunetka/`.
 
 - PR do `community` se v prosinci 2026 slučovaly za 0 až 3 dny.
 - Recenzenti buď napíšou, co změnit, nebo drobnosti opraví rovnou ve
@@ -114,17 +120,15 @@ issue.
 - Aplikace se v katalogu objeví po automatickém commitu „Update catalog
   changes“. V TrueNASu: **Apps → Discover Apps → LuNetka**.
 - Další verze přebírá Renovate sám, žádné PR kvůli verzi.
-- V repu LuNetky:
-  - v README a na webu dát instalaci z katalogu na první místo, Custom App
-    YAML ponechat jako alternativu;
-  - v roadmapě odškrtnout položku.
+- V repu LuNetky ✅: README a web mají instalaci z katalogu na prvním místě,
+  Custom App YAML zůstává jako alternativa; roadmapa je odškrtnutá.
 - Tvůj NAS může přejít z Custom App `luneta` na katalogovou aplikaci.
   Postup:
   1. Zastavit `luneta`.
   2. Nainstalovat LuNetku z katalogu. Jako úložiště `data` zvolit
      **Host Path** `/mnt/ssd-data/apps/lunetka`, kde jsou dnešní data.
      Soubory už patří 568, takže se nic nepřevádí.
-  3. Zapnout socket Tailscale (`/mnt/ssd-data/apps/tailscale-socket`).
+  3. Zaškrtnout **Enable Tailscale Socket** a zadat cestu (`/mnt/ssd-data/apps/tailscale-socket`).
   4. Ověřit mapu na `http://<nas>:30688/`.
   5. Teprve potom smazat `luneta`. Data na Host Path zůstanou.
 

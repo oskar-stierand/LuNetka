@@ -97,7 +97,47 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-22 12:12: A failing integration is reported once, not as an outage of every device (this commit)
+## 2026-12-23 08:07: LuNetka is in the TrueNAS app catalog (this commit)
+
+**What happened.** The catalog pull request
+[truenas/apps#7051](https://github.com/truenas/apps/pull/7051) was approved and
+merged on 2026-12-22 at 18:36 with no review comments, and the *App Request*
+issue #7050 was closed with it. LuNetka has been in the published catalog
+(`community` train) since 18:40:
+<https://apps.truenas.com/catalog/lunetka/>, app version 0.9.12, catalog
+version 1.0.0.
+
+**What changed here**
+- **README**: *Install on TrueNAS* starts with the catalog (port 30688, *Enable
+  Tailscale Socket*); the Custom App from YAML stays as the second way, because
+  it gets a release at once and can run `edge`. *Updating* tells the two apart:
+  the catalog app shows *Update*, a Custom App never does. The heading keeps
+  its name, since the website links to it.
+- **Website** (12 languages): the TrueNAS card says LuNetka is in the catalog
+  and has a button to its page there, instead of "on the way"; the YAML way
+  moved below. New strings `truenas_open` and `truenas_yaml`,
+  `truenas_catalog` is gone.
+- **`deploy/truenas-catalog/lunetka/`** is now the merged app, file for file.
+  The maintainer had changed it in the pull request: 0.9.12 instead of 0.9.9,
+  `changelog_url` to the Releases page, and a switch *Enable Tailscale Socket*
+  in place of the checkbox inside *Tailscale Socket Storage*. Without the copy
+  our folder would describe a form nobody sees.
+- ROADMAP, `POSTUP-ZALISTOVANI.md` and the folder's README: marked done, with
+  what is left to try.
+
+**Verified.** The merged files compared with the local copy (`diff -r`: no
+difference), the catalog page and `catalog.json` read online, the website
+checked with `check.py` and looked at in a browser; pytest, `npm test`,
+`check:i18n` and the frontend build pass.
+
+**Known limitations.** We have not installed LuNetka from the published catalog
+yet; the earlier test on a NAS used the rendered YAML, before the maintainer's
+changes (their CI installed the app). That the catalog takes over new releases
+by itself is expected (Renovate) and will show with the next one. The new
+strings other than Czech and English were not read by native speakers. The
+website has to be uploaded by hand.
+
+## 2026-12-22 12:12: A failing integration is reported once, not as an outage of every device (`e5f0c00`)
 
 **Why.** Point 3 of `docs/NAPADY.md`. A revoked Home Assistant token (401) or a
 proxy's 502 during a restart marked every device checked through Home Assistant

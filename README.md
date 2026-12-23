@@ -223,20 +223,17 @@ demo data. The demo network is
 
 ### Install on TrueNAS
 
-For TrueNAS SCALE / Community Edition 24.10 or newer (tested on 25.10). It
-takes about five minutes and everything is done in the TrueNAS web UI. In
-the paths below replace `tank` with the name of your pool.
+LuNetka is in the TrueNAS app catalog
+([apps.truenas.com/catalog/lunetka](https://apps.truenas.com/catalog/lunetka/),
+`community` train). Everything is done in the TrueNAS web UI.
 
-1. **Make a place for LuNetka's data.** *Datasets* → select your pool →
-   *Add Dataset*. Name it `apps`, Dataset Preset *Apps*, Save (skip if you
-   already have one). Select `apps` → *Add Dataset* → name `lunetka`, preset
-   *Apps*, Save. LuNetka keeps its settings, password and history there
-   (`/mnt/tank/apps/lunetka`), so they survive updates and reinstalls, and
-   your snapshots cover them.
-2. **Tailscale (only if you use the TrueNAS Tailscale app).** LuNetka reads
+1. **Tailscale (only if you use the TrueNAS Tailscale app).** LuNetka reads
    the tailnet status from the Tailscale app's socket, which the app shares
-   only when you ask it to:
-   - under `apps` add one more dataset, `tailscale-socket` (preset *Apps*);
+   only when you ask it to. In the paths below replace `tank` with the name of
+   your pool:
+   - *Datasets* → your pool → *Add Dataset*: name `apps`, Dataset Preset
+     *Apps*, Save (skip if you already have one). Under it add one more,
+     `tailscale-socket` (preset *Apps*);
    - *Apps* → *Tailscale* → *Edit* → *Storage Configuration* → *Tailscale
      Socket Storage*: Type **Host Path**, Host Path
      `/mnt/tank/apps/tailscale-socket` → *Update*.
@@ -244,19 +241,44 @@ the paths below replace `tank` with the name of your pool.
    Anything that can open this socket can control the NAS's Tailscale node;
    LuNetka only ever reads its status. You can skip this step: Tailscale
    devices then show "unknown", everything else works.
-3. **Install LuNetka.** *Apps* → *Discover Apps* → the **⋮** menu (top right)
-   → *Install via YAML*. Name: `lunetka`. Paste
+2. **Install LuNetka.** *Apps* → *Discover Apps* → search for **LuNetka** →
+   *Install*. If it is not there, refresh the catalog first (*Discover Apps* →
+   *Refresh Catalog*). The defaults work; worth a look:
+   - **WebUI Port**: 30688;
+   - **Host Network**: leave it on (see *Why host network?* below);
+   - **Data Storage**: *ixVolume* lets TrueNAS create the dataset; choose
+     *Host Path* to keep the settings, password and history in a dataset of
+     your own (preset *Apps*);
+   - **Enable Tailscale Socket**: tick it if you did step 1 and enter the same
+     Host Path.
+3. **Open it.** When the app is *Running*, go to `http://<your-nas>:30688/`.
+   The setup wizard starts: pick the language, name your network, set the
+   admin password, then let LuNetka find your devices (or load a backup).
+   Optional: to show the NAS's network card speed, add a TrueNAS API key in
+   *Settings → Integrations* (create it in TrueNAS under your user menu →
+   *API Keys*).
+
+#### Custom App from YAML
+
+The other way, for TrueNAS SCALE / Community Edition 24.10 or newer: it gives
+you a new release as soon as it is out (or the `edge` image). It is a separate
+app with its own data, so do not run it next to the catalog app.
+
+1. Under the dataset `apps` (see step 1 above) add a dataset `lunetka`, preset
+   *Apps*. LuNetka keeps its settings, password and history there
+   (`/mnt/tank/apps/lunetka`), so they survive updates and reinstalls, and
+   your snapshots cover them.
+2. *Apps* → *Discover Apps* → the **⋮** menu (top right) → *Install via
+   YAML*. Name: `lunetka`. Paste
    [`deploy/truenas-custom-app.yaml`](deploy/truenas-custom-app.yaml) and
    change the lines marked `CHANGE`: your pool in the two paths (delete the
-   `tailscale-socket` line if you skipped step 2), and the port if 8467 is
-   taken on your NAS. *Save*.
-4. **Open it.** When the app is *Running*, go to `http://<your-nas>:8467/`.
-   The setup wizard starts: pick the language, name your network, set the
-   admin password, then let LuNetka find your devices (or load a backup). Optional: to show the NAS's network card speed,
-   add a TrueNAS API key in *Settings → Integrations* (create it in TrueNAS
-   under your user menu → *API Keys*).
+   `tailscale-socket` line if you do not use Tailscale), and the port if 8467
+   is taken on your NAS. *Save*.
+3. Open `http://<your-nas>:8467/`.
 
-**Updates.** Restart the app; see [Updating](#updating).
+#### Good to know
+
+**Updates.** See [Updating](#updating).
 
 **Is it healthy?** The app shows *Healthy* when LuNetka answers and its checks
 are running; if polling gets stuck, `/api/healthz` returns 503 and the app
@@ -264,8 +286,9 @@ turns *Unhealthy*. Logs: *Apps* → `lunetka` → *Logs*.
 
 **Why host network?** It lets LuNetka see your LAN like any other device:
 the device search, the router's speed over UPnP, the NAS's real network card
-speed, and knowing which network it is in all need it. The YAML's comments
-show the bridge alternative with a port mapping if you prefer it.
+speed, and knowing which network it is in all need it. If you prefer a bridge
+with a port mapping, untick *Host Network* in the catalog app; the YAML's
+comments show the same for the Custom App.
 
 ### Install on Home Assistant (preview)
 
@@ -320,7 +343,11 @@ not hurt to download a backup: *Settings → General → Download configuration*
 docker compose pull && docker compose up -d
 ```
 
-**TrueNAS.** The YAML from [Install on TrueNAS](#install-on-truenas) has
+**TrueNAS, catalog app.** TrueNAS shows *Update* when the catalog has a newer
+version: *Apps* → `lunetka` → *Update*. The catalog picks up new releases by
+itself, some time after they come out here.
+
+**TrueNAS, Custom App.** The YAML from [Custom App from YAML](#custom-app-from-yaml) has
 `pull_policy: always`, so every start checks for a newer image: *Apps* →
 `lunetka` → *Restart* (or *Edit* → *Save*; a NAS reboot does the same).
 TrueNAS never shows *Update* for a Custom App. **Without `pull_policy: always`**
@@ -496,7 +523,7 @@ then open `https://<machine>.<tailnet>.ts.net/lunetka/`. Tailscale Serve strips
 the path itself. (Without `--set-path` LuNetka is served at the root.)
 
 **TrueNAS:** TrueNAS apps are reached on their own port
-(`http://truenas:8467/`) and do not serve subpaths themselves. For a subpath
+(`http://truenas:30688/`, the Custom App on 8467) and do not serve subpaths themselves. For a subpath
 put a reverse-proxy app (Nginx Proxy Manager, Caddy, Traefik) or Tailscale
 Serve in front of LuNetka, as above.
 
@@ -717,8 +744,9 @@ discovery and device search from client lists, TrueNAS app, alerts, history,
 link speeds, open ports, the network change log, the Devices page, the AI
 assistant (read-only, with config change proposals you confirm), the network
 review, repeated outages, the weekly summary, Prometheus metrics and the demo
-network. In progress: the macOS app (an unsigned preview, downloadable from
-the website) and publishing (the TrueNAS catalog app).
+network, and the app in the TrueNAS catalog. In progress: the macOS app (an
+unsigned preview, downloadable from the website) and the Home Assistant app
+(preview).
 
 ## Contributing
 

@@ -642,16 +642,17 @@ V detailu zařízení zjistit, které porty má otevřené a co na nich běží
 - [x] Vydání 0.9.8 (image bez roota, první pod AGPL)
 - [x] Katalogová aplikace připnutá na 0.9.9 s digestem (`ix_values.yaml`,
       `app_version`, koncept App Request), 21. 12. 2026
-- [ ] Pull request do community větve katalogu
-      [truenas/apps](https://github.com/truenas/apps): nejdřív issue „App
-      Request“, potom PR z forku `oskar-stierand/apps` (osobní fork, stejně
-      jako repo a image; recenzenti můžou drobnosti opravit sami přes „Allow
-      edits by maintainers“). Test na NASu je hotový, digest 0.9.9 připnutý,
-      port 30688. Issue [#7050](https://github.com/truenas/apps/issues/7050)
-      a draft PR [#7051](https://github.com/truenas/apps/pull/7051) otevřené
-      21. 12. 2026, čeká se na CI a recenzi. Postup krok za krokem v
-      `deploy/truenas-catalog/POSTUP-ZALISTOVANI.md`, texty issue a PR
-      v `deploy/truenas-catalog/APP-REQUEST.md`
+- [x] **LuNetka je v katalogu TrueNAS** (22. 12. 2026, větev `community`):
+      <https://apps.truenas.com/catalog/lunetka/>. Issue
+      [#7050](https://github.com/truenas/apps/issues/7050) a PR
+      [#7051](https://github.com/truenas/apps/pull/7051) z 21. 12. 2026,
+      sloučené druhý den bez připomínek. Správce při tom sám zvedl verzi na
+      0.9.12 a upravil volbu pro socket Tailscale; změny jsou přenesené do
+      `deploy/truenas-catalog/lunetka/`. Další verze má přebírat Renovate
+- [ ] Ověřit, že katalog sám převezme příští vydání (0.9.13)
+- [ ] Zkusit instalaci přímo z katalogu na skutečném TrueNASu a rozhodnout,
+      jestli vlastní NAS přejde z Custom App `luneta` (postup v
+      `deploy/truenas-catalog/POSTUP-ZALISTOVANI.md`, část 7)
 
 ## Nice to have (nápady bez termínu)
 

@@ -1,4 +1,4 @@
-app_version: 0.9.9
+app_version: 0.9.12
 capabilities:
 - description: LuNetka is able to use raw and packet sockets
   name: NET_RAW
@@ -8,8 +8,8 @@ capabilities:
   name: SETUID
 categories:
 - monitoring
-changelog_url: https://github.com/oskar-stierand/lunetka/blob/main/CHANGELOG.md
-date_added: '2026-12-19'
+changelog_url: https://github.com/oskar-stierand/LuNetka/releases
+date_added: '2026-12-22'
 description: A live map of your home network with monitoring. A short wizard finds
   your devices and draws the topology; then it shows which device is up, how fast
   each link is and what changed.
@@ -29,6 +29,9 @@ maintainers:
   name: truenas
   url: https://www.truenas.com/
 name: lunetka
+risks:
+- key: host_network
+  label: Host Networking
 run_as_context:
 - description: Container [lunetka] runs as root user and group.
   gid: 0
@@ -44,7 +47,4 @@ sources:
 - https://github.com/oskar-stierand/lunetka
 title: LuNetka
 train: community
-version: 1.0.4
-risks:
-- key: host_network
-  label: Host Networking
+version: 1.0.0

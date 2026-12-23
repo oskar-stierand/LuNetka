@@ -1,8 +1,11 @@
 # LuNetka for the TrueNAS app catalog
 
 This folder holds LuNetka as an app of the official TrueNAS catalog
-([truenas/apps](https://github.com/truenas/apps), `community` train), ready
-to be copied into the fork for the pull request (`oskar-stierand/apps`, see below).
+([truenas/apps](https://github.com/truenas/apps), `community` train). **Listed
+since 2026-12-22**: <https://apps.truenas.com/catalog/lunetka/>, merged as
+[#7051](https://github.com/truenas/apps/pull/7051). The catalog's copy is the
+one that counts; `lunetka/` here is the state at the merge (0.9.12), and later
+version bumps happen only there.
 
 | Path | What it is |
 |---|---|
@@ -69,7 +72,7 @@ emulation, which lacks the `openat2` system call; a local wrapper image that
 falls back to `open` was used for the run on 2026-12-19. Both test files
 passed there, the app was healthy.
 
-## Before the pull request
+## Before the pull request (done, kept for reference)
 
 The whole procedure, step by step: [POSTUP-ZALISTOVANI.md](POSTUP-ZALISTOVANI.md).
 
