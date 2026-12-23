@@ -24,7 +24,7 @@ Id = Annotated[str, Field(pattern=ID_PATTERN)]
 LANGUAGES = ("en", "cs", "de", "es", "fr", "it", "hu", "nb", "pl", "fi", "ja", "zh")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
-    "pi", "desktop", "laptop", "phone", "tv", "streamer", "appliance", "tailscale", "other",
+    "pi", "desktop", "laptop", "phone", "tv", "streamer", "speaker", "printer", "appliance", "tailscale", "other",
 )
 LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
 # device types that can have a port count (`Node.ports`); only a router has WAN ports

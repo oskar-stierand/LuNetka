@@ -150,10 +150,13 @@ def test_client_lists_fill_in_mac_name_and_type():
     assert pr["mac"] == "00:1b:a9:00:00:80" and pr["name"] == "printer" and pr["name_from"] == "client_list"
     assert pr["seen_by"] == ["home_assistant"]
     assert "192.168.1.50" not in out   # add_unseen=False
-    # a name the device gave itself (UPnP, DNS) stays
+    # the client list (DHCP) goes before what the device says about itself, but after DNS
     named = [found("192.168.1.80", name="HP LaserJet")]
     named[0]["name_from"] = "upnp"
-    assert run(sightings=ha, results=named, add_unseen=False)["192.168.1.80"]["name"] == "HP LaserJet"
+    assert run(sightings=ha, results=named, add_unseen=False)["192.168.1.80"]["names"] == [
+        {"name": "printer", "source": "client_list"}, {"name": "HP LaserJet", "source": "upnp"}]
+    named = [found("192.168.1.80", name="laserjet")]
+    assert run(sightings=ha, results=named, add_unseen=False)["192.168.1.80"]["name"] == "laserjet"
 
 
 def test_controller_device_type_replaces_other():

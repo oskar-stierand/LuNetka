@@ -50,11 +50,16 @@ screenshot shows the built-in demo network (see [Demo](#demo)).
   Everything can be changed later in **Settings**, protected by the admin
   password — no YAML needed (but the YAML file is still there if you prefer
   it).
-- **Finds your devices**: a LAN search (ping sweep + ARP + UPnP names and
-  models + an offline MAC vendor table, no root needed, nothing leaves your
-  network) and the list of devices in your tailnet — tick the ones you want
+- **Finds your devices**: a LAN search (ping sweep + ARP + UPnP models +
+  an offline MAC vendor table, no root needed, nothing leaves your network) and the list of devices in your tailnet — tick the ones you want
   and they are on the map. LuNetka warns you up front when you ask it to scan
   a network the machine it runs on cannot reach.
+  Names come from, in this order: DNS, the client lists (DHCP names from UniFi
+  or Home Assistant), UPnP / UniFi / TP-Link, SNMP, mDNS, NetBIOS / LLMNR, the
+  model or manufacturer. LuNetka shows where a name comes from and offers the
+  other ones it found; names like `ESP_3F2A1B` are used only when there is
+  nothing better. mDNS also tells the type of many devices (Apple, Chromecast,
+  printers, speakers). mDNS and LLMNR work only in the network LuNetka runs in.
 - **Backup & import**: download the configuration as YAML or load one
   (older formats are converted).
 - **12 UI languages** (English, Czech, German, Spanish, French, Italian,
@@ -664,7 +669,7 @@ links:                       # only extra connections outside the trees
 **Always on.** The review reports low availability (under 99 % over 7 days) and
 repeated outages only for devices that should run all the time. By default that
 is network gear, NAS, servers, Raspberry Pi and smart-home hubs. Computers,
-phones, TVs, appliances and devices of type "Other" (cameras, printers, plugs…)
+phones, TVs, speakers, printers, appliances and devices of type "Other" (cameras, plugs…)
 are not reported until you tick **Should run all the time** in the device's
 settings (`always_on: true`); `always_on: false` turns it off for the others.
 Outage alerts are separate and do not depend on it.

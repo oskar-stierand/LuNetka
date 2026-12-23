@@ -1,6 +1,7 @@
 import gzip
 
 from backend import discovery as d
+from backend import names
 from backend import oui
 
 
@@ -43,16 +44,18 @@ def test_guess_type_uses_the_vendor():
     assert d.guess_type("192.168.0.6", [], {}, None, gw, "f0:9f:c2:00:00:01") == "ap"
     # services win over a weak vendor hint; a vendor fills in when nothing else is known
     assert d.guess_type("192.168.0.7", [8001], {}, None, gw, "00:0e:58:00:00:01") == "tv"  # Sonos MAC, TV port
-    assert d.guess_type("192.168.0.7", [], {}, None, gw, "00:0e:58:00:00:01") == "streamer"
+    assert d.guess_type("192.168.0.7", [], {}, None, gw, "00:0e:58:00:00:01") == "speaker"
     # nothing known, random MAC → a phone
     assert d.guess_type("192.168.0.8", [], {}, None, gw, "da:a1:19:00:00:01") == "phone"
     assert d.guess_type("192.168.0.9", [], {}, None, gw, "50:c7:bf:12:34:56") == "other"
 
 
 def test_suggest_name_from_vendor():
-    assert d.suggest_name("192.168.0.23", {}, None, "Ubiquiti") == "Ubiquiti .23"
-    assert d.suggest_name("192.168.0.24", {}, None, "Hon Hai Precision Industry") == "Hon Hai Precision Indust .24"
-    assert d.suggest_name("192.168.0.25", {}, "nas.lan", "Synology") == "nas"
+    def name(ip, hostname, vendor):
+        return names.rank(d.known_names(ip, hostname, {}, None, None, vendor))[0]["name"]
+    assert name("192.168.0.23", None, "Ubiquiti") == "Ubiquiti .23"
+    assert name("192.168.0.24", None, "Hon Hai Precision Industry") == "Hon Hai Precision Indust .24"
+    assert name("192.168.0.25", "nas.lan", "Synology") == "nas"
 
 
 def test_guess_type_from_the_users_real_scan():

@@ -961,7 +961,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         for old in sorted(scans.values(), key=lambda j: j.started)[:-4]:
             scans.pop(old.id, None)
         scans[job.id] = job
-        task = asyncio.create_task(discovery.run_lan_scan(job, clients=runtime.read_clients))
+        task = asyncio.create_task(discovery.run_lan_scan(
+            job, clients=runtime.read_clients, community=runtime.store.load_secrets().snmp_community))
         scan_tasks.add(task)
         task.add_done_callback(scan_tasks.discard)
         return job.view()

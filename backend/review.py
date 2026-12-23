@@ -34,7 +34,7 @@ HISTORY_DAYS = 7
 # network gear that other devices hang behind
 INFRA_TYPES = ("router", "switch", "ap", "modem5g")
 # devices that stay in one place and gain from a cable
-STATIONARY_TYPES = ("nas", "server", "desktop", "tv", "streamer", "pi")
+STATIONARY_TYPES = ("nas", "server", "desktop", "tv", "streamer", "printer", "pi")
 # never need a check: the internet node and the Tailscale group node
 NO_CHECK_TYPES = ("internet", "tailscale")
 

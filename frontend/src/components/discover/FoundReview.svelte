@@ -6,7 +6,7 @@
   import { t, locale } from '../../lib/i18n.svelte.js';
   import { firmwareVersion, humanUptime } from '../../lib/unifi.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { activeSuggestion, groupByParent, nameForFound, parentChoices, parentName, reviewRows } from '../../lib/discover.js';
+  import { activeSuggestion, groupByParent, nameForFound, nameOrigin, nameSourceLabel, parentChoices, parentName, reviewRows } from '../../lib/discover.js';
 
   // results: search results (with `suggestion`); nodes: the map's nodes (parents to pick);
   // fallback: parent key for devices with no suggestion; addLabel: i18n key of the add button
@@ -71,6 +71,7 @@
       </header>
       {#each g.rows as r (r.ip)}
         {@const w = why(r)}
+        {@const origin = nameOrigin(r)}
         <div class="row" class:known={r.known} class:ok={r.confirmed}>
           <div class="line">
             <button type="button" class="confirm" class:on={r.confirmed} disabled={r.known} aria-pressed={r.confirmed}
@@ -95,6 +96,18 @@
               r.ports?.length ? `${t('discover.ports')}: ${r.ports.join(', ')}` : '',
               r.seen_only ? t('discover.seen_only') : r.answers_ping === false ? t('discover.no_ping') : '',
             ].filter(Boolean).map((x) => ` · ${x}`).join('')}{#if r.known}{' · '}<em>{t('discover.known')}</em>{/if}</small>
+          {#if !r.known && (origin.source || origin.others.length)}
+            <small class="names">
+              {#if origin.source}<span>{t('discover.name_from', { source: nameSourceLabel(origin.source, t) })}</span>{/if}
+              {#if origin.others.length}
+                <span>{t('discover.name_others')}</span>
+                {#each origin.others as n (n.name)}
+                  <button type="button" class="alt" title={t('discover.name_use', { name: n.name })}
+                    onclick={() => (r.name = n.name)}>{n.name} <i>{nameSourceLabel(n.source, t)}</i></button>
+                {/each}
+              {/if}
+            </small>
+          {/if}
           {#if !r.known}
             <small class="why">
               {#if w}
@@ -140,11 +153,16 @@
   .confirm:disabled { cursor: default; opacity: .5; }
   small { color: var(--muted); font-size: 11.5px; overflow-wrap: anywhere; }
   small b { color: var(--text); font-weight: 500; }
+  .names { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .alt { font: inherit; color: var(--text); background: none; border: 1px solid var(--line); border-radius: 8px;
+    padding: 2px 8px; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+  .alt:hover, .alt:focus-visible { border-color: var(--accent); }
+  .alt i { font-style: normal; color: var(--muted); }
   .conf { display: inline-block; font-size: 10.5px; border-radius: 8px; padding: 0 6px; margin-right: 4px; border: 1px solid currentColor; }
   .conf.strong { color: var(--green); }
   .conf.medium { color: var(--accent); }
   .conf.weak { color: var(--amber); }
   .conf.guess, .conf.none { color: var(--muted); }
-  .actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
   .spacer { flex: 1; }
 </style>

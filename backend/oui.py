@@ -59,7 +59,9 @@ VENDOR_TYPES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("nas", ("synology", "qnap", "asustor", "terramaster", "ixsystems", "drobo")),
     ("pi", ("raspberry pi",)),
     ("ap", ("ubiquiti",)),
-    ("streamer", ("sonos", "roku")),
+    ("speaker", ("sonos", "bose", "bang & olufsen")),
+    ("streamer", ("roku",)),
+    ("printer", ("brother ind", "seiko epson", "lexmark", "kyocera document")),
     ("phone", ("apple",)),
     # washing machines, ovens, robot vacuums… (Haier's TVs come from "Haier Multimedia")
     ("appliance", ("bsh ", "miele", "whirlpool", "electrolux", "liebherr", "arcelik", "beko ", "gd midea",

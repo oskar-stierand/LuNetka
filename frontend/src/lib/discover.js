@@ -48,6 +48,21 @@ export function checkFor(f) {
 export const nameForFound = (f, typeLabel) =>
   f.name && f.name !== f.ip ? f.name : `${String(typeLabel).split(' / ')[0]} .${String(f.ip).split('.').pop()}`;
 
+/** Name sources (backend/names.py) that are called the same in every language. */
+const NAME_PROTOCOLS = { dns: 'DNS', upnp: 'UPnP', unifi: 'UniFi', tplink: 'TP-Link', snmp: 'SNMP', mdns: 'mDNS',
+  netbios: 'NetBIOS', llmnr: 'LLMNR' };
+
+/** "mDNS", "client list" …: where a found name comes from. */
+export const nameSourceLabel = (source, t) => NAME_PROTOCOLS[source] || t(`discover.name_src_${source}`);
+
+/** The source of the name a row has now ('' once the user typed another one), and
+ * the other names found for it. */
+export function nameOrigin(r) {
+  const names = r.names || [];
+  const now = String(r.name || '').trim();
+  return { source: names.find((n) => n.name === now)?.source || '', others: names.filter((n) => n.name !== now) };
+}
+
 /** LAN results → config nodes connected to `parent`, checked by ping. */
 export function lanNodes(found, parent, takenIds) {
   const taken = new Set(takenIds);

@@ -119,7 +119,7 @@ nodes:
 
   # behind the switch: pinned sockets
   - id: printer
-    type: other
+    type: printer
     name: Printer
     parent: switch
     link: {kind: cable, label: 100 Mbit, socket: 2}

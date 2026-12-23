@@ -103,8 +103,8 @@ opraveno rovnou.
 
 27. **Upozornění na nové zařízení v síti** (S). Do deníku už jde, volitelně
     poslat i do kanálů.
-28. **mDNS/Bonjour v hledání zařízení** (M). Výrazně lepší názvy a typy
-    u Apple a IoT zařízení než z portů.
+28. ~~**mDNS/Bonjour v hledání zařízení**~~ **Hotovo 23. 12. 2026**
+    (názvy z mDNS, LLMNR, NetBIOS a SNMP, zdroj názvu, odhad typu z mDNS).
 29. **Zhoršený stav** (M). Odezva nebo ztráta paketů nad obvyklou hodnotou
     zařízení: 2–3 pingy, hlásit ztrátu.
 30. **Kontrola DNS** (S). Nový typ: přelož jméno přes daný resolver. Výpadek

@@ -65,6 +65,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
+| `backend/names.py` | Names of found devices: the order of the sources, made-up names last; mDNS, LLMNR, NetBIOS and SNMP sysName probes |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `backend/clients.py` | Client lists for the device search, read only: SNMP (switch MAC → port table, LLDP, router ARP), UniFi Controller (classic API with an account, official API with a key), Home Assistant router trackers; `ClientLists` cache refreshed every 15 min |
 | `backend/parents.py` | Suggested parent of each found device from the client lists, the map and the scan: confidence (strong / medium / weak / guess) + reason code + port / socket |
@@ -97,7 +98,61 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 09:22: GitHub checks: the Mac app is not built on every push (this commit)
+## 2026-12-23 09:41: Better names and types for found devices, and where a name comes from (this commit)
+
+**Why.** A user's feedback: the search should try more sources for a name, in a clear
+order. Until now one name was picked from UPnP / UniFi / TP-Link, DNS or a client list,
+the others were thrown away, and nothing said where it came from. Apple devices,
+printers, ESPHome and Windows computers often ended up as an address.
+
+**What**
+- `backend/names.py` (new) asks the found addresses:
+  - mDNS: a reverse lookup and well-known services (Chromecast and ESPHome friendly
+    names, AirPlay, printers); LLMNR: a reverse lookup;
+  - NetBIOS node status; SNMP sysName.
+- Order: DNS, client lists (DHCP), UPnP, UniFi, TP-Link, SNMP, mDNS, NetBIOS, LLMNR,
+  model, manufacturer, address. So DNS and DHCP names now win over UPnP.
+- Made-up names (`ESP_3F2A1B`, `android-…`, `dhcp-192-168-2-146`, a printer's `NPIABDA82`) go behind every real
+  one; a bare MAC address, UUID or hash is not taken as a name at all.
+- A result has `names` (all of them, the best first) next to `name` and `name_from`.
+  The review shows the source and the other names as buttons (12 languages).
+- The type from mDNS: Apple models (Apple TV, HomePod, MacBook, iPhone…), Google Cast
+  (streaming box, speaker, TV), Sonos, printers, Hue and HomeKit bridges. A stated model
+  replaces the guess from ports; an unsure one (a bridge, a TV) only fills in "other".
+  The gateway, UniFi and TP-Link devices keep their type.
+- New device types `printer` and `speaker` (icons, 12 languages), not always on by
+  default. Also from the vendor (Brother, Epson, Lexmark, Kyocera; Sonos and Bose, Sonos
+  was a streaming box) and from ports 631 + 9100 without SSH. The demo printer uses it.
+- The review's bottom buttons wrap on a phone instead of running out of the panel.
+
+**Decisions**
+- The user's SNMP community goes only to devices with SNMP switched on in LuNetka;
+  every other address is asked with `public`, so the secret is not sent around.
+- Devices on the map are never renamed: only new ones get a suggestion.
+- DHCP is not read directly: that means listening to the network or supporting every
+  router separately. The client lists already carry those names.
+- A printer offered as "HP @ iMac" is one a computer shares: neither its name nor the
+  type is used for that computer.
+- No new dependency: the DNS and NetBIOS messages are small and parsed here, with
+  bounds on lengths and compression pointers, since anyone on the network can send them.
+
+**Known limitations.** mDNS and LLMNR stay in LuNetka's own network: not over a
+Tailscale subnet, not from a container without host networking. Windows firewalls often
+block NetBIOS. A new Mac says only "Mac14,2": it is taken for a laptop unless its name
+says otherwise. LuNetka 0.9.12 and older cannot read a config with the types `printer`
+and `speaker`.
+
+**Verified.** pytest, npm test, check:i18n and the build. A real search of an office
+network (/22, 1022 addresses) from the Mac: 60 devices in 46 s, 10 with a name of their
+own (mDNS, LLMNR, SNMP; NetBIOS gave one more alternative), the types of two MacBooks and
+an Apple TV right, an HP printer recognised. It showed that factory names (`NPIABDA82`)
+need to count as made-up ones; the rule was then checked on the saved results. The ARP
+table came back empty in that run (macOS did not let that Python read it), so MAC
+addresses and vendors were added afterwards from the system's table. The review was
+checked in a browser with made-up results, on a desktop and a phone width (before the
+types were added).
+
+## 2026-12-23 09:22: GitHub checks: the Mac app is not built on every push (`63f9934`)
 
 **Why.** The checks of one push took 5 to 11 minutes, sometimes 20. The tests and the
 Docker image are done in 2 to 3; the rest was the Mac app: 4 to 5 minutes of building

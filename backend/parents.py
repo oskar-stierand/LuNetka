@@ -23,7 +23,7 @@ from __future__ import annotations
 import ipaddress
 from typing import Any
 
-from . import oui
+from . import names, oui
 
 RANK = {"strong": 3, "medium": 2, "weak": 1, "guess": 0}
 # within one confidence, the more specific reason first (a switch port says more
@@ -305,9 +305,7 @@ def _enrich(r: dict, mine: list[dict]) -> None:
             r["mac"] = mac
             r["vendor"] = r.get("vendor") or oui.vendor(mac)
             r["private_mac"] = oui.is_private(mac)
-    name = next((s["name"] for s in mine if s.get("name") and s.get("kind") != "lldp"), None)
-    if name and r.get("name_from") in (None, "model", "vendor", "ip"):
-        r["name"], r["name_from"] = str(name)[:60], "client_list"
+    names.apply(r, [("client_list", s["name"]) for s in mine if s.get("name") and s.get("kind") != "lldp"])
 
 
 def _type_from_lists(mine: list[dict]) -> str | None:
@@ -330,7 +328,7 @@ def client_only(sightings: list[dict], results: list[dict], net: ipaddress.IPv4N
         if not addr.is_private or addr.is_loopback:
             continue
         r = out.setdefault(ip, {"ip": ip, "mac": None, "vendor": None, "private_mac": False, "hostname": None,
-                                "name": ip, "name_from": "ip", "type": "other", "manufacturer": None, "model": None,
+                                "name": ip, "name_from": "ip", "names": [], "type": "other", "manufacturer": None, "model": None,
                                 "ports": [], "latency_ms": None, "answers_ping": False, "unifi": None,
                                 "seen_only": True})
         if s.get("mac") and not r["mac"]:

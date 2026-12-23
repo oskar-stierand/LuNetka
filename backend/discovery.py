@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from . import oui, parents, pollers
+from . import names, oui, parents, pollers
 
 MIN_PREFIX = 22            # largest subnet we scan: /22 = 1022 hosts
 PING_CONCURRENCY = 64
@@ -587,6 +587,9 @@ def _guess_from_services(text: str, p: set[int]) -> str:
     if 8001 in p or any(k in text for k in (
             "mediarenderer", "[tv]", "smart tv", "smarttv", "android tv", "bravia", "webos", "tizen")):
         return "tv"
+    # 9100 is also Prometheus' node_exporter and 631 CUPS: a computer with both has SSH as well
+    if any(k in text for k in (":printer:", "laserjet", "officejet", "deskjet")) or {631, 9100} <= p and 22 not in p:
+        return "printer"
     if 62078 in p:  # Apple lockdown port: iPhone / iPad / Apple TV
         if "mac" in text:
             return "laptop"
@@ -611,29 +614,21 @@ def _guess_from_services(text: str, p: set[int]) -> str:
     return "other"
 
 
-def name_source(ssdp: dict, hostname: str | None, vendor: str | None = None) -> str:
-    """Where `suggest_name` took the name from: upnp | dns | model | vendor | ip. A
-    name from a client list (DHCP, controller) replaces the last three."""
-    if ssdp.get("friendlyName"):
-        return "upnp"
-    if short_hostname(hostname):
-        return "dns"
-    if ssdp.get("manufacturer") or ssdp.get("modelName"):
-        return "model"
-    return "vendor" if vendor else "ip"
-
-
-def suggest_name(ip: str, ssdp: dict, hostname: str | None, vendor: str | None = None) -> str:
-    if ssdp.get("friendlyName"):
-        return ssdp["friendlyName"][:60]
-    if short_hostname(hostname):
-        return short_hostname(hostname)
-    model = " ".join(x for x in (ssdp.get("manufacturer"), ssdp.get("modelName")) if x)
-    if model:
-        return model[:60]
-    if vendor:  # "Ubiquiti .23": tells two devices of one vendor apart
-        return f"{vendor[:24].strip()} .{ip.rsplit('.', 1)[-1]}"
-    return ip
+def known_names(ip: str, hostname: str | None, ssdp: dict, ubnt: dict | None, tp: dict | None,
+                vendor: str | None) -> list[tuple[str, str]]:
+    """[(source, name)] for names.rank, from everything but the name probes."""
+    info = ssdp if not (ubnt or tp) else {}  # UniFi / TP-Link know their own model better
+    return [(source, name) for source, name in (
+        ("dns", short_hostname(hostname)),
+        ("upnp", ssdp.get("friendlyName")),
+        ("unifi", (ubnt or {}).get("hostname")),
+        ("tplink", tplink_name(tp, ip) if tp else None),
+        ("model", " ".join(x for x in (info.get("manufacturer") or (ubnt and "Ubiquiti"),
+                                       info.get("modelName") or (ubnt or {}).get("model")
+                                       or (ubnt or {}).get("short_model")) if x)),
+        # "Ubiquiti .23": tells two devices of one vendor apart
+        ("vendor", f"{vendor[:24].strip()} .{ip.rsplit('.', 1)[-1]}" if vendor else None),
+    ) if name]
 
 
 # ---------------------------------------------------------------- scan job
@@ -663,9 +658,10 @@ class ScanJob:
 
 
 async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=None, unifi=None,
-                       tplink=None, clients=None) -> None:
+                       tplink=None, clients=None, name_probe=None, community: str | None = None) -> None:
     """Fill `job` in place. The steps can be swapped out (tests); with `details`
-    swapped out and no `unifi` / `tplink`, nothing is sent to the hosts.
+    swapped out and no `unifi` / `tplink` / `name_probe`, nothing is sent to the hosts.
+    `community`: the user's SNMP community, for devices on the map with SNMP on.
     `clients`: async () → (sightings, source statuses) from the client lists
     (backend/clients.py); the results then carry a suggested parent (parents.py)."""
     ping = ping or (lambda ip: pollers._icmp_ping(ip, PING_TIMEOUT))
@@ -676,6 +672,12 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
     tplink_sem = asyncio.Semaphore(UNIFI_CONCURRENCY)
     if tplink is None and details is None:
         tplink = lambda ip: tplink_probe(ip, tplink_sem)  # noqa: E731
+    if name_probe is None and details is None:
+        def name_probe(ips):
+            own = route_source(ips[0]) if ips else None
+            local = own if own and ipaddress.IPv4Address(own) in parse_subnet(job.subnet) else None
+            return names.probe(ips, udp_query, local, {n["address"]: community for n in job.nodes
+                                                       if community and n.get("snmp") and n.get("address")})
     try:
         net = parse_subnet(job.subnet)
         hosts = [str(h) for h in net.hosts()]
@@ -706,6 +708,8 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
         job.done, job.total = 0, len(alive)
         port_sem = asyncio.Semaphore(PORT_CONCURRENCY)
 
+        identified: set[str] = set()
+
         async def no_unifi():
             return None
 
@@ -717,7 +721,7 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
             else:
                 ports, hostname, ubnt, tp = await asyncio.gather(
                     open_ports(ip, port_sem), reverse_dns(ip), ubnt_call, tp_call)
-            info = upnp.get(ip, {})
+            info = own_info = upnp.get(ip, {})
             mac = arp_table.get(ip)
             if ubnt:  # UniFi identity: fills in what ARP and UPnP did not give
                 mac = mac or unifi_mac(ubnt, ip)
@@ -737,15 +741,16 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
             elif tp and ip != job.gateway:
                 # the TP-Link vendor would otherwise say router/AP; a plug is not one
                 kind = tp.get("type") or "other"
+            if ubnt or tp:
+                identified.add(ip)
             job.done += 1
-            return {
+            r = {
                 "ip": ip,
                 "mac": mac,
                 "vendor": vendor,
                 "private_mac": oui.is_private(mac),
                 "hostname": hostname,
-                "name": suggest_name(ip, info, hostname, vendor),
-                "name_from": name_source(info, hostname, vendor),
+                "names": [],  # what each source calls it, the best first (names.py)
                 "type": kind,
                 "manufacturer": info.get("manufacturer") or vendor,
                 "model": " ".join(x for x in (info.get("modelName"), info.get("modelNumber")) if x) or None,
@@ -755,8 +760,20 @@ async def run_lan_scan(job: ScanJob, ping=None, arp=None, ssdp=None, details=Non
                 # answered UniFi discovery: the UI shows firmware and uptime and proposes the `unifi` check
                 "unifi": unifi_summary(ubnt) if ubnt else None,
             }
+            names.apply(r, known_names(ip, hostname, own_info, ubnt, tp, vendor))
+            return r
 
-        results = list(await asyncio.gather(*(describe(ip) for ip in alive)))
+        async def no_names():
+            return {}, {}
+
+        (asked, types), *results = await asyncio.gather(
+            name_probe(list(alive)) if name_probe else no_names(), *(describe(ip) for ip in alive))
+        for r in results:
+            names.apply(r, asked.get(r["ip"], []))
+            kind, sure = types.get(r["ip"], (None, False))
+            # the gateway, UniFi and TP-Link devices said themselves what they are
+            if kind and r["ip"] != job.gateway and r["ip"] not in identified and (sure or r["type"] == "other"):
+                r["type"] = kind
         sightings: list[dict] = []
         if clients:
             job.phase = "clients"

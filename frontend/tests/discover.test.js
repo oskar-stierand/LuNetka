@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyScanToSite, checkFor, isTransient, knownAddresses, isKnown, lanNodes, linkFor, linkForFound, mappedRouter, nameForFound, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
+import { applyScanToSite, checkFor, isTransient, knownAddresses, isKnown, lanNodes, linkFor, linkForFound, mappedRouter, nameForFound, nameOrigin, nameSourceLabel, pickRouter, scanSiteNodes, tailscaleAdditions } from '../src/lib/discover.js';
 import { buildConfig, newDevice, newSite } from '../src/lib/wizard.js';
 
 test('knownAddresses collects addresses and monitor targets', () => {
@@ -179,6 +179,15 @@ test('checkFor: ping, else a TCP port, else nothing', () => {
 test('nameForFound replaces a bare IP', () => {
   assert.equal(nameForFound(REAL[1], 'Phone / tablet'), 'Phone .131');
   assert.equal(nameForFound(REAL[4], 'NAS'), 'truenas');
+});
+
+test('nameOrigin: where the name comes from and what else was found', () => {
+  const names = [{ name: 'nas', source: 'dns' }, { name: 'TrueNAS', source: 'mdns' }];
+  assert.deepEqual(nameOrigin({ name: 'nas', names }), { source: 'dns', others: [names[1]] });
+  assert.deepEqual(nameOrigin({ name: 'My NAS', names }), { source: '', others: names });
+  assert.deepEqual(nameOrigin({ name: 'x' }), { source: '', others: [] }); // older scan results
+  assert.equal(nameSourceLabel('mdns', (k) => k), 'mDNS');
+  assert.equal(nameSourceLabel('vendor', (k) => k), 'discover.name_src_vendor');
 });
 
 test('lanNodes: no ping check for devices that do not answer ping', () => {

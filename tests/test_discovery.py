@@ -6,6 +6,7 @@ import pytest
 import yaml
 
 from backend import discovery as d
+from backend import names
 from backend import pollers
 
 from .test_admin_api import H, make, setup_admin
@@ -90,11 +91,13 @@ def test_guess_type(ip, ports, ssdp, host, expected):
     assert d.guess_type(ip, ports, ssdp, host, "192.168.0.1") == expected
 
 
-def test_suggest_name():
-    assert d.suggest_name("1.2.3.4", {"friendlyName": "Living room TV"}, "tv.lan") == "Living room TV"
-    assert d.suggest_name("1.2.3.4", {}, "nas.home.lan") == "nas"
-    assert d.suggest_name("1.2.3.4", {}, "192-168-0-4.lan") == "1.2.3.4"
-    assert d.suggest_name("1.2.3.4", {"manufacturer": "TP-Link", "modelName": "EAP"}, None) == "TP-Link EAP"
+def test_known_names():
+    def best(hostname, ssdp):
+        return [(n["source"], n["name"]) for n in names.rank(d.known_names("1.2.3.4", hostname, ssdp, None, None, None))]
+    assert best("tv.lan", {"friendlyName": "Living room TV"}) == [("dns", "tv"), ("upnp", "Living room TV")]
+    assert best("nas.home.lan", {}) == [("dns", "nas")]
+    assert best("192-168-0-4.lan", {}) == []
+    assert best(None, {"manufacturer": "TP-Link", "modelName": "EAP"}) == [("model", "TP-Link EAP")]
 
 
 # ------------------------------------------------------------------ scan job
@@ -121,6 +124,7 @@ def test_run_lan_scan_merges_sources():
         "ip": "192.168.5.1", "mac": "aa:aa:aa:aa:aa:01", "vendor": None, "private_mac": True, "hostname": None, "name": "Archer AX10",
         "type": "router", "manufacturer": "TP-Link", "model": "Archer AX10", "ports": [],
         "latency_ms": None, "answers_ping": True, "unifi": None, "name_from": "upnp",
+        "names": [{"name": "Archer AX10", "source": "upnp"}, {"name": "TP-Link Archer AX10", "source": "model"}],
         "suggestion": None, "alternatives": [], "seen_by": []}
     assert by_ip["192.168.5.20"]["type"] == "nas"
     # no client lists: only the weak "behind the scanned gateway" suggestion
