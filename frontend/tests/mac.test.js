@@ -42,11 +42,11 @@ test('cleanNode keeps a valid MAC in the stored form', () => {
   assert.equal(cleanNode({ id: 'a', name: 'A', site: 's', mac: '' }).mac, undefined);
 });
 
-test('devices added from the search keep a real MAC, not a random one', () => {
+test('devices added from the search keep their MAC, also a random one', () => {
   const [a, b] = lanNodes([
     { ip: '192.168.1.5', name: 'A', type: 'nas', mac: 'aa:bb:cc:dd:ee:ff', private_mac: false },
     { ip: '192.168.1.6', name: 'B', type: 'phone', mac: '0a:11:22:33:44:55', private_mac: true },
   ], 'router', []);
   assert.equal(a.mac, 'aa:bb:cc:dd:ee:ff');
-  assert.equal(b.mac, undefined);
+  assert.equal(b.mac, '0a:11:22:33:44:55'); // DHCP: it is recognized by it
 });

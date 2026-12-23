@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { NODE_ICONS, LINK_ICONS } from '../lib/icons.js';
   import { statusText } from '../lib/status.js';
+  import { offerOf } from '../lib/address.js';
   import { t } from '../lib/i18n.svelte.js';
   import { arcOffsets, edgeAnchors, flowSeconds, isActive, labelPoint, placeLabel } from '../lib/flow.js';
   import { litPath } from '../lib/path.js';
@@ -677,6 +678,10 @@
                 ? ` · ${t('map.ports_over', { count: pl.over.length })}` : ''}</span>
             {/if}
             <span class="sdot {s?.state || 'pending'}"></span>
+            {#if offerOf(s)}
+              <span class="alertmark" role="img" title={`${t('address.moved_title')}: ${offerOf(s)}`}
+                aria-label={`${t('address.moved_title')}: ${offerOf(s)}`}>!</span>
+            {/if}
             {#if pl?.wan.length}
               <!-- a router's WAN port(s): on the top edge, towards the parent. A switch / AP has no
                    such port: its uplink is LAN port 1, in the bottom row with the others. -->
@@ -914,7 +919,12 @@
   .antenna.lit { box-shadow: 0 0 0 1.5px var(--accent); }
   /* unreachable: a passive, "disabled" look; full again on hover/focus (still clickable) */
   .node.off { background: var(--bg); border-color: rgba(255, 255, 255, 0.07); box-shadow: none; }
-  .node.off > :not(.sdot) { opacity: 0.45; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s; }
+  /* a new IP address waits for an answer: stays bright on a dimmed (down) card */
+  .alertmark {
+    position: absolute; right: -7px; top: -8px; width: 18px; height: 18px; border-radius: 50%; background: var(--amber);
+    color: #1b1300; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; z-index: 2;
+  }
+  .node.off > :not(.sdot, .alertmark) { opacity: 0.45; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s; }
   .node.off .sdot { opacity: 0.7; }
   .node.off:hover, .node.off:focus-visible, .node.off.hl { background: var(--panel); border-color: var(--accent); }
   .node.off:hover > *, .node.off:focus-visible > *, .node.off.hl > * { opacity: 1; filter: none; }

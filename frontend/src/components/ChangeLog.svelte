@@ -10,6 +10,7 @@
   import { untrack } from 'svelte';
   import { locale, t } from '../lib/i18n.svelte.js';
   import { badge, dayGroups, duration, entryText, filterEntries, foldFlaps, GROUPS, groupOf, iconOf, relTime } from '../lib/netlog.js';
+  import { pendingOffer } from '../lib/address.js';
   import { repeatOf } from '../lib/summary.js';
 
   /** entries: newest first; seenBefore: the read mark when the log was opened (newer
@@ -20,7 +21,22 @@
    *  client lists (a new device in the network) */
   let { mode = 'panel', open = true, entries = [], more = false, loading = false, error = false, unread = 0,
     seenBefore = null, sites = [], nameOf = (id) => id, exists = () => false, onselect, onmarkread, onloadmore,
-    onclose, onpage = null, onretry = null, repeats = {}, onsummary = null, onclients = null } = $props();
+    onclose, onpage = null, onretry = null, repeats = {}, onsummary = null, onclients = null,
+    status = {}, onaddress = null } = $props();
+  // status + onaddress(id, body): a found new address can be answered right in its entry
+  let answering = $state(null); // entry id
+  let answerError = $state(null); // {id, key}
+  async function answer(e, action, address) {
+    answering = e.id;
+    answerError = null;
+    try {
+      await onaddress(e.node, { action, address });
+    } catch (err) {
+      answerError = { id: e.id, key: err?.key || 'address.failed' };
+    } finally {
+      answering = null;
+    }
+  }
 
   const page = $derived(mode === 'page');
   const shown = $derived(page || open);
@@ -67,7 +83,7 @@
   }
   const isNew = (id) => seenBefore != null && id > seenBefore;
   const tone = (kind) => (['down', 'integration_down', 'ports_opened'].includes(kind) ? 'bad'
-    : kind === 'up' || kind === 'integration_up' ? 'good' : kind === 'reboot' || kind === 'unwatched' || groupOf(kind) === 'clients' ? 'warn' : 'info');
+    : kind === 'up' || kind === 'integration_up' ? 'good' : kind === 'reboot' || kind === 'unwatched' || kind === 'address_found' || groupOf(kind) === 'clients' ? 'warn' : 'info');
   const repeat = (e) => repeatOf(e, repeats, now);
 
   // Escape closes the panel (the drawer, when open, hides it and handles Escape itself)
@@ -112,6 +128,14 @@
       <span class="tx"><span class="msg">{text(e)}{@render rep(e)}</span>{@render meta(e)}</span>
       <span class="go" aria-hidden="true">›</span>
     </button>
+    {@const offer = onaddress ? pendingOffer(e, status) : null}
+    {#if offer}
+      <div class="acts">
+        <button class="btn small" type="button" disabled={answering === e.id} onclick={() => answer(e, 'accept', offer)}>{t('address.update')}</button>
+        <button class="btn secondary small" type="button" disabled={answering === e.id} onclick={() => answer(e, 'dismiss', offer)}>{t('address.dismiss')}</button>
+      </div>
+    {/if}
+    {#if answerError?.id === e.id}<p class="err" role="alert">{t(answerError.key)}</p>{/if}
   {:else}
     <div class="item {tone(e.kind)}" class:new={isNew(e.id)}>
       <span class="ic" aria-hidden="true">{iconOf(e.kind)}</span>
@@ -201,6 +225,7 @@
 </svelte:element>
 
 <style>
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 10px 8px 34px; }
   /* the right side panel: the device drawer's place and look (Drawer.svelte) */
   .log {
     position: fixed; top: 0; right: 0; height: 100%; width: min(380px, 100%); background: var(--panel2);

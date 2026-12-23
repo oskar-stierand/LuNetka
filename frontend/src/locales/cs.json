@@ -191,7 +191,9 @@
     "clients_failed": "chyba: {error}",
     "clients_snmp_failed": "na SNMP neodpovídá: {devices}",
     "clients_bad_reply": "nečekaná odpověď",
-    "summary_no_config": "Zatím neexistuje žádná konfigurace sítě."
+    "summary_no_config": "Zatím neexistuje žádná konfigurace sítě.",
+    "other_device": "na této adrese odpovídá jiné zařízení",
+    "address_moved": "má novou adresu {address}"
   },
   "setup": {
     "title": "Vítejte v aplikaci LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Odhlásit všechny ostatní prohlížeče",
     "logout_others_confirm": "Odhlásit všechny ostatní prohlížeče a zařízení? Budou potřebovat heslo znovu. Tento prohlížeč zůstane přihlášený.",
     "logout_others_done": "Všechny ostatní prohlížeče jsou odhlášené.",
-    "logout_others_hint": "Hodí se, když jste se přihlásili na cizím zařízení nebo nějaké ztratili."
+    "logout_others_hint": "Hodí se, když jste se přihlásili na cizím zařízení nebo nějaké ztratili.",
+    "dynamic_ip": "Adresa se mění (DHCP)",
+    "dynamic_ip_hint": "LuNetka pozná zařízení podle MAC adresy a novou IP adresu převezme sama. Po vypnutí se na změnu nejdřív zeptá. U telefonů a notebooků je zapnuto předem."
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -685,7 +689,9 @@
       "same_subnet": "ve stejné síti jako router „{router}“",
       "gateway": "za „{router}“, bránou prohledané sítě",
       "wifi_guess": "zařízení na Wi-Fi a „{ap}“ je jediný přístupový bod v jeho síti"
-    }
+    },
+    "new_address": "{name}: nová adresa {from} → {to}",
+    "address_changed": "{name}: nová adresa je připravená, uložte změny"
   },
   "backup": {
     "title": "Záloha a import",
@@ -1025,7 +1031,8 @@
       "link_label": "Popisek spojení",
       "link_port": "Port switche",
       "position": "Umístění",
-      "width": "Šířka"
+      "width": "Šířka",
+      "dynamic_ip": "Adresa se mění (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Shrnutí posledních 7 dní je hotové: dostupnost {availability} %, výpadky: {outages}",
       "client_new": "Nové zařízení v síti: {name} ({ip}), za {parent}",
       "client_new_root": "Nové zařízení v síti: {name} ({ip})",
-      "clients_new_many": "Nová zařízení v síti: {count}"
+      "clients_new_many": "Nová zařízení v síti: {count}",
+      "address_followed": "{name}: nová adresa {from} → {to}",
+      "address_found": "{name}: nová adresa {from} → {to}. Aktualizovat na mapě?",
+      "address_updated": "{name}: adresa aktualizována z {from} na {to}"
     },
     "repeats": "opakuje se: {count}× za 7 dní",
     "repeats_hint": "Opakované výpadky tohoto zařízení (našla je pravidla). Otevřete ho pro podrobnosti."
@@ -1166,5 +1176,20 @@
     "other": "Ostatní",
     "empty": "Hledání neodpovídá žádné zařízení.",
     "none": "Na mapě zatím nejsou žádná zařízení."
+  },
+  "address": {
+    "moved_title": "Změna IP adresy",
+    "moved": "Zařízení už na adrese {from} neodpovídá. Podle MAC adresy je teď na {to}.",
+    "moved_hint": "Aktualizovat uloží novou adresu do mapy. Zamítnout ponechá původní.",
+    "update": "Aktualizovat",
+    "dismiss": "Zamítnout",
+    "other_title": "Na adrese je jiné zařízení",
+    "other": "Na adrese {address} odpovídá {mac}, což není MAC adresa tohoto zařízení.",
+    "other_hint": "Adresu nejspíš dostalo jiné zařízení. Pokud jde o totéž zařízení s novou síťovou kartou nebo novou náhodnou adresou, potvrďte to.",
+    "adopt": "Je to toto zařízení",
+    "now": "sleduje se automaticky, v nastavení: {address}",
+    "failed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "gone": "Situace se mezitím změnila. Údaje jsou načtené znovu.",
+    "login": "Pro změnu se přihlaste."
   }
 }

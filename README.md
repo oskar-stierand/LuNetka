@@ -655,6 +655,7 @@ nodes:
     fields: {Model: "..."}   # shown in the detail drawer
     monitor: {type: ping}    # optional; omit = static. Target = address
     always_on: true          # optional; report low availability? Default by type, see below
+    dynamic_ip: false        # optional; follow the device to a new address? Default by type, see below
   - id: nas
     type: nas
     name: NAS
@@ -673,6 +674,25 @@ phones, TVs, speakers, printers, appliances and devices of type "Other" (cameras
 are not reported until you tick **Should run all the time** in the device's
 settings (`always_on: true`); `always_on: false` turns it off for the others.
 Outage alerts are separate and do not depend on it.
+
+**Changing addresses (DHCP).** LuNetka recognizes a device by its MAC address.
+When a device on a private IPv4 address stops answering, it is looked for by its
+MAC address in the ARP cache and the client lists, and in the network LuNetka
+itself is in also with a quick sweep (at most every 10 minutes).
+
+- **Phones and laptops** are followed: they are checked at the new address, which
+  is kept in `data/addresses.json`. The config does not change. For another device
+  tick **The address changes (DHCP)** in its settings (`dynamic_ip: true`);
+  `dynamic_ip: false` turns it off.
+- **Other devices** are not changed without you: a "!" appears on the map, and the
+  change log and the device detail offer **Update** or **Dismiss**.
+- When **another device** answers at the address, the state is "unknown" instead of
+  a false "online". If it is the same device with a new MAC address, confirm it in
+  the detail.
+
+This needs a known MAC address: from the config, or learned while the device
+answers in LuNetka's own network. In other networks (over a VPN) a new address is
+found only through a client list.
 
 Configs in the original MVP format (`groups` / `levels`, links with `k`/`l`)
 are converted automatically when loaded and saved in the new format next time.

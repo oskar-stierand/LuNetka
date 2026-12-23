@@ -191,7 +191,9 @@
     "clients_failed": "失敗: {error}",
     "clients_snmp_failed": "SNMP 応答なし: {devices}",
     "clients_bad_reply": "想定外の応答",
-    "summary_no_config": "ネットワーク設定がまだありません。"
+    "summary_no_config": "ネットワーク設定がまだありません。",
+    "other_device": "このアドレスでは別のデバイスが応答しています",
+    "address_moved": "新しいアドレス: {address}"
   },
   "setup": {
     "title": "LuNetka へようこそ",
@@ -586,7 +588,9 @@
     "logout_others": "他のすべてのブラウザーをログアウト",
     "logout_others_confirm": "他のすべてのブラウザーとデバイスをログアウトしますか？ 再度パスワードが必要になります。このブラウザーはログインしたままです。",
     "logout_others_done": "他のすべてのブラウザーをログアウトしました。",
-    "logout_others_hint": "他人のデバイスでログインした場合や、デバイスを紛失した場合に使います。"
+    "logout_others_hint": "他人のデバイスでログインした場合や、デバイスを紛失した場合に使います。",
+    "dynamic_ip": "アドレスが変わる (DHCP)",
+    "dynamic_ip_hint": "LuNetka は MAC アドレスでデバイスを識別し、新しい IP アドレスを自動で引き継ぎます。オフの場合は先に確認します。スマートフォンとノートパソコンでは初期設定でオンです。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -685,7 +689,9 @@
       "same_subnet": "ルーター「{router}」と同じネットワーク",
       "gateway": "検索したネットワークのゲートウェイ「{router}」の先",
       "wifi_guess": "Wi-Fi デバイスで、そのネットワークのアクセスポイントは「{ap}」だけです"
-    }
+    },
+    "new_address": "{name}: 新しいアドレス {from} → {to}",
+    "address_changed": "{name}: 新しいアドレスを入力しました。変更を保存してください"
   },
   "backup": {
     "title": "バックアップとインポート",
@@ -1025,7 +1031,8 @@
       "link_label": "接続のラベル",
       "link_port": "スイッチのポート",
       "position": "位置",
-      "width": "幅"
+      "width": "幅",
+      "dynamic_ip": "アドレスが変わる (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "過去 7 日間のサマリーができました: 稼働率 {availability} %、停止 {outages} 回",
       "client_new": "ネットワークに新しいデバイス: {name} ({ip})、{parent} の配下",
       "client_new_root": "ネットワークに新しいデバイス: {name} ({ip})",
-      "clients_new_many": "ネットワーク上の新しいデバイス: {count} 台"
+      "clients_new_many": "ネットワーク上の新しいデバイス: {count} 台",
+      "address_followed": "{name}: 新しいアドレス {from} → {to}",
+      "address_found": "{name}: 新しいアドレス {from} → {to}。マップを更新しますか？",
+      "address_updated": "{name}: アドレスを {from} から {to} に更新しました"
     },
     "repeats": "繰り返し: 7 日間に {count} 回",
     "repeats_hint": "この機器は停止を繰り返しています（ルールが検出）。開いて詳細を確認してください。"
@@ -1166,5 +1176,20 @@
     "other": "その他",
     "empty": "検索に一致するデバイスはありません。",
     "none": "マップにはまだデバイスがありません。"
+  },
+  "address": {
+    "moved_title": "IP アドレスの変更",
+    "moved": "デバイスは {from} で応答しなくなりました。MAC アドレスから {to} で見つかりました。",
+    "moved_hint": "「更新」は新しいアドレスをマップに保存します。「却下」は元のアドレスを残します。",
+    "update": "更新",
+    "dismiss": "却下",
+    "other_title": "このアドレスに別のデバイスがあります",
+    "other": "{address} では {mac} が応答していますが、このデバイスの MAC アドレスではありません。",
+    "other_hint": "アドレスが別のデバイスに割り当てられた可能性があります。ネットワークカードやランダムアドレスが変わった同じデバイスの場合は、確認してください。",
+    "adopt": "このデバイスです",
+    "now": "自動で追跡中、設定上のアドレス: {address}",
+    "failed": "変更を保存できませんでした。もう一度お試しください。",
+    "gone": "状況が変わりました。データを再読み込みしました。",
+    "login": "変更するにはログインしてください。"
   }
 }

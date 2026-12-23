@@ -6,6 +6,8 @@
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
   import UnifiInfo from './UnifiInfo.svelte';
+  import AddressNotice from './AddressNotice.svelte';
+  import { addressNow } from '../lib/address.js';
   import { macRow } from '../lib/mac.js';
   import { checkName, MAX_NAME } from '../lib/rename.js';
 
@@ -16,12 +18,14 @@
   // onback/backLabel: opened from the change log, which shares the right side: "← back" to it
   let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onmonitor = null, canEdit = false, onask = null, onrename = null,
-    outages = false, onexplainoutages = null } = $props();
+    outages = false, onexplainoutages = null, onaddress = null } = $props();
+  // onaddress(id, body): the answer to a new IP address, null when not logged in
 
   function onkeydown(e) {
     if (e.key === 'Escape' && node && !renaming) onclose?.();
   }
 
+  const addr = $derived(addressNow(node, status));
   const mac = $derived(node ? macRow(node, status) : null);
 
   // ---- rename in place (admin only: onrename(id, name) saves the config and resolves when done)
@@ -113,6 +117,7 @@
     {/if}
 
     {#if node.meta}<div class="dsub">{node.meta}</div>{/if}
+    {#key node.id}<AddressNotice {node} {status} onanswer={onaddress} />{/key}
     <div class="row">
       <span class="k">{t('drawer.status')}</span>
       <span class="badge"><span class="dot {status?.state || 'pending'}"></span>{statusText(status)}</span>
@@ -132,7 +137,8 @@
       <div class="row"><span class="k">{t('drawer.tailscale_ip')}</span><span class="v mono">{status?.tailscale?.ip || node.tailscale}</span></div>
     {/if}
     {#if node.address}
-      <div class="row"><span class="k">{t('drawer.address')}</span><span class="v mono">{node.address}</span></div>
+      <div class="row"><span class="k">{t('drawer.address')}</span><span class="v"><span class="mono">{addr.address}</span>
+          {#if addr.configured}<span class="vendor">{t('address.now', { address: addr.configured })}</span>{/if}</span></div>
     {/if}
     {#if mac}
       <div class="row"><span class="k">{t('drawer.mac')}</span>

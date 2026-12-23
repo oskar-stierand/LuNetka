@@ -71,8 +71,9 @@ export function lanNodes(found, parent, takenIds) {
       id: uniqueId(f.name || f.ip, taken, 'device'), type: f.type || 'other', name: f.name || f.ip,
       parent, link: { kind: linkForFound(f) }, address: f.ip,
     };
-    // a random Wi-Fi address changes, so only a real hardware address is kept
-    if (f.mac && !f.private_mac) node.mac = f.mac;
+    // also a random one: a phone keeps it for its Wi-Fi network, and it is what the
+    // device is recognized by when DHCP gives it another IP address
+    if (f.mac) node.mac = f.mac;
     const monitor = checkFor(f);
     if (monitor) node.monitor = monitor;
     if (HUB_TYPES.has(node.type)) node.hub = true;
@@ -197,13 +198,31 @@ export function tailscaleAdditions(devices, config, labels) {
 // unsaved changes, saved from Settings).
 
 /** 'node:<id>' | 'ip:<ip>' | '' — a parent as a select value and group key. */
-/** The node on the map that a found device is: by address, else by name or MAC. */
-export function mapNode(r, nodes) {
+/** The node on the map that a found device is: what the backend recognized (`node`: by the
+ * MAC and the current address), else by address, name or MAC. Not the node whose address
+ * this is in the config when that device itself was found elsewhere (`not_node`, or its MAC
+ * at another address of the same search, `results`). */
+export function mapNode(r, nodes, results = []) {
+  const told = r.node && nodes.find((n) => n.id === r.node);
+  if (told) return told;
+  const elsewhere = (n) => (r.not_node || []).includes(n.id) || (norm(n.mac) && norm(r.mac) && norm(n.mac) !== norm(r.mac)
+    && results.some((x) => norm(x.mac) === norm(n.mac) && x.ip !== r.ip));
   for (const a of [r.ip, r.hostname, r.mac]) {
-    const hit = norm(a) && nodes.find((n) => isKnown(knownAddresses([n]), a));
+    const hit = norm(a) && nodes.find((n) => isKnown(knownAddresses([n]), a) && !elsewhere(n));
     if (hit) return hit;
   }
   return null;
+}
+
+/** Is a found device on the map already? Without nodes (the wizard) only `known` tells. */
+export const onTheMap = (r, { known, nodes = [], results = [] }) =>
+  (nodes.length ? !!mapNode(r, nodes, results) : isKnown(known, r.ip, r.hostname, r.mac));
+
+/** Devices on the map found at another address than the config has (not the followed ones):
+ * [{id, name, from, to}]. */
+export function movedDevices(results, nodes) {
+  return results.filter((r) => r.node_moved).map((r) => ({ n: nodes.find((x) => x.id === r.node), to: r.ip }))
+    .filter(({ n, to }) => n?.address && n.address !== to).map(({ n, to }) => ({ id: n.id, name: n.name, from: n.address, to }));
 }
 
 /** What a found device calls itself: {name, source}, or null when only its model or
@@ -217,9 +236,9 @@ export const CONFIDENCE = ['strong', 'medium', 'weak', 'guess'];
 /** Review rows from search results. `fallback`: the parent key for a device with
  * no suggestion (the "Connect to" choice, or the found router). Nothing starts
  * confirmed. */
-export function reviewRows(results, { known = new Set(), fallback = '', nameFor = (r) => r.name } = {}) {
+export function reviewRows(results, { known = new Set(), nodes = [], fallback = '', nameFor = (r) => r.name } = {}) {
   return results.map((r) => {
-    const k = isKnown(known, r.ip, r.hostname, r.mac);
+    const k = onTheMap(r, { known, nodes, results });
     const suggested = parentKey(r.suggestion?.parent);
     const own = fallback === `ip:${r.ip}`; // the found router itself: it has no parent here
     return { ...r, name: nameFor(r), known: k, confirmed: false, parentKey: suggested || (own ? '' : fallback) || '' };

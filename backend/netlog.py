@@ -20,6 +20,9 @@ Where they come from (each has exactly one source, so nothing is logged twice):
   config before and after a save. `source` says which part of the UI saved it
   (`SOURCES`); there is one admin, so "who" is "from where". Cosmetic fields (a
   site's width, notes, fields, labels, addresses) are not logged.
+* **Addresses** (`address_followed`, `address_found`, `address_updated`): a device was
+  found at another IP address by its MAC (backend/addresses.py): LuNetka follows it there,
+  offers the change, or the user accepted the offer. `params`: `from`, `to`.
 * **Ports** (`ports_opened`, `ports_closed`): a finished manual port scan with new or
   closed ports against the previous scan of the same address (a device's first
   scan is the baseline and logs nothing).
@@ -47,12 +50,14 @@ STATE_KINDS = ("down", "up", "reboot", "integration_down", "integration_up", "un
 CONFIG_KINDS = ("config_created", "site_added", "site_removed", "site_renamed",
                 "node_added", "node_removed", "node_renamed", "node_moved", "node_type_changed",
                 "link_changed", "socket_changed", "monitor_changed")
+# a device's new address (backend/addresses.py): taken over by itself, offered, confirmed by the user
+ADDRESS_KINDS = ("address_followed", "address_found", "address_updated")
 PORT_KINDS = ("ports_opened", "ports_closed")
 # a new weekly summary (backend/weekly.py): source = "weekly" | "manual"
 SUMMARY_KINDS = ("weekly_summary",)
 # a device the client lists know but LuNetka has never seen (not on the map)
 CLIENT_KINDS = ("client_new", "clients_new_many")
-KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS + CLIENT_KINDS
+KINDS = STATE_KINDS + CONFIG_KINDS + PORT_KINDS + SUMMARY_KINDS + CLIENT_KINDS + ADDRESS_KINDS
 CLIENTS_MAX = 10  # new devices in one read that still get an entry each
 
 

@@ -191,7 +191,9 @@
     "clients_failed": "failed: {error}",
     "clients_snmp_failed": "no SNMP answer from {devices}",
     "clients_bad_reply": "unexpected reply",
-    "summary_no_config": "There is no network configuration yet."
+    "summary_no_config": "There is no network configuration yet.",
+    "other_device": "another device answers at this address",
+    "address_moved": "has a new address: {address}"
   },
   "setup": {
     "title": "Welcome to LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Log out all other browsers",
     "logout_others_confirm": "Log out every other browser and device? They will need the password again. This browser stays logged in.",
     "logout_others_done": "All other browsers have been logged out.",
-    "logout_others_hint": "Use this if you logged in on a device that is not yours, or lost one."
+    "logout_others_hint": "Use this if you logged in on a device that is not yours, or lost one.",
+    "dynamic_ip": "The address changes (DHCP)",
+    "dynamic_ip_hint": "LuNetka recognizes the device by its MAC address and follows it to the new IP address by itself. When off, you are asked first. On by default for phones and laptops."
   },
   "discover": {
     "find": "Find devices on the network",
@@ -685,7 +689,9 @@
       "same_subnet": "on the same network as router “{router}”",
       "gateway": "behind “{router}”, the gateway of the searched network",
       "wifi_guess": "a Wi-Fi device, and “{ap}” is the only access point on its network"
-    }
+    },
+    "new_address": "{name} has a new address: {from} → {to}",
+    "address_changed": "{name}: the new address is ready, save the changes"
   },
   "backup": {
     "title": "Backup & import",
@@ -1025,7 +1031,8 @@
       "link_label": "Link label",
       "link_port": "Switch port",
       "position": "Position",
-      "width": "Width"
+      "width": "Width",
+      "dynamic_ip": "The address changes (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Summary of the last 7 days ready: availability {availability} %, outages: {outages}",
       "client_new": "New device on the network: {name} ({ip}), behind {parent}",
       "client_new_root": "New device on the network: {name} ({ip})",
-      "clients_new_many": "New devices on the network: {count}"
+      "clients_new_many": "New devices on the network: {count}",
+      "address_followed": "{name} has a new address: {from} → {to}",
+      "address_found": "{name} has a new address: {from} → {to}. Update it on the map?",
+      "address_updated": "{name}: address updated from {from} to {to}"
     },
     "repeats": "repeats {count}× in 7 days",
     "repeats_hint": "Repeated outages of this device (found by the rules). Open it for details."
@@ -1166,5 +1176,20 @@
     "other": "Other",
     "empty": "No device matches the search.",
     "none": "There are no devices on the map yet."
+  },
+  "address": {
+    "moved_title": "New IP address",
+    "moved": "The device no longer answers at {from}. It was found at {to} by its MAC address.",
+    "moved_hint": "Update saves the new address on the map. Dismiss keeps the old one.",
+    "update": "Update",
+    "dismiss": "Dismiss",
+    "other_title": "Another device at this address",
+    "other": "{mac} answers at {address}, which is not the MAC address of this device.",
+    "other_hint": "The address was probably assigned to another device. If this is the same device with a new network card or a new random address, confirm it.",
+    "adopt": "It is this device",
+    "now": "followed automatically, in Settings: {address}",
+    "failed": "The change could not be saved. Try again.",
+    "gone": "The situation has changed meanwhile. The data was loaded again.",
+    "login": "Log in to change it."
   }
 }

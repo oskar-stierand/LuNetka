@@ -65,6 +65,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `backend/portscan.py` | Open-port scan of one device from the drawer (asyncio TCP connect, banners, HTTP title/server/realm, TLS certificate, known-app codes); last scan per device in `<DATA_DIR>/ports.json` with new/closed ports |
 | `backend/macs.py` | MAC address per node for the drawer: `Node.mac` from the config, else what the ARP cache saw (memory only), with the OUI vendor → `status[id].mac` |
 | `backend/oui.py`, `oui.tsv.gz` | Offline MAC-vendor lookup from the IEEE MA-L registry; `backend/update_oui.py` rebuilds the table (run by hand, kept out of the image) |
+| `backend/addresses.py` | Devices whose IP address changes: recognized by MAC, looked for when they stop answering, followed (phones, laptops) or offered to the user; keeps `<DATA_DIR>/addresses.json` |
 | `backend/names.py` | Names of found devices: the order of the sources, made-up names last; mDNS, LLMNR, NetBIOS and SNMP sysName probes |
 | `backend/discovery.py` | LAN scan (ping sweep + ARP + UPnP/SSDP + reverse DNS + ports → type guess), can this host see a subnet (`subnet_reach`), Tailscale device list |
 | `backend/clients.py` | Client lists for the device search, read only: SNMP (switch MAC → port table, LLDP, router ARP), UniFi Controller (classic API with an account, official API with a key), Home Assistant router trackers; `ClientLists` cache refreshed every 15 min |
@@ -98,7 +99,52 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 10:54: The device search shows new devices apart from those on the map (this commit)
+## 2026-12-23 13:28: Devices whose IP address changes are recognized by their MAC (this commit)
+
+**Why.** A phone or a laptop gets its address from DHCP and it changes. LuNetka then
+reported an outage, or worse: another device got the old address and the phone was
+"online".
+
+**What** (`backend/addresses.py`, new)
+- **Is it the device that answered?** The MAC at the address (ARP) is compared with the
+  known one: from the config, or learned while the device answers. Another MAC = state
+  "unknown", "another device answers at this address": no alert, no down time. A MAC that
+  answers for more addresses (extender, sleep proxy) proves nothing.
+- **Where is it now?** After two failed checks it is looked for in the ARP cache and
+  fresh client lists; in LuNetka's own network also by a sweep of the /24, at most every
+  10 minutes. The configured address is always tried too. The new one must answer a ping.
+- **Phones and laptops are followed**: checked at the new address, kept in
+  `data/addresses.json`. The config is not rewritten. `dynamic_ip: true | false` (Settings:
+  "The address changes (DHCP)") changes this for one device.
+- **Other devices get an offer**, Update or Dismiss: under the bell in the change log, in
+  the device detail, with a "!" on the map. Update writes the address, the check's target
+  or URL and the MAC to the config. A dismissed address is not offered again, another is.
+- The detail also shows another device at the address, with "It is this device" for a
+  changed MAC, and the current address of a followed device beside the configured one.
+- **Device search**: a known device at a new address is no longer "new"; it has its own
+  row with Update (changes the draft, saved with Save). A new device at the old address of
+  a known one is new. The MAC is now kept also when it is random: phones keep it for one
+  Wi-Fi network, and it is what they are recognized by.
+- API: `POST /api/admin/address/{id}`; new log kinds `address_followed`,
+  `address_found`, `address_updated`.
+
+**Decisions.** A server or a printer is not followed silently: its address is often used
+elsewhere (bookmarks, port forwarding), so the user should know. It stays "down" until
+the user answers, so alerts still go out. The badge on the map is only for the offer.
+
+**Verified.** pytest (new `tests/test_addresses.py`, with a whole poll cycle and the API),
+npm test, check:i18n, the build. In a browser over a made-up network: a phone followed,
+the "!", Update in the detail, Dismiss under the bell on a phone width, another device at
+the address, and the row in the search with made-up results.
+
+**Known limitations.**
+- Not tested in a real network yet.
+- Another network (over a VPN) has no ARP: a new address is found only in a client list.
+- A phone that changes its random MAC cannot be recognized until confirmed.
+- A phone that left home is still reported as an outage.
+- Version 0.9.12 and older cannot read a config with `dynamic_ip`.
+
+## 2026-12-23 10:54: The device search shows new devices apart from those on the map (`37a44e2`)
 
 **Why.** A search that found nothing new looked as if it wanted something: every known
 device was a greyed-out form with a dead "Confirm" button, under a guessed name that

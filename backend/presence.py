@@ -54,7 +54,7 @@ Net = ipaddress.IPv4Network
 FALLBACK_TIMEOUT = 2.0  # s for the ping to a Tailscale IP
 # the fallback answers "is the device there?", so it applies only when the check
 # got no answer; an HTTP 503 or an entity in a down state is a real finding
-FALLBACK_REASONS = ("unreachable", "unifi_no_reply", "integration_unreachable")
+FALLBACK_REASONS = ("unreachable", "unifi_no_reply", "integration_unreachable", "other_device")
 LOOPBACK = ipaddress.IPv4Interface("127.0.0.1/8")
 LOCAL_SUFFIXES = (".local", ".lan", ".home.arpa", ".internal")  # names that only resolve inside a network
 SERVICES = ("home_assistant", "truenas")  # integrations a check asks; "@<service>" in `Reached`

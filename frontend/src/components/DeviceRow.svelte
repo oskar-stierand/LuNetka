@@ -7,6 +7,7 @@
   import { t, locale } from '../lib/i18n.svelte.js';
   import { formatPct } from '../lib/history.js';
   import { NODE_ICONS } from '../lib/icons.js';
+  import { addressNow } from '../lib/address.js';
   import { statusText } from '../lib/status.js';
   import HistoryChart from './HistoryChart.svelte';
 
@@ -60,7 +61,7 @@
   <a class="who" {href} title={t('devices.open_map')}>
     <span class="dot {state}" title={statusText(status)}></span>
     <span class="ic" aria-hidden="true">{@html NODE_ICONS[node.type] || NODE_ICONS.other}</span>
-    <span class="nm"><b>{node.name}</b>{#if node.address || node.meta}<small>{node.address || node.meta}</small>{/if}</span>
+    <span class="nm"><b>{node.name}</b>{#if node.address || node.meta}<small>{addressNow(node, status).address || node.meta}</small>{/if}</span>
   </a>
   <div class="chart">
     {#if failed}

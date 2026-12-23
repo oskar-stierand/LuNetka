@@ -7,7 +7,7 @@
   import { statusText } from '../../lib/status.js';
   import FoundReview from './FoundReview.svelte';
 
-  let { known = new Set(), nodes = [], fallback = '', onadd, oncount } = $props();
+  let { known = new Set(), nodes = [], fallback = '', onadd, oncount, onaddress = null } = $props();
 
   let data = $state(null);
   let busy = $state(false);
@@ -46,7 +46,7 @@
 {/if}
 {#if error}<p class="problems" role="alert">{error}</p>{/if}
 {#if data?.devices.length}
-  <FoundReview results={data.devices} {known} {nodes} {fallback} {onadd} />
+  <FoundReview results={data.devices} {known} {nodes} {fallback} {onadd} {onaddress} />
 {:else if data?.sources.length && !busy}
   <p class="hint">{t('discover.clients_none')}</p>
 {/if}

@@ -191,7 +191,9 @@
     "clients_failed": "feil: {error}",
     "clients_snmp_failed": "ikke SNMP-svar fra {devices}",
     "clients_bad_reply": "uventet svar",
-    "summary_no_config": "Det finnes ingen nettverkskonfigurasjon ennå."
+    "summary_no_config": "Det finnes ingen nettverkskonfigurasjon ennå.",
+    "other_device": "en annen enhet svarer på denne adressen",
+    "address_moved": "har ny adresse: {address}"
   },
   "setup": {
     "title": "Velkommen til LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Logg ut alle andre nettlesere",
     "logout_others_confirm": "Logge ut alle andre nettlesere og enheter? De må skrive inn passordet igjen. Denne nettleseren forblir innlogget.",
     "logout_others_done": "Alle andre nettlesere er logget ut.",
-    "logout_others_hint": "Nyttig hvis du logget inn på en enhet som ikke er din, eller mistet en."
+    "logout_others_hint": "Nyttig hvis du logget inn på en enhet som ikke er din, eller mistet en.",
+    "dynamic_ip": "Adressen endrer seg (DHCP)",
+    "dynamic_ip_hint": "LuNetka kjenner igjen enheten på MAC-adressen og tar selv i bruk den nye IP-adressen. Når dette er av, blir du spurt først. På som standard for telefoner og bærbare."
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -685,7 +689,9 @@
       "same_subnet": "på samme nettverk som ruter «{router}»",
       "gateway": "bak «{router}», gatewayen til nettverket som ble søkt",
       "wifi_guess": "en Wi-Fi-enhet, og «{ap}» er det eneste tilgangspunktet på nettverket"
-    }
+    },
+    "new_address": "{name}: ny adresse {from} → {to}",
+    "address_changed": "{name}: den nye adressen er klar, lagre endringene"
   },
   "backup": {
     "title": "Sikkerhetskopi og import",
@@ -1025,7 +1031,8 @@
       "link_label": "Etikett for forbindelsen",
       "link_port": "Svitsjport",
       "position": "Posisjon",
-      "width": "Bredde"
+      "width": "Bredde",
+      "dynamic_ip": "Adressen endrer seg (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Sammendrag av de siste 7 dagene klart: tilgjengelighet {availability} %, utfall: {outages}",
       "client_new": "Ny enhet i nettverket: {name} ({ip}), bak {parent}",
       "client_new_root": "Ny enhet i nettverket: {name} ({ip})",
-      "clients_new_many": "Nye enheter i nettverket: {count}"
+      "clients_new_many": "Nye enheter i nettverket: {count}",
+      "address_followed": "{name}: ny adresse {from} → {to}",
+      "address_found": "{name}: ny adresse {from} → {to}. Oppdatere på kartet?",
+      "address_updated": "{name}: adressen er oppdatert fra {from} til {to}"
     },
     "repeats": "gjentar seg: {count}× på 7 dager",
     "repeats_hint": "Gjentatte utfall for denne enheten (funnet av reglene). Åpne den for detaljer."
@@ -1166,5 +1176,20 @@
     "other": "Andre",
     "empty": "Ingen enheter samsvarer med søket.",
     "none": "Det er ingen enheter på kartet ennå."
+  },
+  "address": {
+    "moved_title": "Ny IP-adresse",
+    "moved": "Enheten svarer ikke lenger på {from}. Ut fra MAC-adressen ble den funnet på {to}.",
+    "moved_hint": "Oppdater lagrer den nye adressen på kartet. Avvis beholder den gamle.",
+    "update": "Oppdater",
+    "dismiss": "Avvis",
+    "other_title": "En annen enhet på denne adressen",
+    "other": "{mac} svarer på {address}, og det er ikke MAC-adressen til denne enheten.",
+    "other_hint": "Adressen er trolig tildelt en annen enhet. Hvis det er samme enhet med nytt nettverkskort eller ny tilfeldig adresse, bekreft det.",
+    "adopt": "Det er denne enheten",
+    "now": "følges automatisk, i innstillingene: {address}",
+    "failed": "Endringen kunne ikke lagres. Prøv igjen.",
+    "gone": "Situasjonen har endret seg i mellomtiden. Dataene er lastet inn på nytt.",
+    "login": "Logg inn for å endre den."
   }
 }

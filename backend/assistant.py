@@ -191,11 +191,12 @@ TOOLS: list[dict] = [
                     "order to a copy of the saved configuration and the result is validated. Operations: "
                     "add_node {node: {id?, name, type?, parent?, site?, address?, link?: {kind, socket?, "
                     "label?, port?}, monitor?: {type: ping|http|tailscale|home_assistant|truenas|unifi, ...}, "
-                    "meta?, mac?, tailscale?, ports?: {lan, wan?}, fields?, hub?, snmp?, iperf3?, always_on?}} (id is made "
+                    "meta?, mac?, tailscale?, ports?: {lan, wan?}, fields?, hub?, snmp?, iperf3?, always_on?, dynamic_ip?}} (id is made "
                     "from the name if omitted; a device needs a parent or a site); "
                     "update_node {id, set: {name|type|address|meta|mac|tailscale|monitor|ports|fields|hub|"
-                    "snmp|iperf3|always_on: value or null}} (always_on: should it run all the time, so that low "
-                    "availability is reported; null = by the type); "
+                    "snmp|iperf3|always_on|dynamic_ip: value or null}} (always_on: should it run all the time, so that low "
+                    "availability is reported; dynamic_ip: DHCP changes its address, follow it by its MAC; "
+                    "null = by the type); "
                     "move_node {id, parent? (id, or null for the top of its location), site?, link?: {kind?, "
                     "socket?, label?, port?}} (link keys merge into the current link; a new parent or a "
                     "non-cable kind drops the old socket); "
@@ -452,7 +453,8 @@ class Assistant:
             if n is None:
                 return {"error": "unknown device id; use an id from the configuration"}, True
             m = n.monitor
-            host = n.address or getattr(m, "target", None) or n.tailscale
+            current = ((self.runtime.status.get(n.id) or {}).get("address") or {}).get("current")
+            host = current or n.address or getattr(m, "target", None) or n.tailscale
             if not host:
                 return {"error": "this device has no address to ping", "node": n.id}, True
             ok, lat = await self.ping_host(host, PING_TIMEOUT)

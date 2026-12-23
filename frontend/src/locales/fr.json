@@ -191,7 +191,9 @@
     "clients_failed": "échec : {error}",
     "clients_snmp_failed": "pas de réponse SNMP de {devices}",
     "clients_bad_reply": "réponse inattendue",
-    "summary_no_config": "Il n'y a pas encore de configuration réseau."
+    "summary_no_config": "Il n'y a pas encore de configuration réseau.",
+    "other_device": "un autre appareil répond à cette adresse",
+    "address_moved": "a une nouvelle adresse : {address}"
   },
   "setup": {
     "title": "Bienvenue dans LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Déconnecter tous les autres navigateurs",
     "logout_others_confirm": "Déconnecter tous les autres navigateurs et appareils ? Ils devront saisir à nouveau le mot de passe. Ce navigateur reste connecté.",
     "logout_others_done": "Tous les autres navigateurs ont été déconnectés.",
-    "logout_others_hint": "Utile si vous vous êtes connecté sur un appareil qui n'est pas le vôtre, ou en avez perdu un."
+    "logout_others_hint": "Utile si vous vous êtes connecté sur un appareil qui n'est pas le vôtre, ou en avez perdu un.",
+    "dynamic_ip": "L’adresse change (DHCP)",
+    "dynamic_ip_hint": "LuNetka reconnaît l’appareil à son adresse MAC et adopte d’elle-même la nouvelle adresse IP. Si l’option est désactivée, elle demande d’abord. Activé par défaut pour les téléphones et les portables."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -685,7 +689,9 @@
       "same_subnet": "sur le même réseau que le routeur « {router} »",
       "gateway": "derrière « {router} », la passerelle du réseau recherché",
       "wifi_guess": "un appareil Wi-Fi, et « {ap} » est le seul point d’accès de son réseau"
-    }
+    },
+    "new_address": "{name} : nouvelle adresse {from} → {to}",
+    "address_changed": "{name} : la nouvelle adresse est prête, enregistrez les modifications"
   },
   "backup": {
     "title": "Sauvegarde et import",
@@ -1025,7 +1031,8 @@
       "link_label": "Libellé de la liaison",
       "link_port": "Port du switch",
       "position": "Position",
-      "width": "Largeur"
+      "width": "Largeur",
+      "dynamic_ip": "L’adresse change (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Résumé des 7 derniers jours prêt : disponibilité {availability} %, pannes : {outages}",
       "client_new": "Nouvel appareil sur le réseau : {name} ({ip}), derrière {parent}",
       "client_new_root": "Nouvel appareil sur le réseau : {name} ({ip})",
-      "clients_new_many": "Nouveaux appareils sur le réseau : {count}"
+      "clients_new_many": "Nouveaux appareils sur le réseau : {count}",
+      "address_followed": "{name} : nouvelle adresse {from} → {to}",
+      "address_found": "{name} : nouvelle adresse {from} → {to}. La mettre à jour sur la carte ?",
+      "address_updated": "{name} : adresse mise à jour de {from} à {to}"
     },
     "repeats": "se répète : {count}× en 7 jours",
     "repeats_hint": "Pannes répétées de cet appareil (trouvées par les règles). Ouvrez-le pour les détails."
@@ -1166,5 +1176,20 @@
     "other": "Autres",
     "empty": "Aucun appareil ne correspond à la recherche.",
     "none": "Il n’y a pas encore d’appareils sur la carte."
+  },
+  "address": {
+    "moved_title": "Nouvelle adresse IP",
+    "moved": "L’appareil ne répond plus à {from}. Son adresse MAC a été trouvée à {to}.",
+    "moved_hint": "Mettre à jour enregistre la nouvelle adresse sur la carte. Ignorer conserve l’ancienne.",
+    "update": "Mettre à jour",
+    "dismiss": "Ignorer",
+    "other_title": "Un autre appareil à cette adresse",
+    "other": "À {address}, c’est {mac} qui répond : ce n’est pas l’adresse MAC de cet appareil.",
+    "other_hint": "L’adresse a probablement été attribuée à un autre appareil. S’il s’agit du même appareil avec une nouvelle carte réseau ou une nouvelle adresse aléatoire, confirmez-le.",
+    "adopt": "C’est bien cet appareil",
+    "now": "suivi automatiquement, dans les réglages : {address}",
+    "failed": "La modification n’a pas pu être enregistrée. Réessayez.",
+    "gone": "La situation a changé entre-temps. Les données ont été rechargées.",
+    "login": "Connectez-vous pour la modifier."
   }
 }

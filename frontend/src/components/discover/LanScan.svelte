@@ -6,7 +6,7 @@
   import { api, ApiError } from '../../lib/api.js';
   import { t, locale } from '../../lib/i18n.svelte.js';
   import { issueText, statusText } from '../../lib/status.js';
-  import { isKnown, pickRouter } from '../../lib/discover.js';
+  import { onTheMap, pickRouter } from '../../lib/discover.js';
   import FoundReview from './FoundReview.svelte';
 
   // autostart: scan the first suggested range right away; addLabel: i18n key of the add button
@@ -15,7 +15,7 @@
   // nodes: the map's nodes (parents to choose from); fallback: parent key ('node:<id>') for
   // devices with no suggested parent, else the found router
   let { seeds = [], gateway = '', known = new Set(), onadd, onscanned, autostart = false,
-    addLabel = 'discover.add_confirmed', prefer = '', nodes = [], fallback = '' } = $props();
+    addLabel = 'discover.add_confirmed', prefer = '', nodes = [], fallback = '', onaddress = null } = $props();
 
   let suggestions = $state([]);
   let containerNetwork = $state(false);
@@ -109,7 +109,7 @@
 
   // a finished scan of a network LuNetka cannot see that found nothing: say why
   const emptyUnreachable = $derived(job?.state === 'done' && !results.length && !!job.warning);
-  const anyNew = $derived(results.some((r) => !isKnown(known, r.ip, r.hostname, r.mac)));
+  const anyNew = $derived(results.some((r) => !onTheMap(r, { known, nodes, results })));
   // devices with no evidence go to the chosen parent, else under the network's router
   const fallbackKey = $derived.by(() => {
     if (fallback) return fallback;
@@ -173,7 +173,7 @@
       <p class="hint">{t('discover.sources_none')}</p>
     {/if}
     {#if results.length}
-      <FoundReview {results} {known} {nodes} fallback={fallbackKey} {onadd} {addLabel} />
+      <FoundReview {results} {known} {nodes} fallback={fallbackKey} {onadd} {addLabel} {onaddress} />
     {/if}
   {/if}
 </div>

@@ -191,7 +191,9 @@
     "clients_failed": "errore: {error}",
     "clients_snmp_failed": "nessuna risposta SNMP da {devices}",
     "clients_bad_reply": "risposta inattesa",
-    "summary_no_config": "Non c'è ancora una configurazione di rete."
+    "summary_no_config": "Non c'è ancora una configurazione di rete.",
+    "other_device": "a questo indirizzo risponde un altro dispositivo",
+    "address_moved": "ha un nuovo indirizzo: {address}"
   },
   "setup": {
     "title": "Benvenuto in LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Disconnetti tutti gli altri browser",
     "logout_others_confirm": "Disconnettere tutti gli altri browser e dispositivi? Dovranno inserire di nuovo la password. Questo browser resta connesso.",
     "logout_others_done": "Tutti gli altri browser sono stati disconnessi.",
-    "logout_others_hint": "Utile se hai effettuato l'accesso su un dispositivo non tuo o ne hai perso uno."
+    "logout_others_hint": "Utile se hai effettuato l'accesso su un dispositivo non tuo o ne hai perso uno.",
+    "dynamic_ip": "L’indirizzo cambia (DHCP)",
+    "dynamic_ip_hint": "LuNetka riconosce il dispositivo dall’indirizzo MAC e adotta da sola il nuovo indirizzo IP. Se disattivato, chiede prima. Attivo per impostazione predefinita per telefoni e portatili."
   },
   "discover": {
     "find": "Trova dispositivi nella rete",
@@ -685,7 +689,9 @@
       "same_subnet": "sulla stessa rete del router «{router}»",
       "gateway": "dietro «{router}», il gateway della rete cercata",
       "wifi_guess": "un dispositivo Wi-Fi, e «{ap}» è l’unico access point della sua rete"
-    }
+    },
+    "new_address": "{name}: nuovo indirizzo {from} → {to}",
+    "address_changed": "{name}: il nuovo indirizzo è pronto, salva le modifiche"
   },
   "backup": {
     "title": "Backup e importazione",
@@ -1025,7 +1031,8 @@
       "link_label": "Etichetta del collegamento",
       "link_port": "Porta dello switch",
       "position": "Collocazione",
-      "width": "Larghezza"
+      "width": "Larghezza",
+      "dynamic_ip": "L’indirizzo cambia (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Riepilogo degli ultimi 7 giorni pronto: disponibilità {availability} %, interruzioni: {outages}",
       "client_new": "Nuovo dispositivo in rete: {name} ({ip}), dietro {parent}",
       "client_new_root": "Nuovo dispositivo in rete: {name} ({ip})",
-      "clients_new_many": "Nuovi dispositivi in rete: {count}"
+      "clients_new_many": "Nuovi dispositivi in rete: {count}",
+      "address_followed": "{name}: nuovo indirizzo {from} → {to}",
+      "address_found": "{name}: nuovo indirizzo {from} → {to}. Aggiornarlo sulla mappa?",
+      "address_updated": "{name}: indirizzo aggiornato da {from} a {to}"
     },
     "repeats": "si ripete: {count}× in 7 giorni",
     "repeats_hint": "Interruzioni ripetute di questo dispositivo (trovate dalle regole). Aprilo per i dettagli."
@@ -1166,5 +1176,20 @@
     "other": "Altro",
     "empty": "Nessun dispositivo corrisponde alla ricerca.",
     "none": "Sulla mappa non ci sono ancora dispositivi."
+  },
+  "address": {
+    "moved_title": "Nuovo indirizzo IP",
+    "moved": "Il dispositivo non risponde più a {from}. In base all’indirizzo MAC è stato trovato a {to}.",
+    "moved_hint": "Aggiorna salva il nuovo indirizzo sulla mappa. Ignora mantiene quello vecchio.",
+    "update": "Aggiorna",
+    "dismiss": "Ignora",
+    "other_title": "Un altro dispositivo a questo indirizzo",
+    "other": "A {address} risponde {mac}, che non è l’indirizzo MAC di questo dispositivo.",
+    "other_hint": "Probabilmente l’indirizzo è stato assegnato a un altro dispositivo. Se è lo stesso dispositivo con una nuova scheda di rete o un nuovo indirizzo casuale, confermalo.",
+    "adopt": "È questo dispositivo",
+    "now": "seguito automaticamente, nelle impostazioni: {address}",
+    "failed": "Impossibile salvare la modifica. Riprova.",
+    "gone": "Nel frattempo la situazione è cambiata. I dati sono stati ricaricati.",
+    "login": "Accedi per modificarlo."
   }
 }

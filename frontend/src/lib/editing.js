@@ -2,7 +2,7 @@
 
 import { cleanPorts, cleanSocket } from './sockets.js';
 import { cleanMacInput } from './mac.js';
-import { ALWAYS_ON_TYPES } from './wizard.js';
+import { ALWAYS_ON_TYPES, DYNAMIC_IP_TYPES } from './wizard.js';
 
 /** Never checked, so "always on" makes no sense (NO_CHECK_TYPES in backend/review.py). */
 export const NO_CHECK_TYPES = new Set(['internet', 'tailscale']);
@@ -64,6 +64,10 @@ export function cleanMonitor(m) {
  *  (the same rule as `always_on` in backend/review.py). */
 export const isAlwaysOn = (n) => (typeof n.always_on === 'boolean' ? n.always_on : ALWAYS_ON_TYPES.includes(n.type));
 
+/** Is a new address of the device taken over by itself: what the user set, else by its
+ *  type (the same rule as `follows` in backend/addresses.py). */
+export const isDynamicIp = (n) => (typeof n.dynamic_ip === 'boolean' ? n.dynamic_ip : DYNAMIC_IP_TYPES.includes(n.type));
+
 /** A node as edited in the form → a clean config node. */
 export function cleanNode(n) {
   const out = { id: n.id, type: n.type || 'other', name: String(n.name || '').trim() || n.id };
@@ -88,6 +92,7 @@ export function cleanNode(n) {
   if (n.iperf3 && out.address) out.iperf3 = true;
   // stored only when it differs from the type's default, so a later change of the type applies
   if (typeof n.always_on === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.always_on !== ALWAYS_ON_TYPES.includes(out.type)) out.always_on = n.always_on;
+  if (typeof n.dynamic_ip === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.dynamic_ip !== DYNAMIC_IP_TYPES.includes(out.type)) out.dynamic_ip = n.dynamic_ip;
   // port count: router / switch / AP only, WAN only on a router (dropped when the type changes)
   const ports = cleanPorts(out.type, n.ports?.lan, n.ports?.wan);
   if (ports) out.ports = ports;

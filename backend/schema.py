@@ -33,6 +33,9 @@ PORT_TYPES = ("router", "switch", "ap")
 # off, carried away or sleeps (a PC, a TV, a washing machine), or nothing is known about it
 # ("other"). Mirrored in frontend/src/lib/wizard.js (tests/test_always_on.py compares them).
 ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi")
+# device types that usually get a changing address from DHCP, unless `Node.dynamic_ip` says otherwise:
+# LuNetka follows them to a new address by itself (backend/addresses.py). Mirrored in wizard.js.
+DYNAMIC_IP_TYPES = ("phone", "laptop")
 MAX_LAN_PORTS = 52
 
 MAC_PATTERN = r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
@@ -162,6 +165,9 @@ class Node(_Model):
     # should run all the time: low availability and repeated outages are reported (backend/review.py);
     # None = by the type (ALWAYS_ON_TYPES)
     always_on: bool | None = None
+    # the address changes (DHCP): follow the device to a new one by its MAC instead of asking
+    # (backend/addresses.py); None = by the type (DYNAMIC_IP_TYPES)
+    dynamic_ip: bool | None = None
     ports: Ports | None = None      # router / switch / AP: port count, drawn as sockets on the card
     # hardware address, usually filled by the device search (ARP, UniFi / TP-Link discovery);
     # stored as aa:bb:cc:dd:ee:ff, any common spelling is accepted (see normalize_mac)

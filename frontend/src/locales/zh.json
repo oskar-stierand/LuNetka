@@ -191,7 +191,9 @@
     "clients_failed": "失败：{error}",
     "clients_snmp_failed": "无 SNMP 响应：{devices}",
     "clients_bad_reply": "意外的响应",
-    "summary_no_config": "还没有网络配置。"
+    "summary_no_config": "还没有网络配置。",
+    "other_device": "此地址由另一台设备响应",
+    "address_moved": "有新地址：{address}"
   },
   "setup": {
     "title": "欢迎使用 LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "退出所有其他浏览器",
     "logout_others_confirm": "要让所有其他浏览器和设备退出登录吗？它们需要重新输入密码。此浏览器保持登录。",
     "logout_others_done": "所有其他浏览器已退出登录。",
-    "logout_others_hint": "适用于在别人的设备上登录过，或丢失了设备的情况。"
+    "logout_others_hint": "适用于在别人的设备上登录过，或丢失了设备的情况。",
+    "dynamic_ip": "地址会变化 (DHCP)",
+    "dynamic_ip_hint": "LuNetka 通过 MAC 地址识别设备，并自动采用新的 IP 地址。关闭后会先询问。手机和笔记本电脑默认开启。"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -685,7 +689,9 @@
       "same_subnet": "与路由器“{router}”在同一网络",
       "gateway": "在所搜索网络的网关“{router}”之后",
       "wifi_guess": "无线设备，且“{ap}”是其网络中唯一的接入点"
-    }
+    },
+    "new_address": "{name}：新地址 {from} → {to}",
+    "address_changed": "{name}：新地址已填好，请保存更改"
   },
   "backup": {
     "title": "备份与导入",
@@ -1025,7 +1031,8 @@
       "link_label": "连接标签",
       "link_port": "交换机端口",
       "position": "位置",
-      "width": "宽度"
+      "width": "宽度",
+      "dynamic_ip": "地址会变化 (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "过去 7 天的摘要已生成：可用率 {availability} %，中断 {outages} 次",
       "client_new": "网络中出现新设备：{name}（{ip}），位于 {parent} 之后",
       "client_new_root": "网络中出现新设备：{name}（{ip}）",
-      "clients_new_many": "网络中的新设备：{count} 台"
+      "clients_new_many": "网络中的新设备：{count} 台",
+      "address_followed": "{name}：新地址 {from} → {to}",
+      "address_found": "{name}：新地址 {from} → {to}。要在地图上更新吗？",
+      "address_updated": "{name}：地址已从 {from} 更新为 {to}"
     },
     "repeats": "反复：7 天内 {count} 次",
     "repeats_hint": "此设备反复中断（由规则发现）。打开查看详情。"
@@ -1166,5 +1176,20 @@
     "other": "其他",
     "empty": "没有符合搜索条件的设备。",
     "none": "地图上还没有设备。"
+  },
+  "address": {
+    "moved_title": "IP 地址已变更",
+    "moved": "该设备不再响应 {from}。根据 MAC 地址，它现在位于 {to}。",
+    "moved_hint": "“更新”会将新地址保存到地图。“忽略”会保留原地址。",
+    "update": "更新",
+    "dismiss": "忽略",
+    "other_title": "此地址上有另一台设备",
+    "other": "在 {address} 响应的是 {mac}，这不是此设备的 MAC 地址。",
+    "other_hint": "该地址可能已分配给另一台设备。如果这是更换了网卡或随机地址的同一台设备，请确认。",
+    "adopt": "就是此设备",
+    "now": "自动跟踪，设置中的地址：{address}",
+    "failed": "无法保存更改，请重试。",
+    "gone": "情况已发生变化，数据已重新加载。",
+    "login": "请登录后更改。"
   }
 }

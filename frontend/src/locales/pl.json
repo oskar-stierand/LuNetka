@@ -191,7 +191,9 @@
     "clients_failed": "błąd: {error}",
     "clients_snmp_failed": "brak odpowiedzi SNMP od {devices}",
     "clients_bad_reply": "nieoczekiwana odpowiedź",
-    "summary_no_config": "Nie ma jeszcze konfiguracji sieci."
+    "summary_no_config": "Nie ma jeszcze konfiguracji sieci.",
+    "other_device": "pod tym adresem odpowiada inne urządzenie",
+    "address_moved": "ma nowy adres: {address}"
   },
   "setup": {
     "title": "Witaj w LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Wyloguj wszystkie inne przeglądarki",
     "logout_others_confirm": "Wylogować wszystkie inne przeglądarki i urządzenia? Będą znowu potrzebować hasła. Ta przeglądarka pozostaje zalogowana.",
     "logout_others_done": "Wszystkie inne przeglądarki zostały wylogowane.",
-    "logout_others_hint": "Przydaje się po zalogowaniu na cudzym urządzeniu albo po zgubieniu urządzenia."
+    "logout_others_hint": "Przydaje się po zalogowaniu na cudzym urządzeniu albo po zgubieniu urządzenia.",
+    "dynamic_ip": "Adres się zmienia (DHCP)",
+    "dynamic_ip_hint": "LuNetka rozpoznaje urządzenie po adresie MAC i sama przejmuje nowy adres IP. Po wyłączeniu najpierw pyta. Domyślnie włączone dla telefonów i laptopów."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -685,7 +689,9 @@
       "same_subnet": "w tej samej sieci co router „{router}”",
       "gateway": "za „{router}”, bramą przeszukanej sieci",
       "wifi_guess": "urządzenie Wi-Fi, a „{ap}” to jedyny punkt dostępowy w jego sieci"
-    }
+    },
+    "new_address": "{name}: nowy adres {from} → {to}",
+    "address_changed": "{name}: nowy adres jest gotowy, zapisz zmiany"
   },
   "backup": {
     "title": "Kopia zapasowa i import",
@@ -1025,7 +1031,8 @@
       "link_label": "Etykieta połączenia",
       "link_port": "Port switcha",
       "position": "Położenie",
-      "width": "Szerokość"
+      "width": "Szerokość",
+      "dynamic_ip": "Adres się zmienia (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Podsumowanie ostatnich 7 dni gotowe: dostępność {availability} %, awarie: {outages}",
       "client_new": "Nowe urządzenie w sieci: {name} ({ip}), za {parent}",
       "client_new_root": "Nowe urządzenie w sieci: {name} ({ip})",
-      "clients_new_many": "Nowe urządzenia w sieci: {count}"
+      "clients_new_many": "Nowe urządzenia w sieci: {count}",
+      "address_followed": "{name}: nowy adres {from} → {to}",
+      "address_found": "{name}: nowy adres {from} → {to}. Zaktualizować na mapie?",
+      "address_updated": "{name}: adres zaktualizowany z {from} na {to}"
     },
     "repeats": "powtarza się: {count}× w 7 dni",
     "repeats_hint": "Powtarzające się awarie tego urządzenia (znalezione przez reguły). Otwórz je, aby zobaczyć szczegóły."
@@ -1166,5 +1176,20 @@
     "other": "Inne",
     "empty": "Żadne urządzenie nie pasuje do wyszukiwania.",
     "none": "Na mapie nie ma jeszcze urządzeń."
+  },
+  "address": {
+    "moved_title": "Nowy adres IP",
+    "moved": "Urządzenie nie odpowiada już pod adresem {from}. Po adresie MAC znaleziono je pod {to}.",
+    "moved_hint": "Aktualizuj zapisuje nowy adres na mapie. Odrzuć zachowuje stary.",
+    "update": "Aktualizuj",
+    "dismiss": "Odrzuć",
+    "other_title": "Inne urządzenie pod tym adresem",
+    "other": "Pod adresem {address} odpowiada {mac}, a to nie jest adres MAC tego urządzenia.",
+    "other_hint": "Adres prawdopodobnie przydzielono innemu urządzeniu. Jeśli to samo urządzenie ma nową kartę sieciową lub nowy losowy adres, potwierdź to.",
+    "adopt": "To jest to urządzenie",
+    "now": "śledzone automatycznie, w ustawieniach: {address}",
+    "failed": "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+    "gone": "Sytuacja w międzyczasie się zmieniła. Dane wczytano ponownie.",
+    "login": "Zaloguj się, aby to zmienić."
   }
 }

@@ -7,6 +7,8 @@ export const INTERNET_KINDS = ['fiber', 'cable', 'dsl', 'mobile', 'satellite', '
 export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'tv', 'streamer', 'speaker', 'printer', 'appliance', 'hub', 'ap', 'switch', 'router', 'other'];
 // run all the time unless the device says otherwise (ALWAYS_ON_TYPES in backend/schema.py)
 export const ALWAYS_ON_TYPES = ['modem5g', 'router', 'switch', 'ap', 'hub', 'nas', 'server', 'pi'];
+// their address changes (DHCP) unless the device says otherwise (DYNAMIC_IP_TYPES in backend/schema.py)
+export const DYNAMIC_IP_TYPES = ['phone', 'laptop'];
 
 export function newDevice(via = 'router') {
   return { key: key(), name: '', type: 'server', address: '', via, link: via === 'ap' ? 'wifi' : 'cable' };

@@ -6,6 +6,7 @@
   import { onMount } from 'svelte';
   import { api } from '../../lib/api.js';
   import { confirmedNodes, knownAddresses, mappedRouter, scanSiteNodes, tailscaleAdditions } from '../../lib/discover.js';
+  import { withAddress } from '../../lib/address.js';
   import ClientList from '../discover/ClientList.svelte';
   import LanScan from '../discover/LanScan.svelte';
   import { siteSubnets } from '../../lib/sites.js';
@@ -74,6 +75,14 @@
     onchange?.();
   }
 
+  // a device on the map found at another address: changed in the draft, like everything here
+  function updateAddress(id, address) {
+    const i = draft.nodes.findIndex((n) => n.id === id);
+    if (i < 0) return;
+    draft.nodes[i] = withAddress($state.snapshot(draft.nodes[i]), address);
+    onchange?.();
+  }
+
   function addTailscale(items) {
     const add = tailscaleAdditions(items, $state.snapshot(draft), { tailscale: 'Tailscale' });
     draft.sites.push(...add.sites);
@@ -97,7 +106,7 @@
     {#if mapped}
       <p class="warn">{t('discover.network_mapped', { router: mapped.name, site: siteName(mapped.id) })}</p>
     {/if}
-    <LanScan {known} onadd={addSiteTree} onscanned={scanned} nodes={draft.nodes}
+    <LanScan {known} onadd={addSiteTree} onaddress={updateAddress} onscanned={scanned} nodes={draft.nodes}
       addLabel={mapped ? 'discover.add_confirmed' : 'discover.add_as_site'} />
   {:else if source === 'lan' || source === 'clients'}
     <label class="field"><span>{t('discover.connect_to')}</span>
@@ -108,11 +117,11 @@
       </select></label>
     <p class="hint">{t('discover.connect_to_hint')}</p>
     {#if source === 'clients'}
-      <ClientList {known} nodes={draft.nodes} fallback={`node:${parent}`} onadd={addLan} oncount={(n) => (clientsNew = n)} />
+      <ClientList {known} nodes={draft.nodes} fallback={`node:${parent}`} onadd={addLan} onaddress={updateAddress} oncount={(n) => (clientsNew = n)} />
     {:else}
       {#key parent}
         <LanScan seeds={gateway ? [gateway, ...routers] : routers} {gateway} {known} {prefer} nodes={draft.nodes}
-          fallback={`node:${parent}`} onadd={addLan} />
+          fallback={`node:${parent}`} onadd={addLan} onaddress={updateAddress} />
       {/key}
     {/if}
   {:else}

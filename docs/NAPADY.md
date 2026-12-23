@@ -161,7 +161,7 @@ opraveno rovnou.
 
 55. Nativní ICMP bez spouštění `ping` (M).
 56. Interval pro jednotlivé kontroly (M).
-57. Změna MAC na stejné IP do deníku (S).
+57. ~~Změna MAC na stejné IP~~: hotovo jinak, viz změna IP adresy (stav a detail zařízení, ne deník).
 58. Zámek přihlášení a kód pro reset odolné proti souběžným pokusům (S).
 59. Měření rychlosti: jeden běžící test na klienta, čas brát ze serveru (S).
 60. Web: verze, datum a SHA-256 u tlačítka ke stažení, generované ze

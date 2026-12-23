@@ -191,7 +191,9 @@
     "clients_failed": "hiba: {error}",
     "clients_snmp_failed": "nincs SNMP-válasz: {devices}",
     "clients_bad_reply": "váratlan válasz",
-    "summary_no_config": "Még nincs hálózati konfiguráció."
+    "summary_no_config": "Még nincs hálózati konfiguráció.",
+    "other_device": "ezen a címen egy másik eszköz válaszol",
+    "address_moved": "új címe van: {address}"
   },
   "setup": {
     "title": "Üdvözöl a LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Minden más böngésző kijelentkeztetése",
     "logout_others_confirm": "Kijelentkeztetsz minden más böngészőt és eszközt? Újra meg kell adniuk a jelszót. Ez a böngésző bejelentkezve marad.",
     "logout_others_done": "Minden más böngésző ki lett jelentkeztetve.",
-    "logout_others_hint": "Hasznos, ha idegen eszközön jelentkeztél be, vagy elvesztettél egyet."
+    "logout_others_hint": "Hasznos, ha idegen eszközön jelentkeztél be, vagy elvesztettél egyet.",
+    "dynamic_ip": "A cím változik (DHCP)",
+    "dynamic_ip_hint": "LuNetka a MAC-cím alapján ismeri fel az eszközt, és magától átveszi az új IP-címet. Kikapcsolva előbb kérdez. Telefonoknál és laptopoknál alapból be van kapcsolva."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -685,7 +689,9 @@
       "same_subnet": "ugyanazon a hálózaton, mint a(z) „{router}” router",
       "gateway": "a(z) „{router}” mögött, a keresett hálózat átjárója mögött",
       "wifi_guess": "Wi-Fi-eszköz, és „{ap}” az egyetlen hozzáférési pont a hálózatán"
-    }
+    },
+    "new_address": "{name}: új cím, {from} → {to}",
+    "address_changed": "{name}: az új cím kész, mentse a módosításokat"
   },
   "backup": {
     "title": "Biztonsági mentés és importálás",
@@ -1025,7 +1031,8 @@
       "link_label": "Kapcsolat felirata",
       "link_port": "Switch-port",
       "position": "Elhelyezés",
-      "width": "Szélesség"
+      "width": "Szélesség",
+      "dynamic_ip": "A cím változik (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Elkészült az elmúlt 7 nap összefoglalója: rendelkezésre állás {availability} %, kiesések: {outages}",
       "client_new": "Új eszköz a hálózaton: {name} ({ip}), {parent} mögött",
       "client_new_root": "Új eszköz a hálózaton: {name} ({ip})",
-      "clients_new_many": "Új eszközök a hálózaton: {count}"
+      "clients_new_many": "Új eszközök a hálózaton: {count}",
+      "address_followed": "{name}: új cím, {from} → {to}",
+      "address_found": "{name}: új cím, {from} → {to}. Frissíti a térképen?",
+      "address_updated": "{name}: cím frissítve, {from} → {to}"
     },
     "repeats": "ismétlődik: {count}× 7 nap alatt",
     "repeats_hint": "Ennek az eszköznek ismétlődő kiesései vannak (a szabályok találták). Nyissa meg a részletekért."
@@ -1166,5 +1176,20 @@
     "other": "Egyéb",
     "empty": "Egy eszköz sem felel meg a keresésnek.",
     "none": "A térképen még nincsenek eszközök."
+  },
+  "address": {
+    "moved_title": "Új IP-cím",
+    "moved": "Az eszköz már nem válaszol itt: {from}. A MAC-címe alapján most itt található: {to}.",
+    "moved_hint": "A Frissítés elmenti az új címet a térképre. Az Elvetés megtartja a régit.",
+    "update": "Frissítés",
+    "dismiss": "Elvetés",
+    "other_title": "Másik eszköz ezen a címen",
+    "other": "A(z) {address} címen {mac} válaszol, ez nem ennek az eszköznek a MAC-címe.",
+    "other_hint": "A címet valószínűleg egy másik eszköz kapta meg. Ha ez ugyanaz az eszköz új hálózati kártyával vagy új véletlenszerű címmel, erősítse meg.",
+    "adopt": "Ez az az eszköz",
+    "now": "automatikusan követve, a beállításokban: {address}",
+    "failed": "A módosítást nem sikerült menteni. Próbálja újra.",
+    "gone": "A helyzet időközben megváltozott. Az adatok újra betöltve.",
+    "login": "A módosításhoz jelentkezzen be."
   }
 }

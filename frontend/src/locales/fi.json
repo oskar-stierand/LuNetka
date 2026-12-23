@@ -191,7 +191,9 @@
     "clients_failed": "virhe: {error}",
     "clients_snmp_failed": "ei SNMP-vastausta: {devices}",
     "clients_bad_reply": "odottamaton vastaus",
-    "summary_no_config": "Verkon asetuksia ei ole vielä."
+    "summary_no_config": "Verkon asetuksia ei ole vielä.",
+    "other_device": "tässä osoitteessa vastaa toinen laite",
+    "address_moved": "uusi osoite: {address}"
   },
   "setup": {
     "title": "Tervetuloa LuNetka-sovellukseen",
@@ -586,7 +588,9 @@
     "logout_others": "Kirjaa ulos kaikki muut selaimet",
     "logout_others_confirm": "Kirjataanko kaikki muut selaimet ja laitteet ulos? Ne tarvitsevat salasanan uudelleen. Tämä selain pysyy kirjautuneena.",
     "logout_others_done": "Kaikki muut selaimet on kirjattu ulos.",
-    "logout_others_hint": "Hyödyllinen, jos kirjauduit vieraalla laitteella tai kadotit laitteen."
+    "logout_others_hint": "Hyödyllinen, jos kirjauduit vieraalla laitteella tai kadotit laitteen.",
+    "dynamic_ip": "Osoite vaihtuu (DHCP)",
+    "dynamic_ip_hint": "LuNetka tunnistaa laitteen MAC-osoitteesta ja ottaa uuden IP-osoitteen käyttöön itse. Kun asetus on pois päältä, muutoksesta kysytään ensin. Oletuksena päällä puhelimissa ja kannettavissa."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -685,7 +689,9 @@
       "same_subnet": "samassa verkossa kuin reititin ”{router}”",
       "gateway": "laitteen ”{router}”, haetun verkon yhdyskäytävän, takana",
       "wifi_guess": "Wi-Fi-laite, ja ”{ap}” on sen verkon ainoa tukiasema"
-    }
+    },
+    "new_address": "{name}: uusi osoite {from} → {to}",
+    "address_changed": "{name}: uusi osoite on valmis, tallenna muutokset"
   },
   "backup": {
     "title": "Varmuuskopio ja tuonti",
@@ -1025,7 +1031,8 @@
       "link_label": "Yhteyden nimike",
       "link_port": "Kytkimen portti",
       "position": "Paikka",
-      "width": "Leveys"
+      "width": "Leveys",
+      "dynamic_ip": "Osoite vaihtuu (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Viimeisten 7 päivän kooste valmis: saatavuus {availability} %, katkot: {outages}",
       "client_new": "Uusi laite verkossa: {name} ({ip}), laitteen {parent} takana",
       "client_new_root": "Uusi laite verkossa: {name} ({ip})",
-      "clients_new_many": "Uusia laitteita verkossa: {count}"
+      "clients_new_many": "Uusia laitteita verkossa: {count}",
+      "address_followed": "{name}: uusi osoite {from} → {to}",
+      "address_found": "{name}: uusi osoite {from} → {to}. Päivitetäänkö kartalle?",
+      "address_updated": "{name}: osoite päivitetty, {from} → {to}"
     },
     "repeats": "toistuu: {count}× 7 päivässä",
     "repeats_hint": "Tämän laitteen toistuvat katkot (säännöt löysivät). Avaa se nähdäksesi tiedot."
@@ -1166,5 +1176,20 @@
     "other": "Muut",
     "empty": "Mikään laite ei vastaa hakua.",
     "none": "Kartalla ei ole vielä laitteita."
+  },
+  "address": {
+    "moved_title": "Uusi IP-osoite",
+    "moved": "Laite ei enää vastaa osoitteessa {from}. MAC-osoitteen perusteella se löytyi osoitteesta {to}.",
+    "moved_hint": "Päivitä tallentaa uuden osoitteen kartalle. Hylkää säilyttää vanhan.",
+    "update": "Päivitä",
+    "dismiss": "Hylkää",
+    "other_title": "Toinen laite tässä osoitteessa",
+    "other": "Osoitteessa {address} vastaa {mac}, joka ei ole tämän laitteen MAC-osoite.",
+    "other_hint": "Osoite on todennäköisesti annettu toiselle laitteelle. Jos kyseessä on sama laite uudella verkkokortilla tai uudella satunnaisella osoitteella, vahvista se.",
+    "adopt": "Se on tämä laite",
+    "now": "seurataan automaattisesti, asetuksissa: {address}",
+    "failed": "Muutosta ei voitu tallentaa. Yritä uudelleen.",
+    "gone": "Tilanne on muuttunut. Tiedot ladattiin uudelleen.",
+    "login": "Kirjaudu sisään muuttaaksesi."
   }
 }

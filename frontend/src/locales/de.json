@@ -191,7 +191,9 @@
     "clients_failed": "Fehler: {error}",
     "clients_snmp_failed": "keine SNMP-Antwort von {devices}",
     "clients_bad_reply": "unerwartete Antwort",
-    "summary_no_config": "Es gibt noch keine Netzwerkkonfiguration."
+    "summary_no_config": "Es gibt noch keine Netzwerkkonfiguration.",
+    "other_device": "unter dieser Adresse antwortet ein anderes Gerät",
+    "address_moved": "hat eine neue Adresse: {address}"
   },
   "setup": {
     "title": "Willkommen bei LuNetka",
@@ -586,7 +588,9 @@
     "logout_others": "Alle anderen Browser abmelden",
     "logout_others_confirm": "Alle anderen Browser und Geräte abmelden? Sie brauchen dann wieder das Passwort. Dieser Browser bleibt angemeldet.",
     "logout_others_done": "Alle anderen Browser wurden abgemeldet.",
-    "logout_others_hint": "Nützlich, wenn du dich auf einem fremden Gerät angemeldet oder eines verloren hast."
+    "logout_others_hint": "Nützlich, wenn du dich auf einem fremden Gerät angemeldet oder eines verloren hast.",
+    "dynamic_ip": "Die Adresse ändert sich (DHCP)",
+    "dynamic_ip_hint": "LuNetka erkennt das Gerät an der MAC-Adresse und übernimmt die neue IP-Adresse selbst. Ausgeschaltet wird zuerst gefragt. Bei Telefonen und Laptops standardmäßig an."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
@@ -685,7 +689,9 @@
       "same_subnet": "im selben Netz wie Router „{router}“",
       "gateway": "hinter „{router}“, dem Gateway des durchsuchten Netzes",
       "wifi_guess": "ein WLAN-Gerät, und „{ap}“ ist der einzige Access Point in seinem Netz"
-    }
+    },
+    "new_address": "{name}: neue Adresse {from} → {to}",
+    "address_changed": "{name}: neue Adresse ist eingetragen, speichern Sie die Änderungen"
   },
   "backup": {
     "title": "Sicherung & Import",
@@ -1025,7 +1031,8 @@
       "link_label": "Verbindungsbeschriftung",
       "link_port": "Switch-Port",
       "position": "Position",
-      "width": "Breite"
+      "width": "Breite",
+      "dynamic_ip": "Die Adresse ändert sich (DHCP)"
     }
   },
   "log": {
@@ -1095,7 +1102,10 @@
       "weekly_summary_manual": "Bericht der letzten 7 Tage fertig: Verfügbarkeit {availability} %, Ausfälle: {outages}",
       "client_new": "Neues Gerät im Netzwerk: {name} ({ip}), hinter {parent}",
       "client_new_root": "Neues Gerät im Netzwerk: {name} ({ip})",
-      "clients_new_many": "Neue Geräte im Netzwerk: {count}"
+      "clients_new_many": "Neue Geräte im Netzwerk: {count}",
+      "address_followed": "{name}: neue Adresse {from} → {to}",
+      "address_found": "{name}: neue Adresse {from} → {to}. Auf der Karte aktualisieren?",
+      "address_updated": "{name}: Adresse von {from} auf {to} aktualisiert"
     },
     "repeats": "wiederholt sich: {count}× in 7 Tagen",
     "repeats_hint": "Wiederholte Ausfälle dieses Geräts (von den Regeln gefunden). Öffnen für Details."
@@ -1166,5 +1176,20 @@
     "other": "Sonstige",
     "empty": "Kein Gerät passt zur Suche.",
     "none": "Auf der Karte sind noch keine Geräte."
+  },
+  "address": {
+    "moved_title": "Neue IP-Adresse",
+    "moved": "Das Gerät antwortet nicht mehr unter {from}. Anhand der MAC-Adresse wurde es unter {to} gefunden.",
+    "moved_hint": "Aktualisieren speichert die neue Adresse auf der Karte. Ablehnen behält die alte.",
+    "update": "Aktualisieren",
+    "dismiss": "Ablehnen",
+    "other_title": "Anderes Gerät unter dieser Adresse",
+    "other": "Unter {address} antwortet {mac}. Das ist nicht die MAC-Adresse dieses Geräts.",
+    "other_hint": "Die Adresse wurde wahrscheinlich einem anderen Gerät zugewiesen. Wenn es dasselbe Gerät mit neuer Netzwerkkarte oder neuer zufälliger Adresse ist, bestätigen Sie es.",
+    "adopt": "Es ist dieses Gerät",
+    "now": "wird automatisch verfolgt, in den Einstellungen: {address}",
+    "failed": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "gone": "Die Lage hat sich inzwischen geändert. Die Daten wurden neu geladen.",
+    "login": "Zum Ändern anmelden."
   }
 }

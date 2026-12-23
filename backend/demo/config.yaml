@@ -41,6 +41,8 @@
 # always_on: true | false            should it run all the time? Then low availability and repeated
 #                                     outages are reported. Omitted = by the type (network gear,
 #                                     NAS, server, pi, hub: yes; PCs, TVs, appliances, other: no)
+# dynamic_ip: true | false           follow the device to a new IP address (DHCP) by its MAC address?
+#                                     Omitted = by the type (phone, laptop: yes; the others: ask)
 #
 # link.kind: cable | wifi | internet | tailscale
 

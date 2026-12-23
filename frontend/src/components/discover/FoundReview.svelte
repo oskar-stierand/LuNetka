@@ -7,12 +7,13 @@
   import { t, locale } from '../../lib/i18n.svelte.js';
   import { firmwareVersion, humanUptime } from '../../lib/unifi.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
-  import { activeSuggestion, groupByParent, mapNode, nameForFound, nameOrigin, nameSourceLabel, networkName, parentChoices, parentName, reviewRows } from '../../lib/discover.js';
+  import { activeSuggestion, groupByParent, mapNode, movedDevices, nameForFound, nameOrigin, nameSourceLabel, networkName, parentChoices, parentName, reviewRows } from '../../lib/discover.js';
 
   // results: search results (with `suggestion`); nodes: the map's nodes (parents to pick);
+  // onaddress(id, ip): a device on the map has a new address, change it in the draft
   // fallback: parent key for devices with no suggestion; addLabel: i18n key of the add button
   let { results = [], known = new Set(), nodes = [], fallback = '', onadd, addLabel = 'discover.add_confirmed',
-    hint = '' } = $props();
+    hint = '', onaddress = null } = $props();
 
   let rows = $state([]);
   let addedMsg = $state('');
@@ -21,10 +22,18 @@
   $effect(() => {
     const list = results;
     untrack(() => {
-      rows = reviewRows(list, { known, fallback, nameFor: (r) => nameForFound(r, t(`node_type.${r.type}`)) });
+      rows = reviewRows(list, { known, nodes, fallback, nameFor: (r) => nameForFound(r, t(`node_type.${r.type}`)) });
       addedMsg = '';
+      changed = [];
     });
   });
+
+  let changed = $state([]); // names of devices whose new address was put into the draft
+  const moved = $derived(onaddress ? movedDevices(results, nodes) : []);
+  function update(m) {
+    onaddress(m.id, m.to);
+    changed.push(m.name);
+  }
 
   const fresh = $derived(rows.filter((r) => !r.known));
   const onMap = $derived(rows.filter((r) => r.known));
@@ -58,6 +67,13 @@
   const sourceNames = (r) => (r.seen_by || []).map((s) => t(`discover.src_${s}`)).join(', ');
 </script>
 
+{#each moved as m (m.id)}
+  <div class="moved">
+    <span><b aria-hidden="true">!</b> {t('discover.new_address', { name: m.name, from: m.from, to: m.to })}</span>
+    <button class="btn small" type="button" onclick={() => update(m)}>{t('address.update')}</button>
+  </div>
+{/each}
+{#each changed as name (name)}<p class="ok-msg" role="status">✓ {t('discover.address_changed', { name })}</p>{/each}
 {#if addedMsg}<p class="ok-msg" role="status">✓ {addedMsg}</p>{/if}
 {#if fresh.length}
   <p class="result" role="status">{onMap.length ? t('discover.new_and_known', { count: fresh.length, known: onMap.length }) : t('discover.new_only', { count: fresh.length })}</p>
@@ -144,7 +160,7 @@
       {#each onMap as r (r.ip)}
         {@const own = networkName(r)}
         <li>
-          <span class="mapname">{mapNode(r, nodes)?.name || r.name}</span>
+          <span class="mapname">{mapNode(r, nodes, results)?.name || r.name}</span>
           <small><b>{r.ip}</b>{[
               [r.manufacturer, r.model].filter(Boolean).join(' '),
               own ? t('discover.on_network', { name: own.name, source: nameSourceLabel(own.source, t) }) : '',
@@ -156,6 +172,11 @@
 {/if}
 
 <style>
+  .moved {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 8px 0;
+    padding: 8px 12px; font-size: 13px; border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 8px;
+  }
+  .moved b { color: var(--amber); }
   .result { font-weight: 600; margin: 10px 0 4px; }
   .onmap { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
   .onmap summary { cursor: pointer; padding: 9px 12px; color: var(--muted); font-size: 13px; }

@@ -48,9 +48,11 @@ Admin (session cookie + `X-LuNetka: 1` header):
     POST    /api/admin/ports/{node_id}   start an open-port scan of the device {mode: common|full}
     GET     /api/admin/ports/{node_id}   the running scan or the last stored one (ports.json)
     DELETE  /api/admin/ports/{node_id}   stop the running scan
+    POST    /api/admin/address/{node_id}  answer to a device's new address {action: accept|dismiss, address}
+                                   or to another MAC at it {action: adopt, mac} (backend/addresses.py)
 
 Environment:
-    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json, reached.json and summaries.json live (default ./data, /data in Docker)
+    DATA_DIR      where config.yaml, secrets.yaml, auth.yaml, history.sqlite, links.json, ports.json, addresses.json, reached.json and summaries.json live (default ./data, /data in Docker)
     CONFIG_PATH   legacy read-only config used when DATA_DIR has none (default ./config.yaml)
     LUNETKA_DEMO  1 = serve only the demo network, read-only (a public demo): every
                   /api/* path answers from backend/demo, admin login and saving are
@@ -87,7 +89,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import alerts, assistant, clients, hassio, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
+from . import addresses, alerts, assistant, clients, hassio, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, reboots, review, tailnet, weekly
 from .demo import DemoRuntime
 from .auth import (COOKIE, MIN_PASSWORD, RESET_FILE, SESSION_SECONDS, SHORT_SESSION_SECONDS, Auth,
                    LoginThrottle, format_code)
@@ -151,6 +153,9 @@ class Runtime:
         self.linkspeed.on_update = lambda: self.linkspeed.attach(self.status)
         self.macs = macs.MacCache()           # MACs seen in this machine's ARP cache (memory only)
         self.read_arp = discovery.read_arp_cache
+        self.addresses = addresses.AddressBook(store.data_dir, enabled=linkspeed_enabled)  # devices whose IP changes
+        self.addresses.on_log = self.log_entries
+        self.addresses.on_change = self.wake
         self.clients = clients.ClientLists()  # client lists for the device search (memory only)
         self._known_clients: tuple[set[str], set[str]] | None = None  # (MACs, sources), see note_clients
         self._clients_touched = 0.0
@@ -173,14 +178,33 @@ class Runtime:
             log.warning("config error in %s: %s", self.loaded.source, self.loaded.issues)
         ids = {n.id for n in self.loaded.config.nodes} if self.loaded.config else set()
         self.status = {k: v for k, v in self.status.items() if k in ids}
+        if self.loaded.config:
+            self.addresses.sync(self.loaded.config)
+        self.wake()
+
+    def log_entries(self, entries: list[dict]) -> None:
+        try:
+            self.history.log(entries)
+        except Exception:  # the log must never break what it reports
+            log.exception("change log write failed")
+
+    def current_config(self) -> Config | None:
+        """The config with the devices that LuNetka follows (DHCP) at their current address:
+        for everything that talks to a device, never for saving."""
+        return self.addresses.effective(self.loaded.config) if self.loaded.config else None
+
+    def wake(self) -> None:
+        """Start the next poll cycle now."""
         if self._wake and self._loop:
             # reload() also runs in the threadpool (sync handlers); an asyncio.Event is not thread-safe
             self._loop.call_soon_threadsafe(self._wake.set)  # poll the new topology right away
 
     async def poll_once(self, ctx: pollers.PollContext) -> None:
-        cfg = self.loaded.config
-        if cfg is None:
+        saved = self.loaded.config
+        if saved is None:
             return
+        self.addresses.sync(saved)
+        cfg = self.addresses.effective(saved)   # what is checked; `saved`: what the user set
         use_ts = tailnet.needs_tailscale(cfg)
         if use_ts:
             await self.tailscale.refresh()
@@ -192,6 +216,14 @@ class Runtime:
         if use_ts:
             for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
                 status[node_id]["tailscale"] = vpn
+        # hardware addresses, right after the pings: did the device itself answer, or did DHCP
+        # give its address to another one?
+        try:
+            arp = await self.read_arp()
+        except Exception:  # never let the ARP cache break a cycle
+            log.debug("ARP cache not readable", exc_info=True)
+            arp = {}
+        self.addresses.judge(cfg, status, arp)
         # a laptop away from home: this machine, Tailscale fallback, sites it is not in
         nets = await presence.local_networks()
         vpn = self.tailscale.available and self.tailscale.running if use_ts else None
@@ -200,23 +232,26 @@ class Runtime:
         # an integration that is silent: is it an outage, and is its device on the map?
         services = {"away": presence.services_away(urls, nets, self.reached, vpn),
                     "hosts": presence.service_hosts(cfg, urls)}
-        # hardware addresses: the config's, else what the ARP cache saw after the pings
-        try:
-            self.macs.update(cfg, await self.read_arp())
-        except Exception:  # never let the ARP cache break a cycle
-            log.debug("ARP cache not readable", exc_info=True)
+        # the MAC shown: the config's, else the device's own from the ARP cache
+        self.macs.update(cfg, arp)
+        self.macs.seen.update(self.addresses.known_macs())
         macs.attach(cfg, status, self.macs)
+        # devices that do not answer at their address are looked for in the background
+        missing = self.addresses.conclude(cfg, status)
+        self.addresses.save()
+        self.addresses.start(cfg, missing, self.read_arp, self.fresh_sightings(), nets)
         # link speeds: background work is only started here, never awaited
         await self.linkspeed.refresh(cfg, status, ctx.client, ctx.secrets, ctx.insecure_client)
         self.linkspeed.attach(status)
         # reboots: marks status[id]["reboot"] for this cycle; alerts and history read it
-        self.reboots.update(cfg, status)
+        # (alerts, reboots and the log get the saved config: a followed address is not an edit)
+        self.reboots.update(saved, status)
         self.status = status
-        await self.alerts.observe(cfg, status, **services)
+        await self.alerts.observe(saved, status, **services)
         self.last_poll = time.time()
         self.history.record(status, self.last_poll)
         try:
-            self.history.log(netlog.state_entries(self.log_tracker.update(cfg, status, self.last_poll, **services)),
+            self.history.log(netlog.state_entries(self.log_tracker.update(saved, status, self.last_poll, **services)),
                              self.last_poll)
         except Exception:  # the change log must never break the poll loop
             log.exception("change log evaluation failed")
@@ -242,6 +277,12 @@ class Runtime:
                 with contextlib.suppress(asyncio.TimeoutError):
                     await asyncio.wait_for(self._wake.wait(), cfg.refresh_seconds if cfg else 5)
 
+    def fresh_sightings(self) -> list[dict]:
+        """Client list rows recent enough to say where a device is now."""
+        oldest = time.time() - addresses.LISTS_MAX_AGE
+        return [s for e in self.clients.cache.values() if e.get("at", 0) >= oldest
+                and e.get("reason") in ("clients_ok", "clients_partial") for s in e.get("sightings", [])]
+
     async def read_clients(self) -> tuple[list[dict], list[dict]]:
         """Read every configured client list now → (sightings, source statuses)."""
         cfg, s = self.loaded.config, self.store.load_secrets()
@@ -255,8 +296,10 @@ class Runtime:
         devices = parents.suggest([], nodes, self.clients.sightings())
         ips = {n.get("address") for n in nodes if n.get("address")}
         macs_ = {n.get("mac") for n in nodes if n.get("mac")}
+        devices = self.addresses.annotate(self.loaded.config, devices)
         for d in devices:
-            d["in_config"] = d["ip"] in ips or bool(d.get("mac") and d["mac"] in macs_)
+            d["in_config"] = bool(d.get("node")) or bool(d.get("mac") and d["mac"] in macs_) \
+                or (d["ip"] in ips and not d.get("not_node"))
         return devices
 
     def note_clients(self) -> None:
@@ -296,7 +339,7 @@ class Runtime:
             await asyncio.sleep(clients.REFRESH_SECONDS)
 
     def node_dicts(self) -> list[dict]:
-        cfg = self.loaded.config
+        cfg = self.current_config()
         return [n.model_dump(mode="json", exclude_none=True) for n in cfg.nodes] if cfg else []
 
     async def check_node(self, node: dict) -> dict:
@@ -490,6 +533,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         for t in list(port_tasks.values()):
             t.cancel()
         await runtime.linkspeed.close()
+        await runtime.addresses.close()
         runtime.history.close()
 
     app = FastAPI(title="LuNetka", lifespan=lifespan)
@@ -667,7 +711,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         return linkspeed.normalize_ip(request.client.host if request.client else "")
 
     async def client_node(ip: str) -> tuple[str | None, bool]:
-        cfg = runtime.loaded.config
+        cfg = runtime.current_config()
         local = linkspeed.is_local_client(ip, runtime.linkspeed.own)
         if cfg is None:
             return None, local
@@ -972,7 +1016,10 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         job = scans.get(job_id)
         if not job:
             raise HTTPException(404, "scan not found")
-        return job.view()
+        view = job.view()
+        if view.get("results"):
+            view["results"] = runtime.addresses.annotate(runtime.loaded.config, view["results"])
+        return view
 
     @app.get("/api/admin/discover/clients", dependencies=[Depends(admin)])
     async def admin_discover_clients(refresh: bool = False):
@@ -1181,7 +1228,7 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     @app.post("/api/admin/iperf3/{node_id}", dependencies=[Depends(admin)])
     async def admin_iperf3(node_id: str):
-        cfg = runtime.loaded.config
+        cfg = runtime.current_config()
         node = cfg.node_map().get(node_id) if cfg else None
         if node is None:
             raise HTTPException(404, "node not found")
@@ -1192,9 +1239,45 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             runtime.status[node_id]["link"] = runtime.linkspeed.view(node_id)
         return res
 
+    # ------------------------------------------------------------ a device's new address
+    @app.post("/api/admin/address/{node_id}", dependencies=[Depends(admin)])
+    async def admin_address(node_id: str, body: dict = Body(...)):
+        """The user's answer. `address` / `mac` is the one the browser showed: when something
+        else was found meanwhile, nothing happens (409)."""
+        cfg, book, action = runtime.loaded.config, runtime.addresses, body.get("action")
+        if cfg is None or node_id not in cfg.node_map():
+            raise HTTPException(404, "node not found")
+        gone = JSONResponse({"error": "address_offer_gone"}, status_code=409)
+        if action == "accept":
+            res = book.accept(cfg, node_id, body.get("address"))
+            if res is None:
+                return gone
+            store.save(res[0])
+            runtime.log_entries([res[1]])
+        elif action == "dismiss":
+            if not book.dismiss(node_id, body.get("address")):
+                return gone
+            st = runtime.status.get(node_id)
+            if st:
+                book.attach(node_id, st)
+                if st.get("reason") == "address_moved":
+                    st.update(reason="unreachable", params={})
+            return {"ok": True}
+        elif action == "adopt":
+            new = book.adopt(cfg, node_id, body.get("mac"))
+            if new is None:
+                return gone
+            if new is not cfg:
+                store.save(new)
+        else:
+            raise HTTPException(400, "unknown action")
+        runtime.reload()
+        runtime.status.pop(node_id, None)   # checked again right away
+        return {"ok": True}
+
     # ------------------------------------------------------------ open-port scan
     def port_node(node_id: str):
-        cfg = runtime.loaded.config
+        cfg = runtime.current_config()
         node = cfg.node_map().get(node_id) if cfg else None
         if node is None:
             raise HTTPException(404, "node not found")
