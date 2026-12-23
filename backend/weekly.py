@@ -7,8 +7,7 @@ number and length of outages, the devices with the most outages, repeated outage
 (backend/outages.py), restarts, devices added and removed, config edits and port
 changes from the change log, notable latency changes, each against the week
 before. Only devices that should be on all the time count for availability and
-outages (the review's USER_POWERED_TYPES are left out: a desktop off at night is
-not an outage). Codes, ids and numbers; names in a separate `names` map.
+outages (the review's `always_on`: a desktop off at night is not an outage). Codes, ids and numbers; names in a separate `names` map.
 
 **Text**: one call of Claude Haiku 5.5 (always Haiku, whatever model the chat uses)
 turns the facts into a short readable summary with explanations and suggestions.

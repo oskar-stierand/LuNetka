@@ -649,6 +649,7 @@ nodes:
     address: 192.168.1.1
     fields: {Model: "..."}   # shown in the detail drawer
     monitor: {type: ping}    # optional; omit = static. Target = address
+    always_on: true          # optional; report low availability? Default by type, see below
   - id: nas
     type: nas
     name: NAS
@@ -659,6 +660,14 @@ nodes:
 links:                       # only extra connections outside the trees
   - {a: router, b: nas, kind: tailscale}
 ```
+
+**Always on.** The review reports low availability (under 99 % over 7 days) and
+repeated outages only for devices that should run all the time. By default that
+is network gear, NAS, servers, Raspberry Pi and smart-home hubs. Computers,
+phones, TVs, appliances and devices of type "Other" (cameras, printers, plugs…)
+are not reported until you tick **Should run all the time** in the device's
+settings (`always_on: true`); `always_on: false` turns it off for the others.
+Outage alerts are separate and do not depend on it.
 
 Configs in the original MVP format (`groups` / `levels`, links with `k`/`l`)
 are converted automatically when loaded and saved in the new format next time.

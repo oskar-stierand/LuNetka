@@ -98,7 +98,7 @@ def test_unmonitored_skips_internet_and_tailscale_nodes():
 def test_outages_thresholds_and_user_powered_devices():
     c = cfg(dev("nas", "nas"), dev("sw", "switch"), dev("pi", "pi"), dev("pc", "desktop"), dev("new", "server"),
             dev("ok", "server"))
-    uptime = {"nas": {"up": 80, "down": 20, "flaps": 3},     # 80 % → problem
+    uptime = {"nas": {"up": 80, "down": 20, "flaps": 3, "down_s": 600},     # 80 % → problem
               "sw": {"up": 970, "down": 30, "flaps": 2},     # 97 % → warning
               "pi": {"up": 1000, "down": 6, "flaps": 6},     # 99.4 % but 6 flaps → flapping
               "pc": {"up": 10, "down": 990, "flaps": 7},     # switched off at night: ignored
@@ -107,7 +107,7 @@ def test_outages_thresholds_and_user_powered_devices():
     out = {f["nodes"][0]: f for f in review.outages(c, uptime=uptime)}
     assert set(out) == {"nas", "sw", "pi"}
     assert out["nas"]["code"] == "frequent_outages" and out["nas"]["severity"] == "problem"
-    assert out["nas"]["params"] == {"availability": 80.0, "flaps": 3, "days": 7}
+    assert out["nas"]["params"] == {"availability": 80.0, "flaps": 3, "down_s": 600, "days": 7}
     assert out["sw"]["severity"] == "warning" and out["sw"]["params"]["availability"] == 97.0
     assert out["pi"]["code"] == "flapping" and out["pi"]["params"]["flaps"] == 6
     # the router (gateway) and unmonitored devices without history are fine
@@ -120,7 +120,8 @@ def test_history_summary_counts_flaps(tmp_path):
     for i, s in enumerate(states):
         h.write([("a", s, None), ("b", 1, 1.0)], NOW - 3600 + i * 30)
     h.write([("a", 0, None)], NOW - 8 * 86400)  # outside 7 days
-    assert h.summary(7, now=NOW) == {"a": {"up": 5, "down": 4, "flaps": 3}, "b": {"up": 10, "down": 0, "flaps": 0}}
+    assert h.summary(7, now=NOW) == {"a": {"up": 5, "down": 4, "flaps": 3, "down_s": 135},
+                                      "b": {"up": 10, "down": 0, "flaps": 0, "down_s": 0}}
     h.close()
     assert History(tmp_path / "none").summary(7, now=NOW) == {}
 

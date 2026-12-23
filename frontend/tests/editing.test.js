@@ -142,3 +142,14 @@ test('cleanNode keeps a pinned socket on a cable only', () => {
   assert.deepEqual(cleanNode({ ...base, link: { kind: 'cable', socket: '' } }).link, { kind: 'cable' });
   assert.deepEqual(cleanNode({ ...base, link: { kind: 'wifi', socket: 5 } }).link, { kind: 'wifi' });
 });
+
+test('always on: the default follows the type, only a difference is stored', async () => {
+  const { cleanNode, isAlwaysOn } = await import('../src/lib/editing.js');
+  const node = (type, always_on) => ({ id: 'x', name: 'X', parent: 'r', type, always_on });
+  assert.ok(isAlwaysOn(node('nas')) && !isAlwaysOn(node('other')) && !isAlwaysOn(node('appliance')));
+  assert.ok(isAlwaysOn(node('other', true)) && !isAlwaysOn(node('nas', false)));
+  assert.ok(!('always_on' in cleanNode(node('nas'))) && !('always_on' in cleanNode(node('nas', true))));
+  assert.equal(cleanNode(node('nas', false)).always_on, false);
+  assert.equal(cleanNode(node('other', true)).always_on, true);
+  assert.ok(!('always_on' in cleanNode(node('tailscale', true))));
+});

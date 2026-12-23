@@ -10,8 +10,8 @@ the findings (its `get_outages` tool returns exactly what `report` computes). In
                check, so an episode starts at `up.ts - duration_s`.
     reboots    `reboot` entries of `unifi` checks (the uptime dropped)
 
-Rules, for devices that should be on all the time (the review's USER_POWERED_TYPES,
-a desktop off at night, are left out):
+Rules, for devices that should be on all the time (the review's `always_on`: a
+desktop off at night is left out):
 
     outages_common_parent  several devices went down within GROUP_GAP_S of each other,
                            at least GROUP_MIN_TIMES times, and share a parent that
@@ -36,7 +36,7 @@ from __future__ import annotations
 import time
 from datetime import datetime, tzinfo
 
-from .review import NO_CHECK_TYPES, USER_POWERED_TYPES, finding
+from .review import always_on, finding
 from .schema import Config
 
 WINDOW_DAYS = 7
@@ -107,7 +107,7 @@ def reboots(entries: list[dict]) -> dict[str, list[float]]:
 # ------------------------------------------------------------------ rules
 def _eligible(cfg: Config) -> set[str]:
     return {n.id for n in cfg.nodes
-            if n.monitor is not None and n.type not in USER_POWERED_TYPES and n.type not in NO_CHECK_TYPES}
+            if n.monitor is not None and always_on(n)}
 
 
 def _ancestors(cfg: Config) -> dict[str, list[str]]:

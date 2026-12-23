@@ -30,6 +30,7 @@ export function findingParams(f, { nameOf = (id) => id, siteName = (id) => id, t
   const nodes = f.nodes || [];
   const out = { ...p, name: nodes[0] ? nameOf(nodes[0]) : '' };
   if (p.type) out.type = t(`node_type.${p.type}`);
+  if (f.code === 'frequent_outages') out.always_on = t('settings.always_on'); // the switch the text names
   if (p.site) out.site = siteName(p.site);
   if (p.mbit != null) out.speed = formatMbit(p.mbit);
   if (p.expected_mbit != null) out.expected = formatMbit(p.expected_mbit);

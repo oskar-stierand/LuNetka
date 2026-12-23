@@ -38,6 +38,13 @@ test('finding params: names by id, speeds, types, sites', () => {
   assert.equal(findingParams(f('unmonitored', 'info', []), ctx).name, '');
 });
 
+test('low availability says how long and names the switch', () => {
+  const p = findingParams(f('frequent_outages', 'warning', ['w'], { availability: 95.7, flaps: 12, down_s: 26000, days: 7 }),
+    { nameOf: () => 'Pračka', t: (k) => `T(${k})`, locale: 'cs' });
+  assert.equal(p.down, '7 hodin');
+  assert.equal(p.always_on, 'T(settings.always_on)');
+});
+
 test('devices listed once each', () => {
   assert.deepEqual(findingDevices(f('port_overflow', 'warning', ['sw', 'c', 'c'])), ['sw', 'c']);
   assert.deepEqual(findingDevices({ code: 'x' }), []);

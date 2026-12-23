@@ -24,11 +24,15 @@ Id = Annotated[str, Field(pattern=ID_PATTERN)]
 LANGUAGES = ("en", "cs", "de", "es", "fr", "it", "hu", "nb", "pl", "fi", "ja", "zh")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
-    "pi", "desktop", "laptop", "phone", "tv", "streamer", "tailscale", "other",
+    "pi", "desktop", "laptop", "phone", "tv", "streamer", "appliance", "tailscale", "other",
 )
 LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
 # device types that can have a port count (`Node.ports`); only a router has WAN ports
 PORT_TYPES = ("router", "switch", "ap")
+# device types that run all the time unless `Node.always_on` says otherwise. The rest is switched
+# off, carried away or sleeps (a PC, a TV, a washing machine), or nothing is known about it
+# ("other"). Mirrored in frontend/src/lib/wizard.js (tests/test_always_on.py compares them).
+ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi")
 MAX_LAN_PORTS = 52
 
 MAC_PATTERN = r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
@@ -155,6 +159,9 @@ class Node(_Model):
     tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
     snmp: bool = False              # managed switch/router: read port speeds and traffic over SNMP v2c
     iperf3: bool = False            # runs `iperf3 -s`: LuNetka can measure the link to it
+    # should run all the time: low availability and repeated outages are reported (backend/review.py);
+    # None = by the type (ALWAYS_ON_TYPES)
+    always_on: bool | None = None
     ports: Ports | None = None      # router / switch / AP: port count, drawn as sockets on the card
     # hardware address, usually filled by the device search (ARP, UniFi / TP-Link discovery);
     # stored as aa:bb:cc:dd:ee:ff, any common spelling is accepted (see normalize_mac)

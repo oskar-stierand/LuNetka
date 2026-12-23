@@ -2,6 +2,10 @@
 
 import { cleanPorts, cleanSocket } from './sockets.js';
 import { cleanMacInput } from './mac.js';
+import { ALWAYS_ON_TYPES } from './wizard.js';
+
+/** Never checked, so "always on" makes no sense (NO_CHECK_TYPES in backend/review.py). */
+export const NO_CHECK_TYPES = new Set(['internet', 'tailscale']);
 
 export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas', 'unifi'];
 // checks that talk to an address: their target, else the device's address (schema.TARGET_MONITORS)
@@ -56,6 +60,10 @@ export function cleanMonitor(m) {
   return out;
 }
 
+/** Should the device run all the time: what the user set, else by its type
+ *  (the same rule as `always_on` in backend/review.py). */
+export const isAlwaysOn = (n) => (typeof n.always_on === 'boolean' ? n.always_on : ALWAYS_ON_TYPES.includes(n.type));
+
 /** A node as edited in the form → a clean config node. */
 export function cleanNode(n) {
   const out = { id: n.id, type: n.type || 'other', name: String(n.name || '').trim() || n.id };
@@ -78,6 +86,8 @@ export function cleanNode(n) {
   // SNMP / iperf3 need an address to talk to
   if (n.snmp && out.address) out.snmp = true;
   if (n.iperf3 && out.address) out.iperf3 = true;
+  // stored only when it differs from the type's default, so a later change of the type applies
+  if (typeof n.always_on === 'boolean' && !NO_CHECK_TYPES.has(out.type) && n.always_on !== ALWAYS_ON_TYPES.includes(out.type)) out.always_on = n.always_on;
   // port count: router / switch / AP only, WAN only on a router (dropped when the type changes)
   const ports = cleanPorts(out.type, n.ports?.lan, n.ports?.wan);
   if (ports) out.ports = ports;

@@ -26,7 +26,7 @@ from collections.abc import Callable
 
 from . import tailnet
 from .layout import assign_sockets
-from .schema import PORT_TYPES, Config, Node
+from .schema import ALWAYS_ON_TYPES, PORT_TYPES, Config, Node
 
 SEVERITIES = ("problem", "warning", "info")
 HISTORY_DAYS = 7
@@ -35,8 +35,6 @@ HISTORY_DAYS = 7
 INFRA_TYPES = ("router", "switch", "ap", "modem5g")
 # devices that stay in one place and gain from a cable
 STATIONARY_TYPES = ("nas", "server", "desktop", "tv", "streamer", "pi")
-# devices the owner switches off or carries away: low availability is normal
-USER_POWERED_TYPES = ("desktop", "laptop", "phone", "tv", "streamer")
 # never need a check: the internet node and the Tailscale group node
 NO_CHECK_TYPES = ("internet", "tailscale")
 
@@ -52,6 +50,14 @@ Finding = dict
 
 def finding(code: str, severity: str, nodes: list[str], **params) -> Finding:
     return {"code": code, "severity": severity, "nodes": nodes, "params": params}
+
+
+def always_on(n: Node) -> bool:
+    """Should this device run all the time? What the user set, else by its type. For the rest
+    low availability is normal: a PC off at night, a washing machine whose Wi-Fi sleeps."""
+    if n.type in NO_CHECK_TYPES:
+        return False
+    return n.always_on if n.always_on is not None else n.type in ALWAYS_ON_TYPES
 
 
 def _kind(n: Node) -> str:
@@ -150,12 +156,11 @@ def unmonitored(cfg: Config, **_) -> list[Finding]:
 
 def outages(cfg: Config, uptime: dict[str, dict], **_) -> list[Finding]:
     """Low availability or repeated down/up over HISTORY_DAYS, from the history.
-    Only devices that should be on all the time: a desktop or TV that is off at
-    night is not an outage. Samples taken away from a site are "unknown" and
+    Only devices that should be on all the time (`always_on`). Samples taken away from a site are "unknown" and
     do not count (backend/presence.py)."""
     out = []
     for n in cfg.nodes:
-        if n.monitor is None or n.type in USER_POWERED_TYPES or n.type in NO_CHECK_TYPES:
+        if n.monitor is None or not always_on(n):
             continue
         u = uptime.get(n.id)
         if not u:
@@ -166,8 +171,9 @@ def outages(cfg: Config, uptime: dict[str, dict], **_) -> list[Finding]:
         avail = round(100 * up / (up + down), 1)
         if avail < OUTAGE_WARNING:
             sev = "problem" if avail < OUTAGE_PROBLEM else "warning"
-            out.append(finding("frequent_outages", sev, [n.id], availability=avail, flaps=flaps,
-                               days=HISTORY_DAYS))
+            out.append(finding("frequent_outages", sev, [n.id], availability=avail,
+                               flaps=max(1, flaps),   # down for the whole window: one outage
+                               down_s=u.get("down_s"), days=HISTORY_DAYS))
         elif flaps >= FLAPS_WARNING:
             out.append(finding("flapping", "warning", [n.id], availability=avail, flaps=flaps,
                                days=HISTORY_DAYS))
@@ -275,7 +281,8 @@ CODE_MEANINGS = {
                          "slower; usually strict NAT, CGNAT or blocked outgoing UDP 41641 on either side",
     "unmonitored": "these devices have no check, so LuNetka cannot tell whether they work",
     "frequent_outages": "nodes[0] should be always on but was reachable only params.availability % of the "
-                        "time in params.days days (params.flaps down episodes)",
+                        "time in params.days days (params.down_s seconds without an answer, params.flaps down "
+                        "episodes). When it is normally switched off or sleeps, set always_on: false",
     "flapping": "nodes[0] went down and back params.flaps times in params.days days though availability "
                 "is fine: a loose cable, power-saving, Wi-Fi roaming or an overloaded device",
     "slow_link_label": "the cable of nodes[0] negotiated params.mbit Mbit/s although its label says "

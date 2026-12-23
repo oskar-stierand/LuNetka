@@ -2,7 +2,7 @@
   import { t } from '../../lib/i18n.svelte.js';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, socketChoices } from '../../lib/sockets.js';
-  import { cleanMonitor, defaultParent, descendants, monitorProblem, siteOf } from '../../lib/editing.js';
+  import { cleanMonitor, defaultParent, descendants, isAlwaysOn, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
   import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -128,6 +128,13 @@
     <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
     <small>{t('settings.tailscale_hint')}</small></label>
   <label class="check"><input type="checkbox" bind:checked={node.hub} />{t('settings.hub')}</label>
+  {#if !NO_CHECK_TYPES.has(node.type)}
+    <div class="opt">
+      <label class="check"><input type="checkbox" checked={isAlwaysOn(node)}
+        onchange={(e) => { node.always_on = e.currentTarget.checked; }} />{t('settings.always_on')}</label>
+      <p class="hint">{t('settings.always_on_hint')}</p>
+    </div>
+  {/if}
   <div class="opt">
     <label class="check"><input type="checkbox" bind:checked={node.snmp} disabled={!node.address} />{t('settings.snmp')}</label>
     <p class="hint">{t('settings.snmp_hint')}</p>

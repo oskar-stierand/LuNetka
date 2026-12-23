@@ -414,14 +414,14 @@ class DemoHistory:
         return out
 
     def summary(self, days: int = 7, now: float | None = None) -> dict[str, dict]:
-        """The same shape as History.summary: {node: {"up", "down", "flaps"}}."""
+        """The same shape as History.summary: {node: {"up", "down", "flaps", "down_s"}}."""
         now = int(time.time() if now is None else now)
         since = now - min(days, 7) * 86400
         out = {}
         for nid in self.model.monitored:
             a = self._hours(nid, -(-since // 3600) * 3600, now + 1, now)
             if a[0] + a[1]:
-                out[nid] = {"up": a[0], "down": a[1], "flaps": a[6]}
+                out[nid] = {"up": a[0], "down": a[1], "flaps": a[6], "down_s": a[1] * SAMPLE_S}
         return out
 
     # ---------------------------------------------------------- change log

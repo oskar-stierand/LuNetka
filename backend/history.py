@@ -434,7 +434,9 @@ class History:
         """Every node's online / down sample counts and down episodes ("flaps":
         an online sample followed by a down one; unknown samples are skipped)
         over the last `days` (at most RAW_DAYS: flaps need raw samples).
-        {node id: {"up", "down", "flaps"}}, for the network review."""
+        {node id: {"up", "down", "flaps", "down_s"}}, for the network review.
+        down_s = down samples × the usual step between two samples (longer pauses, when
+        LuNetka itself was off, do not count), so it agrees with the availability."""
         now = time.time() if now is None else now
         since = int(now - min(days, self.raw_days) * 86400)
         if not self.path.exists():
@@ -443,15 +445,18 @@ class History:
         try:
             rows = conn.execute("""
                 SELECT n.key, sum(s.state = 1), sum(s.state = 0),
-                       sum(s.state = 0 AND s.prev = 1)
+                       sum(s.state = 0 AND s.prev = 1),
+                       avg(CASE WHEN s.step <= 3600 THEN s.step END)
                 FROM (SELECT node, state,
-                             lag(state) OVER (PARTITION BY node ORDER BY ts) AS prev
-                      FROM samples WHERE ts >= ? AND state IN (0, 1)) AS s
+                             lag(state) OVER w AS prev, ts - lag(ts) OVER w AS step
+                      FROM samples WHERE ts >= ? AND state IN (0, 1)
+                      WINDOW w AS (PARTITION BY node ORDER BY ts)) AS s
                 JOIN nodes n ON n.id = s.node
                 GROUP BY n.key""", (since,)).fetchall()
         finally:
             conn.close()
-        return {key: {"up": up or 0, "down": down or 0, "flaps": flaps or 0} for key, up, down, flaps in rows}
+        return {key: {"up": up or 0, "down": down or 0, "flaps": flaps or 0,
+                      "down_s": round((down or 0) * (step or 0))} for key, up, down, flaps, step in rows}
 
 
 def _r(v: float | None) -> float | None:

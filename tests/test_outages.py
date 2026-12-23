@@ -19,8 +19,10 @@ def cfg():
          "link": {"kind": "internet"}, "monitor": {"type": "ping"}},
         {"id": "switch", "type": "switch", "name": "Switch", "parent": "router"},   # no check
         {"id": "cam1", "type": "other", "name": "Cam 1", "parent": "switch", "address": "10.0.0.11",
+         "always_on": True,
          "monitor": {"type": "ping"}},
         {"id": "cam2", "type": "other", "name": "Cam 2", "parent": "switch", "address": "10.0.0.12",
+         "always_on": True,
          "monitor": {"type": "ping"}},
         {"id": "nas", "type": "nas", "name": "NAS", "parent": "router", "address": "10.0.0.5",
          "monitor": {"type": "ping"}},

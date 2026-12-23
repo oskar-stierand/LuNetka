@@ -4,7 +4,9 @@
 import { key, uniqueId } from './ids.js';
 
 export const INTERNET_KINDS = ['fiber', 'cable', 'dsl', 'mobile', 'satellite', 'other'];
-export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'tv', 'streamer', 'hub', 'ap', 'switch', 'router', 'other'];
+export const DEVICE_TYPES = ['nas', 'server', 'pi', 'desktop', 'laptop', 'phone', 'tv', 'streamer', 'appliance', 'hub', 'ap', 'switch', 'router', 'other'];
+// run all the time unless the device says otherwise (ALWAYS_ON_TYPES in backend/schema.py)
+export const ALWAYS_ON_TYPES = ['modem5g', 'router', 'switch', 'ap', 'hub', 'nas', 'server', 'pi'];
 
 export function newDevice(via = 'router') {
   return { key: key(), name: '', type: 'server', address: '', via, link: via === 'ap' ? 'wifi' : 'cable' };

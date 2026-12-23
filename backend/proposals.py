@@ -11,10 +11,12 @@ Nothing here writes to DATA_DIR.
 Operations (`op` plus the fields below):
 
     add_node     node: {id?, name, type?, parent?, site?, address?, link?, monitor?,
-                 meta?, mac?, tailscale?, ports?, fields?, hub?, snmp?, iperf3?}
+                 meta?, mac?, tailscale?, ports?, fields?, hub?, snmp?, iperf3?,
+                 always_on?}
                  id is generated from the name when omitted
     update_node  id, set: {field: value | null} for name, type, address, meta, mac,
-                 tailscale, monitor (whole object), ports, fields, hub, snmp, iperf3
+                 tailscale, monitor (whole object), ports, fields, hub, snmp, iperf3,
+                 always_on (null = by the type)
     move_node    id, parent? (id | null = top of its location), site?, link?
                  {kind, socket, label, port} merged into the current link (null
                  removes a key). A new parent or a non-cable kind drops the old socket.
@@ -55,9 +57,9 @@ MAX_PROPOSALS = 40
 
 OPS = ("add_node", "update_node", "move_node", "remove_node", "add_site", "update_site", "add_link", "remove_link")
 NODE_FIELDS = ("id", "name", "type", "parent", "site", "address", "link", "monitor", "meta", "mac", "tailscale",
-               "ports", "fields", "hub", "snmp", "iperf3")
+               "ports", "fields", "hub", "snmp", "iperf3", "always_on")
 UPDATE_FIELDS = ("name", "type", "address", "meta", "mac", "tailscale", "monitor", "ports", "fields", "hub",
-                 "snmp", "iperf3")
+                 "snmp", "iperf3", "always_on")
 LINK_FIELDS = ("kind", "socket", "label", "port")
 SITE_FIELDS = ("id", "name", "position")
 SITE_UPDATE_FIELDS = ("name", "position", "width")

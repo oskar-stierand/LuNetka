@@ -97,7 +97,50 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-23 08:07: LuNetka is in the TrueNAS app catalog (this commit)
+## 2026-12-23 09:12: Low availability only for devices that should run all the time (this commit)
+
+**Why.** A tester did not understand where "BSH Hausgeräte .157 should be on all the
+time, but was reachable only 95.7 % of the last 7 days" came from. "Should be on all
+the time" was an assumption: it held for every type except PCs, phones, TVs and
+streaming boxes. A washing machine whose Wi-Fi sleeps had no type of its own, so it
+was "Other" and got a warning about something normal.
+
+**What**
+- `Node.always_on` (`true` / `false` / left out = by the type). By default network
+  gear, hubs, NAS, servers and Raspberry Pi run all the time (`ALWAYS_ON_TYPES` in
+  `schema.py`, mirrored in `wizard.js`); everything else does not, **"Other"
+  included**, since nothing is known about it. One rule, `review.always_on`, used by
+  the review, the repeated outages and the weekly summary.
+- Settings → device: the checkbox *Should run all the time*. It shows the type's
+  default and stores only a difference, so a later change of the type still applies.
+- New device type `appliance` with an icon; the device search picks it from the MAC
+  vendor (BSH, Miele, Whirlpool, Roborock, Dyson…) when no service says more.
+- The text (12 languages) says how long and how often: "no answer for about 7 hours
+  in total over the last 7 days (available 95.5 %, outages: 13)" and names the switch
+  to turn off. The time (`down_s` in `History.summary`) is the number of failed
+  checks × the usual step between checks, so it agrees with the percentage and hours
+  when LuNetka itself was off do not count.
+- The assistant can propose `always_on`. The demo's two cameras have it on, so the
+  demo still shows these findings.
+
+**Alternatives.** Only rewording the text would have kept the false warnings. Guessing
+from the pattern (short regular outages = sleeping) could hide a real fault.
+
+**Changes for existing installs.** Cameras, printers, plugs and other devices of type
+"Other" are no longer reported for low availability, repeated outages (also several
+going down together behind one switch or access point) and do not count in the weekly
+summary until the switch is ticked. Outage alerts are not affected.
+
+**Verified.** pytest 651, npm test 204, check:i18n, build. In a browser on a scratch
+copy with a made-up week of history: the finding's text, the checkbox following the
+type, saving, and the finding gone afterwards.
+
+**Known limitations.** Not tried with a real appliance. An older LuNetka does not read
+a config that uses `always_on` or the type `appliance`. Devices already on the map as
+"Other" keep that type. The new texts other than Czech and English were not read by
+native speakers.
+
+## 2026-12-23 08:07: LuNetka is in the TrueNAS app catalog (`1f8af6f`)
 
 **What happened.** The catalog pull request
 [truenas/apps#7051](https://github.com/truenas/apps/pull/7051) was approved and
