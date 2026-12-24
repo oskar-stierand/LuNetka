@@ -96,7 +96,8 @@ copies this folder to the `home-assistant` branch and pushes it.
 ## Publishing
 
 1. ~~A release with `backend/hassio.py` exists and `version` is that tag.~~
-   0.9.9 (2026-12-21), 0.9.10, 0.9.11 (2026-12-21), 0.9.12 (2026-12-22). Every new LuNetka release: raise `version` in
+   0.9.9 (2026-12-21), 0.9.10, 0.9.11 (2026-12-21), 0.9.12 (2026-12-22),
+   0.9.13 (2026-12-24). Every new LuNetka release: raise `version` in
    `lunetka/config.yaml` and add a section to `lunetka/CHANGELOG.md` **after**
    the image of that tag is published, then run `tools/ha_branch_sync.sh`.
    The Supervisor offers the update when `version` changes.
