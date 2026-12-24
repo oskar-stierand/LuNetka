@@ -100,7 +100,38 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-24 00:31: Mac app: the menu knows "not in the network" (this commit)
+## 2026-12-24 01:01: Version 0.9.13 (this commit, tag `v0.9.13`)
+
+**Why.** The user asked for a release, so that the web, Docker, Home Assistant and the Mac
+app all have the changes since 0.9.12 under one version.
+
+**What 0.9.13 contains since 0.9.12**
+- **Not in the network.** A phone or a laptop that left is grey, "not in the network", and
+  not an outage: no alert, no effect on availability. After 14 days (adjustable) LuNetka
+  asks whether to keep it on the map. Can be turned on or off for each device. The Mac
+  app's menu counts such devices apart.
+- **Changing IP addresses.** Devices are recognized by their MAC address: phones and laptops
+  are followed to a new address, for the others LuNetka offers an update. Another device at
+  the old address is not taken for the known one.
+- **Device search.** More sources of names (mDNS, NetBIOS, SNMP and others) with the source
+  shown, better types, and new devices apart from those already on the map.
+- **Outages.** An outage of a whole remote site is reported; a failing integration is
+  reported once and not as an outage of every device; low availability is reported only for
+  devices that should run all the time.
+- LuNetka is in the TrueNAS app catalog.
+
+**Verified.** pytest, npm test, check:i18n, the build.
+
+**Known limitations.**
+- **Going back:** 0.9.12 and older cannot read a config in which the new options were set
+  ("Leaves the network", "The address changes", "Should run all the time", the days of
+  absence) or that has a new device type. Download the config before the update.
+- **macOS 27** hides the ARP table from other apps, so the Mac app sees no MAC addresses
+  there: no recognition of a changed address, and weaker types in the device search. The
+  Linux versions (Docker, TrueNAS, Home Assistant) are not affected.
+- "Not in the network" and following an address were not tested in a real network yet.
+
+## 2026-12-24 00:31: Mac app: the menu knows "not in the network" (`8bfdd9e`)
 
 **Why.** The menu-bar menu counts devices itself from `/api/status` and knew only "down".
 With a phone out of the network it still said "All devices online (10)".
