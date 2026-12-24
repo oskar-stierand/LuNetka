@@ -4,6 +4,21 @@ The full history of LuNetka is in
 [CHANGELOG.md](https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md)
 in the repository.
 
+## 0.9.13
+
+- A phone or a laptop that left is "not in the network", not an outage: no
+  alert, no effect on availability. After 14 days LuNetka asks whether to
+  keep it on the map.
+- Devices are recognized by their MAC address when their IP address changes:
+  phones and laptops are followed, for the others an update is offered.
+- Device search: more sources of names, better types, new devices apart from
+  those already on the map.
+- When Home Assistant does not answer, its devices are "unknown" with one
+  alert, not an outage of each of them. An outage of a whole remote site is
+  reported.
+- Going back: 0.9.12 cannot read a configuration in which the new options
+  were set. Make a backup before the update.
+
 ## 0.9.12
 
 - Fixes from a review of the whole code: the map can no longer be broken by

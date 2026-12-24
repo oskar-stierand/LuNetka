@@ -3,7 +3,7 @@
 # Docker and TrueNAS; the Supervisor pulls image:version. Change `image` and
 # `url` here when the project moves to the LuNetka organization.
 name: LuNetka
-version: "0.9.12"
+version: "0.9.13"
 slug: lunetka
 description: Live map of your home network with monitoring and outage alerts
 url: https://github.com/oskar-stierand/LuNetka
