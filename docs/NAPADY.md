@@ -8,6 +8,24 @@ nejcennější nahoře. Pracnost: S = hodiny, M = den až dva, L = víc.
 Plán fází zůstává v `docs/ROADMAP.md`; položky odsud se tam přesouvají, až se
 na nich začne pracovat.
 
+## Priorita: víc uživatelů z Home Assistantu
+
+Zapsáno 24. 12. 2026. Do výchozí nabídky obchodu s aplikacemi se dnes přihlásit
+nedá: HA ukazuje jen pět pevných zdrojů a Home Assistant Community Apps aplikace
+třetích stran nepřijímají (podrobnosti v `docs/home-assistant-app.md`). Cesta je
+proto vlastní zdroj s tlačítkem (hotovo) a dostat se tam, kde lidé aplikace
+hledají. V tomhle pořadí:
+
+- **Dokončit test na skutečném HA** (S): entity a notifikace HA, vypnutý „Přístup
+  ze sítě“, obnova ze zálohy. Aktualizace vyzkoušená 24. 12. 2026 (0.9.12 → 0.9.13).
+- **Zrušit označení „Experimentální“** (S): `stage` v `config.yaml`, až test projde;
+  upravit i text na webu.
+- **Příspěvek na fóru HA**, kategorie „Share your Projects“ (S): nejspíš přinese
+  nejvíc uživatelů. Text připraví asistent, zveřejní ho uživatel.
+- **Zápis do neoficiálního seznamu** `Gluxur/ha-community-apps` (S).
+- **Občas ověřit Community Apps** (S): jestli znovu nepřijímají cizí aplikace.
+  Pomůže známost: uživatelé, hvězdičky na GitHubu, aktivní vývoj.
+
 ## A. Nejdřív rozhodnout (bezpečnost a spolehlivost hlídání)
 
 Tohle nejsou nové funkce, ale místa, kde LuNetka dnes může mlčet nebo pustit

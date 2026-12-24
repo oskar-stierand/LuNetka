@@ -100,7 +100,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-24 01:05: Home Assistant app 0.9.13, the Mac download is 0.9.13 (this commit)
+## 2026-12-24 01:20: Ideas: more users from Home Assistant, at the top of the list (this commit)
+
+**What.** `docs/NAPADY.md` starts with a new part: finish the test on a real Home Assistant,
+drop "experimental", a post on the Home Assistant forum, the unofficial app list, and a look
+now and then whether Community Apps accepts third-party apps again. The numbers of the other
+ideas did not change.
+
+**Why.** The default app store cannot be applied to: it has five fixed sources. The user
+wants the other ways to reach Home Assistant users high on the list.
+
+**Verified.** The update 0.9.12 → 0.9.13 on the user's Home Assistant (versions and logs):
+installed, started without errors, the panel opened. The live website and its .dmg match the
+repository. Documentation only; pytest, npm test, check:i18n and the build pass.
+
+**Known limitations.** The Supervisor logs a warning at every stop of LuNetka: the server
+shuts down cleanly but ends with code 143 instead of 0. Not fixed yet.
+
+## 2026-12-24 01:05: Home Assistant app 0.9.13, the Mac download is 0.9.13 (`4294406`)
 
 **What**
 - `homeassistant/lunetka/`: version 0.9.13 and its changelog; the version list in
