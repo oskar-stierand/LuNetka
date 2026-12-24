@@ -18,6 +18,14 @@ hledají. V tomhle pořadí:
 
 - **Dokončit test na skutečném HA** (S): entity a notifikace HA, vypnutý „Přístup
   ze sítě“, obnova ze zálohy. Aktualizace vyzkoušená 24. 12. 2026 (0.9.12 → 0.9.13).
+- **Tailscale v aplikaci pro HA** (M): **musí se vyřešit** (zadání uživatele
+  24. 12. 2026). LuNetka v HA nevidí stav tailnetu, protože aplikace Tailscale
+  drží svůj socket uvnitř vlastního kontejneru. Kontroly typu Tailscale jsou
+  proto „neznámé“ a krok Tailscale v průvodci je prázdný; ping na `100.x` funguje.
+  Návrh: nový zdroj „Tailscale API“ s OAuth klientem jen pro čtení, použitelný
+  i jinde, kde socket chybí. Nejdřív ověřit, co API o zařízení řekne: online
+  a adresy nejspíš ano, přímé nebo přes relay spojení nejspíš ne. Druhá možnost
+  k prověření: požádat autory aplikace Tailscale pro HA o sdílení socketu.
 - **Zrušit označení „Experimentální“** (S): `stage` v `config.yaml`, až test projde;
   upravit i text na webu.
 - **Příspěvek na fóru HA**, kategorie „Share your Projects“ (S): nejspíš přinese

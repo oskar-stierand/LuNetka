@@ -100,7 +100,22 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-24 01:20: Ideas: more users from Home Assistant, at the top of the list (this commit)
+## 2026-12-24 02:12: Ideas: Tailscale in the Home Assistant app must be solved (this commit)
+
+**What.** A new item in the priority part of `docs/NAPADY.md`, second after the test on a
+real Home Assistant.
+
+**Why.** The user wants it solved. The Tailscale app for Home Assistant keeps its socket in
+its own container, so LuNetka there cannot read the tailnet: Tailscale checks are "unknown"
+and the wizard's Tailscale step is empty. To look at first: the Tailscale API with a
+read-only OAuth client. Alternative: ask the authors of the Tailscale app to share the socket.
+
+**Verified.** Documentation only; pytest, npm test, check:i18n and the build pass.
+
+**Known limitations.** What the API says about a device (online, direct or relayed) was not
+checked yet.
+
+## 2026-12-24 01:20: Ideas: more users from Home Assistant, at the top of the list (`a4e3d0d`)
 
 **What.** `docs/NAPADY.md` starts with a new part: finish the test on a real Home Assistant,
 drop "experimental", a post on the Home Assistant forum, the unofficial app list, and a look
