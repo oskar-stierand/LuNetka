@@ -4,6 +4,16 @@ The full history of LuNetka is in
 [CHANGELOG.md](https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md)
 in the repository.
 
+## 0.9.21
+
+- New: once a day LuNetka asks GitHub whether a newer version is out and says
+  so in its change log and in Settings → General. From the download counts the
+  project learns how many servers run which version and how they were
+  installed; nothing about your network is sent. Turn it off in Settings →
+  General → New versions. Home Assistant itself still offers the update.
+- The running version is shown on the map (the legend bar) and in Settings.
+- "Measure connection" opens as a window over the map.
+
 ## 0.9.20
 
 - Fixed: under 0.9.19 the app could not be stopped cleanly (every stop or
