@@ -871,8 +871,12 @@ unsigned preview, downloadable from the website) and the Home Assistant app
 ## Contributing
 
 PRs welcome — especially new checks and translations. Keep the dependency
-footprint small and credentials out of `config.yaml`. Contributions are
-accepted under the project's license, AGPL-3.0-or-later.
+footprint small and credentials out of `config.yaml`. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for what a pull request needs.
+
+Contributors agree to a short [Contributor License Agreement](CLA.md) with a
+comment in their first pull request: you keep your copyright, and LuNetka with
+your work in it stays available under AGPL-3.0-or-later.
 
 ## License
 

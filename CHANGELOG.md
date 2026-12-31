@@ -103,7 +103,42 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-31 10:15: A lit badge next to the version when an update is out, with how to update (this commit)
+## 2026-12-31 11:36: A contributor licence agreement and a guide for contributors (this commit)
+
+**What.**
+- `CLA.md`: the LuNetka Contributor License Agreement, version 1.0. The contributor keeps
+  the copyright and gives the maintainer a perpetual, worldwide, non-exclusive, free,
+  irrevocable licence with the right to sublicense, and a patent licence. The maintainer
+  promises that every published version with the contribution is also available under
+  AGPL-3.0-or-later. Governing law: the Czech Republic.
+- `CONTRIBUTING.md`: how to agree (one comment in the pull request), what a pull request
+  needs (one feature, tests, all 12 languages, a changelog entry, no data from a real
+  network, few dependencies) and a paragraph on AI tools.
+- `docs/cla-signatures.md`: the list of who agreed, which version and where. Empty so far.
+- `.github/pull_request_template.md`: "What and why", a checklist and the CLA sentence.
+- `README.md`: the Contributing section points to the two new files.
+
+**Why.** The first pull requests from outside arrived (#6 mesh networks, #7 virtual
+machines and containers, #8 Pangolin, all from one fork). Without an agreement every
+contribution is under AGPL only, and the project could never be offered under other terms
+(a commercial licence, an app store that does not accept AGPL) without asking every
+contributor again. Considered: nothing (the default, "inbound = outbound"), a DCO
+(confirms the origin, gives no right to relicense), a copyright assignment (more than is
+needed and off-putting). A CLA with a promise to keep AGPL was chosen.
+
+Signing is by hand: the contributor writes the sentence in the pull request, and the
+maintainer adds a line to `docs/cla-signatures.md`. The usual GitHub Action for this
+(CLA Assistant Lite) is archived and unmaintained since March 2026, and it would run with
+write permission on pull requests from forks, so it is not used.
+
+**Verified.** pytest 901 passed; `npm test` 296 pass, 0 fail; `npm run check:i18n` clean
+for all 11 translations; `npm run build`. The links between the files were read.
+
+**Limitations.** The text was not reviewed by a lawyer. Nothing checks the signature
+automatically: the maintainer has to look for the comment before merging.
+
+
+## 2026-12-31 10:15: A lit badge next to the version when an update is out, with how to update (`22feec3`)
 
 **What.**
 - The legend bar: next to "LuNetka 0.9.20" a lit badge "⬆ 0.9.21" when the daily check
