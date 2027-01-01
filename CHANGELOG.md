@@ -104,7 +104,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 22:03: Settings: an untouched device form is no unsaved change; the save bar lists the changes (this commit)
+## 2027-01-01 22:16: Version 0.9.22 (this commit, tag `v0.9.22`)
+
+**Why.** The user asked for the release ("vydej verzi 0.9.22"). It brings the three
+contributions of the first outside contributor, merged and reviewed on 1 January.
+
+**What 0.9.22 contains since 0.9.21**
+- **Mesh networks.** A router or access point can be marked as a mesh node; its Wi-Fi or
+  cable backhaul is drawn as a mesh link, and the main router and the nodes carry a MESH
+  badge. Contributed by @Revise0592.
+- **Virtual machines and containers.** Two new device types and a "virtual" link to the
+  host they run on, so a VM is drawn under its server instead of on a cable. Contributed
+  by @Revise0592.
+- **Pangolin.** A read-only integration: which devices run a Pangolin site connector
+  (Newt), whether their tunnel is up and what is published from them, with a Pangolin
+  line on the map. Contributed by @Revise0592.
+- **Settings say what is unsaved.** Opening a device no longer shows an unsaved change
+  by itself, and "Unsaved changes (N)" unfolds a list of what would be saved.
+- **Contributing.** A Contributor License Agreement and a guide for pull requests.
+- Translations of the new texts reviewed in all 12 languages.
+
+**Verified.** pytest, npm test, check:i18n and the build with the new version.
+
+**Known limitations.** Pangolin was tested against a stand-in API, not a real Pangolin
+server, and not against versions older than 1.29. Virtual machines and containers count
+as "should run all the time" by default.
+
+## 2027-01-01 22:03: Settings: an untouched device form is no unsaved change; the save bar lists the changes (`f7f5da0`)
 
 **What.**
 - An open device form counts as an unsaved change only when it differs from how it was
