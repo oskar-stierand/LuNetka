@@ -9,8 +9,8 @@ import { portPlan } from './sockets.js';
 const byId = (nodes, id) => nodes.find((n) => n.id === id);
 const kindOf = (n) => n?.link?.kind || 'cable';
 
-/** Can the cable (or Wi-Fi) of this device be taken and led elsewhere? */
-export const canPull = (n) => !!n && n.type !== 'internet' && n.type !== 'tailscale' && kindOf(n) !== 'tailscale';
+/** Can the cable (or Wi-Fi) of this device be taken and led elsewhere? A virtual machine has none. */
+export const canPull = (n) => !!n && n.type !== 'internet' && n.type !== 'tailscale' && !['tailscale', 'virtual'].includes(kindOf(n));
 
 /** Wi-Fi comes from an access point or a router: only they have an antenna to plug into. */
 export const hasWifi = (n) => n?.type === 'ap' || n?.type === 'router';

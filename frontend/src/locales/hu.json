@@ -25,6 +25,7 @@
     "fiber": "optikai kábel",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
+    "virtual": "rajta fut (VM, konténer)",
     "tailscale": "Tailscale",
     "measured": "mért {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "Hangszóró",
     "printer": "Nyomtató",
     "appliance": "Háztartási gép (mosógép, porszívó…)",
+    "vm": "Virtuális gép",
+    "container": "Konténer",
     "tailscale": "Tailscale",
     "other": "Egyéb"
   },

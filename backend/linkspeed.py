@@ -1117,6 +1117,8 @@ class LinkSpeed:
             m = n.monitor
             if not n.parent or not m or m.type != "ping" or m.port:
                 continue
+            if n.link and n.link.kind == "virtual":  # it has no line of its own to its host
+                continue
             host = (m.target or n.address or "").strip()
             if host and host.lower() not in self.own:
                 out.append((n.id, host))

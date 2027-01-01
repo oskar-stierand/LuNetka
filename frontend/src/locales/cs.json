@@ -25,6 +25,7 @@
     "fiber": "optika",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
+    "virtual": "běží na něm (VM, kontejner)",
     "tailscale": "Tailscale",
     "measured": "naměřeno {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "Reproduktor",
     "printer": "Tiskárna",
     "appliance": "Spotřebič (pračka, vysavač…)",
+    "vm": "Virtuální počítač",
+    "container": "Kontejner",
     "tailscale": "Tailscale",
     "other": "Jiné"
   },

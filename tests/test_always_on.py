@@ -23,7 +23,7 @@ def low(c, *ids):
 
 def test_every_type_has_a_default_and_nothing_is_assumed_about_other():
     on = {t for t in schema.NODE_TYPES if t in schema.ALWAYS_ON_TYPES}
-    assert on == {"modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi"}
+    assert on == {"modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container"}
     c = cfg(dev("washer", "appliance"), dev("thing", "other"), dev("nas", "nas"), dev("pc", "desktop"))
     assert low(c, "washer", "thing", "nas", "pc") == ["nas"]
 

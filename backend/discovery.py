@@ -558,6 +558,8 @@ def guess_type(ip: str, ports: list[int], ssdp: dict, hostname: str | None, gate
     p = set(ports)
     if ip == gateway or "internetgatewaydevice" in text:
         return "router"
+    if virtual := oui.virtual_type(mac):
+        return virtual
     by_vendor = oui.vendor_type(vendor)
     if by_vendor in ("nas", "pi", "ap"):
         return by_vendor

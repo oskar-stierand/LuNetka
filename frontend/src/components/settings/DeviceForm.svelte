@@ -4,7 +4,7 @@
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, cleanPorts, socketChoices, uplinkChoices } from '../../lib/sockets.js';
   import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, mayLeave, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
-  import { LINK_LOOKS, linkLook, lookFields } from '../../lib/links.js';
+  import { LINK_LOOKS, fittingKind, linkLook, lookFields } from '../../lib/links.js';
   import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -59,6 +59,11 @@
   }
 
   const ALL_TYPES = ['internet', 'modem5g', ...DEVICE_TYPES.filter((x) => x !== 'other'), 'tailscale', 'other'];
+  // a VM or container on a NAS, server… "runs on" it; anywhere else it is a cable again
+  function fitLink(type, parent) {
+    const kind = fittingKind(node.link?.kind, type, nodes.find((n) => n.id === parent)?.type);
+    if (node.link && kind !== node.link.kind) Object.assign(node.link, lookFields(kind));
+  }
   const blocked = $derived(descendants(nodes, node.id));
   const parents = $derived(nodes.filter((n) => !blocked.has(n.id)));
   // "Connected to" lists the devices of the chosen location first, the rest below
@@ -96,7 +101,7 @@
   <div class="grid2">
     <label class="field"><span>{t('common.name')}</span><input class="input" bind:value={node.name} /></label>
     <label class="field"><span>{t('wizard.site.type')}{#if node.type === 'switch' || node.type === 'ap'}<Help term={node.type} />{/if}</span>
-      <select class="input" bind:value={node.type}>
+      <select class="input" bind:value={node.type} onchange={(e) => fitLink(e.currentTarget.value, node.parent)}>
         {#each ALL_TYPES as ty (ty)}<option value={ty}>{t(`node_type.${ty}`)}</option>{/each}
       </select></label>
   </div>
@@ -107,7 +112,7 @@
         {#each sites as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
       </select></label>
     <label class="field"><span>{t('settings.connected_to')}</span>
-      <select class="input" bind:value={node.parent}>
+      <select class="input" bind:value={node.parent} onchange={(e) => fitLink(node.type, e.currentTarget.value)}>
         <option value="">{t('settings.no_parent')}</option>
         {#each here as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
         {#if elsewhere.length}

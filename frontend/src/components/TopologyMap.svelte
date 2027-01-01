@@ -1384,6 +1384,7 @@
   .core.dim { opacity: 0.1; } .core.hl { stroke-width: 2.6; }
   .edge.wifi { stroke: var(--wifi); stroke-dasharray: 7 5; }
   .edge.internet { stroke: var(--net); stroke-dasharray: 2 5; stroke-width: 3; }
+  .edge.virtual { stroke: var(--virt); stroke-dasharray: 3 4; stroke-width: 2; }
   .edge.tailscale { stroke: var(--ts); stroke-dasharray: 9 6; opacity: 0.55; }
   .edge.off { opacity: 0.22; }
   .edge.dim { opacity: 0.1; } .edge.hl { opacity: 1; stroke-width: 3.4; } .edge.fiber.hl { stroke-width: 5.6; }
@@ -1406,7 +1407,7 @@
   .jack.off { opacity: 0.5; } .jack.dim { opacity: 0.15; }
   .adot { fill: var(--bg); stroke-width: 1.6; stroke: var(--cable); transition: opacity 0.15s; }
   .adot.fiber { stroke: var(--fiber); }
-  .adot.wifi { stroke: var(--wifi); } .adot.internet { stroke: var(--net); } .adot.tailscale { stroke: var(--ts); }
+  .adot.wifi { stroke: var(--wifi); } .adot.internet { stroke: var(--net); } .adot.tailscale { stroke: var(--ts); } .adot.virtual { stroke: var(--virt); }
   .adot.off { opacity: 0.35; } .adot.dim { opacity: 0.15; } .adot.hl { stroke: var(--accent); }
   .elabel {
     position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px;

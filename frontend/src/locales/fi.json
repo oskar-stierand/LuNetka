@@ -25,6 +25,7 @@
     "fiber": "valokuitu",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
+    "virtual": "toimii siinä (VM, kontti)",
     "tailscale": "Tailscale",
     "measured": "mitattu {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "Kaiutin",
     "printer": "Tulostin",
     "appliance": "Kodinkone (pesukone, imuri…)",
+    "vm": "Virtuaalikone",
+    "container": "Kontti",
     "tailscale": "Tailscale",
     "other": "Muu"
   },

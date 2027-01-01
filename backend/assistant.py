@@ -206,7 +206,7 @@ TOOLS: list[dict] = [
                     "update_site {id, set: {name|position|width}}; "
                     "add_link {a, b, kind?, medium?, label?} (an extra link outside the tree, typically tailscale); "
                     "remove_link {a, b}. "
-                    "link.kind: cable|wifi|internet|tailscale; link.medium: fiber (only on a cable; omitted = "
+                    "link.kind: cable|wifi|internet|virtual|tailscale (virtual: a vm or container running on its parent, takes no port); link.medium: fiber (only on a cable; omitted = "
                     "copper); link.socket: the parent's port number (the parent needs ports); link.uplink_socket: "
                     "the port number on the device itself where the cable to its parent is (the device needs ports). "
                     "ports.lan counts the RJ45 ports, ports.sfp the SFP / SFP+ slots, which are numbered after them "

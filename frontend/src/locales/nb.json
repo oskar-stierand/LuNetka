@@ -25,6 +25,7 @@
     "fiber": "fiber",
     "wifi": "Wi-Fi",
     "internet": "internett / 5G",
+    "virtual": "kjører på den (VM, container)",
     "tailscale": "Tailscale",
     "measured": "målt {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "Høyttaler",
     "printer": "Skriver",
     "appliance": "Husholdningsapparat (vaskemaskin, støvsuger…)",
+    "vm": "Virtuell maskin",
+    "container": "Container",
     "tailscale": "Tailscale",
     "other": "Annet"
   },

@@ -108,7 +108,8 @@ def single_points_of_failure(cfg: Config, **_) -> list[Finding]:
         parent = nodes.get(n.parent) if n.parent else None
         if parent is None or parent.type == "internet":
             continue
-        below = _descendants(n.id, children)
+        # virtual machines and containers do not count: their host does
+        below = [i for i in _descendants(n.id, children) if _kind(nodes[i]) != "virtual"]
         if len(below) < SPOF_MIN_DEPENDENTS:
             continue
         inside = set(below)

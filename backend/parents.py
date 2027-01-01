@@ -342,7 +342,7 @@ def client_only(sightings: list[dict], results: list[dict], net: ipaddress.IPv4N
     for r in out.values():
         if r["private_mac"]:
             r["type"] = "phone"
-        elif (v := oui.vendor_type(r["vendor"])):
+        elif (v := oui.virtual_type(r["mac"]) or oui.vendor_type(r["vendor"])):
             r["type"] = v
     return sorted(out.values(), key=lambda x: ipaddress.IPv4Address(x["ip"]))
 

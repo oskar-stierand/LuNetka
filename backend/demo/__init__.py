@@ -103,6 +103,7 @@ PROFILES: dict[str, dict] = {
     "router": {"lat": (0.5, 0.6)},
     "switch": {"lat": (0.9, 0.8)},
     "nas": {"lat": (0.1, 0.1)},
+    "game-server": {"lat": (0.3, 0.2)},
     "ap": {"lat": (1.4, 1.5)},
     "study-pc": {"lat": (4.0, 6.0), "hours": (7, 24)},
     "office-pc": {"lat": (0.7, 0.5), "hours": (7, 19), "weekdays": True},

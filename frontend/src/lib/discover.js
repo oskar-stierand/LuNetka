@@ -1,6 +1,7 @@
 // Turning found devices (LAN scan / Tailscale list) into wizard rows or config
 // nodes. Pure functions — tested with `npm test`.
 import { uniqueId } from './ids.js';
+import { fittingKind } from './links.js';
 
 const norm = (a) => String(a ?? '').trim().toLowerCase();
 
@@ -386,12 +387,13 @@ export function confirmedNodes(rows, takenIds, fallback, nodes = [], ids = {}) {
     return fallback;
   };
   const usedSockets = new Set(nodes.filter((n) => n.link?.socket).map((n) => `${n.parent}#${n.link.socket}`));
+  const typeOf = new Map([...nodes.map((n) => [n.id, n.type]), ...picked.map((r) => [idFor[`ip:${r.ip}`], r.type])]);
   return picked.map((r) => {
     const s = activeSuggestion(r);
     const parent = resolve(r.parentKey || '');
     const node = lanNodes([{ ...r, name: (r.name || '').trim() || r.ip }], parent, [])[0];
     node.id = idFor[`ip:${r.ip}`];
-    const kind = s?.link || linkForFound(r);
+    const kind = fittingKind(s?.link || linkForFound(r), node.type, typeOf.get(parent)); // a VM under its host
     node.link = { kind };
     if (kind === 'cable' && s && parentKey(s.parent) === r.parentKey) {
       if (s.port) node.link.port = s.port;

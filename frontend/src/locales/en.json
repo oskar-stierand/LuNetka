@@ -25,6 +25,7 @@
     "fiber": "fiber (optical)",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
+    "virtual": "runs on it (VM, container)",
     "tailscale": "Tailscale",
     "measured": "measured {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "Speaker",
     "printer": "Printer",
     "appliance": "Appliance (washer, vacuum…)",
+    "vm": "Virtual machine",
+    "container": "Container",
     "tailscale": "Tailscale",
     "other": "Other"
   },

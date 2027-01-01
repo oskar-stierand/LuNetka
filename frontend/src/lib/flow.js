@@ -27,7 +27,7 @@ export function flowSeconds(edge) {
     const s = 1.3 - 0.85 * Math.log10(mbit / 100);
     return Math.round(Math.min(2.4, Math.max(0.35, s)) * 100) / 100;
   }
-  return { wifi: 0.8, tailscale: 1.0, internet: 0.6 }[edge.kind] ?? 0.9;
+  return { wifi: 0.8, virtual: 0.6, tailscale: 1.0, internet: 0.6 }[edge.kind] ?? 0.9;
 }
 
 const UP = new Set(['online', 'static']);

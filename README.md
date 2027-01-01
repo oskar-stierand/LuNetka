@@ -695,7 +695,7 @@ nodes:
     type: router
     name: Main router
     parent: internet         # where it is plugged in
-    link: {kind: internet, label: "1 Gbit"}   # cable | wifi | internet | tailscale
+    link: {kind: internet, label: "1 Gbit"}   # cable | wifi | internet | virtual | tailscale
     address: 192.168.1.1
     fields: {Model: "..."}   # shown in the detail drawer
     monitor: {type: ping}    # optional; omit = static. Target = address
@@ -727,6 +727,15 @@ device, or drag from a free port to a device. You can also tap one and then the 
 To take a cable out, pull its plug and let go over empty space, or tap the cable and press
 **Unplug**. Each change is saved at once and can be undone. A device plugged into another location
 stays in its own unless you move it there with the button that appears.
+
+**Virtual machines and containers.** One with an IP address of its own (a VM, a Docker
+container on a macvlan / ipvlan network) is a device of type *Virtual machine* or
+*Container*, connected to the device it runs on. The connection is then *runs on it*
+(`link: {kind: virtual}`): it takes no network port of the host. The device search
+recognizes most of them by the MAC address (KVM / Unraid, Proxmox, VMware, VirtualBox,
+Hyper-V, Xen, Docker up to version 27), but not one that shares the MAC address of its
+host (ipvlan); on which host they run is up to you. A container
+that shares the address of its host needs no device of its own.
 
 **DHCP server.** Tick **DHCP server** in the settings of the device that hands out
 the IP addresses (`dhcp: true`, usually the router). The map marks it "DHCP" and, when

@@ -24,9 +24,11 @@ Id = Annotated[str, Field(pattern=ID_PATTERN)]
 LANGUAGES = ("en", "cs", "de", "es", "fr", "it", "hu", "nb", "pl", "fi", "ja", "zh")
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
-    "pi", "desktop", "laptop", "phone", "tv", "streamer", "speaker", "printer", "appliance", "tailscale", "other",
+    "pi", "desktop", "laptop", "phone", "tv", "streamer", "speaker", "printer", "appliance", "vm", "container",
+    "tailscale", "other",
 )
-LINK_KINDS = ("cable", "wifi", "internet", "tailscale")
+# "virtual": a virtual machine or a container that runs on its parent; it takes no port there
+LINK_KINDS = ("cable", "wifi", "internet", "virtual", "tailscale")
 # what a cable is made of (`link.medium`); omitted = copper. Not a link kind: a fiber cable takes a
 # port, a speed and a place in the review like any other cable, it only looks different.
 CABLE_MEDIA = ("fiber",)
@@ -35,7 +37,7 @@ PORT_TYPES = ("router", "switch", "ap", "nas")
 # device types that run all the time unless `Node.always_on` says otherwise. The rest is switched
 # off, carried away or sleeps (a PC, a TV, a washing machine), or nothing is known about it
 # ("other"). Mirrored in frontend/src/lib/wizard.js (tests/test_always_on.py compares them).
-ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi")
+ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container")
 # device types that usually get a changing address from DHCP, unless `Node.dynamic_ip` says otherwise:
 # LuNetka follows them to a new address by itself (backend/addresses.py). Mirrored in wizard.js.
 DYNAMIC_IP_TYPES = ("phone", "laptop")

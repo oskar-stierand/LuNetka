@@ -34,10 +34,27 @@ def _hex(mac: str | None) -> str | None:
     return h if len(h) == 12 and all(c in "0123456789ABCDEF" for c in h) else None
 
 
+# The addresses hypervisors and Docker make up for their guests. The one of QEMU / KVM (also
+# Unraid, Proxmox before 8.1) and Docker's have the "random address" bit, like a phone's.
+VIRTUAL_MACS = {
+    "525400": "vm", "BC2411": "vm",                                       # QEMU / KVM, Proxmox
+    "005056": "vm", "000C29": "vm", "000569": "vm",                       # VMware
+    "080027": "vm", "00155D": "vm", "00163E": "vm", "001C42": "vm",       # VirtualBox, Hyper-V, Xen, Parallels
+    "0242": "container",                                                  # Docker (up to version 27)
+}
+
+
+def virtual_type(mac: str | None) -> str | None:
+    """"vm" or "container" for an address made up by a hypervisor or by Docker, else None."""
+    h = _hex(mac) or ""
+    return VIRTUAL_MACS.get(h[:6]) or VIRTUAL_MACS.get(h[:4])
+
+
 def is_private(mac: str | None) -> bool:
-    """Locally administered (random) address: bit 1 of the first byte is set."""
+    """Locally administered (random) address: bit 1 of the first byte is set. Not the one of
+    a virtual machine or a container: it does not mean a phone on Wi-Fi."""
     h = _hex(mac)
-    return bool(h) and bool(int(h[:2], 16) & 0x02)
+    return bool(h) and not virtual_type(h) and bool(int(h[:2], 16) & 0x02)
 
 
 def vendor(mac: str | None) -> str | None:
@@ -80,4 +97,4 @@ def vendor_type(name: str | None) -> str | None:
     return None
 
 
-__all__ = ["is_private", "vendor", "vendor_type"]
+__all__ = ["is_private", "vendor", "vendor_type", "virtual_type"]

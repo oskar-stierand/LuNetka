@@ -25,6 +25,7 @@
     "fiber": "光纤",
     "wifi": "Wi-Fi",
     "internet": "互联网 / 5G",
+    "virtual": "在其上运行（VM、容器）",
     "tailscale": "Tailscale",
     "measured": "实测 {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "音箱",
     "printer": "打印机",
     "appliance": "家用电器（洗衣机、扫地机…）",
+    "vm": "虚拟机",
+    "container": "容器",
     "tailscale": "Tailscale",
     "other": "其他"
   },

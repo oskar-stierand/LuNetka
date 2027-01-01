@@ -100,6 +100,7 @@
   .ln.fiber { height: 5px; border-top-width: 1.5px; border-bottom: 1.5px solid; border-color: var(--fiber); box-sizing: border-box; }
   .ln.wifi { border-color: var(--wifi); border-top-style: dashed; }
   .ln.internet { border-color: var(--net); border-top-style: dotted; border-top-width: 3px; }
+  .ln.virtual { border-color: var(--virt); border-top: 2px dashed var(--virt); }
   .ln.tailscale { border-color: var(--ts); border-top-style: dashed; }
   @media (max-width: 760px) {
     .legend { padding-left: 14px; padding-right: 14px; }

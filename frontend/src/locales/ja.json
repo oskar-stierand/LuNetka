@@ -25,6 +25,7 @@
     "fiber": "光ファイバー",
     "wifi": "Wi-Fi",
     "internet": "インターネット / 5G",
+    "virtual": "その上で動作 (VM、コンテナ)",
     "tailscale": "Tailscale",
     "measured": "実測 {value}",
     "estimate": "≈ {value}",
@@ -303,6 +304,8 @@
     "speaker": "スピーカー",
     "printer": "プリンター",
     "appliance": "家電（洗濯機、掃除機…）",
+    "vm": "仮想マシン",
+    "container": "コンテナ",
     "tailscale": "Tailscale",
     "other": "その他"
   },

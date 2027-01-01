@@ -51,7 +51,8 @@
 # may_leave: true | false            does it leave the network? Then no answer is not an outage.
 #                                     Omitted = by the type (phone, laptop: yes; the others: no)
 #
-# link.kind: cable | wifi | internet | tailscale
+# link.kind: cable | wifi | internet | virtual | tailscale
+#   virtual: a virtual machine or container (type vm / container) that runs on its parent
 # link.medium: fiber                 on a cable only; omitted = copper
 
 version: 2
@@ -106,6 +107,14 @@ nodes:
     tailscale: 100.70.10.10
     meta: "192.168.1.10 · runs LuNetka"
     fields: {Hostname: nas, LAN IP: 192.168.1.10, Tailscale: 100.70.10.10, System: TrueNAS SCALE}
+    monitor: {type: ping}
+  - id: game-server
+    type: vm
+    name: Game server
+    parent: nas
+    link: {kind: virtual}
+    address: 192.168.1.55
+    meta: "Virtual machine · 192.168.1.55"
     monitor: {type: ping}
   - id: ap
     type: ap
