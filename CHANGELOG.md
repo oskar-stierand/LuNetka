@@ -103,7 +103,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2026-12-31 11:36: A contributor licence agreement and a guide for contributors (this commit)
+## 2027-01-01 13:18: The first signature of the contributor licence agreement (this commit)
+
+**What.** `docs/cla-signatures.md` has its first line: the GitHub account Revise0592
+agreed to CLA version 1.0 on 1 January 2027, with a comment in each of the pull requests
+#6 (mesh networks), #7 (virtual machines and containers) and #8 (Pangolin). The line
+links to the three comments.
+
+**Why.** The agreement says the maintainer records who agreed. The comment in the pull
+request is the record itself; the list only points to it, so that nobody has to search
+closed pull requests later. The request to sign was posted as a comment in the three pull
+requests on 31 December, because they were opened before the agreement existed and did
+not get the template.
+
+**Verified.** The three comments were read over the GitHub API: the account and the
+sentence match the agreement. pytest 901 passed; `npm test` 296 pass, 0 fail;
+`npm run check:i18n` clean for all 11 translations; `npm run build`.
+
+**Limitations.** The pull requests are not merged: their CI runs wait for the
+maintainer's approval, and three points of the review are open (a virtualised Home
+Assistant or TrueNAS found as "vm", virtual machines always-on by default, one mesh node
+switching off the access point guess for its whole network).
+
+
+## 2026-12-31 11:36: A contributor licence agreement and a guide for contributors (`27086c2`)
 
 **What.**
 - `CLA.md`: the LuNetka Contributor License Agreement, version 1.0. The contributor keeps
