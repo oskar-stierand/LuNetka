@@ -103,7 +103,28 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 13:48: Czech: "Virtuální stroj" for the device type `vm` (this commit)
+## 2027-01-01 13:51: The texts of pull request #7 reviewed in all languages; Italian fixed (this commit)
+
+**What.**
+- The three texts pull request #7 added (the device types `vm` and `container`, the link
+  kind `virtual`) were read in all 12 languages.
+- `frontend/src/locales/it.json`: the link kind reads "in esecuzione su di esso (VM,
+  container)" instead of "gira su di esso".
+
+**Why.** The translations came machine-made. "Gira su" is colloquial Italian; "in
+esecuzione su" is what Italian interfaces use. The rest uses the established terms and
+stays. French "tourne dessus" is a little colloquial but common, and Finnish "toimii
+siinä" is closer to "works in it" than "runs on it": both are understandable and were
+left, as there is no native speaker to confirm a better wording.
+
+**Verified.** pytest 920 passed; `npm test` 299 pass, 0 fail; `npm run check:i18n` clean
+for all 11 translations; `npm run build`.
+
+**Limitations.** Japanese, Chinese, Finnish and Hungarian were checked for the right
+terms, not for how natural they sound.
+
+
+## 2027-01-01 13:48: Czech: "Virtuální stroj" for the device type `vm` (`b68ffb9`)
 
 **What.** `frontend/src/locales/cs.json`: the type `vm` reads "Virtuální stroj" instead of
 "Virtuální počítač".

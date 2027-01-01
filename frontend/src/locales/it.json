@@ -25,7 +25,7 @@
     "fiber": "fibra ottica",
     "wifi": "Wi-Fi",
     "internet": "internet / 5G",
-    "virtual": "gira su di esso (VM, container)",
+    "virtual": "in esecuzione su di esso (VM, container)",
     "tailscale": "Tailscale",
     "measured": "misurato {value}",
     "estimate": "≈ {value}",
