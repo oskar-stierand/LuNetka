@@ -104,7 +104,36 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 17:45: Merged: Pangolin, the third contribution from the same fork (this commit)
+## 2027-01-01 17:50: The texts of mesh and Pangolin reviewed in all languages (this commit)
+
+**What.** The 36 texts that pull requests #6 and #8 added were read in all 12 languages.
+- Czech: Pangolin's "site" is "místo" ("Místo v Pangolinu", "míst online: 2 z 2",
+  "Pangolin toto místo nezná", "místní, bez tunelu") instead of the untranslated word;
+  "administrace" for the dashboard in both places; "páteřní linka" for the backhaul.
+- Italian: the health of a published service reads "funzionante" / "non funzionante"
+  instead of "integro" / "non integro".
+- French: "cette connexion est sa liaison dorsale", without the repeated word.
+- Chinese: the dashboard is 控制台 in both places.
+
+**Why.** The translations came machine-made. In Czech the English word forced forms
+like "místní site" and "tento site". "Místo" was chosen and not "lokalita", which is
+what LuNetka calls its own locations on the map. The names of the permissions
+("List Sites", "List Resources") stay in English: that is how Pangolin shows them.
+"Integro" means intact, not working.
+
+**Verified.** pytest 971 passed; `npm test` 310 pass, 0 fail; `npm run check:i18n` clean
+for all 11 translations; `npm run build`.
+
+**Limitations.**
+- Polish and Hungarian keep the English word "site" in the same way Czech did; Finnish
+  uses "sivusto", which usually means a website. Left for a native speaker.
+- German, Spanish and Hungarian mix the formal and the informal address; the older
+  texts in these languages do as well.
+- Japanese, Chinese, Finnish and Hungarian were checked for the right terms, not for how
+  natural they sound.
+
+
+## 2027-01-01 17:45: Merged: Pangolin, the third contribution from the same fork (`717b5c7`)
 
 **What.** Pull request #8 by Revise0592 is merged into `main`: a layer for Pangolin next
 to the Tailscale one. A device type and a check `pangolin` (the API answers, how many

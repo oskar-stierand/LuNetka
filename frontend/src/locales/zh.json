@@ -151,7 +151,7 @@
     "tailscale_stopped": "运行 LuNetka 的设备上 Tailscale 未连接",
     "pangolin_up": "运行中 · 在线站点：{online}/{total}",
     "pangolin_no_api": "此地址没有 Pangolin API。1.29 之前的 Pangolin 需要以 /v1 结尾的单独 API 地址",
-    "pangolin_redirect": "该地址会重定向到别处。请输入打开控制面板时的地址，包含 https://",
+    "pangolin_redirect": "该地址会重定向到别处。请输入打开控制台时的地址，包含 https://",
     "pangolin_forbidden": "Pangolin 拒绝了密钥：请检查组织 ID，以及密钥是否允许 List Sites 和 List Resources",
     "pangolin_site_online": "隧道已连接",
     "pangolin_site_offline": "隧道已断开",

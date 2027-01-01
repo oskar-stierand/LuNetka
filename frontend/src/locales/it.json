@@ -71,8 +71,8 @@
     "pangolin_published": "Pubblicato da Pangolin",
     "pangolin_unmatched": "Pubblicato, nessun dispositivo corrispondente",
     "pangolin_health": {
-      "healthy": "integro",
-      "unhealthy": "non integro",
+      "healthy": "funzionante",
+      "unhealthy": "non funzionante",
       "unknown": "stato non controllato"
     },
     "ports_lan": "Porte LAN",

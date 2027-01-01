@@ -687,7 +687,7 @@
     },
     "check_needs_address": "Sans adresse IP, l’appareil est seulement dessiné, pas surveillé. Saisissez une adresse ou choisissez de ne pas le surveiller.",
     "mesh": "Nœud mesh",
-    "mesh_hint": "L’appareil étend le Wi-Fi du routeur principal situé au-dessus, et cette liaison est sa liaison dorsale (Wi-Fi ou câble). Ne cochez pas cette case pour le routeur principal."
+    "mesh_hint": "L’appareil étend le Wi-Fi du routeur principal situé au-dessus, et cette connexion est sa liaison dorsale (Wi-Fi ou câble). Ne cochez pas cette case pour le routeur principal."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
