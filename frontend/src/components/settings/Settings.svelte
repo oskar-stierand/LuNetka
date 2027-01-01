@@ -349,7 +349,7 @@
     return {
       ...structuredClone($state.snapshot(n)),
       parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '', mac: n.mac || '',
-      link: { kind: n.link?.kind || 'cable', medium: n.link?.medium, uplink_socket: n.link?.uplink_socket ?? '', label: n.link?.label || '', port: n.link?.port || '', socket: n.link?.socket ?? '' },
+      link: { kind: n.link?.kind || 'cable', medium: n.link?.medium, mesh: !!n.link?.mesh, uplink_socket: n.link?.uplink_socket ?? '', label: n.link?.label || '', port: n.link?.port || '', socket: n.link?.socket ?? '' },
       monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
       ports: { lan: n.ports?.lan ?? '', sfp: n.ports?.sfp || '', wan: n.ports?.wan ?? '' },
     };

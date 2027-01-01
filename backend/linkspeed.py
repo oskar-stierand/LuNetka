@@ -909,6 +909,7 @@ class LinkSpeed:
             now = time.time()
             routers = [n.address.strip() for n in cfg.nodes
                        if n.type in ("router", "modem5g") and n.parent and n.address
+                       and not (n.link and n.link.mesh)  # a mesh node has no internet line of its own
                        and _is_ip(n.address.strip())]
             missing = [ip for ip in routers if ip not in self.igds]
             if (missing or not self.igds) and now - self._igd_search_at >= IGD_DISCOVER_INTERVAL:

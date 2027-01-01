@@ -2,6 +2,7 @@
   import { t } from '../../lib/i18n.svelte.js';
   import Help from '../Help.svelte';
   import { DEVICE_TYPES, INTERNET_KINDS, newDevice } from '../../lib/wizard.js';
+  import { canMesh } from '../../lib/links.js';
   import TestButton from '../TestButton.svelte';
   import LanScan from '../discover/LanScan.svelte';
   import { untrack } from 'svelte';
@@ -106,6 +107,13 @@
       <input class="input" bind:value={site.ap.name} placeholder={t('wizard.defaults.ap')} /></label>
     <label class="field"><span>{t('wizard.site.address_optional')}</span>
       <input class="input" bind:value={site.ap.address} placeholder="192.168.1.3" /></label>
+    <label class="check"><input type="checkbox" bind:checked={site.ap.mesh} />{t('settings.mesh')}</label>
+    {#if site.ap.mesh}
+      <label class="field"><span>{t('wizard.site.link')}</span>
+        <select class="input" value={site.ap.link || 'wifi'} onchange={(e) => (site.ap.link = e.currentTarget.value)}>
+          <option value="wifi">{t('link.wifi')}</option><option value="cable">{t('link.cable')}</option>
+        </select></label>
+    {/if}
   </div>
 {/if}
 
@@ -139,6 +147,9 @@
           <option value="cable">{t('link.cable')}</option><option value="wifi">{t('link.wifi')}</option>
         </select></label>
     </div>
+    {#if canMesh(d.type, { kind: d.link })}
+      <label class="check"><input type="checkbox" bind:checked={d.mesh} />{t('settings.mesh')}</label>
+    {/if}
     <div class="row">
       <TestButton node={ping(d.address, d.name)} disabled={!d.address.trim()} />
       <button class="btn link" type="button" onclick={() => site.devices.splice(i, 1)}>{t('common.remove')}</button>

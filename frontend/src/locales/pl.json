@@ -47,7 +47,9 @@
     "src_truenas": "karta sieciowa NAS (API TrueNAS)",
     "src_iperf3": "iperf3 między serwerem LuNetka a urządzeniem",
     "iperf3_run": "Zmierz przez iperf3",
-    "iperf3_hint": "Uruchamia iperf3 do serwera na tym urządzeniu na kilka sekund w każdą stronę."
+    "iperf3_hint": "Uruchamia iperf3 do serwera na tym urządzeniu na kilka sekund w każdą stronę.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (kabel)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Ostatni restart",
     "reboot_ran": "wcześniej działało {duration}",
     "mac": "Adres MAC",
-    "mac_private": "adres losowy (prywatny)"
+    "mac_private": "adres losowy (prywatny)",
+    "mesh_node": "Węzeł mesh",
+    "mesh_main": "Główny router sieci mesh"
   },
   "history": {
     "title": "Historia",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Brak poprawnej zapisanej konfiguracji do zmiany.",
     "reset_code_invalid": "Kod jest błędny, wygasł lub został już użyty. Utwórz nowy.",
     "request_too_large": "Żądanie jest za duże (najwyżej {max_mb} MB).",
-    "proposal_link_exists": "Między „{a}” a „{b}” jest już połączenie."
+    "proposal_link_exists": "Między „{a}” a „{b}” jest już połączenie.",
+    "mesh_wrong_type": "„{node}”: węzłem mesh może być tylko router lub punkt dostępowy.",
+    "mesh_wrong_link": "„{node}”: węzeł mesh łączy się przez Wi-Fi lub kablem."
   },
   "common": {
     "back": "Wstecz",
@@ -652,7 +658,9 @@
       "dynamic_ip": "adres się zmienia",
       "may_leave": "opuszcza sieć"
     },
-    "check_needs_address": "Bez adresu IP urządzenie zostanie tylko narysowane, nie będzie sprawdzane. Podaj adres albo wybierz brak sprawdzania."
+    "check_needs_address": "Bez adresu IP urządzenie zostanie tylko narysowane, nie będzie sprawdzane. Podaj adres albo wybierz brak sprawdzania.",
+    "mesh": "Węzeł mesh",
+    "mesh_hint": "Urządzenie rozszerza Wi-Fi głównego routera nad nim, a to połączenie jest jego łączem szkieletowym (Wi-Fi lub kabel). Nie zaznaczaj przy głównym routerze."
   },
   "discover": {
     "find": "Znajdź urządzenia w sieci",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: wolny",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: upuść tu urządzenie, aby połączyć je przez Wi-Fi"
+    "antenna_free": "Wi-Fi: upuść tu urządzenie, aby połączyć je przez Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Okablowanie",
@@ -1161,7 +1170,8 @@
       "position": "Położenie",
       "width": "Szerokość",
       "dynamic_ip": "Adres się zmienia (DHCP)",
-      "may_leave": "Opuszcza sieć"
+      "may_leave": "Opuszcza sieć",
+      "mesh": "Węzeł mesh"
     }
   },
   "log": {

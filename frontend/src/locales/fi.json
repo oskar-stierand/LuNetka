@@ -47,7 +47,9 @@
     "src_truenas": "NAS:n verkkokortti (TrueNAS API)",
     "src_iperf3": "iperf3 LuNetka-palvelimen ja laitteen välillä",
     "iperf3_run": "Mittaa iperf3:lla",
-    "iperf3_hint": "Ajaa iperf3:n tämän laitteen palvelinta vastaan muutaman sekunnin kumpaankin suuntaan."
+    "iperf3_hint": "Ajaa iperf3:n tämän laitteen palvelinta vastaan muutaman sekunnin kumpaankin suuntaan.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (kaapeli)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Viimeisin uudelleenkäynnistys",
     "reboot_ran": "oli ollut käynnissä {duration}",
     "mac": "MAC-osoite",
-    "mac_private": "satunnainen (yksityinen) osoite"
+    "mac_private": "satunnainen (yksityinen) osoite",
+    "mesh_node": "Mesh-solmu",
+    "mesh_main": "Mesh-verkon pääreititin"
   },
   "history": {
     "title": "Historia",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Muutettavaa kelvollista tallennettua asetusta ei ole.",
     "reset_code_invalid": "Koodi on väärä, vanhentunut tai jo käytetty. Luo uusi.",
     "request_too_large": "Pyyntö on liian suuri (enintään {max_mb} Mt).",
-    "proposal_link_exists": "Laitteiden ”{a}” ja ”{b}” välillä on jo yhteys."
+    "proposal_link_exists": "Laitteiden ”{a}” ja ”{b}” välillä on jo yhteys.",
+    "mesh_wrong_type": "”{node}”: vain reititin tai tukiasema voi olla mesh-solmu.",
+    "mesh_wrong_link": "”{node}”: mesh-solmu yhdistetään Wi-Fillä tai kaapelilla."
   },
   "common": {
     "back": "Takaisin",
@@ -652,7 +658,9 @@
       "dynamic_ip": "osoite vaihtuu",
       "may_leave": "poistuu verkosta"
     },
-    "check_needs_address": "Ilman IP-osoitetta laite vain piirretään, sitä ei valvota. Anna osoite tai valitse, ettei laitetta valvota."
+    "check_needs_address": "Ilman IP-osoitetta laite vain piirretään, sitä ei valvota. Anna osoite tai valitse, ettei laitetta valvota.",
+    "mesh": "Mesh-solmu",
+    "mesh_hint": "Laite laajentaa yläpuolellaan olevan pääreitittimen Wi-Fi-verkkoa, ja tämä yhteys on sen runkoyhteys (Wi-Fi tai kaapeli). Älä valitse tätä pääreitittimelle."
   },
   "discover": {
     "find": "Etsi laitteita verkosta",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: vapaa",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: pudota laite tähän, niin se liitetään Wi-Fillä"
+    "antenna_free": "Wi-Fi: pudota laite tähän, niin se liitetään Wi-Fillä",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Kaapelointi",
@@ -1161,7 +1170,8 @@
       "position": "Paikka",
       "width": "Leveys",
       "dynamic_ip": "Osoite vaihtuu (DHCP)",
-      "may_leave": "Poistuu verkosta"
+      "may_leave": "Poistuu verkosta",
+      "mesh": "Mesh-solmu"
     }
   },
   "log": {

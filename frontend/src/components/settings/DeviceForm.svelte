@@ -4,7 +4,7 @@
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, cleanPorts, socketChoices, uplinkChoices } from '../../lib/sockets.js';
   import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, mayLeave, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
-  import { LINK_LOOKS, fittingKind, linkLook, lookFields } from '../../lib/links.js';
+  import { LINK_LOOKS, canMesh, fittingKind, lookFields, pickedLook } from '../../lib/links.js';
   import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
   import TestButton from '../TestButton.svelte';
@@ -124,10 +124,16 @@
   </div>
   {#if node.parent}
     <label class="field"><span>{t('wizard.site.link')}</span>
-      <select class="input" value={linkLook(node.link)}
+      <select class="input" value={pickedLook(node.link)}
         onchange={(e) => Object.assign(node.link, lookFields(e.currentTarget.value))}>
         {#each LINK_LOOKS as k (k)}<option value={k}>{t(`link.${k}`)}</option>{/each}
       </select></label>
+    {#if canMesh(node.type, node.link)}
+      <div class="opt mesh">
+        <label class="check"><input type="checkbox" bind:checked={node.link.mesh} />{t('settings.mesh')}</label>
+        <p class="hint">{t('settings.mesh_hint')}</p>
+      </div>
+    {/if}
     {#if siteOf(nodes, node.parent) !== node.loc}<p class="hint">{t('settings.cross_site_hint')}</p>{/if}
   {/if}
 
@@ -268,6 +274,7 @@
   .opt { margin-top: 10px; }
   .ports-hint { margin: -4px 0 10px; }
   .opt .hint { margin: 2px 0 0 24px; }
+  .opt.mesh { margin: 0 0 14px; }
   h4 { font-size: 13px; margin: 18px 0 4px; }
   .frow { display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-bottom: 8px; }
   .err { color: var(--red); font-size: 12.5px; margin: 8px 0 0; text-align: right; }

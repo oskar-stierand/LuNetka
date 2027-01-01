@@ -97,7 +97,8 @@ def single_points_of_failure(cfg: Config, **_) -> list[Finding]:
     """A router / switch / AP / modem with SPOF_MIN_DEPENDENTS or more devices
     behind it and no extra link that bypasses it. The site's own gateway (the
     device right under the internet node) is left out: every home network has
-    one, and saying so on each review is noise."""
+    one, and saying so on each review is noise. Wi-Fi devices on a mesh node do not
+    count: when it fails they roam to the main router or another node."""
     nodes = cfg.node_map()
     children = _children(cfg)
     group = tailnet.tailnet_group(cfg)
@@ -110,6 +111,10 @@ def single_points_of_failure(cfg: Config, **_) -> list[Finding]:
             continue
         # virtual machines and containers do not count: their host does
         below = [i for i in _descendants(n.id, children) if _kind(nodes[i]) != "virtual"]
+        if n.link and n.link.mesh:
+            roam = {x for c in children.get(n.id, []) if _kind(c) == "wifi" and not c.link.mesh
+                    for x in (c.id, *_descendants(c.id, children))}
+            below = [x for x in below if x not in roam]
         if len(below) < SPOF_MIN_DEPENDENTS:
             continue
         inside = set(below)

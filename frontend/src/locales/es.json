@@ -47,7 +47,9 @@
     "src_truenas": "tarjeta de red del NAS (API de TrueNAS)",
     "src_iperf3": "iperf3 entre LuNetka y el dispositivo",
     "iperf3_run": "Medir con iperf3",
-    "iperf3_hint": "Ejecuta iperf3 contra el servidor de este dispositivo unos segundos en cada sentido."
+    "iperf3_hint": "Ejecuta iperf3 contra el servidor de este dispositivo unos segundos en cada sentido.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (cable)"
   },
   "state": {
     "online": "en línea",
@@ -81,7 +83,9 @@
     "last_reboot": "Último reinicio",
     "reboot_ran": "llevaba {duration} en marcha",
     "mac": "Dirección MAC",
-    "mac_private": "dirección aleatoria (privada)"
+    "mac_private": "dirección aleatoria (privada)",
+    "mesh_node": "Nodo mesh",
+    "mesh_main": "Router principal de la red mesh"
   },
   "history": {
     "title": "Historial",
@@ -269,7 +273,9 @@
     "proposal_no_config": "No hay una configuración guardada válida que cambiar.",
     "reset_code_invalid": "El código es incorrecto, ha caducado o ya se usó. Crea uno nuevo.",
     "request_too_large": "La solicitud es demasiado grande (máximo {max_mb} MB).",
-    "proposal_link_exists": "Ya hay una conexión entre «{a}» y «{b}»."
+    "proposal_link_exists": "Ya hay una conexión entre «{a}» y «{b}».",
+    "mesh_wrong_type": "«{node}»: solo un router o un punto de acceso puede ser un nodo mesh.",
+    "mesh_wrong_link": "«{node}»: un nodo mesh se conecta por Wi-Fi o por cable."
   },
   "common": {
     "back": "Atrás",
@@ -652,7 +658,9 @@
       "dynamic_ip": "la dirección cambia",
       "may_leave": "sale de la red"
     },
-    "check_needs_address": "Sin dirección IP el dispositivo solo se dibuja, no se comprueba. Introduzca una dirección o elija no comprobar."
+    "check_needs_address": "Sin dirección IP el dispositivo solo se dibuja, no se comprueba. Introduzca una dirección o elija no comprobar.",
+    "mesh": "Nodo mesh",
+    "mesh_hint": "El dispositivo amplía el Wi-Fi del router principal que tiene por encima y esta conexión es su enlace troncal (Wi-Fi o cable). No lo marque en el router principal."
   },
   "discover": {
     "find": "Buscar dispositivos en la red",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: libre",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: suelte aquí un dispositivo para conectarlo por Wi-Fi"
+    "antenna_free": "Wi-Fi: suelte aquí un dispositivo para conectarlo por Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Cableado",
@@ -1161,7 +1170,8 @@
       "position": "Posición",
       "width": "Ancho",
       "dynamic_ip": "La dirección cambia (DHCP)",
-      "may_leave": "Sale de la red"
+      "may_leave": "Sale de la red",
+      "mesh": "Nodo mesh"
     }
   },
   "log": {

@@ -47,7 +47,9 @@
     "src_truenas": "NAS 网卡（TrueNAS API）",
     "src_iperf3": "LuNetka 与设备之间的 iperf3",
     "iperf3_run": "用 iperf3 测量",
-    "iperf3_hint": "对此设备上的服务器运行 iperf3，每个方向几秒钟。"
+    "iperf3_hint": "对此设备上的服务器运行 iperf3，每个方向几秒钟。",
+    "mesh": "Mesh（Wi-Fi）",
+    "mesh_cable": "Mesh（线缆）"
   },
   "state": {
     "online": "在线",
@@ -81,7 +83,9 @@
     "last_reboot": "上次重启",
     "reboot_ran": "此前已运行 {duration}",
     "mac": "MAC 地址",
-    "mac_private": "随机(私有)地址"
+    "mac_private": "随机(私有)地址",
+    "mesh_node": "Mesh 节点",
+    "mesh_main": "Mesh 主路由器"
   },
   "history": {
     "title": "历史",
@@ -269,7 +273,9 @@
     "proposal_no_config": "没有可更改的有效已保存配置。",
     "reset_code_invalid": "代码错误、已过期或已被使用。请创建新代码。",
     "request_too_large": "请求过大（最多 {max_mb} MB）。",
-    "proposal_link_exists": "“{a}”和“{b}”之间已有连接。"
+    "proposal_link_exists": "“{a}”和“{b}”之间已有连接。",
+    "mesh_wrong_type": "“{node}”：只有路由器或接入点可以作为 Mesh 节点。",
+    "mesh_wrong_link": "“{node}”：Mesh 节点通过 Wi-Fi 或线缆连接。"
   },
   "common": {
     "back": "返回",
@@ -652,7 +658,9 @@
       "dynamic_ip": "地址会变",
       "may_leave": "会离开网络"
     },
-    "check_needs_address": "没有 IP 地址时设备只会被画出来，不会被检查。请填写地址，或选择不检查。"
+    "check_needs_address": "没有 IP 地址时设备只会被画出来，不会被检查。请填写地址，或选择不检查。",
+    "mesh": "Mesh 节点",
+    "mesh_hint": "该设备扩展其上级主路由器的 Wi-Fi，此连接是它的回程（Wi-Fi 或线缆）。请勿在主路由器上勾选。"
   },
   "discover": {
     "find": "在网络中查找设备",
@@ -829,7 +837,8 @@
     "port_wan": "WAN：{name}",
     "port_wan_free": "WAN：空闲",
     "antenna": "Wi-Fi：{names}",
-    "antenna_free": "Wi-Fi：把设备放到这里，即可通过 Wi-Fi 连接"
+    "antenna_free": "Wi-Fi：把设备放到这里，即可通过 Wi-Fi 连接",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "接线",
@@ -1161,7 +1170,8 @@
       "position": "位置",
       "width": "宽度",
       "dynamic_ip": "地址会变化 (DHCP)",
-      "may_leave": "会离开网络"
+      "may_leave": "会离开网络",
+      "mesh": "Mesh 节点"
     }
   },
   "log": {

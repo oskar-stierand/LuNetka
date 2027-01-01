@@ -173,9 +173,12 @@ def config_entries(old: Config | None, new: Config, source: str | None) -> list[
 
 
 def _link_look(n: Node) -> str:
-    """What the link is called in the UI (`link.<code>`): its kind, or "fiber" for a fiber cable."""
+    """What the link is called in the UI (`link.<code>`): its kind, or "fiber" for a fiber cable,
+    "mesh" / "mesh_cable" for the backhaul of a mesh node."""
     if n.link is None:
         return "cable"  # the default
+    if n.link.mesh:
+        return "mesh" if n.link.kind == "wifi" else "mesh_cable"
     return n.link.medium or n.link.kind
 
 

@@ -182,7 +182,7 @@ export function syncScanToSite(site, found, newDevice) {
   for (const slot of [site.switch, site.ap]) {
     if (slot.enabled && gone(slot)) {
       Object.assign(slot, { enabled: false, name: '', address: '', fromScan: false });
-      delete slot.hostname; delete slot.unifi;
+      delete slot.hostname; delete slot.unifi; delete slot.mesh; delete slot.link;
     }
   }
   if (gone(site.router)) {

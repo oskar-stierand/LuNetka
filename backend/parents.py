@@ -149,18 +149,25 @@ def _candidate(parent: dict, confidence: str, reason: str, link: str | None = No
             "link": link, "port": at_port, "port_no": port_no}
 
 
+def _mesh_node(n: dict) -> bool:
+    """A node of a mesh (`link.mesh`): often a router by type, but not the network's gateway."""
+    return bool((n.get("link") or {}).get("mesh"))
+
+
 def _uplink_markers(ix: Index, switch: dict) -> set[str]:
-    """MACs that mark a switch's uplink port: its own parent's and every router's."""
+    """MACs that mark a switch's uplink port: its own parent's and every router's
+    (a mesh node is no way out: it can sit on any port of the switch)."""
     out = set()
     if "node" in switch:
         parent = ix.nodes[switch["node"]].get("parent")
         if parent in ix.nodes and ix.nodes[parent].get("mac"):
             out.add(ix.nodes[parent]["mac"])
     for n in ix.nodes.values():
-        if n.get("type") in ROUTER_TYPES and n.get("mac"):
+        if n.get("type") in ROUTER_TYPES and n.get("mac") and not _mesh_node(n):
             out.add(n["mac"])
+    mesh = {n["mac"] for n in ix.nodes.values() if n.get("mac") and _mesh_node(n)}
     for r in ix.results:
-        if r.get("type") in ROUTER_TYPES and r.get("mac"):
+        if r.get("type") in ROUTER_TYPES and r.get("mac") and r["mac"] not in mesh:
             out.add(r["mac"])
     return out
 
@@ -255,7 +262,7 @@ def candidates(ix: Index, r: dict, sightings: list[dict], aps_by_net: dict) -> l
     # weak: the network's router (on the map, else the scanned gateway)
     net = _net24(r["ip"])
     for n in ix.nodes.values():
-        if n.get("type") in ROUTER_TYPES and _net24(n.get("address")) == net and not ix.is_self({"node": n["id"]}, r):
+        if n.get("type") in ROUTER_TYPES and not _mesh_node(n) and _net24(n.get("address")) == net and not ix.is_self({"node": n["id"]}, r):
             out.append(_candidate({"node": n["id"]}, "weak", "same_subnet", router=ix.name({"node": n["id"]})))
     # guess: a Wi-Fi device and the only access point on its network
     wifi_link = any(s.get("link") == "wifi" for s in mine)
@@ -269,6 +276,8 @@ def candidates(ix: Index, r: dict, sightings: list[dict], aps_by_net: dict) -> l
 
 
 def _aps_by_net(ix: Index) -> dict:
+    """The access points of each network, for the Wi-Fi guess. A network with a mesh has none:
+    its clients roam between the main router and the nodes, so there is nothing to guess."""
     out: dict = {}
     for n in ix.nodes.values():
         if n.get("type") == "ap" and _net24(n.get("address")):
@@ -277,6 +286,9 @@ def _aps_by_net(ix: Index) -> dict:
     for r in ix.results:
         if r.get("type") == "ap" and r["ip"] not in known:
             out.setdefault(_net24(r["ip"]), []).append({"ip": r["ip"]})
+    for n in ix.nodes.values():
+        if _mesh_node(n):
+            out.pop(_net24(n.get("address")), None)
     return out
 
 

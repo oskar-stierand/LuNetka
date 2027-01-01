@@ -18,9 +18,10 @@ Operations (`op` plus the fields below):
                  tailscale, monitor (whole object), ports, fields, hub, snmp, iperf3,
                  dhcp, always_on, dynamic_ip, may_leave (null = by the type)
     move_node    id, parent? (id | null = top of its location), site?, link?
-                 {kind, medium, socket, uplink_socket, label, port} merged into the current link (null
+                 {kind, medium, mesh, socket, uplink_socket, label, port} merged into the current link (null
                  removes a key). A new parent drops the old socket and switch port, a non-cable
-                 kind the socket, the medium and (Wi-Fi, Tailscale) the uplink socket.
+                 kind the socket, the medium and (Wi-Fi, Tailscale) the uplink socket,
+                 and a kind other than cable and Wi-Fi the mesh mark.
     remove_node  id, children?: "move_up" (default: they take its place) | "remove"
                  (deleted with it). Extra links to removed devices go too.
     add_site     site: {id?, name, position?}
@@ -52,7 +53,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from . import review
-from .schema import ID_PATTERN, Config, ConfigError, Issue, parse_config
+from .schema import ID_PATTERN, MESH_KINDS, Config, ConfigError, Issue, parse_config
 
 MAX_OPS = 50
 PROPOSAL_TTL = 2 * 3600
@@ -63,7 +64,7 @@ NODE_FIELDS = ("id", "name", "type", "parent", "site", "address", "link", "monit
                "ports", "fields", "hub", "snmp", "iperf3", "dhcp", "always_on", "dynamic_ip", "may_leave")
 UPDATE_FIELDS = ("name", "type", "address", "meta", "mac", "tailscale", "monitor", "ports", "fields", "hub",
                  "snmp", "iperf3", "dhcp", "always_on", "dynamic_ip", "may_leave")
-LINK_FIELDS = ("kind", "medium", "socket", "uplink_socket", "label", "port")
+LINK_FIELDS = ("kind", "medium", "mesh", "socket", "uplink_socket", "label", "port")
 SITE_FIELDS = ("id", "name", "position")
 SITE_UPDATE_FIELDS = ("name", "position", "width")
 
@@ -206,6 +207,8 @@ def apply_operations(base: dict, ops: Any) -> dict:
                     link.pop("port", None)  # so did the switch port: on the new parent it is another cable
                 if "medium" not in given and link.get("kind", "cable") != "cable":
                     link.pop("medium", None)
+                if "mesh" not in given and link.get("kind", "cable") not in MESH_KINDS:
+                    link.pop("mesh", None)
                 if "uplink_socket" not in given and link.get("kind", "cable") not in ("cable", "internet"):
                     link.pop("uplink_socket", None)
                 if link:
@@ -298,6 +301,14 @@ def _site_of(nodes: list[dict], nid: str) -> str | None:
 
 
 # ---------------------------------------------------------------- diff
+def _look(link: dict) -> str:
+    """What a device's link is called in the UI (`link.<code>`), as in netlog._link_look."""
+    kind = link.get("kind", "cable")
+    if link.get("mesh"):
+        return "mesh" if kind == "wifi" else "mesh_cable"
+    return link.get("medium") or kind
+
+
 def _flat(d: Any, prefix: str = "") -> dict[str, Any]:
     """{"link": {"kind": "wifi"}} → {"link.kind": "wifi"}; lists stay whole."""
     if not isinstance(d, dict):
@@ -337,7 +348,7 @@ def diff(old: dict, new: dict) -> list[dict]:
             link = n.get("link") or {}
             out.append({"kind": "add_node", "node": nid, "name": n.get("name"), "type": n.get("type"),
                         "address": n.get("address"), "parent": n.get("parent"), "site": n.get("site"),
-                        "link": link.get("medium") or link.get("kind", "cable"), "socket": link.get("socket"),
+                        "link": _look(link), "socket": link.get("socket"),
                         "monitor": (n.get("monitor") or {}).get("type")})
     for nid, n in nn.items():
         if nid in on and on[nid] != n:

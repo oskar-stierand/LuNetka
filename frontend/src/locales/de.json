@@ -47,7 +47,9 @@
     "src_truenas": "Netzwerkkarte des NAS (TrueNAS-API)",
     "src_iperf3": "iperf3 zwischen LuNetka und dem Gerät",
     "iperf3_run": "Mit iperf3 messen",
-    "iperf3_hint": "Startet iperf3 gegen den Server auf diesem Gerät, einige Sekunden je Richtung."
+    "iperf3_hint": "Startet iperf3 gegen den Server auf diesem Gerät, einige Sekunden je Richtung.",
+    "mesh": "Mesh (WLAN)",
+    "mesh_cable": "Mesh (Kabel)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Letzter Neustart",
     "reboot_ran": "lief davor {duration}",
     "mac": "MAC-Adresse",
-    "mac_private": "zufällige (private) Adresse"
+    "mac_private": "zufällige (private) Adresse",
+    "mesh_node": "Mesh-Knoten",
+    "mesh_main": "Haupt-Router des Mesh"
   },
   "history": {
     "title": "Verlauf",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Es gibt keine gültige gespeicherte Konfiguration zum Ändern.",
     "reset_code_invalid": "Der Code ist falsch, abgelaufen oder schon benutzt. Erstelle einen neuen.",
     "request_too_large": "Die Anfrage ist zu groß (höchstens {max_mb} MB).",
-    "proposal_link_exists": "Zwischen „{a}“ und „{b}“ gibt es schon eine Verbindung."
+    "proposal_link_exists": "Zwischen „{a}“ und „{b}“ gibt es schon eine Verbindung.",
+    "mesh_wrong_type": "„{node}“: Nur ein Router oder Access-Point kann ein Mesh-Knoten sein.",
+    "mesh_wrong_link": "„{node}“: Ein Mesh-Knoten wird über WLAN oder Kabel verbunden."
   },
   "common": {
     "back": "Zurück",
@@ -652,7 +658,9 @@
       "dynamic_ip": "Adresse wechselt",
       "may_leave": "verlässt das Netz"
     },
-    "check_needs_address": "Ohne IP-Adresse wird das Gerät nur gezeichnet, nicht überwacht. Tragen Sie eine Adresse ein oder wählen Sie „nicht überwachen“."
+    "check_needs_address": "Ohne IP-Adresse wird das Gerät nur gezeichnet, nicht überwacht. Tragen Sie eine Adresse ein oder wählen Sie „nicht überwachen“.",
+    "mesh": "Mesh-Knoten",
+    "mesh_hint": "Das Gerät erweitert das WLAN des Hauptrouters darüber, und diese Verbindung ist sein Backhaul (WLAN oder Kabel). Beim Hauptrouter nicht ankreuzen."
   },
   "discover": {
     "find": "Geräte im Netzwerk finden",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: frei",
     "antenna": "WLAN: {names}",
-    "antenna_free": "WLAN: Gerät hier ablegen, um es per WLAN zu verbinden"
+    "antenna_free": "WLAN: Gerät hier ablegen, um es per WLAN zu verbinden",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Verkabelung",
@@ -1161,7 +1170,8 @@
       "position": "Position",
       "width": "Breite",
       "dynamic_ip": "Die Adresse ändert sich (DHCP)",
-      "may_leave": "Verlässt das Netzwerk"
+      "may_leave": "Verlässt das Netzwerk",
+      "mesh": "Mesh-Knoten"
     }
   },
   "log": {

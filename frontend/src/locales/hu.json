@@ -47,7 +47,9 @@
     "src_truenas": "a NAS hálózati kártyája (TrueNAS API)",
     "src_iperf3": "iperf3 a LuNetka és az eszköz között",
     "iperf3_run": "Mérés iperf3-mal",
-    "iperf3_hint": "iperf3-at futtat az eszköz szervere ellen néhány másodpercig mindkét irányban."
+    "iperf3_hint": "iperf3-at futtat az eszköz szervere ellen néhány másodpercig mindkét irányban.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (kábel)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Utolsó újraindulás",
     "reboot_ran": "előtte {duration} futott",
     "mac": "MAC-cím",
-    "mac_private": "véletlen (privát) cím"
+    "mac_private": "véletlen (privát) cím",
+    "mesh_node": "Mesh-csomópont",
+    "mesh_main": "A mesh hálózat fő routere"
   },
   "history": {
     "title": "Előzmények",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Nincs érvényes mentett konfiguráció, amit módosítani lehetne.",
     "reset_code_invalid": "A kód hibás, lejárt vagy már felhasználták. Hozz létre újat.",
     "request_too_large": "A kérés túl nagy (legfeljebb {max_mb} MB).",
-    "proposal_link_exists": "„{a}” és „{b}” között már van kapcsolat."
+    "proposal_link_exists": "„{a}” és „{b}” között már van kapcsolat.",
+    "mesh_wrong_type": "„{node}”: csak router vagy hozzáférési pont lehet mesh-csomópont.",
+    "mesh_wrong_link": "„{node}”: a mesh-csomópont Wi-Fi-n vagy kábelen csatlakozik."
   },
   "common": {
     "back": "Vissza",
@@ -652,7 +658,9 @@
       "dynamic_ip": "változó cím",
       "may_leave": "elhagyja a hálózatot"
     },
-    "check_needs_address": "IP-cím nélkül az eszköz csak megjelenik, nem lesz figyelve. Adjon meg címet, vagy válassza a figyelés nélküli beállítást."
+    "check_needs_address": "IP-cím nélkül az eszköz csak megjelenik, nem lesz figyelve. Adjon meg címet, vagy válassza a figyelés nélküli beállítást.",
+    "mesh": "Mesh-csomópont",
+    "mesh_hint": "Az eszköz a felette lévő fő router Wi-Fi-jét terjeszti ki, és ez a kapcsolat a gerinckapcsolata (Wi-Fi vagy kábel). A fő routernél ne jelölje be."
   },
   "discover": {
     "find": "Eszközök keresése a hálózaton",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: szabad",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: húzzon ide egy eszközt, hogy Wi-Fin csatlakozzon"
+    "antenna_free": "Wi-Fi: húzzon ide egy eszközt, hogy Wi-Fin csatlakozzon",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Kábelezés",
@@ -1161,7 +1170,8 @@
       "position": "Elhelyezés",
       "width": "Szélesség",
       "dynamic_ip": "A cím változik (DHCP)",
-      "may_leave": "Elhagyja a hálózatot"
+      "may_leave": "Elhagyja a hálózatot",
+      "mesh": "Mesh-csomópont"
     }
   },
   "log": {

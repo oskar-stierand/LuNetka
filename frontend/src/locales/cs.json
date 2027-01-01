@@ -47,7 +47,9 @@
     "src_truenas": "síťová karta NASu (TrueNAS API)",
     "src_iperf3": "iperf3 mezi serverem LuNetka a zařízením",
     "iperf3_run": "Změřit přes iperf3",
-    "iperf3_hint": "Spustí iperf3 proti serveru na tomto zařízení na pár sekund v každém směru."
+    "iperf3_hint": "Spustí iperf3 proti serveru na tomto zařízení na pár sekund v každém směru.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (kabel)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Poslední restart",
     "reboot_ran": "předtím běželo {duration}",
     "mac": "MAC adresa",
-    "mac_private": "náhodná (soukromá) adresa"
+    "mac_private": "náhodná (soukromá) adresa",
+    "mesh_node": "Uzel mesh sítě",
+    "mesh_main": "Hlavní router mesh sítě"
   },
   "history": {
     "title": "Historie",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Není uložená platná konfigurace, kterou by šlo změnit.",
     "reset_code_invalid": "Kód je špatný, vypršel nebo už byl použit. Vytvořte nový.",
     "request_too_large": "Požadavek je příliš velký (nejvýše {max_mb} MB).",
-    "proposal_link_exists": "Mezi „{a}“ a „{b}“ už spojení je."
+    "proposal_link_exists": "Mezi „{a}“ a „{b}“ už spojení je.",
+    "mesh_wrong_type": "„{node}“: uzlem mesh sítě může být jen router nebo přístupový bod.",
+    "mesh_wrong_link": "„{node}“: uzel mesh sítě se připojuje přes Wi-Fi nebo kabelem."
   },
   "common": {
     "back": "Zpět",
@@ -652,7 +658,9 @@
       "dynamic_ip": "adresa se mění",
       "may_leave": "odchází ze sítě"
     },
-    "check_needs_address": "Bez IP adresy se zařízení jen nakreslí, sledovat se nebude. Doplňte adresu, nebo vyberte „nesledovat“."
+    "check_needs_address": "Bez IP adresy se zařízení jen nakreslí, sledovat se nebude. Doplňte adresu, nebo vyberte „nesledovat“.",
+    "mesh": "Uzel mesh sítě",
+    "mesh_hint": "Zařízení rozšiřuje Wi-Fi hlavního routeru nad ním a tohle spojení je jeho páteř (Wi-Fi nebo kabel). U hlavního routeru nezaškrtávejte."
   },
   "discover": {
     "find": "Najít zařízení v síti",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: volný",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: sem dejte zařízení, které se připojuje přes Wi-Fi"
+    "antenna_free": "Wi-Fi: sem dejte zařízení, které se připojuje přes Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Zapojování",
@@ -1161,7 +1170,8 @@
       "position": "Umístění",
       "width": "Šířka",
       "dynamic_ip": "Adresa se mění (DHCP)",
-      "may_leave": "Odchází ze sítě"
+      "may_leave": "Odchází ze sítě",
+      "mesh": "Uzel mesh sítě"
     }
   },
   "log": {

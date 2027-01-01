@@ -47,7 +47,9 @@
     "src_truenas": "NASのネットワークカード（TrueNAS API）",
     "src_iperf3": "LuNetkaとデバイス間のiperf3",
     "iperf3_run": "iperf3で測定",
-    "iperf3_hint": "このデバイスのサーバーに対してiperf3を各方向数秒ずつ実行します。"
+    "iperf3_hint": "このデバイスのサーバーに対してiperf3を各方向数秒ずつ実行します。",
+    "mesh": "メッシュ (Wi-Fi)",
+    "mesh_cable": "メッシュ (ケーブル)"
   },
   "state": {
     "online": "オンライン",
@@ -81,7 +83,9 @@
     "last_reboot": "最終再起動",
     "reboot_ran": "それまでの稼働 {duration}",
     "mac": "MAC アドレス",
-    "mac_private": "ランダム(プライベート)アドレス"
+    "mac_private": "ランダム(プライベート)アドレス",
+    "mesh_node": "メッシュノード",
+    "mesh_main": "メッシュの親ルーター"
   },
   "history": {
     "title": "履歴",
@@ -269,7 +273,9 @@
     "proposal_no_config": "変更できる有効な保存済み設定がありません。",
     "reset_code_invalid": "コードが正しくないか、期限切れか、使用済みです。新しいコードを作成してください。",
     "request_too_large": "リクエストが大きすぎます（最大 {max_mb} MB）。",
-    "proposal_link_exists": "「{a}」と「{b}」の間にはすでに接続があります。"
+    "proposal_link_exists": "「{a}」と「{b}」の間にはすでに接続があります。",
+    "mesh_wrong_type": "「{node}」：メッシュノードにできるのはルーターまたはアクセスポイントだけです。",
+    "mesh_wrong_link": "「{node}」：メッシュノードは Wi-Fi またはケーブルで接続します。"
   },
   "common": {
     "back": "戻る",
@@ -652,7 +658,9 @@
       "dynamic_ip": "アドレスが変わる",
       "may_leave": "ネットワークを離れる"
     },
-    "check_needs_address": "IP アドレスがないとデバイスは描画されるだけで、監視されません。アドレスを入力するか、監視なしを選んでください。"
+    "check_needs_address": "IP アドレスがないとデバイスは描画されるだけで、監視されません。アドレスを入力するか、監視なしを選んでください。",
+    "mesh": "メッシュノード",
+    "mesh_hint": "上位の親ルーターの Wi-Fi を広げる機器で、この接続がバックホール（Wi-Fi またはケーブル）です。親ルーターではオンにしないでください。"
   },
   "discover": {
     "find": "ネットワーク上のデバイスを探す",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: 空き",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: ここにデバイスを置くと Wi-Fi 接続になります"
+    "antenna_free": "Wi-Fi: ここにデバイスを置くと Wi-Fi 接続になります",
+    "mesh": "メッシュ"
   },
   "wire": {
     "start": "配線",
@@ -1161,7 +1170,8 @@
       "position": "位置",
       "width": "幅",
       "dynamic_ip": "アドレスが変わる (DHCP)",
-      "may_leave": "ネットワークから離れることがある"
+      "may_leave": "ネットワークから離れることがある",
+      "mesh": "メッシュノード"
     }
   },
   "log": {

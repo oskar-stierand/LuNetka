@@ -126,7 +126,7 @@
       canvas.height = Math.round(h * dpr);
     }
     const css = getComputedStyle(canvas);
-    const color = (look) => css.getPropertyValue(`--${{ fiber: 'fiber', wifi: 'wifi', internet: 'net' }[look] || 'cable'}`).trim();
+    const color = (look) => css.getPropertyValue(`--${{ fiber: 'fiber', wifi: 'wifi', mesh: 'mesh', internet: 'net' }[look] || 'cable'}`).trim();
     const { k, x, y } = place();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);

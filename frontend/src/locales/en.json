@@ -47,7 +47,9 @@
     "src_truenas": "NAS network card (TrueNAS API)",
     "src_iperf3": "iperf3 between LuNetka and the device",
     "iperf3_run": "Measure with iperf3",
-    "iperf3_hint": "Runs iperf3 against the server on this device for a few seconds in each direction."
+    "iperf3_hint": "Runs iperf3 against the server on this device for a few seconds in each direction.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (cable)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Last reboot",
     "reboot_ran": "had been running for {duration}",
     "mac": "MAC address",
-    "mac_private": "random (private) address"
+    "mac_private": "random (private) address",
+    "mesh_node": "Mesh node",
+    "mesh_main": "Main mesh router"
   },
   "history": {
     "title": "History",
@@ -269,7 +273,9 @@
     "proposal_no_config": "There is no valid saved configuration to change.",
     "reset_code_invalid": "The code is wrong, expired or already used. Create a new one.",
     "request_too_large": "The request is too large (at most {max_mb} MB).",
-    "proposal_link_exists": "There already is a link between “{a}” and “{b}”."
+    "proposal_link_exists": "There already is a link between “{a}” and “{b}”.",
+    "mesh_wrong_type": "“{node}”: only a router or an access point can be a mesh node.",
+    "mesh_wrong_link": "“{node}”: a mesh node is connected by Wi-Fi or a cable."
   },
   "common": {
     "back": "Back",
@@ -652,7 +658,9 @@
       "dynamic_ip": "address changes",
       "may_leave": "leaves the network"
     },
-    "check_needs_address": "Without an IP address the device is only drawn, not checked. Enter an address, or choose no check."
+    "check_needs_address": "Without an IP address the device is only drawn, not checked. Enter an address, or choose no check.",
+    "mesh": "Mesh node",
+    "mesh_hint": "This device extends the Wi-Fi of the main router above it, and this link is its backhaul (Wi-Fi or a cable). Do not tick it on the main router."
   },
   "discover": {
     "find": "Find devices on the network",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: free",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: put a device here to connect it over Wi-Fi"
+    "antenna_free": "Wi-Fi: put a device here to connect it over Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Wiring",
@@ -1161,7 +1170,8 @@
       "position": "Position",
       "width": "Width",
       "dynamic_ip": "The address changes (DHCP)",
-      "may_leave": "Leaves the network"
+      "may_leave": "Leaves the network",
+      "mesh": "Mesh node"
     }
   },
   "log": {

@@ -18,9 +18,10 @@
   // ports: the device's port plan (lib/sockets.js), null without a port count
   // socket: the LAN port of the parent this device's cable is in (null = none / unknown)
   // onback/backLabel: opened from the change log, which shares the right side: "← back" to it
-  let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mine = false, nameOf = (id) => id, ondone = null,
+  let { onback = null, backLabel = '', node = null, status = null, parent = null, ports = null, socket = null, mesh = null, mine = false, nameOf = (id) => id, ondone = null,
     onclose, onedit, onfind = null, onmonitor = null, canEdit = false, onask = null, onrename = null,
     outages = false, onexplainoutages = null, onaddress = null, onabsence = null } = $props();
+  // mesh: 'node' | 'main' in a mesh network (links.js meshRoles), else null
   // onabsence(id, body): keep or remove a device long out of the network, null when not logged in
   // onfind(id): search the network of a DHCP server, null when not logged in
   // onaddress(id, body): the answer to a new IP address, null when not logged in
@@ -160,6 +161,9 @@
       <div class="row"><span class="k">{t('drawer.mac')}</span>
         <span class="v"><span class="mono">{mac.mac}</span>
           {#if mac.vendor || mac.private}<span class="vendor">{mac.vendor || t('drawer.mac_private')}</span>{/if}</span></div>
+    {/if}
+    {#if mesh}
+      <div class="row"><span class="k">{t('drawer.role')}</span><span class="v">{t(`drawer.mesh_${mesh}`)}</span></div>
     {/if}
     {#if node.dhcp}
       <div class="row"><span class="k">{t('drawer.role')}</span><span class="v">{t('drawer.dhcp')}</span></div>

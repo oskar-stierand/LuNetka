@@ -2,7 +2,7 @@
   --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
   --text: #e6edf3; --muted: #8b98a8; --accent: #4aa8ff; --ts: #b36bff;
   --green: #3fb950; --red: #f85149; --grey: #6e7681; --amber: #d29922; --blue: #58a6ff;
-  --cable: #5a93c7; --fiber: #4fe0e6; --wifi: #48b98a; --net: #c9825a; --virt: #94a6c0; --radius: 12px;
+  --cable: #5a93c7; --fiber: #4fe0e6; --wifi: #48b98a; --mesh: #e58bc4; --net: #c9825a; --virt: #94a6c0; --radius: 12px;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -20,7 +20,7 @@ body {
 .dot.absent { background: none; box-shadow: inset 0 0 0 2px var(--grey); }
 .licon { display: inline-flex; }
 .licon svg { width: 12px; height: 12px; display: block; }
-.k-cable { color: var(--cable); } .k-fiber { color: var(--fiber); } .k-wifi { color: var(--wifi); }
+.k-cable { color: var(--cable); } .k-fiber { color: var(--fiber); } .k-wifi { color: var(--wifi); } .k-mesh { color: var(--mesh); }
 .k-internet { color: var(--net); } .k-tailscale { color: var(--ts); } .k-virtual { color: var(--virt); }
 
 /* ---------- forms (wizard, login, settings) ---------- */

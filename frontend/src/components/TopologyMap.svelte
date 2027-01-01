@@ -6,7 +6,7 @@
   import { offerOf } from '../lib/address.js';
   import { t } from '../lib/i18n.svelte.js';
   import { arcOffsets, edgeAnchors, flowSeconds, isActive, labelPoint, placeLabel, placeOnWay } from '../lib/flow.js';
-  import { linkLook } from '../lib/links.js';
+  import { linkLook, meshRoles } from '../lib/links.js';
   import { litPath } from '../lib/path.js';
   import { cardTraffic, siteTraffic, trafficParts, trafficText, withLinkLabels } from '../lib/linkspeed.js';
   import { pathD, pieces, routeAround, routeLength } from '../lib/route.js';
@@ -90,6 +90,7 @@
   const drawn = $derived(wiring && base ? keepPlaces(base, view.sites, parentOf) : { sites: view.sites, parents: null });
   const topSites = $derived(drawn.sites.filter((s) => s.position !== 'bottom'));
   const bottomSites = $derived(drawn.sites.filter((s) => s.position === 'bottom'));
+  const mesh = $derived(meshRoles(Object.values(nodes)));
   const isTreeLink = (e) => !e.vpn && !e.extra && nodes[e.b]?.parent === e.a;
 
   // The Tailscale layer: a dashed line from the tailnet node to every physical
@@ -1052,6 +1053,7 @@
             <span class="ic">{@html NODE_ICONS[n.type] || NODE_ICONS.other}</span>
             <span class="nm">{n.name}</span>
             {#if n.dhcp}<span class="role" title={t('drawer.dhcp')}>DHCP</span>{/if}
+            {#if mesh[id]}<span class="role mesh" class:main={mesh[id] === 'main'} title={t(`drawer.mesh_${mesh[id]}`)}>{t('map.mesh')}</span>{/if}
             {#if n.meta}<span class="meta">{n.meta}</span>{/if}
             <span class="live">{statusText(s)}</span>
             {#if cardTraffic(n, status)}<span class="tfc">{#each trafficParts(cardTraffic(n, status)) as part (part[0])}<span>{part}</span>{/each}</span>{/if}
@@ -1366,6 +1368,9 @@
     position: absolute; left: 10px; top: -7px; padding: 0 5px; border: 1px solid var(--accent); border-radius: 7px;
     background: var(--bg); color: var(--accent); font-size: 8.5px; font-weight: 700; line-height: 12px; letter-spacing: 0.04em;
   }
+  /* right of the WAN socket, so a router can be both; filled = the main router of the mesh */
+  .role.mesh { left: auto; right: 14px; border-color: var(--mesh); color: var(--mesh); }
+  .role.mesh.main { background: var(--mesh); color: var(--bg); }
   .node.off > :not(.sdot, .alertmark) { opacity: 0.45; filter: grayscale(1); transition: opacity 0.15s, filter 0.15s; }
   .node.off .sdot { opacity: 0.7; }
   .node.off:hover, .node.off:focus-visible, .node.off.hl { background: var(--panel); border-color: var(--accent); }
@@ -1383,6 +1388,7 @@
   .core { fill: none; stroke: var(--bg); stroke-width: 2; transition: opacity 0.15s, stroke-width 0.15s; }
   .core.dim { opacity: 0.1; } .core.hl { stroke-width: 2.6; }
   .edge.wifi { stroke: var(--wifi); stroke-dasharray: 7 5; }
+  .edge.mesh { stroke: var(--mesh); stroke-dasharray: 14 4 3 4; stroke-width: 2.8; }
   .edge.internet { stroke: var(--net); stroke-dasharray: 2 5; stroke-width: 3; }
   .edge.virtual { stroke: var(--virt); stroke-dasharray: 3 4; stroke-width: 2; }
   .edge.tailscale { stroke: var(--ts); stroke-dasharray: 9 6; opacity: 0.55; }
@@ -1407,7 +1413,7 @@
   .jack.off { opacity: 0.5; } .jack.dim { opacity: 0.15; }
   .adot { fill: var(--bg); stroke-width: 1.6; stroke: var(--cable); transition: opacity 0.15s; }
   .adot.fiber { stroke: var(--fiber); }
-  .adot.wifi { stroke: var(--wifi); } .adot.internet { stroke: var(--net); } .adot.tailscale { stroke: var(--ts); } .adot.virtual { stroke: var(--virt); }
+  .adot.wifi { stroke: var(--wifi); } .adot.mesh { stroke: var(--mesh); } .adot.internet { stroke: var(--net); } .adot.tailscale { stroke: var(--ts); } .adot.virtual { stroke: var(--virt); }
   .adot.off { opacity: 0.35; } .adot.dim { opacity: 0.15; } .adot.hl { stroke: var(--accent); }
   .elabel {
     position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 4px;

@@ -27,7 +27,7 @@ history, its link speed and which ports it has open and what runs on them.
 ![LuNetka map of the built-in demo network: a home site drawn as a tree with link types and speeds, the router and switch showing their ports, devices that are switched off greyed out, a Tailscale group below, and a garden camera open in the side panel with its status, a ping-based link estimate, availability and a 24-hour history with short drops](docs/map-ports.webp)
 
 Each site is its own tree, laid out from the `parent` / `link` of every device.
-Lines show the link type (copper cable, fiber, Wi-Fi, internet / 5G, Tailscale) with its
+Lines show the link type (copper cable, fiber, Wi-Fi, mesh, internet / 5G, Tailscale) with its
 label, and the dot on each card is the live status. A router or switch with
 its port count set shows its sockets ("3/4 ports"), RJ45 jacks and SFP slots
 (`ports: {lan: 8, sfp: 2}`): cables end in a LAN jack or a slot,
@@ -736,6 +736,15 @@ recognizes most of them by the MAC address (KVM / Unraid, Proxmox, VMware, Virtu
 Hyper-V, Xen, Docker up to version 27), but not one that shares the MAC address of its
 host (ipvlan); on which host they run is up to you. A container
 that shares the address of its host needs no device of its own.
+
+**Mesh Wi-Fi.** Connect each mesh node to the main router (or to the switch or node it
+hangs on) and tick **Mesh node** in its settings:
+`link: {kind: wifi, mesh: true}`, or `kind: cable` for a wired backhaul. It works with any
+brand, for devices of type router or access point. The map marks the nodes "MESH" (filled
+in on the main router above them) and draws a Wi-Fi backhaul with a line of its own. A node is not
+taken for a second gateway: found devices are not offered a place behind it only because it is
+a router. LuNetka does not ask the mesh which node a phone is on: phones roam, and the map shows
+them where you connected them.
 
 **DHCP server.** Tick **DHCP server** in the settings of the device that hands out
 the IP addresses (`dhcp: true`, usually the router). The map marks it "DHCP" and, when

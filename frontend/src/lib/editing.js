@@ -2,6 +2,7 @@
 
 import { cleanPorts, cleanSocket, cleanUplinkSocket } from './sockets.js';
 import { cleanMacInput } from './mac.js';
+import { canMesh } from './links.js';
 import { ALWAYS_ON_TYPES, DYNAMIC_IP_TYPES, LEAVING_TYPES } from './wizard.js';
 
 /** Never checked, so "always on" makes no sense (NO_CHECK_TYPES in backend/review.py). */
@@ -81,6 +82,7 @@ export function cleanNode(n) {
     if (n.site) out.site = n.site; // explicit site on a child = shown as root of another tree
     const link = { kind: n.link?.kind || 'cable' };
     if (link.kind === 'cable' && n.link?.medium) link.medium = n.link.medium;
+    if (n.link?.mesh && canMesh(out.type, link)) link.mesh = true;
     if (n.link?.label?.trim()) link.label = n.link.label.trim();
     if (String(n.link?.port ?? '').trim()) link.port = String(n.link.port).trim();
     const socket = cleanSocket(link.kind, n.link?.socket);

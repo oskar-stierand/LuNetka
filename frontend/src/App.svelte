@@ -13,6 +13,7 @@
   import Wizard from './components/setup/Wizard.svelte';
   import Settings from './components/settings/Settings.svelte';
   import { needsAction } from './lib/tailnet.js';
+  import { meshRoles } from './lib/links.js';
   import { whoami, directUrl } from './lib/speedtest.js';
   import SpeedTest from './components/SpeedTest.svelte';
   import AssistantPanel from './components/AssistantPanel.svelte';
@@ -680,6 +681,7 @@
     onback={logOpen ? () => (selected = null) : null} backLabel={t('log.title')}
     ports={selected ? portPlan(nodes[selected], nodeList, data.config.links) : null}
     socket={selected ? socketOf(portPlan(nodes[nodes[selected]?.parent], nodeList), selected) : null}
+    mesh={selected ? meshRoles(nodeList)[selected] || null : null}
     parent={selected ? nodes[nodes[selected]?.parent] : null} mine={!!selected && !can.on && me?.node === selected && !me?.local}
     {nameOf} ondone={loadStatus}
     canEdit={can.admin} onedit={can.settings ? (id) => { selected = null; go(settingsLink('device', id)); } : null}

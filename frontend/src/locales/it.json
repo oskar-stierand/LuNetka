@@ -47,7 +47,9 @@
     "src_truenas": "scheda di rete del NAS (API TrueNAS)",
     "src_iperf3": "iperf3 tra LuNetka e il dispositivo",
     "iperf3_run": "Misura con iperf3",
-    "iperf3_hint": "Esegue iperf3 verso il server su questo dispositivo per alcuni secondi in ogni direzione."
+    "iperf3_hint": "Esegue iperf3 verso il server su questo dispositivo per alcuni secondi in ogni direzione.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (cavo)"
   },
   "state": {
     "online": "online",
@@ -81,7 +83,9 @@
     "last_reboot": "Ultimo riavvio",
     "reboot_ran": "era in funzione da {duration}",
     "mac": "Indirizzo MAC",
-    "mac_private": "indirizzo casuale (privato)"
+    "mac_private": "indirizzo casuale (privato)",
+    "mesh_node": "Nodo mesh",
+    "mesh_main": "Router principale della rete mesh"
   },
   "history": {
     "title": "Cronologia",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Non c’è una configurazione salvata valida da modificare.",
     "reset_code_invalid": "Il codice è errato, scaduto o già usato. Creane uno nuovo.",
     "request_too_large": "La richiesta è troppo grande (al massimo {max_mb} MB).",
-    "proposal_link_exists": "C’è già un collegamento tra «{a}» e «{b}»."
+    "proposal_link_exists": "C’è già un collegamento tra «{a}» e «{b}».",
+    "mesh_wrong_type": "“{node}”: solo un router o un access point può essere un nodo mesh.",
+    "mesh_wrong_link": "“{node}”: un nodo mesh si collega tramite Wi-Fi o cavo."
   },
   "common": {
     "back": "Indietro",
@@ -652,7 +658,9 @@
       "dynamic_ip": "indirizzo variabile",
       "may_leave": "lascia la rete"
     },
-    "check_needs_address": "Senza indirizzo IP il dispositivo viene solo disegnato, non controllato. Inserite un indirizzo o scegliete di non controllarlo."
+    "check_needs_address": "Senza indirizzo IP il dispositivo viene solo disegnato, non controllato. Inserite un indirizzo o scegliete di non controllarlo.",
+    "mesh": "Nodo mesh",
+    "mesh_hint": "Il dispositivo estende il Wi-Fi del router principale sopra di esso e questo collegamento è il suo backhaul (Wi-Fi o cavo). Non selezionarlo sul router principale."
   },
   "discover": {
     "find": "Trova dispositivi nella rete",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: libera",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: rilascia qui un dispositivo per collegarlo via Wi-Fi"
+    "antenna_free": "Wi-Fi: rilascia qui un dispositivo per collegarlo via Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Cablaggio",
@@ -1161,7 +1170,8 @@
       "position": "Collocazione",
       "width": "Larghezza",
       "dynamic_ip": "L’indirizzo cambia (DHCP)",
-      "may_leave": "Lascia la rete"
+      "may_leave": "Lascia la rete",
+      "mesh": "Nodo mesh"
     }
   },
   "log": {

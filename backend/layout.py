@@ -120,7 +120,8 @@ def build_view(cfg: Config) -> dict:
             edges.append({"a": n.parent, "b": n.id,
                           "kind": link.kind if link else "cable",
                           "label": link.label if link else None,
-                          **({"medium": link.medium} if link and link.medium else {})})
+                          **({"medium": link.medium} if link and link.medium else {}),
+                          **({"mesh": True} if link and link.mesh else {})})
     for ln in cfg.links:
         edges.append({"a": ln.a, "b": ln.b, "kind": ln.kind, "label": ln.label, "extra": True,
                       **({"medium": ln.medium} if ln.medium else {})})

@@ -47,7 +47,9 @@
     "src_truenas": "carte réseau du NAS (API TrueNAS)",
     "src_iperf3": "iperf3 entre LuNetka et l'appareil",
     "iperf3_run": "Mesurer avec iperf3",
-    "iperf3_hint": "Lance iperf3 vers le serveur de cet appareil quelques secondes dans chaque sens."
+    "iperf3_hint": "Lance iperf3 vers le serveur de cet appareil quelques secondes dans chaque sens.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (câble)"
   },
   "state": {
     "online": "en ligne",
@@ -81,7 +83,9 @@
     "last_reboot": "Dernier redémarrage",
     "reboot_ran": "tournait depuis {duration}",
     "mac": "Adresse MAC",
-    "mac_private": "adresse aléatoire (privée)"
+    "mac_private": "adresse aléatoire (privée)",
+    "mesh_node": "Nœud mesh",
+    "mesh_main": "Routeur principal du réseau mesh"
   },
   "history": {
     "title": "Historique",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Il n’y a pas de configuration enregistrée valide à modifier.",
     "reset_code_invalid": "Le code est faux, expiré ou déjà utilisé. Créez-en un nouveau.",
     "request_too_large": "La requête est trop volumineuse ({max_mb} Mo au maximum).",
-    "proposal_link_exists": "Il y a déjà une liaison entre « {a} » et « {b} »."
+    "proposal_link_exists": "Il y a déjà une liaison entre « {a} » et « {b} ».",
+    "mesh_wrong_type": "« {node} » : seul un routeur ou un point d’accès peut être un nœud mesh.",
+    "mesh_wrong_link": "« {node} » : un nœud mesh se connecte en Wi-Fi ou par câble."
   },
   "common": {
     "back": "Retour",
@@ -652,7 +658,9 @@
       "dynamic_ip": "adresse variable",
       "may_leave": "quitte le réseau"
     },
-    "check_needs_address": "Sans adresse IP, l’appareil est seulement dessiné, pas surveillé. Saisissez une adresse ou choisissez de ne pas le surveiller."
+    "check_needs_address": "Sans adresse IP, l’appareil est seulement dessiné, pas surveillé. Saisissez une adresse ou choisissez de ne pas le surveiller.",
+    "mesh": "Nœud mesh",
+    "mesh_hint": "L’appareil étend le Wi-Fi du routeur principal situé au-dessus, et cette liaison est sa liaison dorsale (Wi-Fi ou câble). Ne cochez pas cette case pour le routeur principal."
   },
   "discover": {
     "find": "Trouver des appareils sur le réseau",
@@ -829,7 +837,8 @@
     "port_wan": "WAN : {name}",
     "port_wan_free": "WAN : libre",
     "antenna": "Wi-Fi : {names}",
-    "antenna_free": "Wi-Fi : déposez ici un appareil pour le connecter en Wi-Fi"
+    "antenna_free": "Wi-Fi : déposez ici un appareil pour le connecter en Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Câblage",
@@ -1161,7 +1170,8 @@
       "position": "Position",
       "width": "Largeur",
       "dynamic_ip": "L’adresse change (DHCP)",
-      "may_leave": "Quitte le réseau"
+      "may_leave": "Quitte le réseau",
+      "mesh": "Nœud mesh"
     }
   },
   "log": {

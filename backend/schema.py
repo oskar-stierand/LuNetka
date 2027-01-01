@@ -45,6 +45,10 @@ DYNAMIC_IP_TYPES = ("phone", "laptop")
 # no answer = "not in the network", not an outage (backend/absence.py). Mirrored in wizard.js.
 LEAVING_TYPES = ("phone", "laptop")
 MAX_LAN_PORTS = 52
+# a mesh node (`Link.mesh`) is a router or an access point, connected to the rest of the mesh by
+# Wi-Fi or a cable. Mirrored in frontend/src/lib/links.js.
+MESH_TYPES = ("router", "ap")
+MESH_KINDS = ("cable", "wifi")
 
 MAC_PATTERN = r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$"
 
@@ -126,6 +130,9 @@ TARGET_MONITORS = ("ping", "tailscale", "unifi")
 class Link(_Model):
     kind: LinkKind = "cable"
     medium: CableMedium | None = None  # only on a cable; None = copper
+    # this device is a node of a mesh network and the link is its backhaul. Not a link kind: over
+    # Wi-Fi or a cable it stays what it is (ports, speeds, wiring), only its look and role differ.
+    mesh: bool | None = None  # None = no, left out of the config
     label: str | None = None
     # switch port of this link (ifName like "Gi1/0/5", ifDescr, or ifIndex): read
     # over SNMP from the parent if it has `snmp`, else from this node
@@ -136,6 +143,11 @@ class Link(_Model):
     # the same at this node's own end: the socket of *its* `ports` the uplink is in (a switch
     # connected through its SFP port); omitted = a router's WAN, else the lowest free socket
     uplink_socket: int | None = Field(default=None, ge=1, le=MAX_LAN_PORTS)
+
+    @field_validator("mesh")
+    @classmethod
+    def _mesh(cls, v: bool | None) -> bool | None:
+        return v or None  # "no" is not written: older versions refuse the field
 
     @field_validator("socket", "uplink_socket", mode="before")
     @classmethod
@@ -390,6 +402,14 @@ def semantic_issues(cfg: Config) -> list[Issue]:
         if ln.medium and ln.kind != "cable":
             issues.append(Issue("medium_not_cable", f"links.{i}.medium",
                                 node=nodes[ln.a].name if ln.a in nodes else ln.a))
+
+    # link.mesh: the backhaul of a mesh router or access point
+    for i, n in enumerate(cfg.nodes):
+        if n.link and n.link.mesh:
+            if n.type not in MESH_TYPES:
+                issues.append(Issue("mesh_wrong_type", f"nodes.{i}.link.mesh", node=n.name))
+            elif n.link.kind not in MESH_KINDS:
+                issues.append(Issue("mesh_wrong_link", f"nodes.{i}.link.mesh", node=n.name))
 
     # pinned sockets: only on a cable into a device with a port count, within its ports,
     # one cable per socket. First the devices' own ends (link.uplink_socket) ...

@@ -3,7 +3,7 @@
 // cables (rope.js), App saves the config whole, like a rename.
 
 import { descendants, siteOf } from './editing.js';
-import { linkLook } from './links.js';
+import { canMesh, linkLook } from './links.js';
 import { portPlan } from './sockets.js';
 
 const byId = (nodes, id) => nodes.find((n) => n.id === id);
@@ -105,6 +105,7 @@ export function connect(config, id, { parent, socket = null, wifi = false }) {
   const old = byId(nodes, n.parent);
   // what the cable is made of follows the port it was put into; on a card it stays what it was
   let link = without(n.link, 'socket', ...(kind === 'cable' && !socket ? [] : ['medium']), ...(kind === 'wifi' ? ['uplink_socket'] : []),
+    ...(canMesh(n.type, { kind }) ? [] : ['mesh']),
     // link.port names a port of the old parent, unless the device itself is the one read over SNMP
     ...(n.parent !== parent && !(n.snmp && !old?.snmp) ? ['port'] : []));
   link = { ...link, kind, ...(socket ? { socket } : {}), ...(place?.sfp ? { medium: 'fiber' } : {}) };

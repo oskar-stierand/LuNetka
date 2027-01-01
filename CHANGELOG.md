@@ -103,7 +103,49 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 13:51: The texts of pull request #7 reviewed in all languages; Italian fixed (this commit)
+## 2027-01-01 17:40: Merged: mesh networks, next to virtual machines and containers (this commit)
+
+**What.** Pull request #6 by Revise0592 is merged into `main`: a router or access point
+can be marked as a node of a mesh network (`link.mesh: true` on a Wi-Fi or cable link),
+with a "MESH" badge, a line of its own for a Wi-Fi backhaul and a legend entry. What it
+does and why is in its own entry below (30 December, `8b255bd`).
+
+The branch was made before pull request #7 was merged, so eight files conflicted. They
+were resolved here, keeping both features:
+- `frontend/src/lib/links.js`: `LINK_LOOKS` keeps `virtual`, the new `LEGEND_LOOKS` has
+  both `mesh` and `virtual`; `fittingKind` / `isVirtual` stay next to `canMesh` /
+  `meshRoles`.
+- `DeviceForm.svelte`: imports both sets of helpers; the picker uses `pickedLook`.
+- `backend/review.py`: for a single point of failure, virtual machines and containers
+  are left out first, then the Wi-Fi devices that roam away from a mesh node.
+- `backend/assistant.py`: one description of `link.kind` with `virtual` and of
+  `link.mesh`.
+- `app.css`, `TopologyMap.svelte`: the colours and styles of both (`--mesh`, `--virt`).
+- `README.md`, `CHANGELOG.md`: both paragraphs and both entries, in time order.
+
+**Why.** The contributor agreed to the CLA and CI was green on the pull request, but it
+was not brought up to date after #7 went in. The conflicts are two features adding lines
+at the same places, not two opinions about one thing, so they were resolved at the merge
+instead of waiting. A merge commit keeps the author in the history.
+
+**Verified.** On the merged tree: pytest 931 passed; `npm test` 305 pass, 0 fail;
+`npm run check:i18n` clean for all 11 translations; `npm run build`. On a scratch copy
+with the demo network and the access point marked as a Wi-Fi mesh node, in a browser:
+the mesh line and the line of the virtual machine are both drawn, "MESH" is on the
+access point and (filled) on the router, the legend has both entries, no console or
+server errors. The server refuses `mesh: true` on a virtual machine, on a Wi-Fi link as
+well as on a `virtual` one.
+
+**Limitations.**
+- In a network with a mesh node no access point is guessed for a found Wi-Fi device.
+- The map does not know which node a phone is on.
+- Older versions refuse a configuration with `mesh: true`.
+- The texts other than English are machine-translated and not reviewed yet.
+- Pull request #8 (Pangolin) now conflicts with `main` in more places.
+- Not released: no version number or tag changes with this merge.
+
+
+## 2027-01-01 13:51: The texts of pull request #7 reviewed in all languages; Italian fixed (`2d4b882`)
 
 **What.**
 - The three texts pull request #7 added (the device types `vm` and `container`, the link
@@ -499,6 +541,40 @@ console errors.
 told from a phone's. A guest that shares the MAC address of its host (ipvlan) is not
 recognized either. Containers are not listed from the host. The texts other than English
 were machine-translated. A config with these types or links is refused by older versions.
+## 2026-12-30 17:46: Mesh networks (`8b255bd`)
+
+**What.** A router or access point can be marked as a node of a mesh network
+(`link: {kind: wifi, mesh: true}`, or `kind: cable` for a wired backhaul):
+- Settings and the wizard: the **Mesh node** tick box. The map: a "MESH" badge on the
+  nodes, filled in on the main router, and a dash-dot line for a Wi-Fi backhaul (also in the
+  legend). The drawer: the role.
+- Device search: a mesh node is not taken for the gateway of its network (`same_subnet`, a
+  switch's uplink port), and in a network with a mesh no access point is guessed for a phone.
+- Review: Wi-Fi devices on a node do not make it a single point of failure.
+- Line speeds: a node is not asked over UPnP for an internet line.
+- The wiring mode, the change log and the assistant's proposals know the mark.
+- `tests/test_mesh.py`, `frontend/tests/mesh.test.js`; texts in all 12 languages; README.
+
+**Why.** Two routers of a mesh (the case at hand: a GL.iNet Flint 3 with a Slate 7 as its
+node) could only be drawn as two routers with a cable or Wi-Fi between them, and the second
+one was treated as another gateway. Decisions:
+- `mesh` modifies the link, like `medium: fiber`; it is not a new link kind. The backhaul
+  stays Wi-Fi or a cable, so ports, speeds and the wiring mode work without a change.
+- Only the nodes are marked. The main router is the nearest router or access point above
+  them, so there is no second setting that could disagree.
+- A second router found by a search is not assumed to be a mesh node: it can be the
+  provider's box.
+- No reading of the mesh itself. GL.iNet documents no API for it, and a guess at its admin
+  calls would need the router's password and break with an update.
+- "Not a mesh" is left out of the config, so files without a mesh are written as before.
+
+**Verified.** pytest, `npm test`, `check:i18n` and the build pass. In a browser: a map with a
+Wi-Fi and a wired node, the drawer, the device form and the wiring mode, no console errors.
+On a real network: a Flint 3 with a Slate 7 as its Wi-Fi node.
+
+**Known limitations.** The map does not know which node a phone is on. The texts other than
+English were machine-translated and not read by a native speaker. A config with `mesh: true`
+is refused by older versions. The wizard's new fields were tested only by unit tests.
 
 ## 2026-12-30 11:47: A local log of GitHub traffic; LuNetka confirmed in the Unraid catalog (`3905e78`)
 

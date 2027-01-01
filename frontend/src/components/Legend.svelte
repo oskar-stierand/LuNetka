@@ -1,7 +1,7 @@
 <script>
   import { t } from '../lib/i18n.svelte.js';
   import { LINK_ICONS } from '../lib/icons.js';
-  import { LINK_LOOKS } from '../lib/links.js';
+  import { LEGEND_LOOKS } from '../lib/links.js';
 
   const STATES = ['online', 'down', 'unknown', 'absent', 'static'];
   /** newer: the newer version that is out ('' = none, or the visitor is not the admin) */
@@ -31,7 +31,7 @@
     {#if !open}
       <!-- folded: the same swatches without words, on one line -->
       <span class="mini" aria-hidden="true">
-        {#each LINK_LOOKS as k (k)}<span class="ln {k}"></span>{/each}
+        {#each LEGEND_LOOKS as k (k)}<span class="ln {k}"></span>{/each}
         <span class="sep"></span>
         {#each STATES as s (s)}<span class="dot {s}"></span>{/each}
       </span>
@@ -40,7 +40,7 @@
   {#if open}
     <div class="body" id="legend-body">
       <b>{t('legend.links')}:</b>
-      {#each LINK_LOOKS as k (k)}
+      {#each LEGEND_LOOKS as k (k)}
         <span class="lg"><span class="ln {k}"></span><span class="licon k-{k}">{@html LINK_ICONS[k]}</span>{t(`link.${k}`)}</span>
       {/each}
       <span class="sep"></span>
@@ -99,6 +99,8 @@
   /* fiber: a double line, so it differs from copper without the color too */
   .ln.fiber { height: 5px; border-top-width: 1.5px; border-bottom: 1.5px solid; border-color: var(--fiber); box-sizing: border-box; }
   .ln.wifi { border-color: var(--wifi); border-top-style: dashed; }
+  /* mesh: dash and dot, so it differs from Wi-Fi without the color too */
+  .ln.mesh { height: 2.5px; border: 0; background: repeating-linear-gradient(90deg, var(--mesh) 0 9px, transparent 9px 12px, var(--mesh) 12px 14px, transparent 14px 17px); }
   .ln.internet { border-color: var(--net); border-top-style: dotted; border-top-width: 3px; }
   .ln.virtual { border-color: var(--virt); border-top: 2px dashed var(--virt); }
   .ln.tailscale { border-color: var(--ts); border-top-style: dashed; }

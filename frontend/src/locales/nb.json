@@ -47,7 +47,9 @@
     "src_truenas": "nettverkskortet til NAS-en (TrueNAS-API)",
     "src_iperf3": "iperf3 mellom LuNetka og enheten",
     "iperf3_run": "Mål med iperf3",
-    "iperf3_hint": "Kjører iperf3 mot serveren på denne enheten noen sekunder i hver retning."
+    "iperf3_hint": "Kjører iperf3 mot serveren på denne enheten noen sekunder i hver retning.",
+    "mesh": "mesh (Wi-Fi)",
+    "mesh_cable": "mesh (kabel)"
   },
   "state": {
     "online": "tilkoblet",
@@ -81,7 +83,9 @@
     "last_reboot": "Siste omstart",
     "reboot_ran": "hadde gått i {duration}",
     "mac": "MAC-adresse",
-    "mac_private": "tilfeldig (privat) adresse"
+    "mac_private": "tilfeldig (privat) adresse",
+    "mesh_node": "Mesh-node",
+    "mesh_main": "Hovedruter i mesh-nettverket"
   },
   "history": {
     "title": "Historikk",
@@ -269,7 +273,9 @@
     "proposal_no_config": "Det finnes ingen gyldig lagret konfigurasjon å endre.",
     "reset_code_invalid": "Koden er feil, utløpt eller allerede brukt. Lag en ny.",
     "request_too_large": "Forespørselen er for stor (høyst {max_mb} MB).",
-    "proposal_link_exists": "Det finnes allerede en forbindelse mellom «{a}» og «{b}»."
+    "proposal_link_exists": "Det finnes allerede en forbindelse mellom «{a}» og «{b}».",
+    "mesh_wrong_type": "«{node}»: bare en ruter eller et tilgangspunkt kan være en mesh-node.",
+    "mesh_wrong_link": "«{node}»: en mesh-node kobles til med Wi-Fi eller kabel."
   },
   "common": {
     "back": "Tilbake",
@@ -652,7 +658,9 @@
       "dynamic_ip": "adressen endres",
       "may_leave": "forlater nettverket"
     },
-    "check_needs_address": "Uten IP-adresse blir enheten bare tegnet, ikke overvåket. Skriv inn en adresse, eller velg ingen kontroll."
+    "check_needs_address": "Uten IP-adresse blir enheten bare tegnet, ikke overvåket. Skriv inn en adresse, eller velg ingen kontroll.",
+    "mesh": "Mesh-node",
+    "mesh_hint": "Enheten utvider Wi-Fi fra hovedruteren over den, og denne forbindelsen er dens backhaul (Wi-Fi eller kabel). Ikke kryss av for hovedruteren."
   },
   "discover": {
     "find": "Finn enheter i nettverket",
@@ -829,7 +837,8 @@
     "port_wan": "WAN: {name}",
     "port_wan_free": "WAN: ledig",
     "antenna": "Wi-Fi: {names}",
-    "antenna_free": "Wi-Fi: slipp en enhet her for å koble den til over Wi-Fi"
+    "antenna_free": "Wi-Fi: slipp en enhet her for å koble den til over Wi-Fi",
+    "mesh": "MESH"
   },
   "wire": {
     "start": "Kabling",
@@ -1161,7 +1170,8 @@
       "position": "Posisjon",
       "width": "Bredde",
       "dynamic_ip": "Adressen endrer seg (DHCP)",
-      "may_leave": "Forlater nettverket"
+      "may_leave": "Forlater nettverket",
+      "mesh": "Mesh-node"
     }
   },
   "log": {
