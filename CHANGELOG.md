@@ -103,7 +103,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 13:36: Merged: virtual machines and containers, the first contribution from outside (this commit)
+## 2027-01-01 13:48: Czech: "Virtuální stroj" for the device type `vm` (this commit)
+
+**What.** `frontend/src/locales/cs.json`: the type `vm` reads "Virtuální stroj" instead of
+"Virtuální počítač".
+
+**Why.** The text came machine-translated with pull request #7. "Virtuální stroj" is the
+established Czech term (Proxmox, VMware and Microsoft use it) and it matches the
+abbreviation VM in the link's label "běží na něm (VM, kontejner)". The names in the
+configuration (`vm`, `container`, `virtual`) were looked at too and stay: `vm` is the
+usual abbreviation and fits the other short types (`ap`, `nas`, `pi`, `tv`).
+
+**Verified.** pytest 920 passed; `npm test` 299 pass, 0 fail; `npm run check:i18n` clean
+for all 11 translations; `npm run build`. It was the only place with the old wording.
+
+**Limitations.** The other Czech texts of pull request #7 are not reviewed yet.
+
+
+## 2027-01-01 13:36: Merged: virtual machines and containers, the first contribution from outside (`3cc8953`)
 
 **What.** Pull request #7 by Revise0592 is merged into `main`: the device types `vm` and
 `container`, the link kind `virtual` ("runs on it"), recognition of virtual machines and
