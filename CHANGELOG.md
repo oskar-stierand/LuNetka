@@ -104,7 +104,44 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 17:50: The texts of mesh and Pangolin reviewed in all languages (this commit)
+## 2027-01-01 22:03: Settings: an untouched device form is no unsaved change; the save bar lists the changes (this commit)
+
+**What.**
+- An open device form counts as an unsaved change only when it differs from how it was
+  opened. Opening a device leaves "Everything is saved"; typing a value and typing it
+  back clears the change; "Done" on an untouched form only closes it; leaving Settings
+  with an untouched form open does not ask about discarding.
+- "Unsaved changes (N)" in the save bar is a button. It unfolds the list of what Save
+  would store or Discard would drop: each device and location added, removed or changed,
+  with the changed fields; short values (name, type, address, MAC, parent, location) as
+  "before → after". General values, extra links, alert rules and Integrations are items
+  too. The open form is included as it would be applied.
+- `lib/unsaved.js`: `describeChanges` returns the list and `countChanges` is its length,
+  so the count and the list cannot disagree. Comparison ignores the order of keys and
+  the defaults the saved config spells out (`hub: false`, `fields: {}`, `wan: 0`, null).
+- Three new words ("added", "removed", "changed") in all 12 languages.
+
+**Why.** The user reported that every opened device showed "Unsaved changes (1)" at once,
+and asked to see what is about to be saved or discarded. The count was `editing ? 1 : 0`
+by design, which made the bar useless as a signal. The spelled-out defaults were found
+on the scratch copy: once fields were listed, a renamed printer also showed "hub, details,
+SNMP, iperf3, DHCP" as changed, and a switch its ports. `always_on`, `dynamic_ip` and
+`may_leave` keep their three states: off is not the same as unset.
+
+**Verified.** pytest 971 passed; `npm test` 316 pass, 0 fail (6 new); `npm run check:i18n`
+clean for all 11 translations; `npm run build`. In the browser on a scratch copy with the
+demo network: all 26 devices opened, none reports a change; each renamed, the list shows
+only the name; edit + delete + network title listed as three items, saved, reopened clean.
+
+**Limitations.**
+- Extra links, alert rules and Integrations are one line each, without detail (credentials
+  are left out on purpose).
+- Checks, ports and behaviour are named by their field only, without values.
+- A form that corrects itself on opening (a port that no longer exists) still counts as
+  changed: Save would store that correction.
+
+
+## 2027-01-01 17:50: The texts of mesh and Pangolin reviewed in all languages (`da5baf5`)
 
 **What.** The 36 texts that pull requests #6 and #8 added were read in all 12 languages.
 - Czech: Pangolin's "site" is "místo" ("Místo v Pangolinu", "míst online: 2 z 2",

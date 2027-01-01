@@ -670,6 +670,11 @@
     "unsaved_count": "Nem mentett módosítások ({count})",
     "unsaved_form": "A megnyitott eszközűrlap is mentésre kerül.",
     "none_unsaved": "Minden mentve",
+    "change": {
+      "added": "hozzáadva",
+      "removed": "eltávolítva",
+      "changed": "módosítva"
+    },
     "discard_btn": "Elvetés",
     "saving": "Mentés…",
     "new_mark": "új",

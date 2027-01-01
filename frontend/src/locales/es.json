@@ -670,6 +670,11 @@
     "unsaved_count": "Cambios sin guardar ({count})",
     "unsaved_form": "El formulario de dispositivo abierto también se guarda.",
     "none_unsaved": "Todo está guardado",
+    "change": {
+      "added": "añadido",
+      "removed": "eliminado",
+      "changed": "modificado"
+    },
     "discard_btn": "Descartar",
     "saving": "Guardando…",
     "new_mark": "nuevo",

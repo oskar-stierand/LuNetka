@@ -670,6 +670,11 @@
     "unsaved_count": "Modifiche non salvate ({count})",
     "unsaved_form": "Viene salvato anche il modulo del dispositivo aperto.",
     "none_unsaved": "Tutto è salvato",
+    "change": {
+      "added": "aggiunto",
+      "removed": "rimosso",
+      "changed": "modificato"
+    },
     "discard_btn": "Annulla modifiche",
     "saving": "Salvataggio…",
     "new_mark": "nuovo",

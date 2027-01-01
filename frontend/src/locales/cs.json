@@ -670,6 +670,11 @@
     "unsaved_count": "Neuložené změny ({count})",
     "unsaved_form": "Otevřený formulář zařízení se uloží také.",
     "none_unsaved": "Vše je uloženo",
+    "change": {
+      "added": "přidáno",
+      "removed": "odebráno",
+      "changed": "změněno"
+    },
     "discard_btn": "Zahodit",
     "saving": "Ukládám…",
     "new_mark": "nové",

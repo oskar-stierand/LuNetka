@@ -670,6 +670,11 @@
     "unsaved_count": "Unsaved changes ({count})",
     "unsaved_form": "The open device form is saved too.",
     "none_unsaved": "Everything is saved",
+    "change": {
+      "added": "added",
+      "removed": "removed",
+      "changed": "changed"
+    },
     "discard_btn": "Discard",
     "saving": "Saving…",
     "new_mark": "new",

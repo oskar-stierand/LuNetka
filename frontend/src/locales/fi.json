@@ -670,6 +670,11 @@
     "unsaved_count": "Tallentamattomia muutoksia ({count})",
     "unsaved_form": "Avoin laitelomake tallennetaan myös.",
     "none_unsaved": "Kaikki on tallennettu",
+    "change": {
+      "added": "lisätty",
+      "removed": "poistettu",
+      "changed": "muutettu"
+    },
     "discard_btn": "Hylkää",
     "saving": "Tallennetaan…",
     "new_mark": "uusi",

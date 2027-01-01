@@ -670,6 +670,11 @@
     "unsaved_count": "Ulagrede endringer ({count})",
     "unsaved_form": "Det åpne enhetsskjemaet lagres også.",
     "none_unsaved": "Alt er lagret",
+    "change": {
+      "added": "lagt til",
+      "removed": "fjernet",
+      "changed": "endret"
+    },
     "discard_btn": "Forkast",
     "saving": "Lagrer…",
     "new_mark": "ny",

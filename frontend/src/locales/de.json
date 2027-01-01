@@ -670,6 +670,11 @@
     "unsaved_count": "Nicht gespeicherte Änderungen ({count})",
     "unsaved_form": "Das offene Geräteformular wird mitgespeichert.",
     "none_unsaved": "Alles gespeichert",
+    "change": {
+      "added": "hinzugefügt",
+      "removed": "entfernt",
+      "changed": "geändert"
+    },
     "discard_btn": "Verwerfen",
     "saving": "Speichern…",
     "new_mark": "neu",

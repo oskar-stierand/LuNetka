@@ -19,7 +19,7 @@
   import Discover from './Discover.svelte';
   import AlertsForm from './AlertsForm.svelte';
   import { cleanAlerts, secretsPayload, SHOWN_FIELDS, withDefaults } from '../../lib/alerts.js';
-  import { countChanges, issueTarget } from '../../lib/unsaved.js';
+  import { describeChanges, fingerprint, issueTarget } from '../../lib/unsaved.js';
   import { applyMatch, matchKey, matchText, needsAction } from '../../lib/tailnet.js';
   import { matchNode, siteReach, siteSummary, siteTree } from '../../lib/sites.js';
   import SiteCard from './SiteCard.svelte';
@@ -259,7 +259,7 @@
   // a reload, a closed tab or the Mac app restarting its page: the browser asks
   // before unsaved changes are lost (leaving by "To map" asks in `close()`)
   $effect(() => {
-    if (!dirty && !editing && !secretsDirty) return;
+    if (!unsaved) return;
     const ask = (e) => { e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', ask);
     return () => window.removeEventListener('beforeunload', ask);
@@ -336,9 +336,24 @@
   const changed = () => { dirty = true; saved = false; edits += 1; };
   // what the save bar says: devices and locations changed, general values, typed
   // credentials, and a device form that is still open
-  const changeCount = $derived((dirty && draft ? countChanges(loadedConfig, $state.snapshot(draft)) : 0)
-    + (secretsDirty ? 1 : 0) + (editing ? 1 : 0));
-  const unsaved = $derived(dirty || secretsDirty || !!editing);
+  // An open device form counts only once something in it differs from how it was opened.
+  let formBase = $state('');
+  const formDirty = $derived(!!editing && fingerprint(formNode()) !== formBase);
+  // the draft as Save would send it: with the open form applied
+  const changes = $derived.by(() => {
+    if (!draft || (!dirty && !formDirty)) return [];
+    const next = $state.snapshot(draft);
+    if (formDirty) {
+      const node = formNode();
+      const i = next.nodes.findIndex((n) => n.id === editingId);
+      if (i >= 0) next.nodes[i] = node; else next.nodes.push(node);
+    }
+    return describeChanges(loadedConfig, next);
+  });
+  const changeCount = $derived(changes.length + (secretsDirty ? 1 : 0));
+  const unsaved = $derived(dirty || secretsDirty || formDirty);
+  let showChanges = $state(false); // the list of changes above the save bar
+  const shown = (f, v) => (v === '' ? '—' : f.tr ? t(f.tr + v) : v);
   const loadedIds = $derived(new Set((loadedConfig?.nodes || []).map((n) => n.id)));
   let formRef = $state(null); // the open DeviceForm
   const nodeName = (id) => draft.nodes.find((n) => n.id === id)?.name || id;
@@ -360,6 +375,7 @@
   function edit(n) {
     editingId = n.id;
     editing = toForm(n);
+    formBase = fingerprint(formNode());
   }
 
   let newSiteId = $state(null); // location the new-device form was opened from
@@ -370,17 +386,22 @@
     editing = toForm({ id: '', type: 'server', name: '', parent: defaultParent(draft.nodes, siteId), site: siteId,
       monitor: { type: 'ping' } });
     editing.loc = siteId;
+    formBase = fingerprint(formNode());
+  }
+
+  /** The open form as the config node it would become. */
+  function formNode() {
+    const form = applyFormSite(draft.nodes, $state.snapshot(editing));
+    if (!form.parent && !form.site) form.site = draft.sites[0]?.id;
+    if (editingId === null) form.id = uniqueId(form.name || form.type, new Set(draft.nodes.map((n) => n.id)), 'device');
+    return cleanNode(form);
   }
 
   function applyEdit() {
-    const form = applyFormSite(draft.nodes, $state.snapshot(editing));
-    if (!form.parent && !form.site) form.site = draft.sites[0]?.id;
-    if (editingId === null) {
-      form.id = uniqueId(form.name || form.type, new Set(draft.nodes.map((n) => n.id)), 'device');
-      draft.nodes.push(cleanNode(form));
-    } else {
-      draft.nodes[draft.nodes.findIndex((n) => n.id === editingId)] = cleanNode(form);
-    }
+    if (!formDirty) return (editing = null); // opened and confirmed untouched: nothing to save
+    const node = formNode();
+    if (editingId === null) draft.nodes.push(node);
+    else draft.nodes[draft.nodes.findIndex((n) => n.id === editingId)] = node;
     editing = null;
     changed();
   }
@@ -442,6 +463,7 @@
   // One Save for everything: an open device form is applied first, then the config
   // is saved (when it changed), then what was typed into the credential forms.
   async function save() {
+    if (editing && !formDirty) editing = null; // an untouched form has nothing to apply
     if (editing && !formRef?.tryApply()) {
       tab = 'devices';
       await tick();
@@ -920,10 +942,31 @@
           {/each}
         </ul>
       {/if}
+      {#if showChanges && changeCount}
+        <ul class="changes" id="savebar-changes">
+          {#each changes as c, i (i)}
+            <li>
+              {#if c.what === 'node' || c.what === 'site'}
+                <b>{c.name}</b> <span class="op {c.op}">{t(`settings.change.${c.op}`)}</span>{#each c.fields.filter((f) => f.labelKey) as f, j (f.key)}{j ? ', ' : ': '}{t(f.labelKey)}{#if f.from !== undefined}&nbsp;<span class="val">({shown(f, f.from)} → {shown(f, f.to)})</span>{/if}{/each}
+              {:else if c.what === 'general'}
+                <b>{t(c.labelKey)}</b>{#if c.from !== undefined}: <span class="val">{shown(c, c.from)} → {shown(c, c.to)}</span>{/if}
+              {:else}
+                <b>{t(`settings.tabs.${c.what}`)}</b>
+              {/if}
+            </li>
+          {/each}
+          {#if secretsDirty}<li><b>{t('settings.tabs.integrations')}</b></li>{/if}
+        </ul>
+      {/if}
       <div class="line">
         {#if unsaved}
-          <span class="what" role="status"><i class="pip" aria-hidden="true"></i>{changeCount ? t('settings.unsaved_count', { count: changeCount }) : t('settings.unsaved')}</span>
-          {#if editing}<small>{t('settings.unsaved_form')}</small>{/if}
+          {#if changeCount}
+            <button class="what more" type="button" aria-expanded={showChanges} aria-controls="savebar-changes" onclick={() => (showChanges = !showChanges)}>
+              <i class="pip" aria-hidden="true"></i>{t('settings.unsaved_count', { count: changeCount })}<span class="chev" aria-hidden="true">›</span></button>
+          {:else}
+            <span class="what" role="status"><i class="pip" aria-hidden="true"></i>{t('settings.unsaved')}</span>
+          {/if}
+          {#if formDirty}<small>{t('settings.unsaved_form')}</small>{/if}
         {:else if saved}
           <span class="ok-msg" role="status">✓ {t('settings.saved')}</span>
         {:else}
@@ -945,6 +988,16 @@
   .savebar .inner { max-width: 900px; margin: 0 auto; }
   .savebar .line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .savebar .what { color: var(--amber); font-size: 13px; font-weight: 600; }
+  .savebar .more { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+  .savebar .more:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .savebar .chev { display: inline-block; margin-left: 7px; transform: rotate(-90deg); transition: transform .15s; }
+  .savebar .more[aria-expanded='true'] .chev { transform: rotate(90deg); }
+  .savebar .changes { list-style: none; margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid var(--line); max-height: 34vh; overflow: auto; font-size: 13px; }
+  .savebar .changes li { padding: 3px 0; overflow-wrap: anywhere; }
+  .savebar .op { color: var(--muted); }
+  .savebar .op.added { color: var(--green); }
+  .savebar .op.removed { color: var(--red); }
+  .savebar .val { color: var(--muted); }
   .savebar small { color: var(--muted); font-size: 12px; }
   .savebar .calm { color: var(--muted); font-size: 13px; }
   .savebar .problems { margin: 0 0 8px; max-height: 30vh; overflow: auto; }

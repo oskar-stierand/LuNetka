@@ -670,6 +670,11 @@
     "unsaved_count": "Niezapisane zmiany ({count})",
     "unsaved_form": "Otwarty formularz urządzenia też zostanie zapisany.",
     "none_unsaved": "Wszystko zapisane",
+    "change": {
+      "added": "dodano",
+      "removed": "usunięto",
+      "changed": "zmieniono"
+    },
     "discard_btn": "Odrzuć",
     "saving": "Zapisywanie…",
     "new_mark": "nowe",

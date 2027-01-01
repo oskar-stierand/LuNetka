@@ -670,6 +670,11 @@
     "unsaved_count": "未保存的更改 ({count})",
     "unsaved_form": "打开的设备表单也会一并保存。",
     "none_unsaved": "全部已保存",
+    "change": {
+      "added": "已添加",
+      "removed": "已删除",
+      "changed": "已更改"
+    },
     "discard_btn": "放弃",
     "saving": "正在保存…",
     "new_mark": "新",

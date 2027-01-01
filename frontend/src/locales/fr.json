@@ -670,6 +670,11 @@
     "unsaved_count": "Modifications non enregistrées ({count})",
     "unsaved_form": "Le formulaire d’appareil ouvert est enregistré aussi.",
     "none_unsaved": "Tout est enregistré",
+    "change": {
+      "added": "ajouté",
+      "removed": "supprimé",
+      "changed": "modifié"
+    },
     "discard_btn": "Annuler les modifications",
     "saving": "Enregistrement…",
     "new_mark": "nouveau",

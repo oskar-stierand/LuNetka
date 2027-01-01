@@ -670,6 +670,11 @@
     "unsaved_count": "未保存の変更 ({count})",
     "unsaved_form": "開いているデバイスのフォームも保存されます。",
     "none_unsaved": "すべて保存済み",
+    "change": {
+      "added": "追加",
+      "removed": "削除",
+      "changed": "変更"
+    },
     "discard_btn": "破棄",
     "saving": "保存中…",
     "new_mark": "新規",
