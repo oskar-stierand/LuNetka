@@ -104,7 +104,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 22:16: Version 0.9.22 (this commit, tag `v0.9.22`)
+## 2027-01-01 22:20: Home Assistant app 0.9.22 (this commit)
+
+**What.** `homeassistant/lunetka/`: version 0.9.22 and its changelog; the version list in
+`docs/home-assistant-app.md`. `tools/ha_branch_sync.sh` then publishes it to the
+`home-assistant` branch.
+
+**Why.** As with every release: Home Assistant offers the update as soon as the version
+rises, so it follows only after the image exists. The Mac download follows as its own
+commit once the macOS build passes.
+
+**Verified.** The Release image workflow of `v0.9.22` passed (tests, image, GitHub
+release). The release carries the four `update-*.json` files and
+`releases/latest/download/update-docker.json` answers `{"version": "0.9.22"}`.
+
+**Known limitations.** The update in Home Assistant was not tried yet. The website and
+the Mac app are still 0.9.21 until the macOS build passes.
+
+## 2027-01-01 22:16: Version 0.9.22 (`2a9c084`, tag `v0.9.22`)
 
 **Why.** The user asked for the release ("vydej verzi 0.9.22"). It brings the three
 contributions of the first outside contributor, merged and reviewed on 1 January.

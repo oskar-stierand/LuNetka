@@ -4,6 +4,18 @@ The full history of LuNetka is in
 [CHANGELOG.md](https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md)
 in the repository.
 
+## 0.9.22
+
+- New: mesh networks. A router or access point can be marked as a mesh node;
+  the map draws its backhaul as a mesh link and marks the nodes with MESH.
+- New: virtual machines and containers as device types, drawn under the host
+  they run on.
+- New: a read-only Pangolin integration (Settings → Integrations): which
+  devices run a site connector, whether their tunnel is up and what is
+  published from them.
+- Settings: opening a device no longer shows an unsaved change by itself, and
+  "Unsaved changes" unfolds a list of what would be saved.
+
 ## 0.9.21
 
 - New: once a day LuNetka asks GitHub whether a newer version is out and says
