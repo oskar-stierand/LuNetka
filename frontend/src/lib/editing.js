@@ -8,7 +8,7 @@ import { ALWAYS_ON_TYPES, DYNAMIC_IP_TYPES, LEAVING_TYPES } from './wizard.js';
 /** Never checked, so "always on" makes no sense (NO_CHECK_TYPES in backend/review.py). */
 export const NO_CHECK_TYPES = new Set(['internet', 'tailscale']);
 
-export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas', 'unifi'];
+export const MONITOR_TYPES = ['ping', 'http', 'tailscale', 'home_assistant', 'truenas', 'unifi', 'pangolin'];
 // checks that talk to an address: their target, else the device's address (schema.TARGET_MONITORS)
 const TARGET_MONITORS = new Set(['ping', 'tailscale', 'unifi']);
 
@@ -28,6 +28,7 @@ export function newMonitor(type) {
     case 'tailscale': return { type, target: '' };
     case 'home_assistant': return { type, entity: '', down_states: HA_DOWN_STATES.join(', '), verify_tls: true };
     case 'truenas': return { type, verify_tls: true };
+    case 'pangolin': return { type };
     case 'unifi': return { type, target: '', timeout: 2 };
     default: return null;
   }
@@ -91,7 +92,7 @@ export function cleanNode(n) {
   } else {
     out.site = n.site;
   }
-  for (const k of ['address', 'meta', 'tailscale']) if (n[k]?.trim?.()) out[k] = n[k].trim();
+  for (const k of ['address', 'meta', 'tailscale', 'pangolin']) if (n[k]?.trim?.()) out[k] = n[k].trim();
   const mac = cleanMacInput(n.mac);
   if (mac) out.mac = mac; // an invalid one is blocked in the form (macProblem)
   if (n.hub) out.hub = true;

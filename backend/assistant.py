@@ -65,7 +65,7 @@ from dataclasses import dataclass, field
 from typing import Any, AsyncIterator, Callable
 from urllib.parse import urlsplit, urlunsplit
 
-from . import outages, pollers, proposals, review
+from . import outages, pangolin, pollers, proposals, review
 from .schema import NODE_TYPES as NODE_TYPE_LIST, Config, ConfigError
 
 log = logging.getLogger("lunetka.assistant")
@@ -191,11 +191,11 @@ TOOLS: list[dict] = [
                     "user opens the proposal in Settings and saves it there. The operations are applied in "
                     "order to a copy of the saved configuration and the result is validated. Operations: "
                     "add_node {node: {id?, name, type?, parent?, site?, address?, link?: {kind, medium?, mesh?, socket?, "
-                    "uplink_socket?, label?, port?}, monitor?: {type: ping|http|tailscale|home_assistant|truenas|unifi, ...}, "
-                    "meta?, mac?, tailscale?, ports?: {lan, sfp?, wan?}, fields?, hub?, snmp?, iperf3?, dhcp?, always_on?, dynamic_ip?, may_leave?}} (id is made "
+                    "uplink_socket?, label?, port?}, monitor?: {type: ping|http|tailscale|home_assistant|truenas|unifi|pangolin, ...}, "
+                    "meta?, mac?, tailscale?, pangolin?, ports?: {lan, sfp?, wan?}, fields?, hub?, snmp?, iperf3?, dhcp?, always_on?, dynamic_ip?, may_leave?}} (id is made "
                     "from the name if omitted; a device needs a parent or a site); "
-                    "update_node {id, set: {name|type|address|meta|mac|tailscale|monitor|ports|fields|hub|"
-                    "snmp|iperf3|dhcp|always_on|dynamic_ip|may_leave: value or null}} (dhcp: true = this device is the DHCP server of its network; always_on: should it run all the time, so that low "
+                    "update_node {id, set: {name|type|address|meta|mac|tailscale|pangolin|monitor|ports|fields|hub|"
+                    "snmp|iperf3|dhcp|always_on|dynamic_ip|may_leave: value or null}} (pangolin: identifier of the Pangolin site whose connector runs on the device; dhcp: true = this device is the DHCP server of its network; always_on: should it run all the time, so that low "
                     "availability is reported; dynamic_ip: DHCP changes its address, follow it by its MAC; may_leave: it leaves the network, no answer is not an outage; "
                     "null = by the type); "
                     "move_node {id, parent? (id, or null for the top of its location), site?, link?: {kind?, medium?, mesh?, "
@@ -444,9 +444,9 @@ class Assistant:
                 return {"error": "unknown device id", "node": str(node)[:80]}, True
             names = {n.id: n.name for n in cfg.nodes} if cfg else {}
             ids = [node] if node else list(names)
+            st = pangolin.public_status(self.runtime.status)  # what is published stays on the server
             return {"checked_at": self.runtime.last_poll,
-                    "status": {i: {"name": names.get(i), **self.runtime.status.get(i, {"state": "pending"})}
-                               for i in ids}}, False
+                    "status": {i: {"name": names.get(i), **st.get(i, {"state": "pending"})} for i in ids}}, False
         if name == "get_tailscale_peers":
             ts = self.runtime.tailscale
             await ts.refresh()

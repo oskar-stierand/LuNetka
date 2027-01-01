@@ -37,7 +37,7 @@ export function countChanges(loaded, draft) {
 
 // the form label of a node's field, by the first part of the path after nodes.<n>.
 const FIELD_KEYS = { name: 'common.name', type: 'wizard.site.type', parent: 'settings.connected_to', site: 'settings.site',
-  address: 'wizard.site.address', mac: 'settings.mac', tailscale: 'settings.tailscale', monitor: 'drawer.monitor',
+  address: 'wizard.site.address', mac: 'settings.mac', tailscale: 'settings.tailscale', pangolin: 'settings.pangolin', monitor: 'drawer.monitor',
   link: 'wizard.site.link', ports: 'settings.ports_lan', meta: 'settings.meta', fields: 'settings.fields' };
 
 /**

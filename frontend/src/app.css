@@ -1,6 +1,6 @@
 :root {
   --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
-  --text: #e6edf3; --muted: #8b98a8; --accent: #4aa8ff; --ts: #b36bff;
+  --text: #e6edf3; --muted: #8b98a8; --accent: #4aa8ff; --ts: #b36bff; --pg: #ff9a62;
   --green: #3fb950; --red: #f85149; --grey: #6e7681; --amber: #d29922; --blue: #58a6ff;
   --cable: #5a93c7; --fiber: #4fe0e6; --wifi: #48b98a; --mesh: #e58bc4; --net: #c9825a; --virt: #94a6c0; --radius: 12px;
   color-scheme: dark;
@@ -21,7 +21,7 @@ body {
 .licon { display: inline-flex; }
 .licon svg { width: 12px; height: 12px; display: block; }
 .k-cable { color: var(--cable); } .k-fiber { color: var(--fiber); } .k-wifi { color: var(--wifi); } .k-mesh { color: var(--mesh); }
-.k-internet { color: var(--net); } .k-tailscale { color: var(--ts); } .k-virtual { color: var(--virt); }
+.k-internet { color: var(--net); } .k-tailscale { color: var(--ts); } .k-virtual { color: var(--virt); } .k-pangolin { color: var(--pg); }
 
 /* ---------- forms (wizard, login, settings) ---------- */
 .panel { max-width: 760px; margin: 32px auto; padding: 28px 32px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }

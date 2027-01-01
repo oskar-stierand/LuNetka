@@ -7,6 +7,9 @@ export const LINK_LOOKS = ['cable', 'fiber', 'wifi', 'internet', 'virtual', 'tai
 /** What the legend explains: also the Wi-Fi backhaul of a mesh, which is a switch of its own in the form. */
 export const LEGEND_LOOKS = ['cable', 'fiber', 'wifi', 'mesh', 'internet', 'virtual', 'tailscale'];
 
+/** The legend also explains the Pangolin line, which is only drawn from the live status. */
+export const legendLooks = (pangolin) => (pangolin ? [...LEGEND_LOOKS, 'pangolin'] : LEGEND_LOOKS);
+
 /** {kind, medium} of a link → the look picked in a form (a mesh backhaul is picked as Wi-Fi or a cable). */
 export const pickedLook = (l) => {
   const kind = l?.kind || 'cable';

@@ -5,6 +5,7 @@
   import OutagesInfo from './OutagesInfo.svelte';
   import LinkInfo from './LinkInfo.svelte';
   import PortScan from './PortScan.svelte';
+  import PangolinInfo from './PangolinInfo.svelte';
   import UnifiInfo from './UnifiInfo.svelte';
   import AbsenceActions from './AbsenceActions.svelte';
   import { askedAbout, stateOf } from '../lib/absence.js';
@@ -153,6 +154,7 @@
     {#if status?.tailscale?.ip || node.tailscale}
       <div class="row"><span class="k">{t('drawer.tailscale_ip')}</span><span class="v mono">{status?.tailscale?.ip || node.tailscale}</span></div>
     {/if}
+    {#if status?.pangolin}<PangolinInfo layer={status.pangolin} server={node.type === 'pangolin'} />{/if}
     {#if node.address}
       <div class="row"><span class="k">{t('drawer.address')}</span><span class="v"><span class="mono">{addr.address}</span>
           {#if addr.configured}<span class="vendor">{t('address.now', { address: addr.configured })}</span>{/if}</span></div>

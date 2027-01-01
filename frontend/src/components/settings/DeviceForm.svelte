@@ -3,7 +3,8 @@
   import Help from '../Help.svelte';
   import { DEVICE_TYPES } from '../../lib/wizard.js';
   import { MAX_LAN_PORTS, MAX_WAN_PORTS, PORT_TYPES, cleanPorts, socketChoices, uplinkChoices } from '../../lib/sockets.js';
-  import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, mayLeave, monitorProblem, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
+  import { api } from '../../lib/api.js';
+  import { cleanMonitor, defaultParent, descendants, isAlwaysOn, isDynamicIp, mayLeave, monitorProblem, newMonitor, NO_CHECK_TYPES, siteOf } from '../../lib/editing.js';
   import { LINK_LOOKS, canMesh, fittingKind, lookFields, pickedLook } from '../../lib/links.js';
   import { cleanMacInput } from '../../lib/mac.js';
   import MonitorFields from './MonitorFields.svelte';
@@ -34,7 +35,7 @@
   const open = $state(untrack(() => ({
     ports: [node.link?.socket, node.link?.uplink_socket, node.link?.port, node.link?.label, node.ports?.lan, node.ports?.sfp, node.ports?.wan].some(filled),
     behavior: !!node.dhcp || [node.always_on, node.dynamic_ip, node.may_leave].some((v) => typeof v === 'boolean') || (!!node.hub && !HUBS.includes(node.type)),
-    advanced: !!(node.mac || node.tailscale || node.snmp || node.iperf3 || node.fieldRows?.length),
+    advanced: !!(node.mac || node.tailscale || node.pangolin || node.snmp || node.iperf3 || node.fieldRows?.length),
   })));
   const sumPorts = $derived([
     filled(node.ports?.lan) ? `${node.ports.lan} LAN` : '', filled(node.ports?.sfp) ? `${node.ports.sfp} SFP` : '',
@@ -45,7 +46,7 @@
     node.hub ? 'hub' : '', ...(NO_CHECK_TYPES.has(node.type) ? [] : [node.dhcp ? 'dhcp' : '', isAlwaysOn(node) ? 'always_on' : '',
       isDynamicIp(node) ? 'dynamic_ip' : '', mayLeave(node) ? 'may_leave' : '']),
   ].filter(Boolean).map((k) => t(`settings.sum.${k}`)).join(' · '));
-  const sumAdvanced = $derived([node.mac ? 'MAC' : '', node.tailscale ? 'Tailscale' : '', node.snmp ? 'SNMP' : '', node.iperf3 ? 'iperf3' : '',
+  const sumAdvanced = $derived([node.mac ? 'MAC' : '', node.tailscale ? 'Tailscale' : '', node.pangolin ? 'Pangolin' : '', node.snmp ? 'SNMP' : '', node.iperf3 ? 'iperf3' : '',
     node.fieldRows?.length ? t('settings.fields') : ''].filter(Boolean).join(' · '));
   // ping, Tailscale and UniFi checks talk to an address: without one the device is only drawn
   const noTarget = $derived(!!node.monitor && ['ping', 'tailscale', 'unifi'].includes(node.monitor.type)
@@ -58,12 +59,25 @@
     else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); done(); }
   }
 
-  const ALL_TYPES = ['internet', 'modem5g', ...DEVICE_TYPES.filter((x) => x !== 'other'), 'tailscale', 'other'];
+  const ALL_TYPES = ['internet', 'modem5g', ...DEVICE_TYPES.filter((x) => x !== 'other'), 'tailscale', 'pangolin', 'other'];
   // a VM or container on a NAS, server… "runs on" it; anywhere else it is a cable again
   function fitLink(type, parent) {
     const kind = fittingKind(node.link?.kind, type, nodes.find((n) => n.id === parent)?.type);
     if (node.link && kind !== node.link.kind) Object.assign(node.link, lookFields(kind));
   }
+  // the Pangolin server has a check of its own; the ping a new device starts with needs an address
+  function typeChanged() {
+    if (node.type === 'pangolin' && (!node.monitor || (node.monitor.type === 'ping' && noTarget))) node.monitor = newMonitor('pangolin');
+    else if (node.type !== 'pangolin' && node.monitor?.type === 'pangolin') node.monitor = newMonitor('ping');
+  }
+  // the sites of the connected Pangolin, offered while typing (loaded once)
+  let pgSites = $state(null);
+  function loadSites() {
+    if (pgSites !== null) return;
+    pgSites = [];
+    api.pangolinSites().then((res) => { pgSites = res.sites || []; }).catch(() => {});
+  }
+  const pgSite = $derived(pgSites?.find((s) => s.id === String(node.pangolin || '').trim()));
   const blocked = $derived(descendants(nodes, node.id));
   const parents = $derived(nodes.filter((n) => !blocked.has(n.id)));
   // "Connected to" lists the devices of the chosen location first, the rest below
@@ -101,7 +115,7 @@
   <div class="grid2">
     <label class="field"><span>{t('common.name')}</span><input class="input" bind:value={node.name} /></label>
     <label class="field"><span>{t('wizard.site.type')}{#if node.type === 'switch' || node.type === 'ap'}<Help term={node.type} />{/if}</span>
-      <select class="input" bind:value={node.type} onchange={(e) => fitLink(e.currentTarget.value, node.parent)}>
+      <select class="input" bind:value={node.type} onchange={(e) => { fitLink(e.currentTarget.value, node.parent); typeChanged(); }}>
         {#each ALL_TYPES as ty (ty)}<option value={ty}>{t(`node_type.${ty}`)}</option>{/each}
       </select></label>
   </div>
@@ -234,6 +248,12 @@
   <label class="field"><span>{t('settings.tailscale')}<Help term="tailscale" /></span>
     <input class="input" bind:value={node.tailscale} placeholder="100.x.y.z" />
     <small>{t('settings.tailscale_hint')}</small></label>
+  {#if node.type !== 'pangolin'}
+    <label class="field"><span>{t('settings.pangolin')}</span>
+      <input class="input" bind:value={node.pangolin} onfocus={loadSites} list="pangolin-sites" autocomplete="off" />
+      <datalist id="pangolin-sites">{#each pgSites || [] as s (s.id)}<option value={s.id}>{s.name}</option>{/each}</datalist>
+      <small>{pgSite ? pgSite.name : t('settings.pangolin_hint')}</small></label>
+  {/if}
   <div class="opt">
     <div class="withhelp"><label class="check"><input type="checkbox" bind:checked={node.snmp} disabled={!node.address} />{t('settings.snmp')}</label><Help term="snmp" /></div>
     <p class="hint">{t('settings.snmp_hint')}</p>

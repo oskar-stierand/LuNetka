@@ -76,6 +76,7 @@ screenshot shows the built-in demo network (see [Demo](#demo)).
     where the status cannot be read but the host is in the tailnet (Home Assistant), it
     pings the device's Tailscale IP instead: online or offline, without direct-vs-relay
     (the same goes for the Tailscale line of a device placed in a site)
+  - `pangolin` — the Pangolin server answers, and how many of its sites are online
   - `home_assistant` — any HA entity's state via the REST API
   - `truenas` — TrueNAS CE / SCALE system API reachability + version
   - `unifi` — Ubiquiti APs, switches and gateways over the UniFi discovery
@@ -482,6 +483,34 @@ Good to know:
 - The add-on by default translates addresses (SNAT): the cottage devices see
   the traffic coming from Home Assistant, which is fine for monitoring.
 
+### Services published with Pangolin
+
+[Pangolin](https://pangolin.net) publishes services from a network without open
+ports: a connector (Newt) on a device there keeps a tunnel to the Pangolin server.
+LuNetka can show the server, a line to each device that runs a connector with the
+state of its tunnel, and in a device's detail what is published from it.
+
+1. **Create an API key.** In Pangolin: your organization → *API Keys*. Allow only
+   *List Sites* and *List Resources*.
+2. **Connect it.** *Settings → Integrations → Pangolin*: the address, the
+   organization's ID and the key. From Pangolin 1.29 the dashboard's address is
+   enough. An older server needs its Integration API turned on; enter the address
+   of that API, ending in `/v1`.
+3. **Add the server to the map**: a device of type *Pangolin*, checked by *Pangolin*.
+4. **Say where each connector runs.** In the settings of that device → *Advanced* →
+   *Pangolin site*: pick the site (`pangolin: <site identifier>` in the config).
+
+Good to know:
+
+- A published service belongs to the device with the target's address. A target on
+  `localhost` or with a bare container name belongs to the device that runs the
+  connector; for a local site that is the Pangolin server. Anything else is listed on
+  the Pangolin device as not matched.
+- **The published names, domains and targets are shown only after login.** The state
+  of the tunnels is public, like the rest of the map.
+- Pangolin is asked at most once a minute, and only reads are made. Its private
+  resources and VPN clients are not shown, and a site going offline raises no alert.
+
 ### Port
 
 LuNetka listens on **8467** by default (8080 is taken by half of all homelab
@@ -797,6 +826,7 @@ are converted automatically when loaded and saved in the new format next time.
 | `tailscale` | optional `target` (TS IP or hostname; default: `address`) | tailscaled's socket (`TAILSCALE_SOCKET`, then `/var/run/tailscale/tailscaled.sock`), or the `tailscale` CLI: `TAILSCALE_BIN`, on PATH, in a standard location, or the macOS app; the first that answers is used. In Docker mount the socket directory (compose notes, TrueNAS guide) |
 | `home_assistant` | `entity`, optional `down_states` (default `unavailable`, `unknown`, `off`, `none`), `verify_tls` | Home Assistant URL + token |
 | `truenas` | optional `verify_tls` | TrueNAS URL + API key |
+| `pangolin` | — | Pangolin URL, organization ID + API key ([how to](#services-published-with-pangolin)) |
 
 A node with **no** `monitor` is drawn as a static network element (blue dot) —
 perfect for the internet uplink, dumb switches, APs, etc.

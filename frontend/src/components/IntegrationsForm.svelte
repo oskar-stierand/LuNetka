@@ -23,6 +23,8 @@
     token: secrets.unifi.api_key || undefined, username: secrets.unifi.username || undefined,
     password: secrets.unifi.password || undefined, site: secrets.unifi.site || undefined,
     verify_tls: secrets.unifi.verify_tls });
+  const testPG = () => api.testIntegration({ integration: 'pangolin', url: secrets.pangolin.url, org: secrets.pangolin.org,
+    token: secrets.pangolin.api_key || undefined, verify_tls: secrets.pangolin.verify_tls });
   const testTN = () => api.testIntegration({ integration: 'truenas', url: secrets.truenas.url,
     token: secrets.truenas.api_key || undefined, verify_tls: secrets.truenas.verify_tls });
 </script>
@@ -56,6 +58,26 @@
   <p class="hint tls">{t('integrations.tn_verify_hint')}</p>
   <div><TestButton run={testTN} disabled={!secrets.truenas.url} /></div>
 </div>
+
+{#if secrets.pangolin}
+  <div class="box">
+    <h3>Pangolin</h3>
+    <p class="hint">{t('integrations.pg_hint')}</p>
+    <div class="grid2">
+      <label class="field"><span>{t('integrations.url')}</span>
+        <input class="input" bind:value={secrets.pangolin.url} placeholder="https://pangolin.example.com" /></label>
+      <label class="field"><span>{t('integrations.pg_org')}</span>
+        <input class="input" bind:value={secrets.pangolin.org} autocomplete="off" /></label>
+      <label class="field"><span>{t('integrations.tn_key')}</span>
+        <input class="input" type="password" bind:value={secrets.pangolin.api_key} autocomplete="off"
+          placeholder={stored?.pangolin?.api_key_set ? t('integrations.keep') : ''} /></label>
+    </div>
+    {#if moved(stored?.pangolin?.url, secrets.pangolin.url, stored?.pangolin?.api_key_set, secrets.pangolin.api_key)}<p class="warn">{t('integrations.reenter')}</p>{/if}
+    <p class="hint">{t('integrations.pg_url_hint')}</p>
+    <label class="check"><input type="checkbox" bind:checked={secrets.pangolin.verify_tls} />{t('integrations.verify_tls')}</label>
+    <div><TestButton run={testPG} disabled={!secrets.pangolin.url || !secrets.pangolin.org} /></div>
+  </div>
+{/if}
 
 {#if secrets.snmp}
   <div class="box">

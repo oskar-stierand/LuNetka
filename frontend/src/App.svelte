@@ -663,7 +663,8 @@
       </div>
     </div>
   {/if}
-  <Legend {refresh} version={auth?.version} newer={update?.newer ? update.latest : ''} />
+  <Legend {refresh} version={auth?.version} newer={update?.newer ? update.latest : ''}
+    pangolin={nodeList.some((n) => n.type === 'pangolin')} />
   {#if aiMode && hover && left === null}
     <!-- the strip at the left edge that lets the chat peek out (lib/peek.js) -->
     <div class="peekedge" aria-hidden="true"

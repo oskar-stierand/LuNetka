@@ -23,7 +23,7 @@ def low(c, *ids):
 
 def test_every_type_has_a_default_and_nothing_is_assumed_about_other():
     on = {t for t in schema.NODE_TYPES if t in schema.ALWAYS_ON_TYPES}
-    assert on == {"modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container"}
+    assert on == {"modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container", "pangolin"}
     c = cfg(dev("washer", "appliance"), dev("thing", "other"), dev("nas", "nas"), dev("pc", "desktop"))
     assert low(c, "washer", "thing", "nas", "pc") == ["nas"]
 
@@ -93,7 +93,7 @@ def test_frontend_uses_the_same_types():
     def types(name):
         return re.findall(r"'(\w+)'", re.search(rf"{name} = \[(.*?)\]", js, re.S).group(1))
     assert tuple(types("ALWAYS_ON_TYPES")) == schema.ALWAYS_ON_TYPES
-    assert set(types("DEVICE_TYPES")) | {"internet", "modem5g", "tailscale"} == set(schema.NODE_TYPES)
+    assert set(types("DEVICE_TYPES")) | {"internet", "modem5g", "tailscale", "pangolin"} == set(schema.NODE_TYPES)
     icons = (ROOT / "frontend/src/lib/icons.js").read_text()
     assert all(re.search(rf"^  {t}:", icons, re.M) for t in schema.NODE_TYPES)
 

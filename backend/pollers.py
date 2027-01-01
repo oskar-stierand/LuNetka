@@ -24,6 +24,7 @@ import sys
 import time
 import weakref
 from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable
 
 import httpx
 
@@ -43,6 +44,8 @@ class PollContext:
     tailscale: "TailscaleCache | None" = None
     # pings of Tailscale IPs already started in this poll cycle (see `tailnet_ping`)
     tailnet_pings: dict = field(default_factory=dict)
+    # the Pangolin lists (backend/pangolin.py): `await pangolin()` → the PangolinCache, read again if old
+    pangolin: "Callable[[], Awaitable[Any]] | None" = None
 
     def http(self, verify_tls: bool) -> httpx.AsyncClient:
         return self.client if verify_tls else self.insecure_client
@@ -517,6 +520,12 @@ async def poll_unifi(node: Node, m, ctx: PollContext) -> dict:
     return result("online", "unifi_up", rtt, **discovery.unifi_summary(info))
 
 
+async def poll_pangolin(node: Node, m, ctx: PollContext) -> dict:
+    if ctx.pangolin is None:
+        return result("unknown", "integration_not_configured", integration="pangolin")
+    return (await ctx.pangolin()).server()
+
+
 POLLERS = {
     "ping": poll_ping,
     "http": poll_http,
@@ -524,6 +533,7 @@ POLLERS = {
     "home_assistant": poll_home_assistant,
     "truenas": poll_truenas,
     "unifi": poll_unifi,
+    "pangolin": poll_pangolin,
 }
 
 

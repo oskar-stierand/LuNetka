@@ -18,6 +18,7 @@ export const NODE_ICONS = {
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>',
   vm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="1.5" stroke-dasharray="3 2"/><rect x="8" y="8" width="8" height="5" rx="1"/><path d="M8 20.5h8"/></svg>',
   container:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8.5 4.5v9L12 21l-8.5-4.5v-9z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>',
+  pangolin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20v-7a8 8 0 0 1 16 0v7"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/><path d="M2.5 20h19"/></svg>',
   tailscale:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>',
   server:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="5" rx="1.2"/><rect x="4" y="10" width="16" height="5" rx="1.2"/><rect x="4" y="17" width="16" height="4" rx="1.2"/><path d="M7.5 5.5h.01M7.5 12.5h.01"/></svg>',
   other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="2.2"/></svg>'
@@ -30,5 +31,6 @@ export const LINK_ICONS = {
   mesh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6L5.5 17M12 6l6.5 11M5.5 17h13"/><circle cx="12" cy="5.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="5.5" cy="17.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="17.5" r="2.4" fill="currentColor" stroke="none"/></svg>',
   internet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 18c-2.5-3-2.5-9 0-12M18 18c2.5-3 2.5-9 0-12"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
   virtual:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>',
+  pangolin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20v-7a8 8 0 0 1 16 0v7"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/><path d="M2.5 20h19"/></svg>',
   tailscale:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="7" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="6" cy="13" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="18" cy="13" r="2"/></svg>'
 };

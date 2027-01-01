@@ -42,7 +42,7 @@ from typing import Callable
 
 import yaml
 
-from .. import macs, netlog, outages, pollers, review, tailnet, weekly
+from .. import macs, netlog, outages, pangolin, pollers, review, tailnet, weekly
 from ..history import RANGES, uptime
 from ..layout import public_config
 from ..schema import Config, parse_config
@@ -166,6 +166,20 @@ TAILNET = {
 RELAY = "ams"
 
 
+# the fake answer of Pangolin's /org/{org}/resources
+def _published(name: str, host: str, port: int, site: str, health: str | None = "healthy") -> dict:
+    return {"name": name, "fullDomain": f"{name.lower()}.example.com", "ssl": True, "enabled": True,
+            "targets": [{"ip": host, "port": port, "enabled": True, "healthStatus": health, "siteNiceId": site}]}
+
+
+PANGOLIN_RESOURCES = [
+    _published("Photos", "192.168.1.10", 2283, "home-nas"),
+    _published("Jellyfin", "jellyfin", 8096, "home-nas"),            # a container next to the connector
+    _published("Cabin", "localhost", 8123, "cabin-gw", None),
+    _published("Wiki", "192.168.1.77", 3000, "home-nas", "unhealthy"),  # nothing on the map has this address
+]
+
+
 class Model:
     """State and latency of every demo device at any moment, as pure functions."""
 
@@ -271,6 +285,25 @@ class DemoTailscale(pollers.TailscaleCache):
         self_id = next(k for k, v in TAILNET.items() if v.get("self"))
         self.load_status({"Self": entry(self_id, TAILNET[self_id]),
                           "Peer": {nid: entry(nid, p) for nid, p in TAILNET.items() if not p.get("self")}})
+
+
+class DemoPangolin(pangolin.PangolinCache):
+    """The Pangolin lists as its API would return them, made up; never asks a server."""
+
+    def __init__(self, model: Model):
+        super().__init__()
+        self.model = model
+        self.set_time(time.time())
+
+    async def refresh(self, *args, **kw) -> None:
+        return None
+
+    def set_time(self, t: float) -> None:
+        self.sites = pangolin.parse_sites([
+            {"niceId": n.pangolin, "name": n.site or n.name, "type": "newt", "online": self.model.state(n.id, t) == "online"}
+            for n in self.model.cfg.nodes if n.pangolin])
+        self.resources = pangolin.parse_resources(PANGOLIN_RESOURCES, self.sites)
+        self.error = None
 
 
 # ---------------------------------------------------------------- link speeds
@@ -541,6 +574,7 @@ class DemoRuntime:
         self.model = Model(cfg)
         self.history = DemoHistory(self.model, clock)
         self.tailscale = DemoTailscale(self.model)
+        self.pangolin = DemoPangolin(self.model)
         self.started = clock()
         self.polls = 0
         self.poll_errors = 0
@@ -571,6 +605,7 @@ class DemoRuntime:
         cfg = self.loaded.config
         model = self.model
         self.tailscale.set_time(t)
+        self.pangolin.set_time(t)
         cycle = int(t // self.refresh)
         out: dict[str, dict] = {}
         for n in cfg.nodes:
@@ -581,6 +616,8 @@ class DemoRuntime:
                 res = pollers.result("static", "static")
             elif m.type == "tailscale":
                 res = self.tailscale.lookup(m.target or n.tailscale or n.address)
+            elif m.type == "pangolin":
+                res = self.pangolin.server() | {"latency_ms": lat}
             elif m.type == "home_assistant":
                 res = pollers.result("unknown", "integration_not_configured", integration="home_assistant")
             elif m.type == "unifi":
@@ -603,6 +640,8 @@ class DemoRuntime:
             out[n.id] = res
         for node_id, vpn in tailnet.overlay(cfg, self.tailscale).items():
             out[node_id]["tailscale"] = vpn
+        for node_id, layer in pangolin.overlay(cfg, self.pangolin).items():
+            out[node_id]["pangolin"] = layer
         macs.attach(cfg, out)  # the config's addresses only: the demo has no ARP cache
         return out
 

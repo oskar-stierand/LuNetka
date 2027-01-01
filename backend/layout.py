@@ -65,9 +65,9 @@ def assign_sockets(cfg: Config) -> dict[str, int]:
 
 
 def _heads(n: Node, children: dict[str, list[str]], site_of: dict[str, str | None]) -> bool:
-    """Does this root start a tree in its location? The internet, a Tailscale group, or
+    """Does this root start a tree in its location? The internet, a Tailscale group, Pangolin, or
     a device that hangs on nothing and has something behind it there."""
-    return not n.parent and (n.type in ("internet", "tailscale")
+    return not n.parent and (n.type in ("internet", "tailscale", "pangolin")
                              or any(site_of[c] == site_of[n.id] for c in children.get(n.id, [])))
 
 
@@ -129,11 +129,12 @@ def build_view(cfg: Config) -> dict:
 
 
 def public_config(cfg: Config | None) -> dict:
-    """Config for the map (public): monitors reduced to their type."""
+    """Config for the map (public): monitors reduced to their type, no Pangolin site names."""
     if cfg is None:
         return {}
     data = cfg.model_dump(mode="json", exclude_none=True)
     for n in data["nodes"]:
         if "monitor" in n:
             n["monitor"] = {"type": n["monitor"]["type"]}
+        n.pop("pangolin", None)  # the map gets what it needs from the status
     return data

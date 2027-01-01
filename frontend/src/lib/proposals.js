@@ -14,7 +14,7 @@ export const changeSign = (kind) => SIGNS[String(kind).split('_')[0]] || '~';
 // field path → translation key of its label; link.kind, link.medium and the sockets speak for themselves
 const FIELD_KEYS = {
   name: 'name', type: 'type', address: 'address', parent: 'parent', site: 'site', meta: 'meta', mac: 'mac',
-  tailscale: 'tailscale', hub: 'hub', snmp: 'snmp', iperf3: 'iperf3', dhcp: 'dhcp', always_on: 'always_on', dynamic_ip: 'dynamic_ip', may_leave: 'may_leave',
+  tailscale: 'tailscale', pangolin: 'pangolin', hub: 'hub', snmp: 'snmp', iperf3: 'iperf3', dhcp: 'dhcp', always_on: 'always_on', dynamic_ip: 'dynamic_ip', may_leave: 'may_leave',
   'monitor.type': 'monitor',
   'ports.lan': 'ports_lan', 'ports.sfp': 'ports_sfp', 'ports.wan': 'ports_wan', 'link.label': 'link_label', 'link.port': 'link_port', 'link.mesh': 'mesh',
   position: 'position', width: 'width',

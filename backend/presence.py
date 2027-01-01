@@ -60,7 +60,7 @@ FALLBACK_REASONS = ("unreachable", "unifi_no_reply", "integration_unreachable", 
 FALLBACK_CHECKS = ("ping", "unifi")
 LOOPBACK = ipaddress.IPv4Interface("127.0.0.1/8")
 LOCAL_SUFFIXES = (".local", ".lan", ".home.arpa", ".internal")  # names that only resolve inside a network
-SERVICES = ("home_assistant", "truenas")  # integrations a check asks; "@<service>" in `Reached`
+SERVICES = ("home_assistant", "truenas", "pangolin")  # integrations a check asks; "@<service>" in `Reached`
 VPN = "tailscale"  # in `Reached`: Tailscale was running on this machine
 
 
@@ -155,8 +155,8 @@ def _url_host(url: str | None) -> str | None:
 
 def _check_host(node: Node, urls: dict[str, str | None] | None = None) -> str | None:
     """The host of the device a check talks to; None for the checks that ask
-    somebody else about it (Tailscale, Home Assistant). A TrueNAS check talks to
-    the device itself, at the integration's address (`urls`)."""
+    somebody else about it (Tailscale, Home Assistant). A TrueNAS or
+    Pangolin check talks to the device itself, at the integration's address (`urls`)."""
     m = node.monitor
     if m is None:
         return None
@@ -164,7 +164,7 @@ def _check_host(node: Node, urls: dict[str, str | None] | None = None) -> str | 
         return m.target or node.address
     if m.type == "http":
         return _url_host(m.url)
-    return _url_host((urls or {}).get("truenas")) if m.type == "truenas" else None
+    return _url_host((urls or {}).get(m.type)) if m.type in ("truenas", "pangolin") else None
 
 
 def _route_of(host: str) -> str:
@@ -253,7 +253,8 @@ def answered_services(cfg: Config, status: dict[str, dict]) -> set[str]:
     """Integrations that answered a check in this cycle, if only to refuse the key,
     as their keys in `Reached` ("@<service>")."""
     reasons = {"home_assistant": ("entity_state", "entity_not_found", "integration_unauthorized"),
-               "truenas": ("truenas_up", "http_status", "integration_unauthorized")}
+               "truenas": ("truenas_up", "http_status", "integration_unauthorized"),
+               "pangolin": ("pangolin_up", "pangolin_no_api", "integration_unauthorized")}
     return {f"@{n.monitor.type}" for n in cfg.nodes
             if n.monitor and (status.get(n.id) or {}).get("reason") in reasons.get(n.monitor.type, ())}
 

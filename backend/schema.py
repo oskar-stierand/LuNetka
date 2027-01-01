@@ -25,7 +25,7 @@ LANGUAGES = ("en", "cs", "de", "es", "fr", "it", "hu", "nb", "pl", "fi", "ja", "
 NODE_TYPES = (
     "internet", "modem5g", "router", "switch", "ap", "hub", "nas", "server",
     "pi", "desktop", "laptop", "phone", "tv", "streamer", "speaker", "printer", "appliance", "vm", "container",
-    "tailscale", "other",
+    "tailscale", "pangolin", "other",
 )
 # "virtual": a virtual machine or a container that runs on its parent; it takes no port there
 LINK_KINDS = ("cable", "wifi", "internet", "virtual", "tailscale")
@@ -37,7 +37,7 @@ PORT_TYPES = ("router", "switch", "ap", "nas")
 # device types that run all the time unless `Node.always_on` says otherwise. The rest is switched
 # off, carried away or sleeps (a PC, a TV, a washing machine), or nothing is known about it
 # ("other"). Mirrored in frontend/src/lib/wizard.js (tests/test_always_on.py compares them).
-ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container")
+ALWAYS_ON_TYPES = ("modem5g", "router", "switch", "ap", "hub", "nas", "server", "pi", "vm", "container", "pangolin")
 # device types that usually get a changing address from DHCP, unless `Node.dynamic_ip` says otherwise:
 # LuNetka follows them to a new address by itself (backend/addresses.py). Mirrored in wizard.js.
 DYNAMIC_IP_TYPES = ("phone", "laptop")
@@ -117,11 +117,17 @@ class UnifiMonitor(_Model):
     timeout: float = Field(default=2, gt=0, le=30)
 
 
+class PangolinMonitor(_Model):
+    """The Pangolin server: its API answers, and how many sites are online (backend/pangolin.py)."""
+    type: Literal["pangolin"]
+
+
 Monitor = Annotated[
-    Union[PingMonitor, HttpMonitor, TailscaleMonitor, HomeAssistantMonitor, TrueNASMonitor, UnifiMonitor],
+    Union[PingMonitor, HttpMonitor, TailscaleMonitor, HomeAssistantMonitor, TrueNASMonitor, UnifiMonitor,
+          PangolinMonitor],
     Field(discriminator="type"),
 ]
-MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas", "unifi")
+MONITOR_TYPES = ("ping", "http", "tailscale", "home_assistant", "truenas", "unifi", "pangolin")
 # checks that talk to an address: the monitor's `target`, else the node's address
 TARGET_MONITORS = ("ping", "tailscale", "unifi")
 
@@ -212,6 +218,8 @@ class Node(_Model):
     fields: dict[str, str] = Field(default_factory=dict)  # shown in the detail drawer
     monitor: Monitor | None = None  # omitted = static element
     tailscale: str | None = None    # the device's Tailscale IP or MagicDNS name, if it is in the tailnet
+    # the Pangolin site whose connector (Newt) runs on this device: the site's identifier (`niceId`)
+    pangolin: str | None = Field(default=None, max_length=200)
     snmp: bool = False              # managed switch/router: read port speeds and traffic over SNMP v2c
     iperf3: bool = False            # runs `iperf3 -s`: LuNetka can measure the link to it
     dhcp: bool = False              # hands out the IP addresses of its network (a role to show, not checked)

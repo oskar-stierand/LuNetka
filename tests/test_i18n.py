@@ -17,6 +17,8 @@ def emitted(pattern, *files):
 def test_reason_and_issue_codes_are_translated():
     reasons = emitted(r'result\("\w+", "(\w+)"', "pollers.py", "main.py", "alerts.py")
     reasons |= emitted(r'\("(tailscale_\w+)", \{', "pollers.py")
+    reasons |= emitted(r'(?:result\("\w+", |PangolinError\()"(\w+)"', "pangolin.py")
+    assert {"pangolin_up", "pangolin_no_api", "pangolin_site_offline"} <= reasons
     reasons |= emitted(r'reason="(\w+)"', "presence.py")
     reasons |= emitted(r'reason="(\w+)"', "addresses.py")
     reasons |= emitted(r'reason(?:="|"\] = ")(\w+)"', "absence.py")

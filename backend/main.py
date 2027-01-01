@@ -32,6 +32,7 @@ Admin (session cookie + `X-LuNetka: 1` header):
     GET     /api/admin/changes?after=&before=&limit=  the network change log, newest first (backend/netlog.py)
     POST    /api/admin/check       run one check now (the "Test" button)
     GET/PUT /api/admin/secrets     integration credentials (tokens never returned)
+    GET  /api/admin/pangolin/sites  the sites of the connected Pangolin, for a device's settings
     POST    /api/admin/integrations/test
     POST    /api/admin/alerts/test   send a test notification to one alert channel
     POST    /api/admin/password    change the admin password
@@ -84,6 +85,7 @@ import re
 import sys
 import time
 from contextlib import asynccontextmanager
+from functools import partial
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -96,7 +98,7 @@ from pydantic import ValidationError
 
 import yaml
 
-from . import absence, addresses, alerts, assistant, clients, hassio, hosts, metrics, discovery, linkspeed, macs, netlog, outages, parents, pollers, portscan, presence, proposals, reboots, review, tailnet, updates, weekly
+from . import absence, addresses, alerts, assistant, clients, hassio, hosts, metrics, discovery, linkspeed, macs, netlog, outages, pangolin, parents, pollers, portscan, presence, proposals, reboots, review, tailnet, updates, weekly
 from .demo import DemoRuntime
 from .auth import (COOKIE, MIN_PASSWORD, RESET_FILE, SESSION_SECONDS, SHORT_SESSION_SECONDS, Auth,
                    LoginThrottle, format_code)
@@ -157,6 +159,7 @@ class Runtime:
         self.poll_duration: float | None = None  # seconds, the last finished cycle
         self.started = time.time()
         self.tailscale = pollers.TailscaleCache()
+        self.pangolin = pangolin.PangolinCache()
         self.history = History(store.data_dir)
         self.alerts = alerts.Alerts(store)
         self.log_tracker = alerts.Tracker(log_all=True)  # the change log's down / up / reboot (netlog.py)
@@ -224,14 +227,18 @@ class Runtime:
             await self.tailscale.refresh()
             ctx.tailscale = self.tailscale
         ctx.secrets = self.store.load_secrets()
+        ctx.pangolin = partial(self.read_pangolin, ctx)
         ctx.tailnet_pings = {}   # a Tailscale IP is pinged once in a cycle
         # the Tailscale layer: VPN state of physical devices that are in the tailnet
         # (alongside the checks: without a readable status it pings, like a Tailscale check)
         layer = tailnet.overlay_live(cfg, self.tailscale, ctx) if use_ts else _no_overlay()
-        *results, overlay = await asyncio.gather(*(pollers.poll_node(n, ctx) for n in cfg.nodes), layer)
+        *results, overlay, published = await asyncio.gather(
+            *(pollers.poll_node(n, ctx) for n in cfg.nodes), layer, self.pangolin_layer(cfg, ctx))
         status = {n.id: r for n, r in zip(cfg.nodes, results)}
         for node_id, vpn in overlay.items():
             status[node_id]["tailscale"] = vpn
+        for node_id, layer_ in published.items():
+            status[node_id]["pangolin"] = layer_
         # hardware addresses, right after the pings: did the device itself answer, or did DHCP
         # give its address to another one?
         try:
@@ -243,7 +250,8 @@ class Runtime:
         # a laptop away from home: this machine, Tailscale fallback, sites it is not in
         nets = await presence.local_networks()
         vpn = self.tailscale.available and self.tailscale.running if use_ts else None
-        urls = {"home_assistant": ctx.secrets.ha_url, "truenas": ctx.secrets.truenas_url}
+        urls = {"home_assistant": ctx.secrets.ha_url, "truenas": ctx.secrets.truenas_url,
+                "pangolin": ctx.secrets.pangolin_url}
         await presence.apply(cfg, status, nets, memory=self.reached, vpn=vpn, urls=urls)
         # an integration that is silent: is it an outage, and is its device on the map?
         services = {"away": presence.services_away(urls, nets, self.reached, vpn),
@@ -275,6 +283,21 @@ class Runtime:
                              self.last_poll)
         except Exception:  # the change log must never break the poll loop
             log.exception("change log evaluation failed")
+
+    async def read_pangolin(self, ctx: pollers.PollContext, force: bool = False) -> pangolin.PangolinCache:
+        s = pangolin.settings(ctx.secrets)
+        await self.pangolin.refresh(s, ctx.http(s.verify_tls), force)
+        return self.pangolin
+
+    async def pangolin_layer(self, cfg: Config, ctx: pollers.PollContext) -> dict[str, dict]:
+        """Sites and published resources per device; never breaks a poll cycle."""
+        if not pangolin.needed(cfg):
+            return {}
+        try:
+            return pangolin.overlay(cfg, await self.read_pangolin(ctx))
+        except Exception:
+            log.exception("Pangolin layer failed")
+            return {}
 
     async def run(self) -> None:
         self._loop = asyncio.get_running_loop()
@@ -388,6 +411,7 @@ class Runtime:
             if n.monitor and n.monitor.type == "tailscale":
                 await self.tailscale.refresh()
                 ctx.tailscale = self.tailscale
+            ctx.pangolin = partial(self.read_pangolin, ctx, True)
             return await pollers.poll_node(n, ctx)
 
     def outage_report(self, node: str | None = None) -> dict:
@@ -823,7 +847,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
 
     @app.get("/api/status")
     def api_status(request: Request):
-        return JSONResponse(runtime.status if logged_in(request) else absence.public_status(runtime.status))
+        return JSONResponse(runtime.status if logged_in(request)
+                            else pangolin.public_status(absence.public_status(runtime.status)))
 
     @app.get("/api/history/{node_id}")
     def api_history(node_id: str, range: str = "24h"):
@@ -1307,6 +1332,17 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             return {"available": False, "reason": reason, "params": params, "pairs": []}
         return {"available": True, "pairs": tailnet.wizard_pairs(devices[:2000], ts)}
 
+    @app.get("/api/admin/pangolin/sites", dependencies=[Depends(admin)])
+    async def admin_pangolin_sites():
+        """The sites of the Pangolin organization, for the picker in a device's settings."""
+        s = pangolin.settings(store.load_secrets())
+        async with httpx.AsyncClient(verify=s.verify_tls) as client:
+            await runtime.pangolin.refresh(s, client)
+        e = runtime.pangolin.error
+        if e:
+            return {"available": False, "reason": e.code, "params": e.params, "sites": []}
+        return {"available": True, "sites": runtime.pangolin.sites}
+
     @app.get("/api/admin/discover/tailscale", dependencies=[Depends(admin)])
     async def admin_discover_tailscale():
         await runtime.tailscale.refresh()
@@ -1324,6 +1360,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                 "unifi": {"url": s.unifi_url, "username": s.unifi_user, "site": s.unifi_site,
                           "verify_tls": s.unifi_verify_tls, "api_key_set": bool(s.unifi_key),
                           "password_set": bool(s.unifi_password)},
+                "pangolin": {"url": s.pangolin_url, "org": s.pangolin_org, "verify_tls": s.pangolin_verify_tls,
+                             "api_key_set": bool(s.pangolin_key)},
                 "home_assistant": {"url": s.ha_url, "token_set": bool(s.ha_token)},
                 "truenas": {"url": s.truenas_url, "api_key_set": bool(s.truenas_key)},
                 "assistant": {"enabled": s.assistant_enabled, "api_key_set": bool(s.assistant_key),
@@ -1375,9 +1413,11 @@ def create_app(store: Store | None = None, start_polling: bool = True,
         ha = data.get("home_assistant") if isinstance(data.get("home_assistant"), dict) else {}
         tn = data.get("truenas") if isinstance(data.get("truenas"), dict) else {}
         uf = data.get("unifi") if isinstance(data.get("unifi"), dict) else {}
+        pg = data.get("pangolin") if isinstance(data.get("pangolin"), dict) else {}
         for url_attr, new_url, credentials in (
                 ("ha_url", ha.get("url"), (("ha_token", ha.get("token")),)),
                 ("truenas_url", tn.get("url"), (("truenas_key", tn.get("api_key")),)),
+                ("pangolin_url", pg.get("url"), (("pangolin_key", pg.get("api_key")),)),
                 ("unifi_url", uf.get("url"), (("unifi_key", uf.get("api_key")),
                                               ("unifi_password", uf.get("password"))))):
             if new_url is not None and address_moved(getattr(cur, url_attr), new_url):
@@ -1385,7 +1425,9 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                     if sent is None:
                         setattr(cur, attr, None)
         for attr, value in (("ha_url", ha.get("url")), ("ha_token", ha.get("token")),
-                            ("truenas_url", tn.get("url")), ("truenas_key", tn.get("api_key"))):
+                            ("truenas_url", tn.get("url")), ("truenas_key", tn.get("api_key")),
+                            ("pangolin_url", pg.get("url")), ("pangolin_org", pg.get("org")),
+                            ("pangolin_key", pg.get("api_key"))):
             if value is not None:
                 setattr(cur, attr, str(value).strip() or None)
         if isinstance(data.get("alerts"), dict):
@@ -1399,6 +1441,8 @@ def create_app(store: Store | None = None, start_polling: bool = True,
                 setattr(cur, attr, str(uf[key]).strip() or None)
         if uf.get("verify_tls") is not None:
             cur.unifi_verify_tls = uf["verify_tls"] is True
+        if pg.get("verify_tls") is not None:
+            cur.pangolin_verify_tls = pg["verify_tls"] is not False
         ai_data = data.get("assistant") if isinstance(data.get("assistant"), dict) else {}
         if ai_data.get("api_key") is not None:
             cur.assistant_key = str(ai_data["api_key"]).strip() or None
@@ -1439,6 +1483,19 @@ def create_app(store: Store | None = None, start_polling: bool = True,
             if kept_home and not u.configured:
                 return pollers.result("unknown", "integration_credential_needed", integration="unifi")
             return await test_unifi(u)
+        if kind == "pangolin":
+            have = pangolin.settings(s)
+            url, key = str(data.get("url") or have.url or "").strip(), data.get("token")
+            if not key:  # the stored key goes only to the server it was saved for
+                if have.key and have.url != url and not same_origin(url, have.url):
+                    return pollers.result("unknown", "integration_credential_needed", integration="pangolin")
+                key = have.key
+            typed = pangolin.Settings(url, str(data.get("org") or have.org or "").strip(), key,
+                                      data.get("verify_tls", have.verify_tls) is not False)
+            probe = pangolin.PangolinCache()
+            async with httpx.AsyncClient(verify=typed.verify_tls) as client:
+                await probe.refresh(typed, client)
+            return probe.server()
         if kind not in ("home_assistant", "truenas"):
             raise HTTPException(400, "unknown integration")
         stored_url, stored = (s.ha_url, s.ha_token) if kind == "home_assistant" else (s.truenas_url, s.truenas_key)

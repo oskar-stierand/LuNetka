@@ -1,11 +1,13 @@
 <script>
   import { t } from '../lib/i18n.svelte.js';
   import { LINK_ICONS } from '../lib/icons.js';
-  import { LEGEND_LOOKS } from '../lib/links.js';
+  import { legendLooks } from '../lib/links.js';
 
   const STATES = ['online', 'down', 'unknown', 'absent', 'static'];
-  /** newer: the newer version that is out ('' = none, or the visitor is not the admin) */
-  let { refresh = 30, version = '', newer = '' } = $props();
+  /** newer: the newer version that is out ('' = none, or the visitor is not the admin);
+      pangolin: the map has a Pangolin layer */
+  let { refresh = 30, version = '', newer = '', pangolin = false } = $props();
+  const looks = $derived(legendLooks(pangolin));
 
   // Folds into one line and back. The choice is kept per browser; until one is made
   // it starts folded, so the map gets the room. The map's height follows (TopologyMap watches the page).
@@ -31,7 +33,7 @@
     {#if !open}
       <!-- folded: the same swatches without words, on one line -->
       <span class="mini" aria-hidden="true">
-        {#each LEGEND_LOOKS as k (k)}<span class="ln {k}"></span>{/each}
+        {#each looks as k (k)}<span class="ln {k}"></span>{/each}
         <span class="sep"></span>
         {#each STATES as s (s)}<span class="dot {s}"></span>{/each}
       </span>
@@ -40,7 +42,7 @@
   {#if open}
     <div class="body" id="legend-body">
       <b>{t('legend.links')}:</b>
-      {#each LEGEND_LOOKS as k (k)}
+      {#each looks as k (k)}
         <span class="lg"><span class="ln {k}"></span><span class="licon k-{k}">{@html LINK_ICONS[k]}</span>{t(`link.${k}`)}</span>
       {/each}
       <span class="sep"></span>
@@ -103,6 +105,7 @@
   .ln.mesh { height: 2.5px; border: 0; background: repeating-linear-gradient(90deg, var(--mesh) 0 9px, transparent 9px 12px, var(--mesh) 12px 14px, transparent 14px 17px); }
   .ln.internet { border-color: var(--net); border-top-style: dotted; border-top-width: 3px; }
   .ln.virtual { border-color: var(--virt); border-top: 2px dashed var(--virt); }
+  .ln.pangolin { border-color: var(--pg); border-top-style: dashed; }
   .ln.tailscale { border-color: var(--ts); border-top-style: dashed; }
   @media (max-width: 760px) {
     .legend { padding-left: 14px; padding-right: 14px; }

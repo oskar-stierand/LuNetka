@@ -27,16 +27,16 @@ export function flowSeconds(edge) {
     const s = 1.3 - 0.85 * Math.log10(mbit / 100);
     return Math.round(Math.min(2.4, Math.max(0.35, s)) * 100) / 100;
   }
-  return { wifi: 0.8, virtual: 0.6, tailscale: 1.0, internet: 0.6 }[edge.kind] ?? 0.9;
+  return { wifi: 0.8, virtual: 0.6, tailscale: 1.0, pangolin: 1.0, internet: 0.6 }[edge.kind] ?? 0.9;
 }
 
 const UP = new Set(['online', 'static']);
 
-/** Is data flowing on this line? Both ends must be up; a Tailscale overlay line
- *  follows the device's VPN state. */
+/** Is data flowing on this line? Both ends must be up; a Tailscale or Pangolin
+ *  overlay line follows the state of the device's tunnel. */
 export function isActive(edge, status) {
   const st = (id) => status?.[id]?.state;
-  if (edge.vpn) return status?.[edge.b]?.tailscale?.state === 'online' && UP.has(st(edge.a) || 'static');
+  if (edge.vpn) return status?.[edge.b]?.[edge.kind || 'tailscale']?.state === 'online' && UP.has(st(edge.a) || 'static');
   return UP.has(st(edge.a)) && UP.has(st(edge.b));
 }
 

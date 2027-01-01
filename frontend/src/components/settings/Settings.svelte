@@ -64,6 +64,7 @@
   // integrations
   let stored = $state(null);
   let secrets = $state({ home_assistant: { url: '', token: '' }, truenas: { url: '', api_key: '', verify_tls: false },
+    pangolin: { url: '', org: '', api_key: '', verify_tls: true },
     snmp: { community: '' }, unifi: { url: '', site: '', api_key: '', username: '', password: '', verify_tls: false } });
   // Everything that goes to secrets.yaml is typed into forms on three tabs; the values
   // live here, so a typed token survives a change of tab, and the one Save sends them
@@ -85,6 +86,7 @@
     const s = stored || {};
     secrets = { home_assistant: { url: s.home_assistant?.url || '', token: '' },
       truenas: { url: s.truenas?.url || '', api_key: '', verify_tls: secrets.truenas.verify_tls },
+      pangolin: { url: s.pangolin?.url || '', org: s.pangolin?.org || '', api_key: '', verify_tls: s.pangolin?.verify_tls !== false },
       snmp: { community: '' },
       unifi: { url: s.unifi?.url || '', site: s.unifi?.site || '', api_key: '', username: s.unifi?.username || '', password: '',
         verify_tls: !!s.unifi?.verify_tls } };
@@ -348,7 +350,7 @@
     if (monitor?.down_states) monitor.down_states = monitor.down_states.join(', ');
     return {
       ...structuredClone($state.snapshot(n)),
-      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '', mac: n.mac || '',
+      parent: n.parent || '', site: n.site || '', address: n.address || '', meta: n.meta || '', tailscale: n.tailscale || '', pangolin: n.pangolin || '', mac: n.mac || '',
       link: { kind: n.link?.kind || 'cable', medium: n.link?.medium, mesh: !!n.link?.mesh, uplink_socket: n.link?.uplink_socket ?? '', label: n.link?.label || '', port: n.link?.port || '', socket: n.link?.socket ?? '' },
       monitor, fieldRows: Object.entries(n.fields || {}), loc: formSite(draft.nodes, n),
       ports: { lan: n.ports?.lan ?? '', sfp: n.ports?.sfp || '', wan: n.ports?.wan ?? '' },
@@ -550,6 +552,7 @@
     stored = await api.saveSecrets({
       home_assistant: { url: s.home_assistant.url, token: s.home_assistant.token || null },
       truenas: { url: s.truenas.url, api_key: s.truenas.api_key || null },
+      pangolin: { url: s.pangolin.url, org: s.pangolin.org, api_key: s.pangolin.api_key || null, verify_tls: s.pangolin.verify_tls },
       snmp: { community: s.snmp.community || null },
       unifi: { url: s.unifi.url, site: s.unifi.site, username: s.unifi.username, verify_tls: s.unifi.verify_tls,
         api_key: s.unifi.api_key || null, password: s.unifi.password || null },
@@ -577,6 +580,7 @@
     }
   }
   const clearSecret = (kind) => clearStored(kind === 'ha' ? { home_assistant: { token: '' } }
+    : kind === 'pg' ? { pangolin: { api_key: '' } }
     : kind === 'snmp' ? { snmp: { community: '' } }
     : kind === 'unifi_key' ? { unifi: { api_key: '' } }
     : kind === 'unifi_password' ? { unifi: { password: '' } } : { truenas: { api_key: '' } });
@@ -863,6 +867,7 @@
         <span>
           {#if stored?.home_assistant.token_set}<button class="btn link" type="button" onclick={() => clearSecret('ha')}>{t('settings.clear_ha')}</button>{/if}
           {#if stored?.truenas.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('tn')}>{t('settings.clear_tn')}</button>{/if}
+          {#if stored?.pangolin?.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('pg')}>{t('settings.clear_pg')}</button>{/if}
           {#if stored?.snmp?.community_set}<button class="btn link" type="button" onclick={() => clearSecret('snmp')}>{t('settings.clear_snmp')}</button>{/if}
           {#if stored?.unifi?.api_key_set}<button class="btn link" type="button" onclick={() => clearSecret('unifi_key')}>{t('settings.clear_unifi_key')}</button>{/if}
           {#if stored?.unifi?.password_set}<button class="btn link" type="button" onclick={() => clearSecret('unifi_password')}>{t('settings.clear_unifi_password')}</button>{/if}

@@ -262,7 +262,7 @@ TEXTS: dict[str, dict[str, str]] = {
 
 NODE_KINDS = ("down", "up", "reboot", "unwatched")
 INTEGRATION_KINDS = ("integration_down", "integration_up")
-INTEGRATION_NAMES = {"home_assistant": "Home Assistant", "truenas": "TrueNAS"}  # product names, never translated
+INTEGRATION_NAMES = {"home_assistant": "Home Assistant", "truenas": "TrueNAS", "pangolin": "Pangolin"}  # product names, never translated
 INTEGRATION_FAILED = ("integration_unreachable", "integration_unauthorized")
 NAMES_MAX = 10  # device names listed in an integration's message
 
@@ -292,7 +292,7 @@ class Event:
     duration_s: float | None = None   # for "up": how long it was down
     previous_uptime_s: float | None = None  # for "reboot": how long it had been running
     rebooted_at: float | None = None        # for "reboot": when it booted (Unix seconds)
-    integration: str | None = None          # for "integration_*": home_assistant | truenas
+    integration: str | None = None          # for "integration_*": home_assistant | truenas | pangolin
     devices: list["Event"] = field(default_factory=list)  # for "integration_*": the devices behind it
 
 

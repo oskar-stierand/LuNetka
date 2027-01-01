@@ -20,6 +20,8 @@
 #   tailscale (per node, optional) — the device's Tailscale IP or MagicDNS name.
 #            The map then draws a Tailscale line to it and shows its VPN state.
 #            Not needed when `address` already is the Tailscale IP.
+#   pangolin (per node, optional) — the identifier of the Pangolin site whose connector
+#            (Newt) runs on the device. The map then draws a line to it from the Pangolin node.
 #   ports (router / switch / AP, optional) — {lan: N, sfp: K, wan: M}: drawn as sockets
 #            on the card (lan = RJ45; the SFP slots are numbered after them).
 #            link.socket pins a cable to one of them, link.uplink_socket says which
@@ -37,6 +39,7 @@
 #   {type: tailscale}                 peer online + direct/relay, by `address` (TS IP or hostname)
 #   {type: home_assistant, entity: …} entity state via the HA API (needs HA credentials)
 #   {type: truenas}                   TrueNAS API reachability + version (needs TrueNAS credentials)
+#   {type: pangolin}                Pangolin API answers + how many sites are online
 #   {type: unifi}                     Ubiquiti gear: UniFi discovery on UDP 10001 (no password);
 #                                     model, firmware, uptime, and alerts when the device reboots
 #
@@ -63,7 +66,7 @@ refresh_seconds: 15
 sites:
   - {id: home,  name: "🏠 Home"}
   - {id: cabin, name: "🌲 Cabin"}
-  - {id: tail,  name: "🔗 Tailscale", position: bottom}
+  - {id: tail,  name: "🔗 Tailscale & Pangolin", position: bottom}
 
 nodes:
   # ---- Home ----
@@ -105,6 +108,7 @@ nodes:
     address: 192.168.1.10
     mac: 3c:ec:ef:10:20:10
     tailscale: 100.70.10.10
+    pangolin: home-nas
     meta: "192.168.1.10 · runs LuNetka"
     fields: {Hostname: nas, LAN IP: 192.168.1.10, Tailscale: 100.70.10.10, System: TrueNAS SCALE}
     monitor: {type: ping}
@@ -234,6 +238,7 @@ nodes:
     link: {kind: cable, label: 1 Gbit}
     address: 192.168.50.2
     tailscale: 100.70.20.2
+    pangolin: cabin-gw
     meta: "Tailscale · routes 192.168.50.0/24"
     fields: {Hostname: cabin-gw, Hardware: Raspberry Pi 4, Routes: 192.168.50.0/24}
     monitor: {type: tailscale}
@@ -292,6 +297,14 @@ nodes:
     address: 100.70.30.9
     meta: "Off-site backups"
     monitor: {type: tailscale}
+
+  # ---- Pangolin: what is published through tunnels ----
+  - id: pangolin
+    type: pangolin
+    name: Pangolin
+    site: tail
+    meta: "pangolin.example.com"
+    monitor: {type: pangolin}
 
 links:
   - {a: tailnet, b: nas, kind: tailscale, label: 100.70.10.10}

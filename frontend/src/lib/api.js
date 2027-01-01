@@ -112,6 +112,7 @@ export const api = {
   answerAddress: (id, body) => request('POST', `/api/admin/address/${encodeURIComponent(id)}`, body),
   siteWidth: (id, width) => request('PUT', `/api/admin/sites/${encodeURIComponent(id)}/width`, { width }),
   haEntities: (verifyTls = true) => request('GET', `/api/admin/integrations/home_assistant/entities?verify_tls=${verifyTls}`),
+  pangolinSites: () => request('GET', '/api/admin/pangolin/sites'),
   ports: (id) => request('GET', `/api/admin/ports/${encodeURIComponent(id)}`),
   scanPorts: (id, mode) => request('POST', `/api/admin/ports/${encodeURIComponent(id)}`, { mode }),
   stopPorts: (id) => request('DELETE', `/api/admin/ports/${encodeURIComponent(id)}`),
