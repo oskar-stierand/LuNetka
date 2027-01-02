@@ -114,6 +114,14 @@ jobs:
              ! gh release create "$tag" --verify-tag --title "LuNetka ${tag#v}" --notes-file "$notes"; then
             gh release edit "$tag" --title "LuNetka ${tag#v}" --notes-file "$notes"
           fi
+      # The Synology package (deploy/synology): experimental until it has been installed
+      # on a NAS, attached so that a tester can download it. Its compose file names this
+      # version's image, which the `image` job has pushed. Not for a pre-release tag.
+      - name: Synology package (experimental)
+        if: ${{ !contains(github.ref_name, '-') }}
+        run: |
+          python3 deploy/synology/build.py --version "${GITHUB_REF_NAME#v}" --out "$RUNNER_TEMP/spk"
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/spk/lunetka-*.spk --clobber
       # What the servers' daily version check downloads (backend/updates.py). Last, so a
       # server is only told about a version whose image and release are there. Not for a
       # pre-release tag: nobody is offered one.

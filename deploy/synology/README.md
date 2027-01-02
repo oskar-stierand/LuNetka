@@ -2,8 +2,10 @@
 
 **Status: experimental, never installed on a Synology NAS.** The package is
 built and its structure is checked by tests, but nobody has installed it on
-DSM yet. It is not attached to the releases and not linked from the README.
-It needs one test on a real NAS first; the checklist is below.
+DSM yet. So that a tester can find it, each release has the `.spk` attached
+(a step in `.github/workflows/release.yml`), the main README describes it as
+experimental, and issue #9 ("Synology package: testers wanted") asks for the
+test below and collects the results.
 
 A Synology `.spk` that runs LuNetka as a **Container Manager project**. DSM
 7.2.1 and later let a package hand a compose file to Container Manager (the
@@ -100,9 +102,8 @@ and the container's log in Container Manager say why.
 
 ## Distribution, once it works
 
-- Attach the `.spk` to each GitHub release (a step in
-  `.github/workflows/release.yml` running `build.py`), and describe the manual
-  install in the README.
+- Drop "experimental" in the main README and close issue #9. The `.spk` is
+  already attached to each release.
 - Synology's own Package Center takes third-party packages after a developer
   application and a review on several DSM versions and models
   (<https://help.synology.com/developer-guide/publish_package/get_start.html>);

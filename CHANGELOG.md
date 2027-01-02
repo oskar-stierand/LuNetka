@@ -104,7 +104,39 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:06: Synology: an experimental package that runs LuNetka as a Container Manager project (this commit)
+## 2027-01-02 18:13: Synology: the package is attached to each release and the README asks for testers (this commit)
+
+**What.**
+- `.github/workflows/release.yml`: a step "Synology package (experimental)" builds
+  `lunetka-<version>.spk` with `deploy/synology/build.py` and attaches it to the release
+  (after the release exists, before the update-check files; skipped for a pre-release tag,
+  whose version `build.py` would refuse).
+- `README.md`: a section "Install on Synology (experimental)" with two ways: a project in
+  Container Manager from a compose file, and the package, with a link to the download and
+  to issue #9.
+- `deploy/synology/README.md`: the status says how a tester finds the package.
+- Outside the repository: `lunetka-0.9.22.spk` was attached to the existing release
+  v0.9.22 by hand, and issue #9 "Synology package: testers wanted" (pinned, label
+  `help wanted`) holds the nine-step test and says what to report.
+
+**Why.** There is no Synology NAS on the project's side, so the package can only be tested
+by a user, and the author does not want to approach people one by one. A tester has to find
+the package by themselves: it must be one click to download (source files that need a
+build are not), visible where a Synology owner lands (the README), and it must be clear
+where the result goes (one pinned issue). The compose way is listed first, because it does
+not depend on the package working. Waiting with all of this until the package is tested
+was the alternative, and it cannot be tested without it.
+
+**Verified.** The release asset is there and the image tag `0.9.22` its compose file names
+exists; the workflow file parses; the new step's two commands ran locally with the same
+arguments. pytest 977, `npm test` 316/0, `check:i18n` clean, build OK.
+
+**Limitations.** The workflow step itself first runs with the next release. The Container
+Manager steps in the README are written from knowledge of DSM, not clicked through; the
+section says that neither way has been tried. The website does not mention Synology yet
+(12 language versions; to go with the next release).
+
+## 2027-01-02 18:06: Synology: an experimental package that runs LuNetka as a Container Manager project (`6912ed0`)
 
 **What.** New `deploy/synology/`:
 - `package/`: the source of a Synology `.spk`. `INFO.in` (needs DSM 7.2 and Container

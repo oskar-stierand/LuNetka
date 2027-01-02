@@ -335,6 +335,45 @@ What is different from the other installs:
 
 More in the app's documentation, [`homeassistant/lunetka/DOCS.md`](homeassistant/lunetka/DOCS.md).
 
+### Install on Synology (experimental)
+
+For DSM 7.2 and later with **Container Manager**, on models with a 64-bit
+Intel, AMD or ARM processor. There are two ways; neither has been tried on a
+Synology NAS by the project yet, so a report in
+[issue #9](https://github.com/oskar-stierand/LuNetka/issues/9) is welcome.
+
+**A project in Container Manager.** The usual way to run a compose file on
+DSM:
+
+1. In File Station create the folder `docker/lunetka`.
+2. Container Manager → *Project* → *Create*: name `lunetka`, path
+   `/docker/lunetka`, source *Create docker-compose.yml*, and paste:
+
+   ```yaml
+   services:
+     lunetka:
+       image: ghcr.io/oskar-stierand/lunetka:latest
+       container_name: lunetka
+       network_mode: host        # the device search needs to see your LAN
+       volumes:
+         - ./data:/data
+       restart: unless-stopped
+   ```
+3. Skip the web portal step, finish, and open `http://<nas>:8467`.
+
+To update, open the project and choose *Action → Build* after pulling the
+new image under *Image*.
+
+**A package for Package Center (testers wanted).** Each release has a
+`lunetka-<version>.spk`
+([latest release](https://github.com/oskar-stierand/LuNetka/releases/latest)).
+Package Center → *Manual Install* → the file; DSM warns that the publisher is
+unknown. The package creates the same project for you, adds LuNetka to the
+main menu and removes everything again when you uninstall it. It has never
+been installed on a real NAS: what to check and where to report is in
+[issue #9](https://github.com/oskar-stierand/LuNetka/issues/9), its source in
+[`deploy/synology/`](deploy/synology/).
+
 ### Updating
 
 Your data (`data/` or the TrueNAS dataset) is never touched by an update, and
