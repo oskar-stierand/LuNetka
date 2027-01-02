@@ -104,7 +104,34 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:13: Synology: the package is attached to each release and the README asks for testers (this commit)
+## 2027-01-02 18:21: Website: a Synology card in the install section, in all 12 languages (this commit)
+
+**What.** `tools/website/page.html` has a new card `install-synology` between Home
+Assistant and the Mac app: a badge "testers wanted", what the package is, a download
+button to the latest release, the manual install in Package Center, a sentence that nobody
+has installed it on a real Synology NAS yet, and links to issue #9 and to the README's
+Synology section. Seven new strings (`synology_*`) in each of the 12
+`tools/website/strings/<lang>.json`; the 12 pages in `website/` are rebuilt.
+
+**Why.** The package can only be tested by a user who finds it by themselves (see the
+previous entry), and the website is where most visitors arrive. The card says plainly
+that the package is untried, so that nobody takes it for a finished way to install. The
+badge is "testers wanted" and not the existing "beta": beta would promise more than is
+known. The link to the issue is an ordinary paragraph link, because two `.more` links in
+one card each take `margin-top: auto` and the first one floated in the middle of the card.
+
+**Verified.** `tools/website/check.py`: 12 pages OK (same ids, links and images in every
+language, "LuNetka" not declined); pytest 977, `npm test` 316/0, `check:i18n` clean, build
+OK. Looked at in the browser: the German page at phone width after the layout fix.
+
+**Limitations.** The eleven translations were written without a native reader. The names
+of DSM's own screens ("Centrum balíčků", "Paket-Zentrum", "套件中心"…) follow Synology's
+localization from memory and were not compared with a real DSM; the Hungarian one is the
+least certain. Finnish keeps the English names, as DSM has no Finnish. The wide layout was
+not looked at again after the fix. The pages are not on the server yet: the upload is by
+FTP from a ZIP on the author's Desktop (`lunetka-web-2027-01-02_1820.zip`).
+
+## 2027-01-02 18:13: Synology: the package is attached to each release and the README asks for testers (`6c60fa1`)
 
 **What.**
 - `.github/workflows/release.yml`: a step "Synology package (experimental)" builds
