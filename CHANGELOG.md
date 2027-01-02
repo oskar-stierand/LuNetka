@@ -104,7 +104,30 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 19:21: Rockstor: a Rock-on profile, tested on Rockstor 5.5.6 (this commit)
+## 2027-01-02 19:35: Rockstor: the Rock-on is submitted to the registry (this commit)
+
+**What.** The Rock-on went to `rockstor/rockon-registry` at the author's request: issue
+561 "add LuNetka" and pull request 562 (`lunetka.json` plus a line in `root.json`), from
+the fork `oskar-stierand/rockon-registry`, branch `561-add-LuNetka`.
+`deploy/rockstor/README.md` now links both and no longer gives the wrong place in
+`root.json`.
+
+**Why.** The README said the line belongs between `linkwarden` and `luanti`; "luanti"
+sorts before "lunetka", so it belongs after `luanti`. The same slip was in the first
+commit of the fork's branch and was amended before the branch was pushed. The pull
+request text says what the test did not cover (the package instead of the installer
+image, the API instead of clicks in the Web-UI, no amd64, no `rockon-validator`) and that
+an AI assistant prepared and tested it: a reviewer who finds that out later trusts the
+rest less.
+
+**Verified.** The pull request is open and mergeable, has the two files and closes issue
+561; `root.json` in the branch is sorted. pytest 978, `npm test` 316/0, `check:i18n`
+clean, build OK.
+
+**Limitations.** Review is one maintainer's; earlier submissions took from days to about
+six weeks. The fork's clone is in `~/Downloads/rockon-registry` for changes he may ask for.
+
+## 2027-01-02 19:21: Rockstor: a Rock-on profile, tested on Rockstor 5.5.6 (`16a843f`)
 
 **What.** `deploy/rockstor/lunetka.json` is a Rock-on profile in the format of
 `rockstor/rockon-registry`: the image from ghcr.io, `--net host`, one Share at `/data`,

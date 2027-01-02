@@ -2,8 +2,10 @@
 
 `lunetka.json` is a Rock-on profile for [Rockstor](https://rockstor.com), in the
 format of [rockstor/rockon-registry](https://github.com/rockstor/rockon-registry).
-It is not in Rockstor's registry yet; until it is, it can be used as a local
-Rock-on (below).
+It is not in Rockstor's registry yet: the submission is waiting for review
+([issue 561](https://github.com/rockstor/rockon-registry/issues/561),
+[pull request 562](https://github.com/rockstor/rockon-registry/pull/562)).
+Until it is merged, it can be used as a local Rock-on (below).
 
 ## What it sets
 
@@ -46,7 +48,7 @@ hypervisor gives none); the `rockon-validator` tool.
 
 ## Submitting to the registry
 
-Rockstor's rules: open an issue first, then one pull request per Rock-on that
+Submitted on 2027-01-02 (links above). Rockstor's rules: open an issue first, then one pull request per Rock-on that
 links the issue and says how it was tested; `lunetka.json` in the repository root
 and a line `"lunetka": "lunetka.json",` in `root.json`, in alphabetical order
-(between `linkwarden` and `luanti`).
+(between `luanti` and `lyrion music server`).
