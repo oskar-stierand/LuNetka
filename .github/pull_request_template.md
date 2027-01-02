@@ -7,7 +7,7 @@
 
 - [ ] `.venv/bin/pytest`
 - [ ] in `frontend/`: `npm test`, `npm run check:i18n`, `npm run build`
-- [ ] new texts are in all 12 languages
+- [ ] new texts are in all 16 languages
 - [ ] `CHANGELOG.md` has an entry
 - [ ] no data from a real network (names, IP or MAC addresses, tokens)
 

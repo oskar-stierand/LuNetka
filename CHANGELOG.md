@@ -84,7 +84,7 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 | `frontend/src/components/settings/*` | Settings editor (devices, sites, links, general + backup, integrations, password) |
 | `frontend/src/components/discover/*` | LAN scan, client lists, the review grouped by suggested parent (`FoundReview`), Tailscale list (reused by the wizard and Settings) |
 | `frontend/src/lib/*` | API client, i18n, pure helpers (`wizard.js`, `editing.js`, `discover.js`, `tailnet.js`, `flow.js`, `ids.js`, `history.js`, `ports.js`, `sites.js` location cards, `sockets.js` ports on the cards, `links.js` link looks (copper / fiber / …), `route.js` lines around the cards, `wiring.js` + `rope.js` the wiring mode and its hanging cables, `access.js` login / reset-code helpers, `mac.js`, `rename.js`, `proposals.js` AI change cards and draft loading, `zoom.js` map zoom and pan, `netlog.js` change log read/unread, filters, day groups, folding, `summary.js` weekly summary tiles and notes, `devices.js` the device list's groups, deep link and request queue) tested with `node --test` |
-| `website/`, `tools/website/` | The site `lunetka.com` in 12 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
+| `website/`, `tools/website/` | The site `lunetka.com` in 16 languages: static pages generated from `page.html` + `strings/<lang>.json` by `build.py`, checked by `check.py` (also in pytest); `shots.mjs` + `demo_server.py` retake the screenshots per language (see `website/README.md`) |
 | `tools/traffic_log.py`, `tools/traffic_report.py` | GitHub traffic and release-file download counters kept in the git-ignored `stats/` (run daily by a launchd agent on the owner's Mac); the report turns them into running servers a day by install kind and version |
 | `tools/release_notes.py` | GitHub release text of a `v*` tag from `CHANGELOG.md` (the version entry's summary + every entry title since the previous tag), used by `release.yml` and `macos.yml` |
 | `macos/` | The macOS app: Swift/AppKit shell (`Sources/LuNetka`: map window, menu-bar extra, backend supervision, data import), `launcher.py` (uvicorn + parent watchdog), `build.sh` (bundled Python 3.12 and iperf3, checks, signing, `.dmg`), icons and en/cs strings |
@@ -104,7 +104,55 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:29: Website: a UGREEN NAS card and a button, in all 12 languages (this commit)
+## 2027-01-02 18:55: Four more languages: Dutch, Brazilian Portuguese, Korean, Traditional Chinese (this commit)
+
+**What.** LuNetka and lunetka.com are in 16 languages. New codes: `nl`, `pt` (Brazilian
+Portuguese, shown as "Português (Brasil)"), `ko`, `zh-TW` ("中文（繁體）").
+- **App:** `frontend/src/locales/{nl,pt,ko,zh-TW}.json` (all keys), registered in
+  `frontend/src/lib/i18n.svelte.js` and `LANGUAGES` in `backend/schema.py`. A browser set
+  to `zh-TW`, `zh-HK`, `zh-MO` or any `zh-Hant` tag gets Traditional Chinese; other
+  `zh` tags keep Simplified.
+- **Backend:** alert texts in `backend/alerts.py` (`TEXTS`) and the language names for the
+  AI assistant and the weekly summary (`assistant.LANGUAGE_NAMES`).
+- **Website:** `tools/website/strings/` and `summary/` for the four languages, pages
+  `website/{nl,pt,ko,zh-TW}/`, their own screenshots in `website/img/<code>/`; the 12
+  existing pages get the new languages in the switcher and `hreflang` (`pt-BR`,
+  `zh-Hant`). `build.py`: `HTML_LANG` (the `/pt/` page says `lang="pt-BR"`). `check.py`
+  no longer assumes two-letter codes.
+- **Mac app:** native strings in `macos/Resources/{nl,pt-BR,ko,zh-Hant}.lproj`
+  (menus, dialogs, updater, the Local Network prompt); `build.sh` copies every `.lproj`
+  and `Info.plist.in` lists them. The app's help text about the reset code quotes the
+  menu items in the same words.
+- **Home Assistant app:** `translations/{nl,pt-BR,ko,zh-Hant}.yaml` (the one option).
+- **Docs:** README, CONTRIBUTING, the pull request template, `docs/macos-app.md`,
+  `website/README.md` say 16 languages.
+
+**Why.** The user asked which languages were worth adding and chose these four: Brazil has
+a large self-hosting community with little English, the Netherlands and Belgium are the
+home of Home Assistant, Taiwan is NAS country (Synology, QNAP), and Korea complements
+Japanese and Chinese. `pt` rather than `pt-BR` as the code keeps URLs and files short;
+the label and `lang`/`hreflang` say it is Brazilian. `zh-TW` is a Taiwan localisation
+(vocabulary, punctuation), not a character conversion of `zh`. Native Mac strings were
+added for these four on the user's request; the 10 older languages other than Czech still
+fall back to English there.
+
+**Verified.** pytest 977, `npm test` 316/0, `check:i18n` clean for 15 files, build OK,
+`tools/website/check.py` 16 pages OK. Each translation passed a key, placeholder and HTML
+tag comparison with English. On a scratch copy the app was switched to each new language
+(texts shown, no raw keys, the right `<html lang>`); the `zh-TW` and `pt` pages were
+opened from a local preview. `plutil -lint` passes for the eight `.strings` files. The
+screenshots were taken from the same config as in December (`tools/website/shots.mjs`).
+
+**Limitations.**
+- The translations were written by AI agents, not native speakers; only the Dutch one got
+  a second read-through by its author, and only a sample was read in review.
+- Menu paths of other products (Home Assistant, Synology DSM, macOS "Open Anyway") in the
+  new languages are from memory, not checked on those systems.
+- The Mac app was not built or started with the new `.lproj` folders.
+- The new screenshots show today's app, the other twelve sets the app of 20 Dec 2026.
+- The website has no language detection: a visitor picks the language in the menu.
+
+## 2027-01-02 18:29: Website: a UGREEN NAS card and a button, in all 12 languages (`e3fc814`)
 
 **What.** `tools/website/page.html` has a card `install-ugreen` between Synology and the
 Mac app: which models it is for (DXP series, DH4300 Plus), the steps App Center → Docker →

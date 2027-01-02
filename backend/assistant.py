@@ -87,7 +87,9 @@ PING_TIMEOUT = 2.0
 
 LANGUAGE_NAMES = {"en": "English", "cs": "Czech", "de": "German", "es": "Spanish", "fi": "Finnish",
                   "fr": "French", "hu": "Hungarian", "it": "Italian", "ja": "Japanese",
-                  "nb": "Norwegian Bokmål", "pl": "Polish", "zh": "Chinese (Simplified)"}
+                  "nb": "Norwegian Bokmål", "pl": "Polish", "zh": "Chinese (Simplified)",
+                  "nl": "Dutch", "pt": "Brazilian Portuguese", "ko": "Korean",
+                  "zh-TW": "Traditional Chinese as used in Taiwan"}
 
 SYSTEM_PROMPT = """\
 You are the assistant built into LuNetka, a self-hosted live map of a home network \

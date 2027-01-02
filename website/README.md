@@ -7,7 +7,7 @@ its own folder.
 
 ```
 index.html          English
-<lang>/index.html   cs de es fi fr hu it ja nb pl zh
+<lang>/index.html   cs de es fi fr hu it ja ko nb nl pl pt zh zh-TW
 assets/style.css    the app's palette (frontend/src/app.css)
 assets/site.js      copy buttons, hidden empty support cards, the language
                     menu, the screenshot lightbox (all optional: without

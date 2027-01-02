@@ -1,0 +1,2 @@
+/* Texts of Info.plist shown by macOS (the Local Network prompt). */
+"NSLocalNetworkUsageDescription" = "LuNetka 會檢查網路上的裝置（ping、網頁與連接埠檢查）並找出新裝置，以繪製地圖並顯示裝置是否上線。";

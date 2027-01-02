@@ -129,7 +129,7 @@ plutil -replace LNUpdateURLDev -string "$URL_DEV" "$PLIST"
 plutil -lint "$PLIST" >/dev/null
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 cp "$MACOS_DIR/Resources/AppIcon.icns" "$MACOS_DIR"/Resources/menubarTemplate*.png "$RES/"
-cp -R "$MACOS_DIR/Resources/en.lproj" "$MACOS_DIR/Resources/cs.lproj" "$RES/"
+cp -R "$MACOS_DIR"/Resources/*.lproj "$RES/"
 
 # ---------------------------------------------------------------- Python
 step "Python runtime (python-build-standalone)"

@@ -86,9 +86,9 @@ def normal(link: str, code: str) -> str:
         link = link[3:]
     elif code != "en" and not link.startswith(("http", "#", "mailto:")) and link:
         link = f"{code}/{link}"   # relative to the language folder
-    if link in ("", "./") or re.fullmatch(r"[a-z]{2}/", link):
+    if link in ("", "./") or link.rstrip("/") in build.CODES and link.endswith("/"):
         return "LANG"
-    return re.sub(r"^img/[a-z]{2}/", "img/*/", link)
+    return re.sub(r"^img/(%s)/" % "|".join(sorted(map(re.escape, build.CODES), key=len, reverse=True)), "img/*/", link)
 
 
 def main() -> int:
@@ -103,7 +103,7 @@ def main() -> int:
         problems.append("index.html is missing")
     for code, p in parsed.items():
         name = str(build.page_path(code).relative_to(SITE))
-        if p.lang != code:
+        if p.lang != build.HTML_LANG.get(code, code):
             problems.append(f"{name}: <html lang={p.lang!r}>")
         if p.canonical != build.url(code):
             problems.append(f"{name}: canonical {p.canonical!r}")

@@ -17,6 +17,10 @@ import fi from '../locales/fi.json';
 import nb from '../locales/nb.json';
 import ja from '../locales/ja.json';
 import zh from '../locales/zh.json';
+import zhTW from '../locales/zh-TW.json';
+import ko from '../locales/ko.json';
+import nl from '../locales/nl.json';
+import pt from '../locales/pt.json';
 
 // Each language under its own name, so people find theirs.
 export const LANGUAGES = [
@@ -27,15 +31,20 @@ export const LANGUAGES = [
   { code: 'fr', name: 'Français', locale: 'fr-FR' },
   { code: 'it', name: 'Italiano', locale: 'it-IT' },
   { code: 'hu', name: 'Magyar', locale: 'hu-HU' },
+  { code: 'nl', name: 'Nederlands', locale: 'nl-NL' },
   { code: 'nb', name: 'Norsk', locale: 'nb-NO' },
   { code: 'pl', name: 'Polski', locale: 'pl-PL' },
+  { code: 'pt', name: 'Português (Brasil)', locale: 'pt-BR' },
   { code: 'fi', name: 'Suomi', locale: 'fi-FI' },
   { code: 'ja', name: '日本語', locale: 'ja-JP' },
+  { code: 'ko', name: '한국어', locale: 'ko-KR' },
   { code: 'zh', name: '中文（简体）', locale: 'zh-CN' },
+  { code: 'zh-TW', name: '中文（繁體）', locale: 'zh-TW' },
 ];
-const MESSAGES = { en, cs, de, es, fr, it, hu, nb, pl, fi, ja, zh };
+const MESSAGES = { en, cs, de, es, fr, it, hu, nl, nb, pl, pt, fi, ja, ko, zh, 'zh-TW': zhTW };
 // browser tags that mean a language we have under another code
 const ALIASES = { no: 'nb', nn: 'nb' };
+const TRADITIONAL = /^zh-(tw|hk|mo|hant)\b/i;
 const STORAGE_KEY = 'lunetka.lang';
 const FALLBACK = 'en';
 
@@ -54,7 +63,9 @@ function savedLanguage() {
 function browserLanguage() {
   for (const tag of navigator.languages || [navigator.language]) {
     const two = String(tag || '').slice(0, 2).toLowerCase();
-    const code = supported(ALIASES[two] || two);
+    // Chinese: Taiwan, Hong Kong, Macau and any "Hant" tag read Traditional
+    const full = TRADITIONAL.test(String(tag || '')) ? 'zh-TW' : two;
+    const code = supported(ALIASES[full] || full);
     if (code) return code;
   }
   return null;

@@ -20,7 +20,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readdirSync } from 'node
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const LANGS = ['en', 'cs', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'nb', 'pl', 'zh'];
+const LANGS = ['en', 'cs', 'de', 'es', 'fi', 'fr', 'hu', 'it', 'ja', 'nb', 'pl', 'zh', 'zh-TW', 'ko', 'nl', 'pt'];
 const SHOTS = ['flow', 'wizard', 'detail', 'review', 'summary', 'bell', 'log'];
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const W = 1440, H = 900, DPR = 2;

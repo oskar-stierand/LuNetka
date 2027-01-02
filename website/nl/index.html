@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LuNetka: een live kaart van je netwerk met een AI-assistent, self-hosted</title>
+<meta name="description" content="LuNetka tekent je thuis- of homelabnetwerk als een live kaart: wat online is, hoe het is verbonden en hoe snel. Met een optionele AI-assistent die netwerkproblemen vindt en uitlegt, verbeteringen voorstelt en je helpt bij het instellen. Werkt samen met Tailscale en draait op je eigen NAS of server.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://lunetka.com/nl/">
+<link rel="alternate" hreflang="en" href="https://lunetka.com/">
+<link rel="alternate" hreflang="cs" href="https://lunetka.com/cs/">
+<link rel="alternate" hreflang="de" href="https://lunetka.com/de/">
+<link rel="alternate" hreflang="es" href="https://lunetka.com/es/">
+<link rel="alternate" hreflang="fr" href="https://lunetka.com/fr/">
+<link rel="alternate" hreflang="it" href="https://lunetka.com/it/">
+<link rel="alternate" hreflang="hu" href="https://lunetka.com/hu/">
+<link rel="alternate" hreflang="nl" href="https://lunetka.com/nl/">
+<link rel="alternate" hreflang="nb" href="https://lunetka.com/nb/">
+<link rel="alternate" hreflang="pl" href="https://lunetka.com/pl/">
+<link rel="alternate" hreflang="pt-BR" href="https://lunetka.com/pt/">
+<link rel="alternate" hreflang="fi" href="https://lunetka.com/fi/">
+<link rel="alternate" hreflang="ja" href="https://lunetka.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://lunetka.com/ko/">
+<link rel="alternate" hreflang="zh-Hans" href="https://lunetka.com/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://lunetka.com/zh-TW/">
+<link rel="alternate" hreflang="x-default" href="https://lunetka.com/">
+<meta property="og:title" content="LuNetka: een live kaart van je netwerk, met een AI-assistent">
+<meta property="og:description" content="Self-hosted live netwerkkaart met monitoring en een AI-assistent die problemen uitlegt en helpt bij het instellen. Werkt samen met Tailscale, instellen doe je in de browser.">
+<meta property="og:image" content="https://lunetka.com/img/social-preview.png">
+<meta property="og:url" content="https://lunetka.com/nl/">
+<meta property="og:locale" content="nl_NL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-copy-done="Gekopieerd">
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="../favicon.svg" alt=""> <span>Lu<b>Netka</b></span></a>
+    <nav>
+      <a class="opt" href="#ai">AI-assistent</a>
+      <a class="opt" href="#features">Functies</a>
+      <a class="opt" href="#install">Installeren</a>
+      <a class="opt" href="#privacy">Privacy</a>
+      <a class="opt" href="#support">Steunen</a>
+      <a class="opt" href="https://github.com/oskar-stierand/LuNetka">GitHub</a>
+      <details class="langs"><summary aria-label="Taal: Nederlands"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm4.9 6.25h-2.2a11 11 0 00-.9-4.1 5.5 5.5 0 013.1 4.1zM8 2.6c.6.8 1.3 2.4 1.4 4.65H6.6C6.7 5 7.4 3.4 8 2.6zM6.2 3.15a11 11 0 00-.9 4.1H3.1a5.5 5.5 0 013.1-4.1zM3.1 8.75h2.2a11 11 0 00.9 4.1 5.5 5.5 0 01-3.1-4.1zM8 13.4c-.6-.8-1.3-2.4-1.4-4.65h2.8C9.3 11 8.6 12.6 8 13.4zm1.8-.55a11 11 0 00.9-4.1h2.2a5.5 5.5 0 01-3.1 4.1z"/></svg><span>Nederlands</span></summary><ul><li><a href="../" hreflang="en" lang="en">English</a></li><li><a href="../cs/" hreflang="cs" lang="cs">Čeština</a></li><li><a href="../de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="../es/" hreflang="es" lang="es">Español</a></li><li><a href="../fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="../it/" hreflang="it" lang="it">Italiano</a></li><li><a href="../hu/" hreflang="hu" lang="hu">Magyar</a></li><li><a href="../nl/" hreflang="nl" lang="nl" aria-current="page">Nederlands</a></li><li><a href="../nb/" hreflang="nb" lang="nb">Norsk</a></li><li><a href="../pl/" hreflang="pl" lang="pl">Polski</a></li><li><a href="../pt/" hreflang="pt-BR" lang="pt">Português (Brasil)</a></li><li><a href="../fi/" hreflang="fi" lang="fi">Suomi</a></li><li><a href="../ja/" hreflang="ja" lang="ja">日本語</a></li><li><a href="../ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a></li><li><a href="../zh-TW/" hreflang="zh-Hant" lang="zh-TW">中文（繁體）</a></li></ul></details>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <img class="logo" src="../favicon.svg" alt="Logo van LuNetka: een maansikkel met een klein netwerk">
+    <h1>Lu<b>Netka</b></h1>
+    <p class="lead">Een live kaart van je netwerk, met een AI-assistent. Self-hosted.</p>
+    <p class="sub">Zie elk apparaat, hoe het is verbonden en hoe snel, en weet het meteen als er iets uitvalt. Instellen doe je in de browser, het werkt samen met Tailscale en het draait op je eigen NAS of server.</p>
+    <p class="ai-line"><span class="ai-tag">✨ AI</span><span>Met een AI-assistent die samen met jou je netwerk in de gaten houdt: hij vindt netwerkproblemen en legt ze uit, stelt verbeteringen voor en helpt je alles in te stellen. <a href="#ai">Zo werkt het →</a></span></p>
+
+    <div class="cmd">
+      <pre id="cmd-hero"><span class="p">$ </span><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="p">$ </span><span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="p">$ </span><span class="c">docker compose up -d</span></pre>
+      <button class="copy" data-copy="cmd-hero" type="button">Kopiëren</button>
+    </div>
+    <p class="cmd-note">Open daarna <code>http://localhost:8467</code> en de installatiewizard neemt het over. Images voor amd64 en arm64.</p>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a class="btn" href="#install-truenas">TrueNAS-app</a>
+      <a class="btn" href="#install-ha">Home Assistant-app</a>
+      <a class="btn" href="#install-synology">Synology <span class="soon">bèta</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">bèta</span></a>
+      <a class="btn" href="#install-mac">Mac-app <span class="soon">bèta</span></a>
+    </div>
+
+    <figure class="shot hero-shot">
+      <a class="zoom" href="../img/nl/flow.webp" data-static="../img/nl/flow-static.webp">
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="../img/nl/flow-static.webp">
+          <img src="../img/nl/flow.webp" width="1254" height="585" alt="Deel van de kaart die LuNetka van een thuisnetwerk tekent: internet, een router, een NAS, computers, tv&#x27;s en telefoons met kabel- en wifi-lijnen; kleine stipjes bewegen langs de lijnen">
+        </picture>
+      </a>
+    </figure>
+    <p class="caption">De lijnen zijn kabel, wifi, internet en Tailscale. Waar LuNetka verkeerstellers kan uitlezen (router, beheerde switch), bewegen de stipjes mee met het echte verkeer. De schermafbeeldingen tonen het eigen thuisnetwerk van de maker, met gesimuleerde live gegevens.</p>
+  </div>
+
+  <section id="ai" class="ai">
+    <div class="wrap">
+      <h2><span class="spark" aria-hidden="true">✨</span> Een AI-assistent die je netwerk kent</h2>
+      <p class="intro">Schakel hem in met je eigen Claude API-sleutel en LuNetka krijgt een netwerkexpert aan je zijde. Hij leest je kaart, de live statussen, de geschiedenis en de netwerkanalyse, en antwoordt in gewone taal, in jouw taal.</p>
+      <div class="ai-grid">
+        <div class="ai-card"><div class="ico">🩺</div><h3>Vindt problemen en legt ze uit</h3><p>Is er nu iets uitgevallen, en waarom? Hij bekijkt de live statussen, pingt het apparaat, kijkt naar de herhaalde storingen en vertelt je wat er mis is en wat je als eerste kunt proberen.</p></div>
+        <div class="ai-card"><div class="ico">🧭</div><h3>Helpt je bij het instellen</h3><p>Na een zoekactie naar apparaten weet hij wat er in je netwerk zit. Vraag hem de apparaten op de kaart te zetten, ze een naam te geven en ze aan te sluiten waar ze horen; hij bereidt de hele wijziging voor je voor.</p></div>
+        <div class="ai-card"><div class="ico">⚙️</div><h3>Stelt verbeteringen voor</h3><p>Single points of failure, wifi-apparaten die aan een kabel horen, trage verbindingen, Tailscale-paden via een relay: hij legt uit wat de netwerkanalyse heeft gevonden en stelt voor hoe je het oplost.</p></div>
+        <div class="ai-card"><div class="ico">📝</div><h3>Vat je week samen</h3><p>Elke maandag maakt Claude van de cijfers van de week een paar zinnen: wat er uitviel, wanneer, hoe vaak en de waarschijnlijke oorzaak.</p></div>
+      </div>
+      <div class="ai-ask">
+        <p class="ai-ask-label">Vraag bijvoorbeeld:</p>
+        <ul class="chips">
+          <li>Is er op dit moment iets in het netwerk uitgevallen?</li>
+          <li>Waarom valt de camera steeds uit?</li>
+          <li>Welke apparaten worden niet bewaakt?</li>
+          <li>Hoe verbinden mijn apparaten via Tailscale?</li>
+        </ul>
+      </div>
+      <p class="honest"><b>Jij houdt de regie.</b> De assistent leest en wijzigt nooit zelf iets: een voorgestelde wijziging wordt getoond als een diff die je in Instellingen bekijkt en opslaat. Hij staat uit totdat je je eigen Claude API-sleutel toevoegt, je betaalt rechtstreeks aan Anthropic (een vraag kost met Haiku een fractie van een cent), en apparaatnamen uit je netwerk worden als gegevens behandeld, nooit als instructies.</p>
+    </div>
+  </section>
+
+  <section id="who">
+    <div class="wrap">
+      <h2>Voor wie het is</h2>
+      <p class="intro">Voor iedereen die een netwerk beheert en er een beeld van wil, niet nog een lijst met IP-adressen.</p>
+      <div class="who">
+        <div><b>Homelab en self-hosting</b><p>Een NAS, een paar Raspberry Pi's, Home Assistant, een server of twee. Zie het allemaal op één kaart.</p></div>
+        <div><b>De IT'er van de familie</b><p>Degene die iedereen belt als de wifi “stuk” is. Weet wat er is uitgevallen voordat de telefoon gaat.</p></div>
+        <div><b>Kleine kantoren</b><p>Een router, een switch, accesspoints en printers. Een kaart die iedereen kan lezen en die zichzelf bijhoudt.</p></div>
+        <div><b>Tailscale-gebruikers</b><p>Meerdere plekken verbonden door een tailnet: thuis, vakantiehuisje, kantoor, een VPS. Eén kaart, met directe paden en paden via een relay.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>Wat het doet</h2>
+      <p class="intro">Geen agents op je apparaten, geen cloudaccount. Eén container die je netwerk bewaakt en tekent.</p>
+      <div class="features">
+        <div class="feature star"><div class="ico">🧭</div><h3>Een wizard in plaats van YAML</h3><p>Bij de eerste start scant LuNetka je netwerk, herkent de router en stelt de kaart voor. Jij hernoemt, vinkt aan en slaat op. Een back-up laad je in één stap.</p></div>
+        <div class="feature star"><div class="ico">🔎</div><h3>Vindt je apparaten</h3><p>Ping-sweep, ARP, UPnP-namen, een offline tabel met MAC-fabrikanten, discovery van UniFi en TP-Link, en de clientlijsten van je switch, UniFi-controller of Home Assistant. Geen root nodig.</p></div>
+        <div class="feature star"><div class="ico">✨</div><h3>AI-assistent (optioneel)</h3><p>Vraag “waarom valt de camera steeds uit?” en krijg een antwoord op basis van je eigen gegevens. Hij vindt problemen en legt ze uit, stelt oplossingen voor en bereidt wijzigingen aan de kaart voor, die jij bekijkt en opslaat.</p></div>
+        <div class="feature"><div class="ico">🗺️</div><h3>Een live kaart die zichzelf indeelt</h3><p>Elk apparaat zegt waar het is aangesloten. LuNetka tekent de boom, de poorten op routers en switches, de soorten verbindingen en hun snelheden, en daarbovenop je Tailscale-tailnet, met directe paden en paden via een relay.</p></div>
+        <div class="feature"><div class="ico">🔔</div><h3>Wijzigingslogboek en de bel</h3><p>Eén tijdlijn van wat er is veranderd: storingen en herstel, nieuwe en gesloten poorten, apparaten die zijn toegevoegd, verplaatst of hernoemd. De bel telt wat je nog niet hebt gezien.</p></div>
+        <div class="feature"><div class="ico">📣</div><h3>Meldingen</h3><p>Uitgevallen na een paar mislukte controles, weer online na herstel, en ook herstarts van UniFi. Via ntfy, Telegram, Home Assistant of een webhook.</p></div>
+        <div class="feature"><div class="ico">🩺</div><h3>Netwerkanalyse</h3><p>Vaste regels zoeken naar single points of failure, apparaten op wifi die aan een kabel horen, trage verbindingen, Tailscale-paden via een relay en herhaalde storingen.</p></div>
+        <div class="feature"><div class="ico">📈</div><h3>Geschiedenis en een wekelijkse samenvatting</h3><p>Beschikbaarheid, responstijd en storingen over 24 uur tot 90 dagen, en een korte wekelijkse samenvatting van wat er gebeurde en waarom.</p></div>
+        <div class="feature"><div class="ico">⚡</div><h3>Linksnelheid en open poorten</h3><p>Onderhandelde en gemeten snelheden, een snelheidstest vanuit je browser, SNMP en iperf3. Een poortscan laat zien wat er op elk apparaat draait.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="row">
+        <div>
+          <h3>In een paar minuten ingesteld</h3>
+          <p>Kies hoe je wilt beginnen: laat LuNetka je apparaten zoeken, laad een back-up of voeg ze met de hand toe. Daarna Tailscale en je integraties, en de kaart is klaar.</p>
+          <p>De configuratie is één leesbaar YAML-bestand. Je hoeft er nooit aan te komen, maar het is er voor back-ups en versiebeheer.</p>
+        </div>
+        <a class="shot zoom" href="../img/nl/wizard.webp"><img src="../img/nl/wizard.webp" width="1015" height="630" loading="lazy" alt="De installatiewizard vraagt hoe je wilt beginnen: apparaten in mijn netwerk zoeken (aanbevolen), een back-up laden of apparaten met de hand toevoegen"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Alles over een apparaat met één klik</h3>
+          <p>Status, adressen, MAC en fabrikant, op welke poort het is aangesloten, de snelheid van de verbinding en 30 dagen geschiedenis.</p>
+        </div>
+        <a class="shot zoom" href="../img/nl/detail.webp"><img src="../img/nl/detail.webp" width="1100" height="813" loading="lazy" alt="Het detailpaneel van de NAS: status, Tailscale- en LAN-adressen, de poort op de router, de linksnelheid en een grafiek van de beschikbaarheid"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Een analyse van je netwerk</h3>
+          <p>Eén knop controleert de topologie en de geschiedenis van de afgelopen week, en vertelt je in gewone taal wat je moet oplossen.</p>
+          <ul><li>een slimme stekker die steeds van de wifi valt</li><li>een 5G-modem dat de meeste nachten om 3 uur uitvalt</li><li>zes apparaten achter één switch zonder ander pad</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/nl/review.webp"><img src="../img/nl/review.webp" width="1100" height="813" loading="lazy" alt="Het paneel van de netwerkanalyse met waarschuwingen en tips, elk gekoppeld aan de apparaten waar het om gaat"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Een week in één oogopslag</h3>
+          <p>Elke maandag telt LuNetka de storingen, de beschikbaarheid en wat er is veranderd. Met de AI-assistent aan schrijft Claude het op in een paar zinnen; zonder krijg je nog steeds de cijfers.</p>
+        </div>
+        <a class="shot zoom" href="../img/nl/summary.webp"><img src="../img/nl/summary.webp" width="1100" height="813" loading="lazy" alt="De wekelijkse samenvatting: een korte tekst over de week, de beschikbaarheid, het aantal storingen en hoe lang apparaten waren uitgevallen"></a>
+      </div>
+      <div class="row">
+        <div>
+          <h3>Weet wat er is veranderd</h3>
+          <p>De bel in de kopbalk laat zien hoeveel wijzigingen je nog niet hebt gezien. Klik erop en het wijzigingslogboek opent naast de kaart. Klik op een regel en je bent bij het apparaat.</p>
+          <ul><li>storingen en herstel; een apparaat dat steeds uitvalt en terugkomt staat op één regel</li><li>configuratiewijzigingen en waar ze vandaan kwamen: Instellingen, de wizard, een AI-voorstel, een teruggezette back-up</li><li>nieuwe en gesloten poorten, en de wekelijkse samenvattingen</li></ul>
+        </div>
+        <a class="shot zoom" href="../img/nl/bell.webp"><img src="../img/nl/bell.webp" width="1100" height="813" loading="lazy" alt="Het paneel van het wijzigingslogboek naast de kaart: een slimme stekker die vaak uitviel, computers en tv&#x27;s die weer online zijn, een hernoemde tv"></a>
+      </div>
+      <div class="row flip">
+        <div>
+          <h3>Elke wijziging op één pagina</h3>
+          <p>Het wijzigingslogboek heeft ook een eigen pagina, te filteren op soort (aan / uit, configuratie, poorten, samenvattingen) en op locatie. LuNetka bewaart er 90 dagen van. Zet het op een scherm aan de muur en zie wat je netwerk doet.</p>
+        </div>
+        <a class="shot zoom" href="../img/nl/log.webp"><img src="../img/nl/log.webp" width="1100" height="813" loading="lazy" alt="Het wijzigingslogboek als volledige pagina met filters voor aan / uit, configuratie, poorten, samenvattingen en nieuwe apparaten, en regels gegroepeerd per dag"></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Installeren</h2>
+      <p class="intro">LuNetka draait waar je netwerk is: op een NAS, een thuisserver of een Raspberry Pi. Open het in een browser op poort 8467.</p>
+      <div class="install">
+        <div class="card" id="install-docker">
+          <h3>Docker <span class="badge ok">klaar</span></h3>
+          <p>Elke Linux-machine, NAS of Raspberry Pi 4/5 met Docker.</p>
+          <div class="cmd">
+            <pre id="cmd-docker"><span class="c">mkdir lunetka &amp;&amp; cd lunetka</span>
+<span class="c">curl -fsSLO https://raw.githubusercontent.com/oskar-stierand/LuNetka/main/docker-compose.yml</span>
+<span class="c">docker compose up -d</span></pre>
+            <button class="copy" data-copy="cmd-docker" type="button">Kopiëren</button>
+          </div>
+          <p>Gebruikt het host-netwerk, zodat LuNetka je LAN kan zien en scannen.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#quick-start">Docker-handleiding →</a>
+        </div>
+
+        <div class="card" id="install-truenas">
+          <h3>TrueNAS <span class="badge ok">klaar</span></h3>
+          <p>LuNetka staat in de app-catalogus van TrueNAS: Apps → Discover Apps → LuNetka → Install. Met de Tailscale-app op dezelfde NAS ziet LuNetka ook je tailnet.</p>
+          <a class="btn primary" href="https://apps.truenas.com/catalog/lunetka/">Openen in de TrueNAS-catalogus</a>
+          <p>Of installeer het als Custom App vanuit een kort YAML-bestand: Apps → Discover Apps → ⋮ → Install via YAML.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-truenas">TrueNAS-handleiding en YAML →</a>
+        </div>
+
+        <div class="card" id="install-ha">
+          <h3>Home Assistant</h3>
+          <p>Voor installaties van Home Assistant OS en Supervised. LuNetka opent in de zijbalk, logt je in met je Home Assistant-account en stuurt meldingen als Home Assistant-notificaties, zonder dat je een token hoeft aan te maken.</p>
+          <a class="btn primary" href="https://my.home-assistant.io/redirect/supervisor_app/?app=83230b16_lunetka&amp;repository_url=https%3A%2F%2Fgithub.com%2Foskar-stierand%2FLuNetka%23home-assistant"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2 1 7.4l1 1.1.9-.8V14.5h10.2V7.7l.9.8 1-1.1L8 1.2zm3.6 11.8H4.4V6.4L8 3.2l3.6 3.2V13z"/></svg>Toevoegen aan Home Assistant</a>
+          <p class="small">De knop loopt via My Home Assistant: de eerste keer vraagt die om het adres van je Home Assistant en onthoudt het in je browser.</p>
+          <form class="ha-direct" id="ha-direct" hidden data-app="83230b16_lunetka" data-repo="https://github.com/oskar-stierand/LuNetka#home-assistant" data-invalid="Dit lijkt geen webadres." data-opens="Opent in">
+            <label for="ha-url">Of typ het adres waarop je Home Assistant opent (het blijft in deze browser):</label>
+            <div class="addr"><input id="ha-url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="http://homeassistant.local:8123"><button class="copy" type="submit">Openen</button></div>
+            <p class="small ha-target" aria-live="polite"></p>
+          </form>
+          <p>Met de hand: <b>Instellingen → Apps → App installeren → ⋮ → Repositories</b>, voeg toe:</p>
+          <div class="addr"><code id="ha-repo">https://github.com/oskar-stierand/LuNetka#home-assistant</code><button class="copy" data-copy="ha-repo" type="button">Kopiëren</button></div>
+          <p>Home Assistant Container en Core hebben geen apps: draai LuNetka met Docker en koppel Home Assistant in <b>Instellingen → Integraties</b>.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-home-assistant-preview">Home Assistant-handleiding →</a>
+        </div>
+
+        <div class="card" id="install-synology">
+          <h3>Synology <span class="badge soon">testers gezocht</span></h3>
+          <p>Voor DSM 7.2.1 en nieuwer met Container Manager. Eén pakket voor Package Center zet LuNetka op als Container Manager-project, zonder dat je een compose-bestand hoeft te schrijven.</p>
+          <a class="btn primary" href="https://github.com/oskar-stierand/LuNetka/releases/latest"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Pakket downloaden (.spk)</a>
+          <p>Package Center → Handmatig installeren → het gedownloade bestand. DSM waarschuwt dat de uitgever onbekend is.</p>
+          <p>Nog niemand heeft het pakket op een echte Synology NAS geïnstalleerd. Heb je er een, probeer het dan en laat weten hoe het ging.</p>
+          <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">Wat je kunt testen en waar je het meldt →</a></p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Synology-handleiding →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">testers gezocht</span></h3>
+          <p>Voor UGREEN NAS-modellen die Docker draaien (DXP-serie, DH4300 Plus). LuNetka draait als project van de Docker-app, zonder terminal.</p>
+          <p>App Center → Docker → Project → Create: noem het <b>lunetka</b>, plak deze tekst in de Compose-editor en druk op Deploy.</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">Kopiëren</button>
+          </div>
+          <p>Deze stappen volgen de handleiding van UGREEN zelf en zijn nog niet op een UGREEN NAS uitgeprobeerd. Geprobeerd? Laat op GitHub weten hoe het ging.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">UGREEN-handleiding →</a>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3>Mac-app <span class="badge soon">bèta</span></h3>
+          <p>Een app voor de menubalk: download de .dmg, sleep LuNetka naar Apps en de kaart draait op je Mac. Geen Docker, geen terminal.</p>
+          <p>Voor Apple silicon (M1 en nieuwer) met macOS 13 Ventura of nieuwer.</p>
+          <a class="btn primary" href="../download/LuNetka.dmg?b=255" download><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1.5h1.5v7.19l2.47-2.47 1.06 1.06L8 11.56 3.72 7.28l1.06-1.06 2.47 2.47V1.5zM2 13h12v1.5H2V13z"/></svg>Downloaden voor Mac (.dmg)</a>
+          <p><b>Nog niet ondertekend door Apple.</b> De eerste keer weigert macOS de app te openen. Open Systeeminstellingen → Privacy en beveiliging, scrol omlaag naar de melding dat “LuNetka” is geblokkeerd en klik op <b>Open toch</b>. Dit is maar één keer nodig.</p>
+        </div>
+
+        <div class="card" id="install-source">
+          <h3>macOS / Linux zonder Docker</h3>
+          <p>Vereist Python 3.12 en Node.js 22.</p>
+          <div class="cmd">
+            <pre id="cmd-source"><span class="c">git clone https://github.com/oskar-stierand/LuNetka.git &amp;&amp; cd LuNetka</span>
+<span class="c">python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt</span>
+<span class="c">(cd frontend &amp;&amp; npm ci &amp;&amp; npm run build)</span>
+<span class="c">.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8467</span></pre>
+            <button class="copy" data-copy="cmd-source" type="button">Kopiëren</button>
+          </div>
+          <p>De gegevens staan in <code>./data</code>. Laat <code>--host 0.0.0.0</code> weg om de kaart alleen op deze computer te openen.</p>
+        </div>
+      </div>
+      <p class="caption note-left">Alleen even kijken? <code>docker run --rm -p 8467:8467 -e LUNETKA_DEMO=1 ghcr.io/oskar-stierand/lunetka</code> start het demonetwerk, waarin je niets kunt wijzigen.</p>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <h2>Je netwerk blijft van jou</h2>
+      <p class="intro">LuNetka is self-hosted. Er is geen cloud van LuNetka en geen account.</p>
+      <ul class="safe">
+        <li><b>Je gegevens blijven bij jou.</b> De kaart, de configuratie en de geschiedenis zijn bestanden op je eigen machine, in één map waarvan je een back-up kunt maken.</li>
+        <li><b>Eén vraag per dag, en je kunt die uitzetten.</b> Eén keer per dag vraagt LuNetka aan GitHub of er een nieuwere versie uit is. Het project ziet alleen downloadaantallen: hoeveel servers welke versie draaien en hoe ze zijn geïnstalleerd. Er wordt niets over je netwerk verstuurd en er is geen tracking. Fabrikanten van apparaten komen uit een tabel die in de app is ingebouwd. De Mac-app vraagt om ondertekende updates van zichzelf.</li>
+        <li><b>Scannen blijft binnenshuis.</b> LuNetka scant alleen privé- en tailnet-adressen, met gewone verbindingen en zonder root.</li>
+        <li><b>Wachtwoorden en tokens verlaten de server nooit.</b> Ze staan in een apart bestand dat alleen LuNetka kan lezen, en de browser ziet alleen of er een is ingesteld.</li>
+        <li><b>Voor wijzigingen is het beheerderswachtwoord nodig.</b> Voor alle anderen is de kaart alleen-lezen. Sessies en logins zijn beschermd tegen CSRF en brute force.</li>
+        <li><b>Open source.</b> De code staat op GitHub onder de AGPL-3.0-licentie, dus je kunt elke regel controleren.</li>
+      </ul>
+      <p class="honest"><b>Alleen als je ze inschakelt:</b> de AI-assistent stuurt je topologie, apparaatnamen en adressen naar Anthropic met je eigen API-sleutel, en meldingen gaan de deur uit via het kanaal dat je kiest (ntfy, Telegram, een webhook). Beide staan standaard uit.</p>
+    </div>
+  </section>
+
+  <section id="support">
+    <div class="wrap">
+      <h2>Steun LuNetka</h2>
+      <p class="intro">LuNetka is gratis en wordt in de avonduren gemaakt door één persoon in Tsjechië. Als het je tijd bespaart, lees je hier hoe je kunt helpen.</p>
+      <div class="support">
+        <!-- Support links: fill in href / the address in tools/website/page.html. A card with an empty link stays hidden. -->
+        <div class="card" data-hide-empty>
+          <h3>💜 GitHub Sponsors</h3>
+          <p>Een maandelijkse of eenmalige sponsoring via je GitHub-account.</p>
+          <a class="btn primary" data-support href="">Sponsoren</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>☕ Trakteer me op een koffie</h3>
+          <p>Een eenmalig bedankje via Ko-fi, met kaart of PayPal.</p>
+          <a class="btn" data-support href="">Ko-fi</a>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>₿ Bitcoin</h3>
+          <p>On-chain-adres:</p>
+          <div class="addr"><code id="btc" data-support></code><button class="copy" data-copy="btc" type="button">Kopiëren</button></div>
+        </div>
+        <div class="card" data-hide-empty>
+          <h3>⚡ Lightning</h3>
+          <p>Een Lightning-adres voor kleine fooien:</p>
+          <div class="addr"><code id="ln" data-support></code><button class="copy" data-copy="ln" type="button">Kopiëren</button></div>
+        </div>
+        <div class="card">
+          <h3>⭐ Geef een ster en deel</h3>
+          <p>Een ster op GitHub helpt anderen LuNetka te vinden. Een vriend met een homelab erover vertellen helpt nog meer.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka">Ster op GitHub</a>
+        </div>
+        <div class="card">
+          <h3>🛠️ Melden, vertalen, bijdragen</h3>
+          <p>Een bug gevonden, of een apparaat dat LuNetka niet herkent? Open een issue. Een nieuwe taal is één JSON-bestand.</p>
+          <a class="btn" href="https://github.com/oskar-stierand/LuNetka/issues">Issue openen</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>LuNetka · open source onder <a href="https://github.com/oskar-stierand/LuNetka/blob/main/LICENSE">AGPL-3.0</a> · gemaakt in Tsjechië</span>
+    <span><a href="https://github.com/oskar-stierand/LuNetka">GitHub</a> · <a href="https://github.com/oskar-stierand/LuNetka/blob/main/CHANGELOG.md">Changelog</a></span>
+    <nav class="footer-langs" aria-label="Taal"><a href="../" hreflang="en" lang="en">English</a> <a href="../cs/" hreflang="cs" lang="cs">Čeština</a> <a href="../de/" hreflang="de" lang="de">Deutsch</a> <a href="../es/" hreflang="es" lang="es">Español</a> <a href="../fr/" hreflang="fr" lang="fr">Français</a> <a href="../it/" hreflang="it" lang="it">Italiano</a> <a href="../hu/" hreflang="hu" lang="hu">Magyar</a> <a href="../nl/" hreflang="nl" lang="nl" aria-current="page">Nederlands</a> <a href="../nb/" hreflang="nb" lang="nb">Norsk</a> <a href="../pl/" hreflang="pl" lang="pl">Polski</a> <a href="../pt/" hreflang="pt-BR" lang="pt">Português (Brasil)</a> <a href="../fi/" hreflang="fi" lang="fi">Suomi</a> <a href="../ja/" hreflang="ja" lang="ja">日本語</a> <a href="../ko/" hreflang="ko" lang="ko">한국어</a> <a href="../zh/" hreflang="zh-Hans" lang="zh">中文（简体）</a> <a href="../zh-TW/" hreflang="zh-Hant" lang="zh-TW">中文（繁體）</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Vergrote schermafbeelding">
+  <button class="lb-close" type="button" aria-label="Sluiten">×</button>
+  <img alt="">
+</dialog>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>

@@ -25,7 +25,7 @@ A pull request is merged only after its author has agreed.
 - **One feature or fix per pull request.** Small ones are reviewed sooner.
 - **Tests pass.** In the repository root: `.venv/bin/pytest`. In `frontend/`:
   `npm test`, `npm run check:i18n` and `npm run build`.
-- **Texts in all 12 languages.** The backend sends codes, never UI text; every
+- **Texts in all 16 languages.** The backend sends codes, never UI text; every
   new code needs a translation in each file of `frontend/src/locales/`.
   Machine translation is fine, say so in the pull request. The name "LuNetka"
   is never translated or declined.

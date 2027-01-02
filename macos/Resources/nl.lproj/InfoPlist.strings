@@ -1,0 +1,2 @@
+/* Texts of Info.plist shown by macOS (the Local Network prompt). */
+"NSLocalNetworkUsageDescription" = "LuNetka controleert de apparaten in je netwerk (ping, web- en poortcontroles) en vindt nieuwe apparaten, om de kaart te tekenen en te tonen of ze online zijn.";

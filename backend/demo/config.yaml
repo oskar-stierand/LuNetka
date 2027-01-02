@@ -60,7 +60,7 @@
 
 version: 2
 title: "LuNetka demo"
-language: en              # default UI language: en cs de es fr it hu nb pl fi ja zh
+language: en              # default UI language: en cs de es fr it hu nl nb pl pt fi ja ko zh zh-TW
 refresh_seconds: 15
 
 sites:

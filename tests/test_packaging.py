@@ -160,7 +160,7 @@ def test_home_assistant_app_files():
         assert head[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", head[16:24]) == size, name
     assert f"## {cfg['version']}" in (HA_APP / "CHANGELOG.md").read_text()
     assert yaml.safe_load((ROOT / "homeassistant" / "repository.yaml").read_text())["name"]
-    for lang in ("en", "cs"):
+    for lang in ("en", "cs", "ko", "nl", "pt-BR", "zh-Hant"):
         tr = yaml.safe_load((HA_APP / "translations" / f"{lang}.yaml").read_text())
         assert set(tr["configuration"]) == set(cfg["schema"]), lang
 

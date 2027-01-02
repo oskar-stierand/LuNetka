@@ -1,0 +1,8 @@
+configuration:
+  lan_access:
+    name: Acesso pela rede
+    description: >-
+      Também abre LuNetka em http://<home-assistant>:8467 na sua rede (por
+      exemplo, em um tablet na parede). Lá o mapa é somente leitura; para alterar
+      as configurações é preciso a senha de administrador do LuNetka. Desativado:
+      apenas a barra lateral do Home Assistant.

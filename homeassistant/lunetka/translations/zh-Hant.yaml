@@ -1,0 +1,7 @@
+configuration:
+  lan_access:
+    name: 從網路存取
+    description: >-
+      也可在您的網路中透過 http://<home-assistant>:8467 開啟 LuNetka（例如牆上的平板）。
+      在那裡地圖為唯讀；更改設定需要 LuNetka 的管理員密碼。關閉時：僅能從 Home Assistant
+      側邊欄開啟。

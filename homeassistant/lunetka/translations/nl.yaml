@@ -1,0 +1,8 @@
+configuration:
+  lan_access:
+    name: Toegang vanaf het netwerk
+    description: >-
+      Open LuNetka ook op http://<home-assistant>:8467 in je netwerk (bijvoorbeeld
+      op een tablet aan de muur). De kaart is daar alleen-lezen; voor het wijzigen
+      van instellingen is het beheerderswachtwoord van LuNetka nodig. Uit: alleen
+      de zijbalk van Home Assistant.

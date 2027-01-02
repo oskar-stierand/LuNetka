@@ -64,8 +64,9 @@ screenshot shows the built-in demo network (see [Demo](#demo)).
   printers, speakers). mDNS and LLMNR work only in the network LuNetka runs in.
 - **Backup & import**: download the configuration as YAML or load one
   (older formats are converted).
-- **12 UI languages** (English, Czech, German, Spanish, French, Italian,
-  Hungarian, Norwegian, Polish, Finnish, Japanese, Chinese) with a language
+- **16 UI languages** (English, Czech, German, Spanish, French, Italian,
+  Hungarian, Dutch, Norwegian, Polish, Brazilian Portuguese, Finnish, Japanese,
+  Korean, Simplified and Traditional Chinese) with a language
   switcher; another language is one JSON file.
 - **Trees that lay themselves out**: every device says where it is plugged in
   (`parent`) and how (`link`) — rows are derived, nothing to arrange by hand.
@@ -776,7 +777,7 @@ commented example. The shape:
 ```yaml
 version: 2
 title: "My network"
-language: en                 # default UI language: en cs de es fr it hu nb pl fi ja zh
+language: en                 # default UI language: en cs de es fr it hu nl nb pl pt fi ja ko zh zh-TW
 refresh_seconds: 30
 absent_days: 14              # optional; ask about a device out of the network for so long
 

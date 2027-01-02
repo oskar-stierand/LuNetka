@@ -36,10 +36,13 @@ MAC_DMG = "download/LuNetka.dmg?b=255"
 LANGUAGES = [
     ("en", "English", "en_GB"), ("cs", "Čeština", "cs_CZ"), ("de", "Deutsch", "de_DE"),
     ("es", "Español", "es_ES"), ("fr", "Français", "fr_FR"), ("it", "Italiano", "it_IT"),
-    ("hu", "Magyar", "hu_HU"), ("nb", "Norsk", "nb_NO"), ("pl", "Polski", "pl_PL"),
-    ("fi", "Suomi", "fi_FI"), ("ja", "日本語", "ja_JP"), ("zh", "中文（简体）", "zh_CN"),
+    ("hu", "Magyar", "hu_HU"), ("nl", "Nederlands", "nl_NL"), ("nb", "Norsk", "nb_NO"),
+    ("pl", "Polski", "pl_PL"), ("pt", "Português (Brasil)", "pt_BR"), ("fi", "Suomi", "fi_FI"),
+    ("ja", "日本語", "ja_JP"), ("ko", "한국어", "ko_KR"), ("zh", "中文（简体）", "zh_CN"),
+    ("zh-TW", "中文（繁體）", "zh_TW"),
 ]
-HREFLANG = {"zh": "zh-Hans"}
+HREFLANG = {"zh": "zh-Hans", "zh-TW": "zh-Hant", "pt": "pt-BR"}
+HTML_LANG = {"pt": "pt-BR"}   # <html lang>: the page is Brazilian Portuguese, its folder is /pt/
 CODES = [c for c, _, _ in LANGUAGES]
 IMAGES = ["flow", "flow-static", "wizard", "detail", "review", "summary", "bell", "log"]
 # strings that go into attributes or <title>: plain text, escaped here
@@ -104,7 +107,7 @@ def render(code: str, template: str, en: dict[str, str]) -> str:
     alternates = "\n".join([f'<link rel="alternate" hreflang="{HREFLANG.get(c, c)}" href="{url(c)}">' for c in CODES]
                            + [f'<link rel="alternate" hreflang="x-default" href="{BASE}">'])
     footer = f'<nav class="footer-langs" aria-label="{html.escape(s["language"])}">' + " ".join(link(c) for c in CODES) + "</nav>"
-    values = {"lang": code, "root": root, "url": url(code), "locale": dict((c, l) for c, _, l in LANGUAGES)[code],
+    values = {"lang": HTML_LANG.get(code, code), "root": root, "url": url(code), "locale": dict((c, l) for c, _, l in LANGUAGES)[code],
               "alternates": alternates, "switcher": switcher, "footer_langs": footer,
               "mac_dmg": root + MAC_DMG}
 

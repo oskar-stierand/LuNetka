@@ -277,13 +277,14 @@ login page's macOS instructions point to this menu item.
 - **The backend itself is not changed.**
 
 ### 11. Localization
-- Native strings are in `macos/Resources/{en,cs}.lproj/Localizable.strings`
-  and `InfoPlist.strings`.
+- Native strings are in `macos/Resources/<language>.lproj/Localizable.strings`
+  and `InfoPlist.strings`: en, cs, ko, nl, pt-BR and zh-Hant (`build.sh` copies
+  every `.lproj`; `CFBundleLocalizations` in `Info.plist.in` lists them).
 - **Not translated natively in this round:** the other 10 web-app locales
   (de, es, fi, fr, hu, it, ja, nb, pl, zh). They fall back to English and are
   listed as a follow-up.
 - "LuNetka" is never translated or declined.
-- No new web-app strings are expected. Any that turn up get all 12 locales.
+- No new web-app strings are expected. Any that turn up get all 16 locales.
 
 ## Folder layout
 
@@ -301,7 +302,7 @@ macos/
     LoginItem.swift             SMAppService wrapper
   Resources/
     Info.plist.in               template (version, bundle id, LSMinimumSystemVersion 13.0, NSLocalNetworkUsageDescription)
-    en.lproj/, cs.lproj/        Localizable.strings, InfoPlist.strings
+    <language>.lproj/           Localizable.strings, InfoPlist.strings (en cs ko nl pt-BR zh-Hant)
     AppIcon.icns, menubar*.png  rendered by icons.sh, committed
   icons/appicon.svg             app icon: the mark on a rounded dark plate
   icons/menubar.svg             monochrome template mark

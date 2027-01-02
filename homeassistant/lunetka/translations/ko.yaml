@@ -1,0 +1,7 @@
+configuration:
+  lan_access:
+    name: 네트워크에서 접속
+    description: >-
+      네트워크의 http://<home-assistant>:8467 에서도 LuNetka를 엽니다(예: 벽에 설치한
+      태블릿). 그곳에서는 지도가 읽기 전용이며, 설정을 변경하려면 LuNetka 관리자 암호가
+      필요합니다. 끄면 Home Assistant 사이드바에서만 열립니다.
