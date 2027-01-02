@@ -104,7 +104,45 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 16:50: Update check: a failed check is retried, logged, and Settings shows when it last worked (this commit)
+## 2027-01-02 17:16: OpenMediaVault: a compose example for the plugin's "Add from example" list (this commit)
+
+**What.** New `deploy/openmediavault/`: the folder `lunetka/` with the four files the
+list of examples of the `openmediavault-compose` plugin asks for (the icon `lunetka`, a
+256×256 PNG made from `docs/brand/logo-512.png`; `lunetka.yml`; `lunetka.env`; `readme`)
+and a `README.md` with what the example sets, how it was tested and how to submit it.
+The example uses the host network, no extra capability, `PUID` 1000 / `PGID` 100 and
+`:latest`, with the Tailscale socket as a commented mount. No code changed.
+
+**Why.** A survey of the app catalogs of other NAS and home-server systems (research
+notes outside the repo) found OpenMediaVault to be the one catalog LuNetka can enter now:
+no popularity or age threshold, four small files, examples of 8-star apps merged within a
+day, and the plugin reads the list live from GitHub, so nothing has to be updated per
+release. The rest is either closed or gated (Proxmox community-scripts: 1,000 stars and
+6 months; Umbrel closes "still early" apps; Runtipi takes no new apps; awesome-selfhosted
+only 4 months after the first release, so from about 2027-04-22), has a stalled queue
+(CasaOS / ZimaOS, Cosmos), needs hardware and identity papers (UGREEN), or is dead
+(Amahi). The settings follow the Unraid template; 1000:100 is what other examples in that
+list use. `LUNETKA_INSTALL` stays `docker`: a value of its own would need backend support
+and nothing on OpenMediaVault depends on it.
+
+**Verified.** In a throwaway virtual machine (Debian 13, arm64) with openmediavault
+8.11.0-3, openmediavault-compose 8.2.11, Docker 29.10.2 and LuNetka 0.9.22: the file was
+stored through the plugin's RPC the way "Add from example" stores it and started with the
+plugin's Up. The plugin replaced `CHANGE_TO_COMPOSE_DATA_PATH` and passed the environment
+file; the container came up healthy on the host network; the server ran as 1000:100 with
+only `NET_RAW`; the data belonged to 1000:100; the page answered on 8467; the device
+search saw the subnet as local and found the gateway with its MAC address; the container
+came back after a restart of Docker. pytest 973 passed and 1 failed:
+`tests/test_updates.py::test_failed_check_is_retried_hourly_then_daily` from the previous
+commit fails in about one run of three on its own (2 of 6 here) and does not touch these
+files; `npm test` 316/0, `check:i18n` clean, build OK.
+
+**Limitations.** Not tested on amd64, in a real home LAN (the machine sat behind NAT),
+through the plugin's web pages, or with the Tailscale mount. Nothing has been submitted
+to the OpenMediaVault repository yet; the pull request is the author's to write. The
+README's installation section does not mention OpenMediaVault yet.
+
+## 2027-01-02 16:50: Update check: a failed check is retried, logged, and Settings shows when it last worked (`3abe25a`)
 
 **What.**
 - `backend/updates.py`: a check that could not read the newest version is tried again
