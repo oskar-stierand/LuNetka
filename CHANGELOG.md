@@ -104,7 +104,33 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:26: Website: a Synology button in the top row; README: install on UGREEN NAS (this commit)
+## 2027-01-02 18:29: Website: a UGREEN NAS card and a button, in all 12 languages (this commit)
+
+**What.** `tools/website/page.html` has a card `install-ugreen` between Synology and the
+Mac app: which models it is for (DXP series, DH4300 Plus), the steps App Center → Docker →
+Project → Create → Deploy, the compose text with a Copy button, a sentence that the steps
+were not tried on a UGREEN NAS, and a link to the README's UGREEN section. The top row of
+buttons has "UGREEN" with the "beta" tag after Synology. Four new strings (`ugreen_*`) in
+each of the 12 `tools/website/strings/<lang>.json`; the badge reuses `synology_badge`
+("testers wanted"). The 12 pages are rebuilt.
+
+**Why.** The author asked for the card after the README section of the previous entry. The
+compose text is on the page itself, because the steps are short enough that nobody should
+have to go to GitHub for them; the README stays the longer version. The button at the top
+was added without being asked, after the Synology card was missed for having none.
+
+**Verified.** `tools/website/check.py`: 12 pages OK; pytest 977, `npm test` 316/0,
+`check:i18n` clean, build OK. In the browser: the Czech page at desktop width and the
+Japanese card at phone width; the copied text is the compose file with its indentation.
+
+**Limitations.** The names of the UGOS Pro screens ("App Center", "Project", "Create",
+"Deploy") are in English in every language, as UGREEN's article has them; how UGOS Pro
+shows them in other languages is not known. The eleven translations were written without
+a native reader. The top row now has six buttons and wraps to two rows on a wide screen;
+the second row and the row on a phone were not looked at. Not on the server yet
+(`lunetka-web-2027-01-02_1829.zip` on the author's Desktop).
+
+## 2027-01-02 18:26: Website: a Synology button in the top row; README: install on UGREEN NAS (`9d48a0a`)
 
 **What.**
 - `tools/website/page.html`: the row of buttons under the first screen has "Synology"

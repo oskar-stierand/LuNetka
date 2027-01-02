@@ -54,6 +54,7 @@
       <a class="btn" href="#install-truenas">{{btn_truenas}}</a>
       <a class="btn" href="#install-ha">{{btn_ha}}</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">{{beta}}</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">{{beta}}</span></a>
       <a class="btn" href="#install-mac">{{btn_mac}} <span class="soon">{{beta}}</span></a>
     </div>
 
@@ -222,6 +223,25 @@
           <p>{{synology_testers}}</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">{{synology_report}}</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">{{synology_guide}}</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">{{synology_badge}}</span></h3>
+          <p>{{ugreen_text}}</p>
+          <p>{{ugreen_steps}}</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">{{copy}}</button>
+          </div>
+          <p>{{ugreen_note}}</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">{{ugreen_guide}}</a>
         </div>
 
         <div class="card" id="install-mac">

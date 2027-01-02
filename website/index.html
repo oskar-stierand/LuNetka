@@ -66,6 +66,7 @@
       <a class="btn" href="#install-truenas">TrueNAS app</a>
       <a class="btn" href="#install-ha">Home Assistant app</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">beta</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">beta</span></a>
       <a class="btn" href="#install-mac">Mac app <span class="soon">beta</span></a>
     </div>
 
@@ -234,6 +235,25 @@
           <p>Nobody has installed the package on a real Synology NAS yet. If you have one, try it and say how it went.</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">What to test and where to report →</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Synology guide →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">testers wanted</span></h3>
+          <p>For UGREEN NAS models that run Docker (DXP series, DH4300 Plus). LuNetka runs as a project of the Docker app, with no terminal.</p>
+          <p>App Center → Docker → Project → Create: name it <b>lunetka</b>, paste this text into the Compose editor and press Deploy.</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">Copy</button>
+          </div>
+          <p>These steps follow UGREEN's own guide and have not been tried on a UGREEN NAS yet. Tried it? Say on GitHub how it went.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">UGREEN guide →</a>
         </div>
 
         <div class="card" id="install-mac">

@@ -66,6 +66,7 @@
       <a class="btn" href="#install-truenas">TrueNAS 应用</a>
       <a class="btn" href="#install-ha">Home Assistant 应用</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">测试版</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">测试版</span></a>
       <a class="btn" href="#install-mac">Mac 应用 <span class="soon">测试版</span></a>
     </div>
 
@@ -234,6 +235,25 @@
           <p>这个套件还没有人在真实的 Synology NAS 上安装过。如果你有一台，欢迎试用并告诉我们结果。</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">测试内容与反馈位置 →</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Synology 指南 →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">征集测试者</span></h3>
+          <p>适用于可运行 Docker 的 UGREEN NAS 机型（DXP 系列、DH4300 Plus）。LuNetka 作为 Docker 应用中的项目运行，无需终端。</p>
+          <p>App Center → Docker → Project → Create：命名为 <b>lunetka</b>，把这段文字粘贴到 Compose 编辑器，然后点击 Deploy。</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">复制</button>
+          </div>
+          <p>这些步骤依据 UGREEN 官方指南编写，尚未在 UGREEN NAS 上实际验证。试过了吗？欢迎在 GitHub 上告诉我们结果。</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">UGREEN 指南 →</a>
         </div>
 
         <div class="card" id="install-mac">

@@ -66,6 +66,7 @@
       <a class="btn" href="#install-truenas">App TrueNAS</a>
       <a class="btn" href="#install-ha">App per Home Assistant</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">beta</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">beta</span></a>
       <a class="btn" href="#install-mac">App per Mac <span class="soon">beta</span></a>
     </div>
 
@@ -234,6 +235,25 @@
           <p>Nessuno ha ancora installato il pacchetto su un vero NAS Synology. Se ne hai uno, provalo e racconta com’è andata.</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">Cosa provare e dove segnalarlo →</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Guida per Synology →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">cerchiamo tester</span></h3>
+          <p>Per i modelli UGREEN NAS che eseguono Docker (serie DXP, DH4300 Plus). LuNetka funziona come progetto dell’app Docker, senza terminale.</p>
+          <p>App Center → Docker → Project → Create: chiamalo <b>lunetka</b>, incolla questo testo nell’editor Compose e premi Deploy.</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">Copia</button>
+          </div>
+          <p>Questi passaggi seguono la guida di UGREEN e non sono ancora stati provati su un UGREEN NAS. L’hai provato? Racconta su GitHub com’è andata.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">Guida per UGREEN →</a>
         </div>
 
         <div class="card" id="install-mac">

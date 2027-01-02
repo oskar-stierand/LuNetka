@@ -66,6 +66,7 @@
       <a class="btn" href="#install-truenas">TrueNAS-app</a>
       <a class="btn" href="#install-ha">Home Assistant-app</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">beta</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">beta</span></a>
       <a class="btn" href="#install-mac">Mac-app <span class="soon">beta</span></a>
     </div>
 
@@ -234,6 +235,25 @@
           <p>Ingen har installert pakken på en ekte Synology NAS ennå. Har du en, prøv den og si fra hvordan det gikk.</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">Hva som bør testes og hvor du melder fra →</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Veiledning for Synology →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">testere søkes</span></h3>
+          <p>For UGREEN NAS-modeller som kjører Docker (DXP-serien, DH4300 Plus). LuNetka kjører som et prosjekt i Docker-appen, uten terminal.</p>
+          <p>App Center → Docker → Project → Create: kall det <b>lunetka</b>, lim inn denne teksten i Compose-editoren og trykk Deploy.</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">Kopier</button>
+          </div>
+          <p>Trinnene følger UGREENs egen veiledning og er ikke prøvd på en UGREEN NAS ennå. Har du prøvd? Si fra på GitHub hvordan det gikk.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">Veiledning for UGREEN →</a>
         </div>
 
         <div class="card" id="install-mac">

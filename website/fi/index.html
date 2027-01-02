@@ -66,6 +66,7 @@
       <a class="btn" href="#install-truenas">TrueNAS-sovellus</a>
       <a class="btn" href="#install-ha">Home Assistant -sovellus</a>
       <a class="btn" href="#install-synology">Synology <span class="soon">beta</span></a>
+      <a class="btn" href="#install-ugreen">UGREEN <span class="soon">beta</span></a>
       <a class="btn" href="#install-mac">Mac-sovellus <span class="soon">beta</span></a>
     </div>
 
@@ -234,6 +235,25 @@
           <p>Pakettia ei ole vielä asennettu yhteenkään oikeaan Synology NAS -laitteeseen. Jos sinulla on sellainen, kokeile ja kerro, miten kävi.</p>
           <p><a href="https://github.com/oskar-stierand/LuNetka/issues/9">Mitä testata ja minne raportoida →</a></p>
           <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-synology-experimental">Synology-ohje →</a>
+        </div>
+
+        <div class="card" id="install-ugreen">
+          <h3>UGREEN NAS <span class="badge soon">testaajia haetaan</span></h3>
+          <p>UGREEN NAS -malleille, joissa Docker toimii (DXP-sarja, DH4300 Plus). LuNetka toimii Docker-sovelluksen projektina ilman päätettä.</p>
+          <p>App Center → Docker → Project → Create: anna nimeksi <b>lunetka</b>, liitä tämä teksti Compose-editoriin ja paina Deploy.</p>
+          <div class="cmd">
+            <pre id="cmd-ugreen"><span class="c">services:</span>
+<span class="c">  lunetka:</span>
+<span class="c">    image: ghcr.io/oskar-stierand/lunetka:latest</span>
+<span class="c">    container_name: lunetka</span>
+<span class="c">    network_mode: host</span>
+<span class="c">    volumes:</span>
+<span class="c">      - ./data:/data</span>
+<span class="c">    restart: unless-stopped</span></pre>
+            <button class="copy" data-copy="cmd-ugreen" type="button">Kopioi</button>
+          </div>
+          <p>Vaiheet noudattavat UGREENin omaa ohjetta, eikä niitä ole vielä kokeiltu UGREEN NAS -laitteella. Kokeilitko? Kerro GitHubissa, miten kävi.</p>
+          <a class="more" href="https://github.com/oskar-stierand/LuNetka#install-on-ugreen-nas-ugos-pro">UGREEN-ohje →</a>
         </div>
 
         <div class="card" id="install-mac">
