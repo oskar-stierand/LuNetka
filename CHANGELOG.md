@@ -104,7 +104,24 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 17:16: OpenMediaVault: a compose example for the plugin's "Add from example" list (this commit)
+## 2027-01-02 17:20: Tests: the update check's retry test no longer fails at random (this commit)
+
+**What.** `tests/test_updates.py::test_failed_check_is_retried_hourly_then_daily` checks
+the wait before the first check by its place (it must lie in `FIRST_AFTER` …
+`FIRST_AFTER + FIRST_JITTER`) and sorts only the later waits into "hour" and "day". No
+change in `backend/updates.py`.
+
+**Why.** The test told the waits apart by their length, but the first wait (3600–5400 s)
+overlaps the retry (3600–4200 s). Whenever the random first wait came out under 4200 s,
+about one run in three, it was taken for a retry and the test failed ("At index 0 diff:
+'hour' != 'first'"). The code was right; only the test's reading of it was ambiguous.
+Pinning the random source in the test was the alternative; judging the first wait by its
+place is simpler and leaves the real jitter in the test.
+
+**Verified.** `tests/test_updates.py` run 40 times in a row: no failure (before: 2 of 6);
+pytest 974, `npm test` 316/0, `check:i18n` clean, build OK.
+
+## 2027-01-02 17:16: OpenMediaVault: a compose example for the plugin's "Add from example" list (`031572d`)
 
 **What.** New `deploy/openmediavault/`: the folder `lunetka/` with the four files the
 list of examples of the `openmediavault-compose` plugin asks for (the icon `lunetka`, a

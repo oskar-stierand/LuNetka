@@ -119,9 +119,11 @@ def test_failed_check_is_retried_hourly_then_daily(tmp_path, monkeypatch):
         pass
     hour = lambda s: updates.RETRY_AFTER <= s <= updates.RETRY_AFTER + updates.RETRY_JITTER
     day = lambda s: updates.EVERY - updates.EVERY_JITTER <= s <= updates.EVERY + updates.EVERY_JITTER
-    kinds = ["hour" if hour(s) else "day" if day(s) else "first" for s in sleeps]
-    # start, two failures, a success, a daily success, then three retries and a day, again
-    assert kinds == ["first", "hour", "hour", "day", "day", "hour", "hour", "hour", "day", "hour", "hour", "hour"]
+    # the wait before the first check is judged by its place: its range overlaps the retry's
+    assert updates.FIRST_AFTER <= sleeps[0] <= updates.FIRST_AFTER + updates.FIRST_JITTER
+    kinds = ["hour" if hour(s) else "day" if day(s) else "?" for s in sleeps[1:]]
+    # two failures, a success, a daily success, then three retries and a day, again
+    assert kinds == ["hour", "hour", "day", "day", "hour", "hour", "hour", "day", "hour", "hour", "hour"]
     assert u.latest == "0.9.21" and u.failed
 
 
