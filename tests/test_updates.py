@@ -98,6 +98,57 @@ def test_failures_are_silent(tmp_path):
     assert not (tmp_path / "update.json").exists()
 
 
+def test_failed_check_is_retried_hourly_then_daily(tmp_path, monkeypatch):
+    """One outage must not cost a whole day: RETRIES tries an hour apart, then daily again."""
+    net = Net(None)
+    u = checker(tmp_path, net)
+    sleeps = []
+
+    async def sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) == 3:
+            net.latest = "0.9.21"      # the network is back
+        if len(sleeps) == 12:
+            raise asyncio.CancelledError
+        if len(sleeps) == 5:
+            net.latest = None          # and gone for good
+    monkeypatch.setattr(updates.asyncio, "sleep", sleep)
+    try:
+        asyncio.run(u.run())
+    except asyncio.CancelledError:
+        pass
+    hour = lambda s: updates.RETRY_AFTER <= s <= updates.RETRY_AFTER + updates.RETRY_JITTER
+    day = lambda s: updates.EVERY - updates.EVERY_JITTER <= s <= updates.EVERY + updates.EVERY_JITTER
+    kinds = ["hour" if hour(s) else "day" if day(s) else "first" for s in sleeps]
+    # start, two failures, a success, a daily success, then three retries and a day, again
+    assert kinds == ["first", "hour", "hour", "day", "day", "hour", "hour", "hour", "day", "hour", "hour", "hour"]
+    assert u.latest == "0.9.21" and u.failed
+
+
+def test_failure_reason_goes_to_the_log(tmp_path, monkeypatch, caplog):
+    class Answer:
+        status_code, content = 404, b"Not Found"
+
+    class Client:
+        def __init__(self, **kw): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url): return Answer()
+    monkeypatch.setattr(updates.httpx, "AsyncClient", Client)
+    with caplog.at_level("WARNING", logger="lunetka.updates"):
+        assert asyncio.run(updates.fetch("https://example.invalid/x")) is None
+        u = checker(tmp_path, Net(body=b"<html>captive portal</html>"))
+        assert asyncio.run(u.check()) is False and u.failed
+    text = caplog.text
+    assert "HTTP 404" in text and "not a version file" in text
+    assert "captive portal" not in text     # a foreign answer is never copied into the log
+
+
+def test_switched_off_is_no_failure(tmp_path):
+    u = checker(tmp_path, Net(None), on=False)
+    assert asyncio.run(u.check()) is False and not u.failed
+
+
 def test_older_or_odd_latest_is_not_news(tmp_path):
     notes = []
     u = checker(tmp_path, Net("0.9.3"), version="0.9.20", notes=notes)   # 3 < 20: numbers, not text

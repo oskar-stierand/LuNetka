@@ -1402,6 +1402,7 @@
     "notes": "Novità",
     "how": "Aggiorna nello stesso modo in cui hai installato: dal catalogo delle app o scaricando la nuova immagine.",
     "up_to_date": "Questo server usa la versione più recente ({current}).",
+    "checked": "Ultimo controllo: {when}.",
     "by_app": "L’app per Mac cerca da sola i propri aggiornamenti.",
     "not_release": "Questa non è una versione pubblicata ({current}), quindi non cerca versioni nuove.",
     "how_docker": "Scarica la nuova immagine e riavvia il container, per esempio: docker compose pull && docker compose up -d.",

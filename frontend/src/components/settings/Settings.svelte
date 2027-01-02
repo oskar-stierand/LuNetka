@@ -851,6 +851,10 @@
         {:else if update?.enabled && update.latest}
           <p class="hint">✓ {t('update.up_to_date', { current: update.current })}</p>
         {/if}
+        {#if update?.enabled && update.checked_at}
+          <!-- a failed check keeps the previous answer: the time says how old it is -->
+          <p class="hint">{t('update.checked', { when: new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeStyle: 'short' }).format(new Date(update.checked_at * 1000)) })}</p>
+        {/if}
       {/if}
 
       <h3>{t('backup.title')}</h3>

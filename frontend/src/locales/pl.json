@@ -1402,6 +1402,7 @@
     "notes": "Co nowego",
     "how": "Zaktualizuj tak, jak instalowano: w katalogu aplikacji albo pobierając nowy obraz.",
     "up_to_date": "Na tym serwerze działa najnowsza wersja ({current}).",
+    "checked": "Ostatnie sprawdzenie: {when}.",
     "by_app": "Aplikacja na Maca sama szuka swoich aktualizacji.",
     "not_release": "To nie jest wydana wersja ({current}), więc nowe wersje nie są sprawdzane.",
     "how_docker": "Pobierz nowy obraz i uruchom kontener ponownie, na przykład: docker compose pull && docker compose up -d.",

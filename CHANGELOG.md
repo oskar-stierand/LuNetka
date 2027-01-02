@@ -104,7 +104,35 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-01 22:46: The Mac download is 0.9.22 (this commit)
+## 2027-01-02 16:50: Update check: a failed check is retried, logged, and Settings shows when it last worked (this commit)
+
+**What.**
+- `backend/updates.py`: a check that could not read the newest version is tried again
+  about an hour later (`RETRY_AFTER` 3600 s plus up to `RETRY_JITTER` 600 s), at most
+  `RETRIES` = 3 times in a row; then the daily rhythm returns. `UpdateCheck.failed` says
+  whether the last check failed; a check that is switched off is not a failure.
+- Every failure writes one warning to the log: the HTTP status, the type of the connection
+  error, or that the answer was not a version file (only its size, never its content).
+- Settings → General shows "Last checked: <date and time>" under the version state
+  (`update.checked`, 12 languages), for both "newest version" and "a new version is out".
+
+**Why.** A Home Assistant install on 0.9.21 still said "this server runs the newest
+version" 17 hours after 0.9.22 was out. The check itself works (run by hand as that install
+it read 0.9.22 and made the notice), so that day's check had failed on the network, and
+nothing said so: the failure was silent by design, the next try was a day away, and
+Settings showed the previous day's answer with no date. One short outage therefore cost up
+to two days without the notice. Retrying hourly without a limit was rejected: behind a
+firewall it would write a warning every hour for ever. Three tries cover a short outage.
+
+**Verified.** Three new tests (the rhythm of retries and the return to daily, the log lines
+without the foreign answer, a switched-off check is no failure); pytest 974, `npm test`
+316/0, `check:i18n` clean, build OK. On a scratch copy with a day-old `update.json` the
+Czech Settings showed "Naposledy ověřeno: 1. ledna 2027 v 11:24."
+
+**Limitations.** The reason for the failure on that install is unknown, since 0.9.21 logs
+nothing. Installs get this with the next release; the Mac app has its own updater.
+
+## 2027-01-01 22:46: The Mac download is 0.9.22 (`f45ef81`)
 
 **What.** `MAC_DMG` in `tools/website/build.py` points to build 255; the 12 pages are built
 again.

@@ -1402,6 +1402,7 @@
     "notes": "Was ist neu",
     "how": "Aktualisieren Sie auf dem Weg, auf dem Sie installiert haben: im App-Katalog oder durch Laden des neuen Images.",
     "up_to_date": "Auf diesem Server läuft die neueste Version ({current}).",
+    "checked": "Zuletzt geprüft: {when}.",
     "by_app": "Die Mac-App sucht selbst nach ihren Updates.",
     "not_release": "Dies ist keine veröffentlichte Version ({current}), deshalb wird nicht nach neuen gesucht.",
     "how_docker": "Laden Sie das neue Image und starten Sie den Container neu, zum Beispiel: docker compose pull && docker compose up -d.",

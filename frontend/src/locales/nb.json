@@ -1402,6 +1402,7 @@
     "notes": "Hva er nytt",
     "how": "Oppdater på samme måte som du installerte: i appkatalogen eller ved å hente det nye imaget.",
     "up_to_date": "Denne serveren kjører den nyeste versjonen ({current}).",
+    "checked": "Sist sjekket: {when}.",
     "by_app": "Mac-appen ser selv etter sine oppdateringer.",
     "not_release": "Dette er ikke en utgitt versjon ({current}), så den ser ikke etter nye.",
     "how_docker": "Hent det nye imaget og start containeren på nytt, for eksempel: docker compose pull && docker compose up -d.",

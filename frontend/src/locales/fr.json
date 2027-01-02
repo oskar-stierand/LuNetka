@@ -1402,6 +1402,7 @@
     "notes": "Nouveautés",
     "how": "Mettez à jour de la même façon que vous avez installé : dans votre catalogue d’applications ou en téléchargeant la nouvelle image.",
     "up_to_date": "Ce serveur utilise la version la plus récente ({current}).",
+    "checked": "Dernière vérification : {when}.",
     "by_app": "L’application Mac cherche elle-même ses mises à jour.",
     "not_release": "Ce n’est pas une version publiée ({current}), les nouvelles versions ne sont donc pas cherchées.",
     "how_docker": "Téléchargez la nouvelle image et redémarrez le conteneur, par exemple : docker compose pull && docker compose up -d.",

@@ -1402,6 +1402,7 @@
     "notes": "更新内容",
     "how": "请按安装时的方式更新：在应用目录中更新，或拉取新镜像。",
     "up_to_date": "此服务器运行的是最新版本（{current}）。",
+    "checked": "上次检查：{when}",
     "by_app": "Mac 应用会自行检查更新。",
     "not_release": "这不是正式发布的版本（{current}），因此不会检查新版本。",
     "how_docker": "拉取新镜像并重新启动容器，例如：docker compose pull && docker compose up -d。",

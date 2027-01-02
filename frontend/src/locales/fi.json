@@ -1402,6 +1402,7 @@
     "notes": "Mitä uutta",
     "how": "Päivitä samalla tavalla kuin asensit: sovelluskatalogista tai hakemalla uusi levykuva.",
     "up_to_date": "Tällä palvelimella on käytössä uusin versio ({current}).",
+    "checked": "Viimeksi tarkistettu: {when}.",
     "by_app": "Mac-sovellus etsii omat päivityksensä itse.",
     "not_release": "Tämä ei ole julkaistu versio ({current}), joten uusia versioita ei etsitä.",
     "how_docker": "Hae uusi levykuva ja käynnistä kontti uudelleen, esimerkiksi: docker compose pull && docker compose up -d.",

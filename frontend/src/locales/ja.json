@@ -1402,6 +1402,7 @@
     "notes": "新機能",
     "how": "インストールしたときと同じ方法で更新してください（アプリカタログ、または新しいイメージの取得）。",
     "up_to_date": "このサーバーは最新バージョン（{current}）です。",
+    "checked": "最終確認: {when}",
     "by_app": "Mac アプリは自身でアップデートを確認します。",
     "not_release": "これはリリース版ではないため（{current}）、新しいバージョンは確認しません。",
     "how_docker": "新しいイメージを取得してコンテナを起動し直してください。例: docker compose pull && docker compose up -d",

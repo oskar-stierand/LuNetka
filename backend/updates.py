@@ -29,8 +29,15 @@ there is no request body. Config.update_check (Settings → General) turns it of
 
 **When it does not run at all.** In the demo, in the Mac app (its updater does
 the job), and in a build that is not a release (version "dev" or "edge", run
-from source). Every failure is silent: no network, a firewall, a 404 while a
-release is being built, a file that is not what is expected.
+from source).
+
+**When it fails** (no network, a firewall, a 404 while a release is being built,
+a file that is not what is expected) the server carries on as before: nothing is
+shown to the user, one line with the reason goes to the log, and the check is
+tried again about an hour later, up to RETRIES times, before the daily rhythm
+returns. Without the retries one short outage meant a whole day with the
+previous day's answer. Settings → General shows when the newest version was last
+read, so an old answer is recognisable.
 
 State (the newest version seen, when, and which version the change log was told
 about) is kept in `<DATA_DIR>/update.json`, so a restart does not repeat the
@@ -61,6 +68,9 @@ FIRST_AFTER = 3600      # seconds after the start
 FIRST_JITTER = 1800     # plus up to this
 EVERY = 86400
 EVERY_JITTER = 3600     # plus or minus up to this
+RETRY_AFTER = 3600      # after a check that failed
+RETRY_JITTER = 600      # plus up to this
+RETRIES = 3             # then back to once a day
 TIMEOUT = 15.0
 MAX_BYTES = 4096        # the file is a few dozen bytes; more is not ours
 STATE_FILE = "update.json"
@@ -96,14 +106,18 @@ def own_url(kind: str, version: str) -> str:
 
 
 async def fetch(url: str) -> bytes | None:
-    """The body of a 200 answer, None for anything else. Never raises."""
+    """The body of a 200 answer, None for anything else. Never raises; the
+    reason goes to the log."""
     try:
         async with httpx.AsyncClient(timeout=TIMEOUT, follow_redirects=True,
                                      headers={"User-Agent": USER_AGENT}) as client:
             r = await client.get(url)
-            return r.content if r.status_code == 200 else None
-    except Exception:
-        return None
+            if r.status_code == 200:
+                return r.content
+            log.warning("update check: %s answered HTTP %s", url, r.status_code)
+    except Exception as e:
+        log.warning("update check: %s could not be read (%s)", url, type(e).__name__)
+    return None
 
 
 class UpdateCheck:
@@ -124,6 +138,7 @@ class UpdateCheck:
         self.latest: str | None = None
         self.checked_at: float | None = None
         self.notified: str | None = None
+        self.failed = False   # the last check could not read the newest version
         self._load()
 
     # ------------------------------------------------------------ state file
@@ -167,6 +182,7 @@ class UpdateCheck:
 
     async def check(self) -> bool:
         """One check; True when the newest version was read."""
+        self.failed = False
         if not (self.supported and self.enabled()):
             return False
         body = await self.fetch(latest_url(self.kind))
@@ -178,6 +194,9 @@ class UpdateCheck:
             except ValueError:
                 version = None
         if parse(version) is None:
+            if body is not None:
+                log.warning("update check: the answer is not a version file (%d bytes)", len(body))
+            self.failed = True
             return False
         self.latest = version.strip().removeprefix("v")
         self.checked_at = self.clock()
@@ -198,9 +217,16 @@ class UpdateCheck:
         if not self.supported:
             return
         await asyncio.sleep(FIRST_AFTER + random.uniform(0, FIRST_JITTER))
+        failures = 0
         while True:
             try:
                 await self.check()
             except Exception:   # never the server's problem
-                log.debug("update check failed", exc_info=True)
-            await asyncio.sleep(EVERY + random.uniform(-EVERY_JITTER, EVERY_JITTER))
+                self.failed = True
+                log.warning("update check failed", exc_info=True)
+            failures = failures + 1 if self.failed else 0
+            if 0 < failures <= RETRIES:
+                await asyncio.sleep(RETRY_AFTER + random.uniform(0, RETRY_JITTER))
+            else:
+                failures = 0
+                await asyncio.sleep(EVERY + random.uniform(-EVERY_JITTER, EVERY_JITTER))

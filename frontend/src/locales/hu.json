@@ -1402,6 +1402,7 @@
     "notes": "Újdonságok",
     "how": "Frissítsen ugyanúgy, ahogyan telepítette: az alkalmazáskatalógusban vagy az új image letöltésével.",
     "up_to_date": "Ezen a szerveren a legújabb verzió fut ({current}).",
+    "checked": "Utolsó ellenőrzés: {when}.",
     "by_app": "A Mac-alkalmazás maga keresi a saját frissítéseit.",
     "not_release": "Ez nem kiadott verzió ({current}), ezért nem keres újabbat.",
     "how_docker": "Töltse le az új image-et, és indítsa újra a konténert, például: docker compose pull && docker compose up -d.",

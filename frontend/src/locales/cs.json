@@ -1402,6 +1402,7 @@
     "notes": "Co je nového",
     "how": "Aktualizujte stejnou cestou, jakou jste instalovali: v katalogu aplikací, nebo stažením nového obrazu.",
     "up_to_date": "Na tomto serveru běží nejnovější verze ({current}).",
+    "checked": "Naposledy ověřeno: {when}.",
     "by_app": "Aplikace pro Mac si své aktualizace hledá sama.",
     "not_release": "Toto není vydaná verze ({current}), proto se nové verze nehledají.",
     "how_docker": "Stáhněte nový obraz a spusťte kontejner znovu, například: docker compose pull && docker compose up -d.",
