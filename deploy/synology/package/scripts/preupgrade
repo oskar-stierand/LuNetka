@@ -1,0 +1,4 @@
+#!/bin/sh
+# Nothing to do: Container Manager creates, starts, stops and removes the project
+# (conf/resource, "docker-project").
+exit 0

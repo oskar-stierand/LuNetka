@@ -104,7 +104,51 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 17:20: Tests: the update check's retry test no longer fails at random (this commit)
+## 2027-01-02 18:06: Synology: an experimental package that runs LuNetka as a Container Manager project (this commit)
+
+**What.** New `deploy/synology/`:
+- `package/`: the source of a Synology `.spk`. `INFO.in` (needs DSM 7.2 and Container
+  Manager 20.10.23-1432, `arch="noarch"`, port 8467 with `checkport`), `conf/resource` with
+  the `docker-project` resource (project `lunetka` from `target/app`), `conf/privilege`
+  (`run-as: package`), `target/app/compose.yaml` (the image pinned to the package's version,
+  host network, data in `/var/packages/lunetka/var/data`), `target/ui/` (the entry in DSM's
+  main menu and its icons), the lifecycle scripts (only `start-stop-status` does anything:
+  it asks `/api/healthz`) and the Package Center icons.
+- `build.py`: builds `dist/lunetka-<version>.spk` with Python alone. `BUILD` in
+  `version="X.Y.Z-BUILD"` is X·1000000 + Y·1000 + Z.
+- `README.md`: what the package sets, what is not known, a nine-step checklist for the
+  first test on a NAS, and the ways to distribute it later.
+- `tests/test_synology_package.py`: the layout of the `.spk`, INFO, the project.
+
+**Why.** Synology has the largest user base of the NAS systems surveyed and no catalog a
+Docker app can be submitted to: SynoCommunity takes native cross-compiled packages only and
+Container Manager has no list of templates. Since DSM 7.2.1 a package may hand a compose
+file to Container Manager (the "Docker Project" worker in Synology's developer guide), which
+is the only way to an install without writing compose by hand. PeerBanHelper ships such a
+package, with the host network, and was the model.
+Decisions: data in the package's own folder and not in a shared folder, because shared
+folders on DSM are governed by ACLs and a container that drops to its own user often
+cannot write there (the entrypoint's `chown` to 568:568 needs plain Unix permissions);
+the image pinned to the package's version instead of `:latest`, so a package and what it
+runs belong together; a build in Python instead of Synology's `pkgscripts-ng` toolkit,
+because an `.spk` is a plain tar and the toolkit needs a chroot environment of several
+gigabytes; no install wizard, no port-config and no shared-folder resource, to keep what
+cannot be tested here as small as possible.
+
+**Verified.** The `.spk` builds, has the layout of Synology's developer guide (INFO,
+`package.tgz`, `scripts/`, `conf/`, both icons; owner root, scripts 755), and its compose
+file passes `docker compose config`. pytest 977 (three new), `npm test` 316/0,
+`check:i18n` clean, build OK.
+
+**Limitations.** Never installed on DSM: there is no Synology NAS to test on and DSM cannot
+be run in a virtual machine legally. Unknown until someone runs the checklist: whether
+Package Center accepts the file, whether Container Manager may mount the package folder,
+whether ping works after the drop from root, what happens to the data on an upgrade and an
+uninstall. Therefore the package is not attached to the releases and not mentioned in the
+main README. The daily update check would advise such an install to pull the image, which
+is wrong for a package; a `synology` install kind is the fix once the package works.
+
+## 2027-01-02 17:20: Tests: the update check's retry test no longer fails at random (`38efd20`)
 
 **What.** `tests/test_updates.py::test_failed_check_is_retried_hourly_then_daily` checks
 the wait before the first check by its place (it must lie in `FIRST_AFTER` …

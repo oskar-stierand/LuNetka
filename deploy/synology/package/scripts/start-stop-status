@@ -1,0 +1,37 @@
+#!/bin/sh
+# The container is started and stopped by Container Manager (conf/resource,
+# "docker-project": the project starts before `start` and stops after `stop`).
+# This script only tells DSM whether LuNetka answers.
+
+PORT=8467
+URL="http://127.0.0.1:${PORT}/api/healthz"
+
+# Any HTTP answer counts: /api/healthz says 503 when polling is stuck, and the
+# server is running then too.
+answers() {
+    curl -s -m 3 -o /dev/null "$URL"
+}
+
+case "$1" in
+    start)
+        # Give the server a moment, so the status that DSM reads next is right.
+        # Never fail the start: the container may still be coming up.
+        i=0
+        while [ "$i" -lt 30 ]; do
+            answers && exit 0
+            sleep 2
+            i=$((i + 1))
+        done
+        exit 0
+        ;;
+    stop)
+        exit 0
+        ;;
+    status)
+        answers && exit 0
+        exit 3
+        ;;
+    *)
+        exit 0
+        ;;
+esac

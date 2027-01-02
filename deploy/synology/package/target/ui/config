@@ -1,0 +1,13 @@
+{
+    ".url": {
+        "com.lunetka.LuNetka": {
+            "type": "url",
+            "title": "LuNetka",
+            "desc": "A live map of your home network",
+            "icon": "images/lunetka_{0}.png",
+            "protocol": "http",
+            "port": "8467",
+            "allUsers": false
+        }
+    }
+}

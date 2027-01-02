@@ -1,0 +1,15 @@
+# LuNetka as a Container Manager project, created by the LuNetka package
+# (conf/resource, "docker-project"). https://github.com/oskar-stierand/LuNetka
+services:
+  lunetka:
+    image: ghcr.io/oskar-stierand/lunetka:@VERSION@
+    container_name: lunetka
+    # Host network: LuNetka has to see the LAN itself to find devices
+    # (ping sweep, ARP, UPnP). The page is on port 8467 of the NAS.
+    network_mode: host
+    environment:
+      LUNETKA_PORT: "8467"
+    volumes:
+      # The package's own data folder (/volumeN/@appdata/lunetka/data).
+      - /var/packages/lunetka/var/data:/data
+    restart: unless-stopped
