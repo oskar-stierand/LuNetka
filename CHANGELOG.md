@@ -104,7 +104,41 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:55: Four more languages: Dutch, Brazilian Portuguese, Korean, Traditional Chinese (this commit)
+## 2027-01-02 19:21: Rockstor: a Rock-on profile, tested on Rockstor 5.5.6 (this commit)
+
+**What.** `deploy/rockstor/lunetka.json` is a Rock-on profile in the format of
+`rockstor/rockon-registry`: the image from ghcr.io, `--net host`, one Share at `/data`,
+the Web-UI button on port 8467 (`[must be 8467]`), no environment fields.
+`deploy/rockstor/README.md` says what it sets, how to use it today as a local Rock-on
+(`/opt/rockstor/rockons-metastore/`), what was tested and how a submission goes.
+`tests/test_rockstor_rockon.py` guards the format norms (last paragraph of the
+description, bracketed labels, 2-space indent).
+
+**Why.** Rockstor was the next catalog from the research with no popularity or age gate
+that could be tested end to end without owning hardware. The profile follows the
+NetAlertX Rock-on, the registry's precedent for a LAN scanner on the host network. No
+environment fields: the Rock-on form has no defaults, so every field is one the user must
+fill, and LuNetka's defaults (port 8467, uid/gid 568) are right as they are; the entrypoint
+chowns the Share itself, so no owner has to be set in Rockstor. No `cap_add`: Docker's
+default set has `NET_RAW`, which is all the entrypoint keeps.
+
+**Verified.** In a throwaway arm64 virtual machine (deleted afterwards): Rockstor 5.5.6-0
+from Rockstor's package repository on openSUSE Leap 16.1, Docker 29.7.2, LuNetka 0.9.22.
+Rockstor listed the profile; install gave `installed`/`started` with host network,
+`unless-stopped` and `/mnt2/lunetka-data:/data`; the server runs as 568:568 with only
+`NET_RAW`; the web answers 200 on 8467; the first password was set; the device search
+saw the subnet as local and found the gateway with its MAC; stop, start, a reboot and
+uninstall (Share kept) behaved. pytest 978, `npm test` 316/0, `check:i18n` clean, build OK.
+
+**Limitations.** Everything went through the API that Rockstor's Web-UI calls; the Web-UI
+itself (install form, Web-UI button) was not clicked. Not Rockstor's installer image: its
+first boot asks questions on the console, so the machine was plain Leap with the
+`rockstor` package, which needed the root moved to btrfs and disk serial numbers faked
+with a udev rule. amd64, a real LAN and the `rockon-validator` tool are not covered.
+Nothing was submitted to Rockstor's registry (their rule: an issue first, then a pull
+request that links it); that is the author's decision.
+
+## 2027-01-02 18:55: Four more languages: Dutch, Brazilian Portuguese, Korean, Traditional Chinese (`2679397`)
 
 **What.** LuNetka and lunetka.com are in 16 languages. New codes: `nl`, `pt` (Brazilian
 Portuguese, shown as "Português (Brasil)"), `ko`, `zh-TW` ("中文（繁體）").
