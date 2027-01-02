@@ -104,7 +104,39 @@ ready, with no YAML editing. Everything can then be changed in Settings.
 - Commits and pushes happen only when the user asks for them.
 
 
-## 2027-01-02 18:21: Website: a Synology card in the install section, in all 12 languages (this commit)
+## 2027-01-02 18:26: Website: a Synology button in the top row; README: install on UGREEN NAS (this commit)
+
+**What.**
+- `tools/website/page.html`: the row of buttons under the first screen has "Synology"
+  with the small "beta" tag, between the Home Assistant and the Mac button; it jumps to
+  the Synology card. The 12 pages are rebuilt. No new strings.
+- `README.md`: a section "Install on UGREEN NAS (UGOS Pro)": the Docker app from App
+  Center, Project → Create, the compose file (host network, `./data`), Deploy; which
+  models run Docker (DXP series, DH4300 Plus; not the DH2300).
+
+**Why.** The Synology card added an hour earlier could only be found by scrolling; the
+other ready-made installs each have a button at the top, and the author missed this one at
+once. The tag is the existing "beta", because "testers wanted" does not fit into a button;
+the card keeps the exact wording.
+UGREEN has had an app store open to outside developers since May 2026, but it is no way
+for LuNetka now: publishing needs identity and address papers and a physical UGREEN NAS
+with a registered serial number, a package bundles the image as a tar file per
+architecture and is reviewed for every version, its documentation discourages the host
+network, and a package cannot even be installed by hand without a developer authorization
+from UGREEN for that one device. With no UGREEN device on the project's side, the Docker
+app's compose projects are the one usable way, so the README describes that.
+
+**Verified.** `tools/website/check.py`: 12 pages OK; the button row looked at in the
+browser on the Czech page at desktop width (one row). The previous upload is live:
+lunetka.com, /cs/ and /ja/ have the Synology card. pytest 977, `npm test` 316/0,
+`check:i18n` clean, build OK.
+
+**Limitations.** The UGREEN steps follow UGREEN's own article on Docker projects and were
+not tried on a UGREEN NAS; the README says so. The website has no UGREEN card. The pages
+with the button are not on the server yet (`lunetka-web-2027-01-02_1825.zip` on the
+author's Desktop).
+
+## 2027-01-02 18:21: Website: a Synology card in the install section, in all 12 languages (`1387def`)
 
 **What.** `tools/website/page.html` has a new card `install-synology` between Home
 Assistant and the Mac app: a badge "testers wanted", what the package is, a download

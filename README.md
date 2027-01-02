@@ -374,6 +374,36 @@ been installed on a real NAS: what to check and where to report is in
 [issue #9](https://github.com/oskar-stierand/LuNetka/issues/9), its source in
 [`deploy/synology/`](deploy/synology/).
 
+### Install on UGREEN NAS (UGOS Pro)
+
+For UGREEN NAS models that run Docker: the DXP series (Intel and AMD) and the
+DH4300 Plus (ARM64). The DH2300 has no Docker. LuNetka is not in UGREEN's App
+Center; it runs as a project of the **Docker** app. These steps follow
+UGREEN's own description of Docker projects and have not been tried on a
+UGREEN NAS by the project yet, so a note in the
+[issues](https://github.com/oskar-stierand/LuNetka/issues) on how it went is
+welcome.
+
+1. App Center → install **Docker** and open it.
+2. *Project* → *Create*: project name `lunetka`, keep the suggested storage
+   path, and paste into the Compose editor:
+
+   ```yaml
+   services:
+     lunetka:
+       image: ghcr.io/oskar-stierand/lunetka:latest
+       container_name: lunetka
+       network_mode: host        # the device search needs to see your LAN
+       volumes:
+         - ./data:/data
+       restart: unless-stopped
+   ```
+3. *Deploy*, then open `http://<nas>:8467`.
+
+The data is in the `data` folder of the project's own folder. If the page
+does not open, look at the container's *Log* in the Docker app; if the NAS
+firewall is on, allow port 8467.
+
 ### Updating
 
 Your data (`data/` or the TrueNAS dataset) is never touched by an update, and
